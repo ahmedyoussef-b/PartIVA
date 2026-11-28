@@ -1089,6 +1089,17 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-29 — Budget LLM par fournisseur
+
+- `llm-budget.ts` réécrit : compteurs journaliers par `(day, provider)` (Groq 200 K, Gemini/Google 1 M, Cerebras 1 M, surchargeable par `LLM_<PROVIDER>_DAILY_TOKEN_BUDGET`), repli mémoire par fournisseur, `assertDailyBudget(provider)`, `addDailyTokens(tokens, provider)`, `getProvidersHealth()`, `AllLlmBudgetsExceededError` avec message « Tous les budgets LLM sont épuisés… ».
+- `groq-client.ts` : plus de contrôle global avant la boucle ; chaque fournisseur est vérifié juste avant son appel, un budget épuisé déclenche la bascule vers le suivant sans cooldown ; le message clair est remonté si tous sont épuisés ; `listProviderNames()` exposé.
+- Schéma : `LlmDailyUsage` passe à `@@id([day, provider])` avec `provider` par défaut `global` ; migration `20261129000000_llm_budget_per_provider` (à appliquer sur l'environnement cible).
+- UI : endpoint `GET /api/ai/providers-health` (no-store) et composant `LlmProvidersHealth` dans le panneau Sourcing (poll 30 s), avec « Groq : OK (15K/200K tokens utilisés) », « Cerebras : budget épuisé » et bannière rouge si tous épuisés.
+- Tests : `llm-budget.test.ts`, `groq-client.test.ts` (bascale Groq → Gemini, erreur globale), `providers-health/route.test.ts`.
+- typecheck 0, lint 0, vitest 527/527 (66 fichiers), prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

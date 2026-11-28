@@ -924,12 +924,14 @@ model LlmCacheEntry {
   @@map("llm_cache_entries")
 }
 
-// Compteur de tokens LLM par jour UTC (coupe-circuit budgétaire partagé).
+// Compteur de tokens LLM par jour UTC et par fournisseur (coupe-circuit).
 model LlmDailyUsage {
-  day       String   @id // YYYY-MM-DD (UTC)
+  day       String   // YYYY-MM-DD (UTC)
+  provider  String   @default("global") // groq | google | cerebras | ...
   tokens    Int      @default(0)
   updatedAt DateTime @updatedAt
 
+  @@id([day, provider])
   @@map("llm_daily_usage")
 }
 
