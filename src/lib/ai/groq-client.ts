@@ -3,7 +3,12 @@
 // failure, the next configured provider is used. Each provider is OpenAI-compatible.
 
 import { GroqMessage, GroqRequest, GroqResponse } from './types';
-import { addDailyTokens, assertDailyBudget } from '@/lib/utils/llm-budget';
+import {
+  addDailyTokens,
+  AllLlmBudgetsExceededError,
+  assertDailyBudget,
+  LlmBudgetExceededError,
+} from '@/lib/utils/llm-budget';
 
 export type LLMProvider = {
   name: string;
@@ -241,6 +246,11 @@ export function hasLlmProvider(): boolean {
   return buildProviders().length > 0;
 }
 
+/** Noms des fournisseurs réellement configurés, pour l'indicateur de santé. */
+export function listProviderNames(): string[] {
+  return buildProviders().map((p) => p.name);
+}
+
 export async function callGroq(
   messages: GroqMessage[],
   apiKey?: string,
@@ -255,7 +265,6 @@ export async function callGroq(
   if (process.env.AI_MOCK === 'true') {
     return { content: '{}', model: 'mock', provider: 'mock' };
   }
-  await assertDailyBudget();
   const providers = buildProviders(apiKey);
   if (providers.length === 0) {
     throw new Error('Aucun fournisseur LLM configuré (GROQ_API_KEY, CEREBRAS_API_KEY, ...)');
@@ -266,6 +275,7 @@ export async function callGroq(
   const maxTokens = options?.maxTokens ?? 2048;
 
   let lastError: unknown = null;
+  const exhaustedProviders: string[] = [];
 
   // Cooldown : un fournisseur qui a renvoyé un 429 / quota épuisé est ignoré
   // pendant un certain temps pour éviter de perdre du temps à le retenter.
@@ -305,6 +315,8 @@ export async function callGroq(
     };
 
     try {
+      // Budget propre au fournisseur : épuisé -> on essaie le suivant.
+      await assertDailyBudget(provider.name);
       const response = await fetch(`${provider.baseUrl}/chat/completions`, {
         method: 'POST',
         headers: {
@@ -347,7 +359,7 @@ export async function callGroq(
           total: usage.total_tokens ?? 0,
           cumulated: totalTokensUsed,
         });
-        addDailyTokens(usage.total_tokens ?? 0);
+        addDailyTokens(usage.total_tokens ?? 0, provider.name);
       }
       if (!data.choices || data.choices.length === 0 || !data.choices[0]) {
         const err = new Error(`LLM ${provider.name}: aucune réponse`);
@@ -387,12 +399,20 @@ export async function callGroq(
       }
       return { content, model: data.model || model, provider: provider.name };
     } catch (e) {
-      console.warn(`[LLM] ${provider.name} error, trying next provider`, e);
+      if (e instanceof LlmBudgetExceededError) {
+        exhaustedProviders.push(provider.name);
+        console.warn(`[LLM] ${provider.name} budget épuisé, bascule vers le suivant`);
+      } else {
+        console.warn(`[LLM] ${provider.name} error, trying next provider`, e);
+      }
       lastError = e;
       continue;
     }
   }
 
+  if (exhaustedProviders.length > 0 && exhaustedProviders.length === candidates.length) {
+    throw new AllLlmBudgetsExceededError(exhaustedProviders);
+  }
   if (lastError instanceof Error) throw lastError;
   throw new Error('Tous les fournisseurs LLM ont échoué');
 }
