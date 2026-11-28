@@ -21,9 +21,15 @@ console.log('Current directory:', process.cwd());
 // Step 1: Run Next.js build
 // B4 — force le mode standalone pour le sidecar (next.config.mjs l.12).
 // Le build web Vercel reste output: undefined (guard local à ce process).
-console.log('Running Next.js build...');
+// F-mémoire : Next 16 utilise Turbopack par défaut, dont l'allocateur Rust
+// échoue sur cette machine (~1 Go demandé). Le build desktop force webpack.
+console.log('Running Next.js build (webpack)...');
 process.env.DESKTOP_BUILD = 'true';
-execSync('npm run build', { stdio: 'inherit' });
+const currentNodeOptions = process.env.NODE_OPTIONS || '';
+if (!currentNodeOptions.includes('--max-old-space-size')) {
+  process.env.NODE_OPTIONS = `${currentNodeOptions} --max-old-space-size=4096`.trim();
+}
+execSync('npm run build -- --webpack', { stdio: 'inherit' });
 
 // Step 2: Copy standalone output to server directory
 console.log('Copying standalone output...');

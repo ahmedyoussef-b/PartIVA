@@ -1100,6 +1100,18 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-29 — F10 : devis JLCPCB et export fabrication
+
+- Cause racine : le bouton « Exporter pour JLCPCB » appelait uniquement `/api/pcb/export/fabrication` et ne déclenchait jamais `/api/pcb/jlcpcb/quote` ; le devis était donc un bouton séparé. Sans credentials, la route de devis renvoyait `ok:false` avec un simple message, sans prix. L'archive était renvoyée en base64 dans du JSON (dizaines de Mo, téléchargement `data:` fragile).
+- `jlcpcb-quote.ts` : `estimateJlcpcbQuote()` (surface, couches, quantité) renvoyé même sans credentials avec `estimated:true`, message explicite ; erreurs réseau/HTTP préfixées « Erreur de connexion à JLCPCB : vérifiez vos credentials ».
+- Route `/api/pcb/jlcpcb/quote` : suppression du retour anticipé sans credentials, `no-store`.
+- Export : l'archive est écrite dans un fichier temporaire, enregistrée via `fabrication-download.ts` (token, TTL 15 min, consommation unique) ; la réponse contient `downloadUrl` au lieu du base64 ; nouvelle route GET `.../fabrication/download` (stream + `Content-Disposition`). Le panneau déclenche le téléchargement, affiche un lien persistant et appelle automatiquement le devis après l'export.
+- Build desktop : `build-server.cjs` force `next build --webpack` et `NODE_OPTIONS=--max-old-space-size=4096` (Turbopack échouait sur l'allocateur Rust, ~1 Go).
+- Tests : `jlcpcb-quote.test.ts` (mock API, estimation, erreur 401) et `fabrication-download.test.ts`.
+- typecheck 0, lint 0, vitest 533/533 (68 fichiers), prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

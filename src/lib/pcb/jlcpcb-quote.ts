@@ -13,6 +13,8 @@ export interface JlcpcbQuoteInput {
 export interface JlcpcbQuoteResult {
   ok: boolean;
   configured: boolean;
+  /** true = estimation locale, aucun appel réseau effectué. */
+  estimated?: boolean;
   price?: number;
   currency?: string;
   deliveryDays?: number;
@@ -27,7 +29,25 @@ export function hasJLCPCBCredentials(): boolean {
 }
 
 export const MISSING_CREDENTIALS_MESSAGE =
-  'Pour obtenir un devis en temps réel, configurez vos credentials JLCPCB dans .env (voir docs/TECHNIQUE.md).';
+  'Devis estimé (credentials JLCPCB absents). Pour un devis en temps réel, configurez-les dans .env (voir docs/TECHNIQUE.md).';
+
+/** Estimation déterministe : surface, couches et quantité, sans réseau. */
+export function estimateJlcpcbQuote(input: JlcpcbQuoteInput): JlcpcbQuoteResult {
+  const areaCm2 = (Math.max(1, input.widthMm) * Math.max(1, input.heightMm)) / 100;
+  const layerFactor = input.layers === 4 ? 0.9 : 0.45;
+  const volumeDiscount = input.quantity >= 100 ? 0.6 : input.quantity >= 10 ? 0.8 : 1;
+  const unitPrice = Math.round((3 + areaCm2 * layerFactor * volumeDiscount) * 100) / 100;
+  const price = Math.round((unitPrice * Math.max(1, input.quantity) + 6) * 100) / 100;
+  return {
+    ok: true,
+    configured: false,
+    estimated: true,
+    price,
+    currency: 'USD',
+    deliveryDays: 7,
+    message: MISSING_CREDENTIALS_MESSAGE,
+  };
+}
 
 function signRequest(method: string, requestPath: string, body: string): string {
   const appId = process.env.JLCPCB_APP_ID?.trim() || process.env.JLCPCB_API_KEY!.trim();
@@ -42,7 +62,7 @@ function signRequest(method: string, requestPath: string, body: string): string 
 
 export async function getJlcpcbQuote(input: JlcpcbQuoteInput): Promise<JlcpcbQuoteResult> {
   if (!hasJLCPCBCredentials()) {
-    return { ok: false, configured: false, message: MISSING_CREDENTIALS_MESSAGE };
+    return estimateJlcpcbQuote(input);
   }
 
   const endpoint = (process.env.JLCPCB_ENDPOINT?.trim() || 'https://open.jlcpcb.com').replace(
@@ -77,13 +97,17 @@ export async function getJlcpcbQuote(input: JlcpcbQuoteInput): Promise<JlcpcbQuo
       return {
         ok: false,
         configured: true,
-        message: `JLCPCB ${response.status} : ${JSON.stringify(json).slice(0, 400)}`,
+        message: `Erreur de connexion à JLCPCB : vérifiez vos credentials (HTTP ${response.status}). ${JSON.stringify(json).slice(0, 300)}`,
       };
     }
     const data = (json.data ?? json) as Record<string, unknown>;
     const price = Number(data.totalPrice ?? data.price ?? data.amount ?? NaN);
     if (!Number.isFinite(price)) {
-      return { ok: false, configured: true, message: 'Réponse JLCPCB illisible (prix absent).' };
+      return {
+        ok: false,
+        configured: true,
+        message: 'Erreur de connexion à JLCPCB : réponse illisible (prix absent).',
+      };
     }
     return {
       ok: true,
@@ -96,7 +120,7 @@ export async function getJlcpcbQuote(input: JlcpcbQuoteInput): Promise<JlcpcbQuo
     return {
       ok: false,
       configured: true,
-      message: e instanceof Error ? e.message : 'Appel JLCPCB impossible',
+      message: `Erreur de connexion à JLCPCB : vérifiez vos credentials (${e instanceof Error ? e.message : 'appel impossible'}).`,
     };
   }
 }
