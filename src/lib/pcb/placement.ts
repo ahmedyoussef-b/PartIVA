@@ -134,6 +134,20 @@ function buildAdjacency(
   return adj;
 }
 
+/**
+ * Adjacence « signal » : on exclut VCC/GND, sinon chaque composant est voisin
+ * de tous les autres (clique) et l'attraction ramène tout au centre du plateau.
+ */
+export function buildSignalAdjacency(
+  components: PlacementComponent[],
+  nets: PlacementNet[],
+): Map<string, Set<string>> {
+  return buildAdjacency(
+    components,
+    nets.filter((n) => !isPowerNet(n.name) && !isGndNet(n.name)),
+  );
+}
+
 function distance(a: PlacementComponent, b: PlacementComponent): number {
   return Math.hypot(a.xMm - b.xMm, a.yMm - b.yMm);
 }
@@ -162,8 +176,8 @@ function overlapPenalty(a: PlacementComponent, b: PlacementComponent, gap = 0): 
 function congestionPenalty(
   a: PlacementComponent,
   b: PlacementComponent,
-  minClearance = 2,
-  weight = 10,
+  minClearance = 4,
+  weight = 50,
 ): number {
   const halfWa = (a.widthMm ?? 10) / 2;
   const halfHa = (a.heightMm ?? 10) / 2;
@@ -196,6 +210,8 @@ const GRID_COLS = 10;
 const GRID_ROWS = 10;
 const DENSITY_THRESHOLD = 3;
 const DENSITY_WEIGHT = 30;
+/** Dégagement minimal entre boîtiers, appliqué comme contrainte dure en F9. */
+const MIN_PLACEMENT_CLEARANCE_MM = 4;
 
 function densityPenalty(components: PlacementComponent[], board: PlacementBoard): number {
   const ox = board.originX ?? 0;
@@ -757,9 +773,15 @@ function resolveOverlaps(components: PlacementComponent[], board: PlacementBoard
           [a, b] = [b, a];
         }
         const overlapX =
-          (a.widthMm ?? 10) / 2 + (b.widthMm ?? 10) / 2 + 1 - Math.abs(a.xMm - b.xMm);
+          (a.widthMm ?? 10) / 2 +
+          (b.widthMm ?? 10) / 2 +
+          MIN_PLACEMENT_CLEARANCE_MM -
+          Math.abs(a.xMm - b.xMm);
         const overlapY =
-          (a.heightMm ?? 10) / 2 + (b.heightMm ?? 10) / 2 + 1 - Math.abs(a.yMm - b.yMm);
+          (a.heightMm ?? 10) / 2 +
+          (b.heightMm ?? 10) / 2 +
+          MIN_PLACEMENT_CLEARANCE_MM -
+          Math.abs(a.yMm - b.yMm);
         if (overlapX <= 0 || overlapY <= 0) continue;
         if (b.role === 'connector' || overlapX <= overlapY) {
           b.xMm = Math.max(
@@ -785,7 +807,9 @@ export function optimizePlacement(
   board: PlacementBoard,
 ): PlacementComponent[] {
   if (components.length === 0) return components;
-  const adj = buildAdjacency(components, nets);
+  // Attraction/recuit sur les signaux uniquement : l'alimentation ne doit pas
+  // attirer tous les composants vers le centre (cf. buildSignalAdjacency).
+  const adj = buildSignalAdjacency(components, nets);
   const initial = cloneComponents(components);
   const initialCost = calculateCost(initial, adj, board, nets);
 
@@ -802,7 +826,19 @@ export function optimizePlacement(
     seed = cloneComponents(components);
     seedCost = forceCost;
   }
-  if (initialCost < seedCost) {
+  // Garde-fou F9 : un état moins coûteux mais trop dense est rejeté au profit
+  // du placement séquentiel, qui réserve des canaux de routage.
+  if (
+    seed !== sequential &&
+    densityPenalty(seed, board) > densityPenalty(sequential, board) + DENSITY_WEIGHT
+  ) {
+    seed = sequential;
+    seedCost = calculateCost(sequential, adj, board, nets);
+  }
+  if (
+    initialCost < seedCost &&
+    densityPenalty(initial, board) <= densityPenalty(sequential, board)
+  ) {
     seed = initial;
     seedCost = initialCost;
   }

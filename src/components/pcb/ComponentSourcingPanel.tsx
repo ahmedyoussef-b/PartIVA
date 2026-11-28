@@ -40,6 +40,7 @@ interface ProposedComponent {
   rationale: string;
   searchKeyword: string;
   candidates: Candidate[];
+  autoAdded?: boolean;
 }
 
 interface Selection {
@@ -717,17 +718,27 @@ export function ComponentSourcingPanel({
         .catch(() => {});
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
-      window.dispatchEvent(new Event('pcb:board-refresh'));
       toast.success(
         `Routage complet : ${data.tracks} pistes · ${data.wires ?? 0} connexions routées · ${
           data.drc?.violations ?? 0
-        } violations DRC${typeof data.score === 'number' ? ` · Score : ${data.score}/1000` : ''}`,
+        } violations DRC${
+          typeof data.score === 'number'
+            ? ` · Score de complétion du routage : ${data.score}/1000`
+            : ''
+        }`,
         {
           description:
-            formatDrcCategories(data.drc ?? {}) ??
-            (data.drc?.unconnected > 0
-              ? `${data.drc.unconnected} élément(s) encore non connecté(s).`
-              : undefined),
+            [
+              formatDrcCategories(data.drc ?? {}),
+              data.drc?.preExisting > 0
+                ? `${data.drc.preExisting} violation(s) pré-existante(s) avant routage.`
+                : null,
+              data.drc?.unconnected > 0
+                ? `${data.drc.unconnected} élément(s) encore non connecté(s).`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' ') || undefined,
           duration: 12_000,
         },
       );
@@ -873,7 +884,7 @@ export function ComponentSourcingPanel({
         })
         .catch(() => {});
       window.dispatchEvent(new Event('pcb:board-refresh'));
-      toast.success(`Re-routage terminé — Score : ${data.score}/1000`, { duration: 10_000 });
+      toast.success(`Re-routage terminé — Complétion : ${data.score}/1000`, { duration: 10_000 });
       finishProgress('done');
     } catch (e) {
       finishProgress('error');
@@ -1373,6 +1384,14 @@ export function ComponentSourcingPanel({
                 <div className="mb-1 flex items-center justify-between gap-2">
                   <span className="font-semibold text-gray-800">
                     {comp.reference} — {comp.type}
+                    {comp.autoAdded && (
+                      <span
+                        title="Ajouté automatiquement par la règle de complétude électrique"
+                        className="ml-1 rounded bg-blue-100 px-1 py-0.5 text-[9px] font-medium text-blue-700"
+                      >
+                        ajout auto
+                      </span>
+                    )}
                   </span>
                   <span
                     className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
@@ -1508,7 +1527,7 @@ export function ComponentSourcingPanel({
             {lastScore !== null && (
               <div className="rounded border border-blue-200 bg-blue-50 p-2 text-blue-900">
                 <div className="font-semibold">Routage terminé</div>
-                <div>Score : {lastScore}/1000</div>
+                <div>Complétion du routage : {lastScore}/1000</div>
                 <div>Pistes : {lastTracks}</div>
                 <div>
                   Violations : {Object.values(lastDrc?.categories ?? {}).reduce((a, b) => a + b, 0)}

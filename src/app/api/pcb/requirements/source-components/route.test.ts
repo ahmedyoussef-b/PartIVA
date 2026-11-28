@@ -301,7 +301,8 @@ describe('POST /api/pcb/requirements/source-components — validation des pads',
 
     expect(res.status).toBe(422);
     expect(body.error).toBe('LLM_NETLIST_EMPTY');
-    expect(body.components).toHaveLength(2);
+    // F8 : un condensateur de masse est ajouté mécaniquement à la BOM.
+    expect(body.components).toHaveLength(3);
     expect(body.nets).toEqual([]);
     expect(body.netsMissing).toBe(true);
     expect(body.netlistReport.code).toBe('INVALID_PINS');
@@ -316,7 +317,7 @@ describe('POST /api/pcb/requirements/source-components — validation des pads',
       description: 'Station de surveillance',
       kicadFilePath: null,
       sourcingCache: {
-        cacheVersion: 3,
+        cacheVersion: 4,
         cdcHash: 'hash',
         components: [componentU2, componentC1],
         nets: [
@@ -343,7 +344,7 @@ describe('POST /api/pcb/requirements/source-components — validation des pads',
     expect(updateProject).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
-          sourcingCache: expect.objectContaining({ cacheVersion: 3 }),
+          sourcingCache: expect.objectContaining({ cacheVersion: 4 }),
         }),
       }),
     );

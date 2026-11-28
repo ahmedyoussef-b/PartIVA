@@ -13,6 +13,7 @@ import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
 import { LLM_NETLIST_EMPTY_CODE, NET_EMPTY_MESSAGE } from '@/lib/pcb/netlist-guidance';
 import { validateNetsAgainstFootprints, type NetlistReport } from '@/lib/pcb/netlist-validation';
 import { checkCdcGate } from '@/lib/pcb/cdc-guard';
+import { evaluateBomCompleteness } from '@/lib/pcb/bom-completeness';
 
 export const runtime = 'nodejs';
 // Deux appels Groq séquentiels (BOM + nets stricts) + une réparation : la
@@ -33,6 +34,8 @@ interface ProposedComponent {
   searchKeyword: string;
   strategy?: FootprintResolution;
   toVerify?: boolean;
+  /** Ajouté mécaniquement par la règle F8 de complétude électrique. */
+  autoAdded?: boolean;
 }
 
 /** Extrait les nets d'une réponse LLM, en tolérant `REF.PIN` et {ref, pin}. */
@@ -169,7 +172,7 @@ export async function POST(req: Request) {
   );
   if (
     !forceRefresh &&
-    cached?.cacheVersion === 3 &&
+    cached?.cacheVersion === 4 &&
     cached.cdcHash === cdcHash &&
     Array.isArray(cached.components) &&
     cached.components.length > 0
@@ -265,7 +268,7 @@ export async function POST(req: Request) {
             count: refreshed.length,
             nets: validated.nets,
             cdcHash,
-            cacheVersion: 3,
+            cacheVersion: 4,
             netlistReport: report,
             rawProposal: cached.rawProposal ?? null,
           } as object,
@@ -327,6 +330,44 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Aucun fournisseur LLM configuré' }, { status: 503 });
   }
 
+  // F9 : on lit la vraie géométrie du plateau une seule fois, avant le LLM,
+  // pour que l'optimisation de placement et l'offset utilisent le même repère.
+  let boardWidthMm = 80;
+  let boardHeightMm = 60;
+  let boardOriginX = 5;
+  let boardOriginY = 5;
+  const sourceBoardPath = process.env.PARTIVA_KICAD_BOARD?.trim() || project.kicadFilePath;
+  if (sourceBoardPath) {
+    try {
+      const { parseKicadPcb } = await import('@/lib/pcb/kicad-file-reader');
+      const fs = await import('node:fs');
+      const path = await import('node:path');
+      const abs = path.isAbsolute(normalizeBoardPath(sourceBoardPath))
+        ? normalizeBoardPath(sourceBoardPath)
+        : path.join(process.cwd(), normalizeBoardPath(sourceBoardPath));
+      if (fs.existsSync(abs)) {
+        const parsed = parseKicadPcb(fs.readFileSync(abs, 'utf8'));
+        if (parsed.dimensions.width > 0 && parsed.dimensions.height > 0) {
+          boardWidthMm = parsed.dimensions.width;
+          boardHeightMm = parsed.dimensions.height;
+        }
+        if (parsed.origin) {
+          boardOriginX = parsed.origin.x;
+          boardOriginY = parsed.origin.y;
+        }
+        console.info('[PCB:SOURCE] board geometry', {
+          kicadFilePath: sourceBoardPath,
+          origin: parsed.origin,
+          dimensions: parsed.dimensions,
+        });
+      }
+    } catch (e) {
+      console.warn('[PCB:SOURCE] lecture géométrie impossible', e);
+    }
+  }
+  const offsetX = boardOriginX;
+  const offsetY = boardOriginY;
+
   const prompt = `Tu es un ingénieur électronique senior. À partir du cahier des charges validé d'une carte électronique, propose la liste des composants à implanter sur le PCB.
 
 CAHIER DES CHARGES VALIDÉ :
@@ -339,7 +380,7 @@ Réponds UNIQUEMENT en JSON valide, sans markdown, avec la structure :
       "type": "type de composant (ex. Régulateur 5V, Capteur température)",
       "reference": "référence unique (ex. U1, R1, C1)",
       "value": "valeur (ex. 5V, 10kΩ, 100nF)",
-      "libName": "nom de la bibliothèque KiCad (ex. Regulator_Linear, Device, Sensor)",
+      "libName": "nom de la bibliothèque KiCad (ex. Package_TO_SOT_SMD, Device, Sensor)",
       "footprintName": "nom de l'empreinte KiCad (ex. TO-220-3_Vertical, R_0603_1608Metric)",
       "quantity": 1,
       "xMm": 50.0,
@@ -357,13 +398,20 @@ Réponds UNIQUEMENT en JSON valide, sans markdown, avec la structure :
 
 Règles :
 - Propose tous les composants nécessaires pour réaliser la carte (régulateur, microcontrôleur, capteurs, connecteurs, passifs, etc.).
+- Tu DOIS dériver les composants de support rendus nécessaires par l'architecture que tu choisis. Ceci n'est PAS une invention d'exigence client : ce sont des conséquences électriques inévitables.
+- Règles de dérivation impératives :
+  * Si un composant exige 3,3 V et que la source est 5 V USB, ajoute un régulateur LDO 3,3 V (ex. AMS1117-3.3) avec son empreinte.
+  * Pour CHAQUE circuit intégré (U*, capteur, afficheur), ajoute au moins un condensateur de découplage 100 nF près de ses broches VCC/GND, et un 10 µF sur le rail d'alimentation.
+  * Pour CHAQUE bus I2C, ajoute deux résistances de pull-up 4,7 kΩ sur SDA et SCL.
+  * Pour chaque LED, ajoute sa résistance série ; pour chaque quartz, ses deux condensateurs de charge ; pour chaque bouton sans pull-up interne, sa résistance.
 - RÈGLE STRICTE : le tableau "nets" est OBLIGATOIRE et doit contenir au moins 2 réseaux (par exemple VCC et GND), chacun avec au moins 2 pins au format "REF.numéro" (ex. "U1.1", "C1.2"). Sans nets valides, le placement déterministe et le ratsnest sont impossibles.
 - Les coordonnées xMm/yMm sont secondaires : mets 0 ou des valeurs approximatives. Le placement final est calculé automatiquement par un algorithme déterministe à partir des nets. Si tu les fournis, garde-les dans un plateau 80×60 mm (x 5-75, y 5-55).
 - libName DOIT être l'un des noms de bibliothèques KiCad 10 suivants (utilise UNIQUEMENT ces noms, pas d'invention) :
   Audio_Module, Battery, Button_Switch_Keyboard, Button_Switch_SMD, Button_Switch_THT, Buzzer_Beeper, Calibration_Scale, Capacitor_SMD, Capacitor_Tantalum_SMD, Capacitor_THT, Connector, Connector_AMASS, Connector_Amphenol, Connector_Audio, Connector_BarrelJack, Connector_Card, Connector_Coaxial, Connector_DIN, Connector_Dsub, Connector_FFC-FPC, Connector_Harting, Connector_Harwin, Connector_Hirose, Connector_IDC, Connector_JAE, Connector_JST, Connector_Molex, Connector_Pin, Connector_PinHeader_2.54mm, Connector_PinSocket_2.54mm, Connector_RJ, Connector_Samtec, Connector_SATA_SAS, Connector_TE-Connectivity, Connector_USB, Connector_Video, Connector_Wago, Connector_Wire, Connector_Wuerth, Converter_ACDC, Converter_DCDC, Crystal, Diode_SMD, Diode_THT, Display, Display_7Segment, Ferrite_THT, Fiducial, Filter, Fuse, Heatsink, Inductor_SMD, Inductor_SMD_Wurth, Inductor_THT, Inductor_THT_Wurth, Jumper, LED_SMD, LED_THT, Module, Motors, MountingHole, NetTie, OptoDevice, Oscillator, Package_BGA, Package_CSP, Package_DFN_QFN, Package_DIP, Package_LCC, Package_LGA, Package_QFP, Package_SIP, Package_SO, Package_SO_J-Lead, Package_SON, Package_TO_SOT_SMD, Package_TO_SOT_THT, Panelization, Potentiometer_SMD, Potentiometer_THT, Relay_SMD, Relay_THT, Resistor_SMD, Resistor_THT, RF, RF_Antenna, RF_Converter, RF_GPS, RF_GSM, RF_Mini-Circuits, RF_Module, RF_Shielding, RF_WiFi, Rotary_Encoder, Sensor, Sensor_Audio, Sensor_Current, Sensor_Distance, Sensor_Humidity, Sensor_Motion, Sensor_Pressure, Sensor_Voltage, Socket, TerminalBlock, TerminalBlock_Phoenix, TerminalBlock_WAGO, TerminalBlock_Wuerth, TestPoint, Transformer_SMD, Transformer_THT, Transistor_Power, Transistor_Power_Module, Valve, Varistor.
 - footprintName doit être une empreinte existante dans la bibliothèque choisie (ex. TO-220-3_Vertical, R_0603_1608Metric, C_0805_2012Metric).
 - searchKeyword : un ou deux mots pour chercher des composants similaires dans un catalogue.
-- Ne jamais inventer de composant inutile. Sois exhaustif mais raisonnable (max 15 composants).`;
+- Ne jamais inventer de fonctionnalité non demandée par le client. En revanche, ne supprime jamais un composant de support requis par les règles ci-dessus.
+- Sois exhaustif mais raisonnable (max 25 composants). Chaque champ « rationale » doit nommer la règle de dérivation appliquée (ex. "support: découplage U1").`;
 
   const guard = acquireLlmGuard(`pcb:source:${projectId}`);
   if (!guard.ok) {
@@ -434,6 +482,25 @@ Règles :
           });
         }
 
+        // F8 : injection déterministe avant placement et avant la phase 2 des
+        // nets, pour que les composants de support reçoivent aussi VCC/GND.
+        for (const suggestion of evaluateBomCompleteness(next).missing) {
+          next.push({
+            type: suggestion.type,
+            reference: suggestion.reference,
+            value: suggestion.value,
+            libName: suggestion.libName,
+            footprintName: suggestion.footprintName,
+            quantity: 1,
+            xMm: 0,
+            yMm: 0,
+            rotation: 0,
+            rationale: suggestion.rationale,
+            searchKeyword: suggestion.value,
+            autoAdded: true,
+          });
+        }
+
         if (next.length > 0) {
           proposed = next;
           // Parse nets if provided (`REF.PIN` ou `{ref, pin}`).
@@ -443,8 +510,6 @@ Règles :
             try {
               const { optimizePlacement, inferPlacementRole, buildHints } =
                 await import('@/lib/pcb/placement');
-              const boardW = 80;
-              const boardH = 60;
               const placed = optimizePlacement(
                 proposed.map((c) => {
                   const size = getFootprintSize(c.libName, c.footprintName);
@@ -472,7 +537,12 @@ Règles :
                   };
                 }),
                 parsedNets,
-                { widthMm: boardW, heightMm: boardH, originX: 5, originY: 5 },
+                {
+                  widthMm: boardWidthMm,
+                  heightMm: boardHeightMm,
+                  originX: boardOriginX,
+                  originY: boardOriginY,
+                },
               );
               // Write back optimized positions
               for (const c of proposed) {
@@ -510,35 +580,6 @@ Règles :
             ? String((lastError as { message: unknown }).message)
             : 'Erreur LLM';
       return NextResponse.json({ error: message }, { status: 502 });
-    }
-
-    // Offset des coordonnées par rapport au plateau réel (si fichier KiCad disponible)
-    let offsetX = 0;
-    let offsetY = 0;
-    const sourceBoardPath = process.env.PARTIVA_KICAD_BOARD?.trim() || project.kicadFilePath;
-    if (sourceBoardPath) {
-      try {
-        const { parseKicadPcb } = await import('@/lib/pcb/kicad-file-reader');
-        const fs = await import('node:fs');
-        const path = await import('node:path');
-        const abs = path.isAbsolute(normalizeBoardPath(sourceBoardPath))
-          ? normalizeBoardPath(sourceBoardPath)
-          : path.join(process.cwd(), normalizeBoardPath(sourceBoardPath));
-        if (fs.existsSync(abs)) {
-          const parsed = parseKicadPcb(fs.readFileSync(abs, 'utf8'));
-          console.info('[PCB:SOURCE] board origin', {
-            kicadFilePath: sourceBoardPath,
-            origin: parsed.origin,
-            dimensions: parsed.dimensions,
-          });
-          if (parsed.origin && (parsed.origin.x > 0 || parsed.origin.y > 0)) {
-            offsetX = parsed.origin.x;
-            offsetY = parsed.origin.y;
-          }
-        }
-      } catch (e) {
-        console.warn('[PCB:SOURCE] offset calcul impossible', e);
-      }
     }
 
     // Résolution des empreintes KiCad : exact → autre lib → fuzzy → fallback par référence.
@@ -719,7 +760,7 @@ Règles :
               count: components.length,
               nets: [],
               cdcHash,
-              cacheVersion: 3,
+              cacheVersion: 4,
               netlistReport: emptyReport,
               rawProposal,
             } as object,
@@ -805,7 +846,7 @@ Règles :
             count: components.length,
             nets: proposedNets,
             cdcHash,
-            cacheVersion: 3,
+            cacheVersion: 4,
             netlistReport: report,
             rawProposal,
           } as object,
