@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
-import { getJlcpcbQuote, hasJLCPCBCredentials } from '@/lib/pcb/jlcpcb-quote';
+import { getJlcpcbQuote } from '@/lib/pcb/jlcpcb-quote';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -52,21 +52,17 @@ export async function POST(req: Request) {
     // valeurs par défaut
   }
 
-  if (!hasJLCPCBCredentials()) {
-    return NextResponse.json({
-      ok: false,
-      configured: false,
-      message:
-        'Pour obtenir un devis en temps réel, configurez vos credentials JLCPCB dans .env (voir docs/TECHNIQUE.md).',
-    });
-  }
-
+  // Sans credentials, getJlcpcbQuote renvoie une estimation locale : l'utilisateur
+  // a toujours un prix indicatif et un message explicite sur son origine.
   const quote = await getJlcpcbQuote({ widthMm, heightMm, layers, quantity });
-  return NextResponse.json({
-    ...quote,
-    widthMm,
-    heightMm,
-    layers,
-    quantity,
-  });
+  return NextResponse.json(
+    {
+      ...quote,
+      widthMm,
+      heightMm,
+      layers,
+      quantity,
+    },
+    { headers: { 'Cache-Control': 'no-store, max-age=0' } },
+  );
 }

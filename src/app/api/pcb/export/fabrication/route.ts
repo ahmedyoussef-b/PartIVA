@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 import { runKicadCli } from '@/lib/pcb/kicad-cli-adapter';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
+import { registerFabricationArchive } from '@/lib/pcb/fabrication-download';
 
 export const runtime = 'nodejs';
 
@@ -115,13 +116,19 @@ export async function POST(req: Request) {
     fileCount += 1;
   }
   const buffer = await zip.generateAsync({ type: 'nodebuffer' });
+  const fileName = `${project.name.replace(/[^a-zA-Z0-9_-]/g, '_') || 'pcb'}-fabrication.zip`;
+  const archivePath = path.join(outputDir, fileName);
+  writeFileSync(archivePath, buffer);
+  const token = registerFabricationArchive(archivePath, fileName);
 
+  // Plus de base64 dans du JSON : un zip de Gerbers peut faire des dizaines de Mo.
   return NextResponse.json({
     ok: true,
-    fileName: `${project.name.replace(/[^a-zA-Z0-9_-]/g, '_') || 'pcb'}-fabrication.zip`,
-    base64: buffer.toString('base64'),
+    fileName,
     fileCount,
     gerberOk: gerbers.success,
     drillOk: drill.success,
+    downloadUrl: `/api/pcb/export/fabrication/download?token=${encodeURIComponent(token)}`,
+    expiresInSeconds: 900,
   });
 }

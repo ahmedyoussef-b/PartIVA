@@ -161,10 +161,12 @@ export function ComponentSourcingPanel({
   const [lastScore, setLastScore] = useState<number | null>(null);
   const [lastTracks, setLastTracks] = useState(0);
   const [exporting, setExporting] = useState(false);
+  const [fabricationUrl, setFabricationUrl] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const [quote, setQuote] = useState<{
     ok: boolean;
     configured: boolean;
+    estimated?: boolean;
     price?: number;
     currency?: string;
     message?: string;
@@ -906,10 +908,21 @@ export function ComponentSourcingPanel({
       const data = await res.json();
       setQuote(data);
       if (data.ok) {
-        toast.success(`Devis JLCPCB : ${data.price} ${data.currency ?? 'USD'}`);
+        toast.success(
+          `${data.estimated ? 'Devis estimé' : 'Devis JLCPCB'} : ${data.price} ${
+            data.currency ?? 'USD'
+          }`,
+          { description: data.message ?? undefined },
+        );
+      } else {
+        toast.error(data.message || 'Erreur de connexion à JLCPCB : vérifiez vos credentials.');
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Devis impossible');
+      toast.error(
+        `Erreur de connexion à JLCPCB : vérifiez vos credentials. ${
+          e instanceof Error ? e.message : 'Devis impossible'
+        }`,
+      );
     }
   };
 
@@ -950,14 +963,19 @@ export function ComponentSourcingPanel({
       assertJsonResponse(res);
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? `Erreur ${res.status}`);
-      const link = document.createElement('a');
-      link.href = `data:application/zip;base64,${data.base64}`;
-      link.download = data.fileName ?? 'fabrication.zip';
-      link.click();
+      if (typeof data.downloadUrl === 'string') {
+        setFabricationUrl(data.downloadUrl);
+        const link = document.createElement('a');
+        link.href = data.downloadUrl;
+        link.download = data.fileName ?? 'fabrication.zip';
+        link.click();
+      }
       toast.success(`Archive fabrication prête (${data.fileCount} fichiers)`, {
         description: `Gerbers : ${data.gerberOk ? 'OK' : 'indisponible'} · Perçage : ${data.drillOk ? 'OK' : 'indisponible'}`,
         duration: 10_000,
       });
+      // Le devis est affiché automatiquement après l'export, même sans credentials.
+      await getQuote();
       finishProgress('done');
     } catch (e) {
       finishProgress('error');
@@ -1583,7 +1601,13 @@ export function ComponentSourcingPanel({
             {quote && (
               <p className={`${quote.ok ? 'text-green-700' : 'text-amber-700'}`}>
                 {quote.ok
-                  ? `Devis estimé : ${quote.price} ${quote.currency ?? 'USD'}`
+                  ? `${
+                      quote.estimated
+                        ? 'Devis estimé (sans credentials JLCPCB)'
+                        : 'Devis JLCPCB réel'
+                    } : ${quote.price} ${quote.currency ?? 'USD'}${
+                      quote.message ? ` — ${quote.message}` : ''
+                    }`
                   : quote.message}
               </p>
             )}
@@ -1617,6 +1641,15 @@ export function ComponentSourcingPanel({
             >
               {exporting ? 'Export…' : 'Exporter pour JLCPCB'}
             </button>
+            {fabricationUrl && (
+              <a
+                href={fabricationUrl}
+                download
+                className="rounded border border-green-300 bg-green-50 px-3 py-1.5 text-xs font-medium text-green-700"
+              >
+                Télécharger l’archive fabrication
+              </a>
+            )}
             {lastDrc && (lastDrc.details?.length ?? 0) > 0 && (
               <details className="rounded border bg-white p-2">
                 <summary className="cursor-pointer font-semibold text-gray-700">
