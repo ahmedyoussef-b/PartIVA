@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { categorizeDrcType, parsePreExistingViolations, runDrc, type DrcReport } from './drc';
+import {
+  categorizeDrcType,
+  parsePreExistingViolations,
+  runDrc,
+  summarizeDrc,
+  type DrcReport,
+} from './drc';
 
 describe('catégorisation des types', () => {
   it('place les violations de composants dans Placement', () => {
@@ -42,6 +48,19 @@ describe('parsePreExistingViolations', () => {
 
   it('renvoie 0 si aucune information', () => {
     expect(parsePreExistingViolations('Auto-routing stage completed')).toBe(0);
+  });
+});
+
+describe('summarizeDrc (F9)', () => {
+  it('ne compte pas les non-connectés comme des violations', () => {
+    const report = summarizeDrc(
+      [{ type: 'clearance', severity: 'error', description: 'clearance' }],
+      [{ type: 'unconnected_items', severity: 'error', description: 'non connecté' }],
+    );
+    expect(report.violations).toBe(1);
+    expect(report.unconnected).toBe(1);
+    expect(report.details).toHaveLength(2);
+    expect(report.categories.routage).toBe(2);
   });
 });
 

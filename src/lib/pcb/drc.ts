@@ -112,6 +112,29 @@ function parseViolations(raw: unknown[]): DrcViolationDetail[] {
   return details;
 }
 
+/** Sépare violations et non-connectés : deux compteurs, deux significations. */
+export function summarizeDrc(
+  rawViolations: unknown[],
+  rawUnconnected: unknown[],
+): Pick<DrcReport, 'violations' | 'unconnected' | 'details' | 'categories'> {
+  const violationDetails = parseViolations(rawViolations);
+  const unconnectedDetails = parseViolations(rawUnconnected);
+  const details = [...violationDetails, ...unconnectedDetails];
+  const categories: Record<DrcCategory, number> = {
+    placement: 0,
+    routage: 0,
+    fabrication: 0,
+    autre: 0,
+  };
+  for (const detail of details) categories[detail.category] += 1;
+  return {
+    violations: violationDetails.length,
+    unconnected: unconnectedDetails.length,
+    details,
+    categories,
+  };
+}
+
 function emptyReport(error?: string): DrcReport {
   return {
     ok: false,
@@ -158,25 +181,16 @@ export async function runDrc(
       violations?: unknown[];
       unconnected_items?: unknown[];
     };
-    const violations = parseViolations(Array.isArray(parsed.violations) ? parsed.violations : []);
-    const unconnected = parseViolations(
+    // F9 : un élément non connecté n'est pas une violation de dégagement.
+    const summary = summarizeDrc(
+      Array.isArray(parsed.violations) ? parsed.violations : [],
       Array.isArray(parsed.unconnected_items) ? parsed.unconnected_items : [],
     );
-    const details = [...violations, ...unconnected];
-    const categories: Record<DrcCategory, number> = {
-      placement: 0,
-      routage: 0,
-      fabrication: 0,
-      autre: 0,
-    };
-    for (const detail of details) categories[detail.category] += 1;
 
     return {
       ok: true,
-      violations: details.length,
-      unconnected: unconnected.length,
-      categories,
-      details: details.slice(0, 200),
+      ...summary,
+      details: summary.details.slice(0, 200),
       preExisting: parsePreExistingViolations(routingLogs),
       reportPath: output,
     };

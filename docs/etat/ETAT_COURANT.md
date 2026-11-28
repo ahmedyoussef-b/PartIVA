@@ -1079,6 +1079,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-28 (suite) — F8 + F9 : BOM complète et placement espacé
+
+- F8 : `bom-completeness.ts` (nouveau, pur) dérive mécaniquement les composants de support (LDO 3V3 depuis 5V USB, 100 nF par CI, 10 µF sur le rail, 2 pull-up 4,7 kΩ par bus I2C, résistance série LED, condensateurs de charge quartz) ; injection avant `optimizePlacement` et avant la phase 2 des nets, `autoAdded: true` affiché par un badge dans le panneau Sourcing ; prompt réécrit en dérivation conditionnelle (max 25, justification obligatoire) et `cacheVersion` 4.
+- F9 : `buildSignalAdjacency` exclut VCC/GND de l'attraction (la clique formée par les nets d'alimentation attirait tout au centre) ; `congestionPenalty` portée à 4 mm/poids 50 ; espacement 4 mm appliqué comme contrainte dure dans `resolveOverlaps` ; garde-fou densité empêchant d'écarter le seed séquentiel ; géométrie réelle du plateau lue depuis le `.kicad_pcb` au lieu de 80×60 codé en dur.
+- DRC : `summarizeDrc` sépare `violations` et `unconnected` ; `preExisting` exposé ; score Freerouting renommé « Score de complétion du routage » dans le payload et les toasts, présenté séparément du DRC.
+- Tests : `bom-completeness.test.ts`, ajouts dans `placement.test.ts`, `drc.test.ts`, `source-components/route.test.ts`.
+- typecheck 0, lint 0, vitest 517/517 (63 fichiers), prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

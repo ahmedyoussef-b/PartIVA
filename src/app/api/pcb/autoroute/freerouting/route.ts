@@ -346,6 +346,8 @@ async function runPost(req: Request, body: Record<string, unknown>): Promise<Nex
     wires,
     sanitizedChars,
     score,
+    // F9 : ce score mesure la complétion du routage par Freerouting, PAS le DRC.
+    scoreLabel: 'Score de complétion du routage',
     drc,
     dsn: dsnPath,
     ses: sesPath,

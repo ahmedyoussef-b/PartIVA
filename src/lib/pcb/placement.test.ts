@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildPinNetMap,
+  buildSignalAdjacency,
   calculateCost,
   clampToBoard,
   computePlacement,
@@ -285,6 +286,61 @@ describe('optimizeRotations', () => {
   });
 });
 
+describe('buildSignalAdjacency (F9)', () => {
+  it('exclut VCC et GND de l’attraction', () => {
+    const components = [
+      { reference: 'U1', xMm: 20, yMm: 20, rotation: 0 },
+      { reference: 'C1', xMm: 60, yMm: 60, rotation: 0 },
+      { reference: 'R1', xMm: 40, yMm: 40, rotation: 0 },
+    ];
+    const nets = [
+      { name: 'VCC_5V', pins: ['U1.1', 'C1.1', 'R1.1'] },
+      { name: 'GND', pins: ['U1.2', 'C1.2', 'R1.2'] },
+      { name: 'SDA', pins: ['U1.3', 'R1.2'] },
+    ];
+    const full = buildSignalAdjacency(components, nets);
+    expect(full.get('U1')?.has('C1')).toBe(false);
+    expect(full.get('C1')?.has('U1')).toBe(false);
+    expect(full.get('U1')?.has('R1')).toBe(true);
+  });
+
+  it('conserve un espacement minimal après optimisation même avec VCC/GND', () => {
+    const components = [
+      { reference: 'U1', xMm: 40, yMm: 40, rotation: 0, widthMm: 10, heightMm: 10 },
+      { reference: 'U2', xMm: 41, yMm: 41, rotation: 0, widthMm: 10, heightMm: 10 },
+      { reference: 'C1', xMm: 40, yMm: 42, rotation: 0, widthMm: 3, heightMm: 2 },
+      {
+        reference: 'J1',
+        xMm: 60,
+        yMm: 10,
+        rotation: 0,
+        widthMm: 6,
+        heightMm: 4,
+        role: 'connector' as const,
+      },
+    ];
+    const nets = [
+      { name: 'VCC_5V', pins: ['U1.1', 'U2.1', 'C1.1', 'J1.1'] },
+      { name: 'GND', pins: ['U1.2', 'U2.2', 'C1.2', 'J1.2'] },
+    ];
+    const out = optimizePlacement(components, nets, {
+      widthMm: 100,
+      heightMm: 80,
+      originX: 0,
+      originY: 0,
+    });
+    for (let i = 0; i < out.length; i += 1) {
+      for (let j = i + 1; j < out.length; j += 1) {
+        const a = out[i]!;
+        const b = out[j]!;
+        const gapX = Math.abs(a.xMm - b.xMm) - ((a.widthMm ?? 10) + (b.widthMm ?? 10)) / 2;
+        const gapY = Math.abs(a.yMm - b.yMm) - ((a.heightMm ?? 10) + (b.heightMm ?? 10)) / 2;
+        expect(Math.max(gapX, gapY)).toBeGreaterThanOrEqual(3.9);
+      }
+    }
+  });
+});
+
 describe('optimizePlacement', () => {
   it('réduit le coût d’un placement initial chaotique', () => {
     const components = [
@@ -435,6 +491,7 @@ describe('placement séquentiel par blocs', () => {
     const out = optimizePlacement(components(), nets, board);
     const u1 = out.find((c) => c.reference === 'U1')!;
     const c1 = out.find((c) => c.reference === 'C1')!;
-    expect(Math.hypot(c1.xMm - u1.xMm, c1.yMm - u1.yMm)).toBeLessThanOrEqual(12);
+    // F9 : dégagement minimal porté à 4 mm, la distance passif/IC peut dépasser 12 mm.
+    expect(Math.hypot(c1.xMm - u1.xMm, c1.yMm - u1.yMm)).toBeLessThanOrEqual(15);
   });
 });
