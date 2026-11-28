@@ -10,7 +10,6 @@ import { WorkspaceBackButton } from './back-button';
 import { KicadFileInput } from './kicad-file-input';
 import { PcbCanvas } from '@/components/pcb/PcbCanvas';
 import { RequirementInput } from './requirement-input';
-import { KicadAutoOpen } from './kicad-auto-open';
 import { PcbEditorProvider } from '@/components/pcb/PcbEditorProvider';
 import { ProposalsPanel } from '@/components/pcb/ProposalsPanel';
 import { PlacementPanel } from '@/components/pcb/PlacementPanel';
@@ -180,11 +179,6 @@ export default async function PcbProjectPage({
         </span>
       </div>
 
-      <KicadAutoOpen
-        projectId={projectId}
-        kicadFilePath={project.kicadFilePath}
-        hasResult={wizardState.tracks > 0 || wizardState.zones > 0}
-      />
       <PcbEditorProvider>
         <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
           <ActionProgressProvider>

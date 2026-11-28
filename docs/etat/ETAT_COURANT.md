@@ -1067,6 +1067,18 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-28 (suite) — F7 : zéro ouverture automatique de KiCad
+
+- Diagnostic : `KicadAutoOpen` ouvrait KiCad au chargement du layout ; `reloadKiCad()` le rouvrait après nets/placement/routage ; `showResult()` passait par l'action `board show` (close + open + renommage) ; `place/batch` faisait close/open et `syncBoardLive` en fin de placement. Source des locks, crashes SWIG et 423 injustifiés.
+- Suppression de `kicad-auto-open.tsx` et de son montage dans `page.tsx`. `ComponentSourcingPanel` : `reloadKiCad()` supprimé et remplacé par `pcb:board-refresh` + `router.refresh()` ; `showResult()` appelle désormais `board {action:'sync'}` (lecture seule), toast « Résultat affiché dans le layout ».
+- `place/batch/route.ts` : retrait du close/open et de `syncBoardLive` ; le backend écrit le `.kicad_pcb`, point final ; réponse simplifiée avec conseil d'ouverture manuelle. `prepareBoardForWrite` conservée : elle ne ferme une GUI que si l'utilisateur l'a ouverte lui-même (F5 inchangé dans son principe).
+- `board/route.ts` : `reload` fusionné dans `sync` ; `launch` refuse `source:'auto'` par 403 `AUTO_LAUNCH_FORBIDDEN` ; `show` renomme et met à jour le chemin sans GUI ; `reset`/stackup écrivent sans open/close.
+- `PcbCanvas` : bouton « KiCad » conservé comme unique ouverture manuelle, désactivé si aucun plateau n'existe, title « Ouvrir dans KiCad (inspection manuelle, après le traitement) ».
+- Tests : `board/route.test.ts` (reset sans GUI, reload = sync, 403 auto) et `place/batch/route.test.ts` (pas de `syncBoardLive`, pas de pilotage GUI).
+- typecheck 0, lint 0, vitest 509/509 (62 fichiers), prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

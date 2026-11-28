@@ -11,11 +11,7 @@ import { NextResponse } from 'next/server';
 import { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-admin';
-import {
-  closeBoardInDesktop,
-  isBoardOpenInKicad,
-  openBoardInDesktop,
-} from '@/lib/pcb/kicad-desktop';
+import { isBoardOpenInKicad, openBoardInDesktop } from '@/lib/pcb/kicad-desktop';
 import { configureBoardLayers } from '@/lib/pcb/kicad-bridge';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
 
@@ -165,10 +161,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   });
   if (!project) return NextResponse.json({ error: 'Projet introuvable' }, { status: 404 });
 
-  // `sync` : relecture du plateau existant, sans aucune écriture ni ouverture
-  // de fenêtre KiCad. Sert de bouton de déblocage quand l'affichage est figé
-  // alors que le backend a déjà routé.
-  if (action === 'sync') {
+  // `sync` (ex-`reload`) : relecture du plateau existant, sans aucune écriture
+  // ni ouverture de fenêtre KiCad. C'est la seule vue pilotée par l'application.
+  if (action === 'sync' || action === 'reload') {
     const boardPath = project.kicadFilePath?.trim();
     if (!boardPath) return NextResponse.json({ ok: false, reason: 'no-file' }, { status: 200 });
     const abs = path.isAbsolute(boardPath) ? boardPath : path.join(process.cwd(), boardPath);
@@ -194,30 +189,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     );
   }
 
-  // `reload` : KiCad ne recharge pas un fichier modifié en externe. On ferme
-  // gracieusement la fenêtre puis on rouvre le plateau courant pour refléter
-  // l'état réel après nets / placement / routage.
-  if (action === 'reload') {
-    const boardPath = project.kicadFilePath?.trim();
-    if (!boardPath) return NextResponse.json({ ok: false, reason: 'no-file' }, { status: 200 });
-    const abs = path.isAbsolute(boardPath) ? boardPath : path.join(process.cwd(), boardPath);
-    if (!existsSync(abs)) {
-      return NextResponse.json({ error: `Fichier KiCad introuvable : ${abs}` }, { status: 400 });
-    }
-    const closed = await closeBoardInDesktop(abs);
-    openBoardInDesktop(abs);
-    return NextResponse.json({
-      ok: true,
-      action,
-      kicadFilePath: abs,
-      closedWindows: closed.closed,
-      lockReleased: closed.released,
-    });
-  }
-
-  // `show` : affiche le résultat complet sous le nom du projet. Le fichier
-  // courant (`carte-test.kicad_pcb`) est fermé, renommé `<projet>.kicad_pcb`
-  // et rouvert dans KiCad. Le chemin est mis à jour en base.
+  // `show` : renomme le plateau courant sous le nom du projet et met le chemin
+  // à jour en base. Aucune fenêtre KiCad n'est ouverte : l'affichage est géré
+  // par le canvas interne via `sync`.
   if (action === 'show') {
     const boardPath = project.kicadFilePath?.trim();
     if (!boardPath) return NextResponse.json({ ok: false, reason: 'no-file' }, { status: 200 });
@@ -225,7 +199,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!existsSync(abs)) {
       return NextResponse.json({ error: `Fichier KiCad introuvable : ${abs}` }, { status: 400 });
     }
-    const closed = await closeBoardInDesktop(abs);
     const target = path.join(path.dirname(abs), boardFileName(project.name ?? 'carte'));
     let renamed = false;
     try {
@@ -252,27 +225,34 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         { status: 500 },
       );
     }
-    openBoardInDesktop(target);
     return NextResponse.json({
       ok: true,
       action,
       kicadFilePath: target,
       renamed,
-      closedWindows: closed.closed,
-      lockReleased: closed.released,
     });
   }
 
   if (action === 'launch') {
+    // F7 : KiCad ne s'ouvre QUE sur action explicite de l'utilisateur.
+    if (source !== 'manual') {
+      return NextResponse.json(
+        {
+          error: 'AUTO_LAUNCH_FORBIDDEN',
+          message: 'Ouverture automatique de KiCad refusée : utilisez le bouton « KiCad ».',
+        },
+        { status: 403 },
+      );
+    }
     const boardPath = project.kicadFilePath?.trim();
     if (!boardPath) return NextResponse.json({ ok: false, reason: 'no-file' }, { status: 200 });
     const abs = path.isAbsolute(boardPath) ? boardPath : path.join(process.cwd(), boardPath);
     const exists = existsSync(abs);
-    // Ouverture automatique (chargement projet) : on ne duplique pas une fenêtre
-    // KiCad déjà ouverte sur ce plateau. Le bouton `KiCad` (source=manual) force
-    // l'ouverture, utile si un verrou stale subsiste après un crash.
-    const alreadyOpen = exists && source !== 'manual' && isBoardOpenInKicad(abs);
-    if (exists && !alreadyOpen) openBoardInDesktop(abs);
+    if (!exists) {
+      return NextResponse.json({ error: `Fichier KiCad introuvable : ${abs}` }, { status: 400 });
+    }
+    const alreadyOpen = isBoardOpenInKicad(abs);
+    if (!alreadyOpen) openBoardInDesktop(abs);
     return NextResponse.json({
       ok: true,
       action,
@@ -290,17 +270,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const raw = template ? readFileSync(template, 'utf8') : EMPTY_BOARD_FALLBACK;
     const emptyBoard = template ? stripFootprints(raw) : raw;
 
-    // Reset : on ferme d'abord le plateau du travail précédent pour qu'il ne
-    // réécrive pas par-dessus le fichier vide une fois l'éditeur refermé.
-    let closedWindows = 0;
-    let lockReleased = true;
-    if (action === 'reset' && project.kicadFilePath?.trim()) {
-      const previous = project.kicadFilePath.trim();
-      const absPrevious = path.isAbsolute(previous) ? previous : path.join(process.cwd(), previous);
-      const closed = await closeBoardInDesktop(absPrevious);
-      closedWindows = closed.closed;
-      lockReleased = closed.released;
-    }
+    // F7 : reset/stackup écrivent le fichier sans jamais piloter la GUI KiCad.
+    const closedWindows = 0;
+    const lockReleased = true;
 
     // En cas d'échec de la transaction BDD, on restaure le plateau précédent
     // pour ne pas laisser le fichier vide avec des composants encore persistés.
@@ -354,7 +326,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       throw e;
     }
 
-    openBoardInDesktop(dest);
     return NextResponse.json({
       ok: true,
       action,

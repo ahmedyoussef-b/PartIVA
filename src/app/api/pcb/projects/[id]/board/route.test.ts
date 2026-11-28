@@ -16,6 +16,7 @@ const renameSync = vi.fn();
 const unlinkSync = vi.fn();
 const writeFileSync = vi.fn();
 const spawnSync = vi.fn();
+const findWizardValidations = vi.fn();
 
 const tx = {
   pcbNet: { deleteMany: (...args: unknown[]) => deleteNets(...args) },
@@ -31,6 +32,7 @@ vi.mock('@/lib/prisma', () => ({
       findUnique: (...args: unknown[]) => findUnique(...args),
       update: (...args: unknown[]) => updateProjectDirect(...args),
     },
+    pcbWizardValidation: { findMany: (...args: unknown[]) => findWizardValidations(...args) },
     $transaction: (...args: unknown[]) => transaction(...args),
   },
 }));
@@ -67,11 +69,17 @@ describe('POST /api/pcb/projects/[id]/board — reset', () => {
   afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
     vi.clearAllMocks();
+    findWizardValidations.mockResolvedValue([]);
     vi.mocked(requireAdmin).mockResolvedValue({ role: 'ADMIN' } as never);
     findUnique.mockResolvedValue({
       id: 'proj-1',
       name: 'Projet Test',
       kicadFilePath: 'C:/data/carte.kicad_pcb',
+      status: 'requirements_validated',
+      components: [],
+      nets: [],
+      requirements: [],
+      sourcingCache: null,
     });
     existsSync.mockReturnValue(true);
     readFileSync.mockReturnValue('(kicad_pcb (footprint "R1"))');
@@ -117,38 +125,41 @@ describe('POST /api/pcb/projects/[id]/board — reset', () => {
     });
   });
 
-  it('ferme la fenêtre KiCad du plateau précédent avant de réécrire le fichier', async () => {
+  it('reset n’ouvre ni ne ferme KiCad', async () => {
     vi.stubEnv('PARTIVA_DESKTOP', '1');
     existsSync.mockImplementation((p: string) => !String(p).endsWith('.lck'));
     spawnSync.mockReturnValue({ stdout: '1', stderr: '', status: 0 });
     const res = await post('reset');
     expect(res.status).toBe(200);
-    expect(spawnSync).toHaveBeenCalledWith(
-      'powershell',
-      expect.arrayContaining([expect.stringContaining('CloseMainWindow()')]),
-      expect.objectContaining({
-        env: expect.objectContaining({ PARTIVA_BOARD_NAME: 'carte.kicad_pcb' }),
-      }),
-    );
+    expect(spawnSync).not.toHaveBeenCalled();
     const body = (await res.json()) as { closedWindows: number; lockReleased: boolean };
-    expect(body.closedWindows).toBe(1);
+    expect(body.closedWindows).toBe(0);
     expect(body.lockReleased).toBe(true);
   });
 
-  it('recharge la fenêtre KiCad sur le plateau courant', async () => {
+  it('reload est un alias lecture seule de sync, sans GUI', async () => {
     vi.stubEnv('PARTIVA_DESKTOP', '1');
     existsSync.mockImplementation((p: string) => !String(p).endsWith('.lck'));
     spawnSync.mockReturnValue({ stdout: '1', stderr: '', status: 0 });
     const res = await post('reload');
     expect(res.status).toBe(200);
-    expect(spawnSync).toHaveBeenCalledWith(
-      'powershell',
-      expect.arrayContaining([expect.stringContaining('CloseMainWindow()')]),
-      expect.any(Object),
-    );
-    const body = (await res.json()) as { closedWindows: number; kicadFilePath: string };
-    expect(body.closedWindows).toBe(1);
+    expect(spawnSync).not.toHaveBeenCalled();
+    const body = (await res.json()) as { action: string; kicadFilePath: string };
+    expect(body.action).toBe('reload');
     expect(body.kicadFilePath).toBe('C:/data/carte.kicad_pcb');
+  });
+
+  it('refuse une ouverture automatique de KiCad (403)', async () => {
+    const res = await POST(
+      new NextRequest('http://localhost/api/pcb/projects/proj-1/board', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'launch', source: 'auto' }),
+      }),
+      PARAMS,
+    );
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toMatchObject({ error: 'AUTO_LAUNCH_FORBIDDEN' });
+    expect(spawnSync).not.toHaveBeenCalled();
   });
 
   it('restaure le plateau si la transaction échoue', async () => {
