@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { PcbWizard } from './PcbWizard';
 import { Pcb3DViewer } from './Pcb3DViewer';
+import { usePcbLiveState } from './PcbLiveStateProvider';
 
 type Pad = {
   number: string;
@@ -151,18 +152,23 @@ function Btn({
   onClick,
   children,
   title,
+  disabled,
 }: {
   active?: boolean;
   onClick: () => void;
   children: React.ReactNode;
   title?: string;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       title={title}
       onClick={onClick}
-      className={`rounded px-2 py-1 hover:bg-gray-100 ${active ? 'bg-gray-200 font-medium' : ''}`}
+      disabled={disabled}
+      className={`rounded px-2 py-1 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 ${
+        active ? 'bg-gray-200 font-medium' : ''
+      }`}
     >
       {children}
     </button>
@@ -175,6 +181,9 @@ export type PcbWizardState = {
 };
 
 export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: PcbWizardState }) {
+  // F7 : ouverture manuelle uniquement, et seulement si un plateau existe déjà.
+  const { state: liveState } = usePcbLiveState();
+  const canOpenKicad = !!projectId && !!liveState.kicadFilePath && liveState.inDb;
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = React.useRef<HTMLDivElement | null>(null);
   const [data, setData] = React.useState<BoardData | null>(null);
@@ -686,7 +695,15 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           <Btn active={view3d} onClick={() => setView3d((v) => !v)} title="Vue 3D du PCB">
             Vue 3D
           </Btn>
-          <Btn onClick={openInKicad} title="Ouvrir dans KiCad">
+          <Btn
+            onClick={openInKicad}
+            disabled={!canOpenKicad}
+            title={
+              canOpenKicad
+                ? 'Ouvrir dans KiCad (inspection manuelle, après le traitement)'
+                : 'Aucun plateau KiCad disponible'
+            }
+          >
             KiCad
           </Btn>
         </div>

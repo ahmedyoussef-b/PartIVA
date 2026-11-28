@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-admin';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
-import { placeFootprints, syncBoardLive, type BatchFootprintInput } from '@/lib/pcb/kicad-bridge';
+import { placeFootprints, type BatchFootprintInput } from '@/lib/pcb/kicad-bridge';
 import { getFootprintSize, resolveKicadFootprint } from '@/lib/pcb/kicad-footprints';
 import {
   assertBoardStamp,
@@ -14,12 +14,7 @@ import {
   readBoardStamp,
   withBoardLock,
 } from '@/lib/pcb/board-lock';
-import {
-  closeBoardInDesktop,
-  isBoardOpenInKicad,
-  openBoardInDesktop,
-  prepareBoardForWrite,
-} from '@/lib/pcb/kicad-desktop';
+import { prepareBoardForWrite } from '@/lib/pcb/kicad-desktop';
 import { checkCdcGate } from '@/lib/pcb/cdc-guard';
 
 export const runtime = 'nodejs';
@@ -317,7 +312,6 @@ export async function POST(req: Request) {
   // obsolète et ne doit jamais réécrire le plateau depuis cette mémoire).
   class PlacementFailure extends Error {}
   const stampBefore = readBoardStamp(abs);
-  const wasOpen = isBoardOpenInKicad(abs);
   let backupPath: string | undefined;
 
   try {
@@ -344,35 +338,9 @@ export async function POST(req: Request) {
         backupPath = result.backup;
         const stampAfterWrite = readBoardStamp(abs);
 
-        // Sync live : seuls les composants déjà connus de la GUI sont déplacés.
-        let liveSynced = false;
-        let liveMissing: string[] = [];
-        if (!dryRunFlag && process.env.PARTIVA_DESKTOP === '1') {
-          const live = await syncBoardLive({ boardPath: abs, footprints });
-          if (live.ok) {
-            liveSynced = (live.moved?.length ?? 0) > 0;
-            liveMissing = live.missing ?? [];
-            console.info('[PCB:PLACE-BATCH] Sync live KiCad', {
-              board: live.board,
-              moved: live.moved,
-              missing: liveMissing,
-            });
-          } else {
-            console.warn('[PCB:PLACE-BATCH] Sync live indisponible', {
-              code: live.code,
-              error: live.error,
-            });
-          }
-        }
-
-        // Fencing : une sauvegarde KiCad pendant l'opération écrase nos changes.
+        // F7 : le backend écrit le .kicad_pcb, point final. Aucune injection
+        // IPC et aucune ouverture/rechargement de la GUI KiCad ici.
         assertBoardStamp(abs, stampAfterWrite);
-
-        // Rafraîchir UNIQUEMENT une fenêtre déjà ouverte : jamais de 2e fenêtre.
-        if (!dryRunFlag && wasOpen && process.env.PARTIVA_DESKTOP === '1') {
-          await closeBoardInDesktop(abs);
-          openBoardInDesktop(abs);
-        }
 
         console.info('[PCB:PLACE-BATCH] Résultat', {
           message: result.message,
@@ -384,7 +352,6 @@ export async function POST(req: Request) {
           placed: result.footprintCount ?? 0,
           dryRun: dryRunFlag,
           message: result.message,
-          liveSynced,
           ...(optimizeFlag
             ? {
                 optimized: working.map((c) => ({
@@ -395,12 +362,7 @@ export async function POST(req: Request) {
                 })),
               }
             : {}),
-          ...(liveMissing.length > 0
-            ? {
-                liveMissing,
-                hint: 'Rechargez le plateau dans KiCad pour voir les nouveaux composants.',
-              }
-            : {}),
+          hint: 'Ouvrez KiCad depuis le bouton de la barre d’outils pour inspecter le plateau.',
         };
         if (result.verified !== undefined) response.verified = result.verified;
         if (result.movedTracks !== undefined) response.movedTracks = result.movedTracks;

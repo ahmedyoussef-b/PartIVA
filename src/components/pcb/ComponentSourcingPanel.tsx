@@ -209,19 +209,8 @@ export function ComponentSourcingPanel({
     router.refresh();
   }, [projectId, router]);
 
-  // KiCad garde le plateau en mémoire et ne voit pas les écritures externes :
-  // on referme/rouvre la fenêtre pour qu'il reflète l'état réel du fichier.
-  const reloadKiCad = useCallback(async () => {
-    try {
-      await fetch(`/api/pcb/projects/${projectId}/board`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'reload' }),
-      });
-    } catch {
-      // Le fichier est à jour : un rechargement manuel reste possible dans KiCad.
-    }
-  }, [projectId]);
+  // F7 : aucun rechargement automatique de KiCad. Le canvas interne est la
+  // seule vue pilotée par l'application ; KiCad reste une consultation manuelle.
   const [placed, setPlaced] = useState<Record<number, string>>({});
   const allPlaced = components.length > 0 && components.every((_, i) => !!placed[i]);
   const [placeErrors, setPlaceErrors] = useState<Record<number, string>>({});
@@ -622,7 +611,7 @@ export function ComponentSourcingPanel({
       );
       await load();
       router.refresh();
-      await reloadKiCad();
+      window.dispatchEvent(new Event('pcb:board-refresh'));
       finishProgress('done');
     } catch (e) {
       finishProgress('error');
@@ -676,7 +665,7 @@ export function ComponentSourcingPanel({
       setRouteResult({ routed: data.routed ?? 0, zones: data.zones ?? 0 });
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
-      await reloadKiCad();
+      window.dispatchEvent(new Event('pcb:board-refresh'));
       toast.success(
         `Routage partiel : ${data.routed} pistes, ${data.zones} zone(s) GND, ${data.vias} via(s)`,
         {
@@ -728,7 +717,7 @@ export function ComponentSourcingPanel({
         .catch(() => {});
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
-      await reloadKiCad();
+      window.dispatchEvent(new Event('pcb:board-refresh'));
       toast.success(
         `Routage complet : ${data.tracks} pistes · ${data.wires ?? 0} connexions routées · ${
           data.drc?.violations ?? 0
@@ -751,7 +740,7 @@ export function ComponentSourcingPanel({
     } finally {
       setFreerouting(false);
     }
-  }, [projectId, reloadKiCad, router, startProgress, finishProgress]);
+  }, [projectId, router, startProgress, finishProgress]);
 
   // Placement global : un seul appel avec tous les composants et la netlist
   // complète, pour que l'algorithme puisse réellement optimiser les distances.
@@ -825,7 +814,7 @@ export function ComponentSourcingPanel({
     if (opts.display !== false) {
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
-      await reloadKiCad();
+      window.dispatchEvent(new Event('pcb:board-refresh'));
     }
     return data as { placed?: number; liveSynced?: boolean; movedTracks?: number };
   };
@@ -987,7 +976,7 @@ export function ComponentSourcingPanel({
       const res = await fetch(`/api/pcb/projects/${projectId}/board`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'show' }),
+        body: JSON.stringify({ action: 'sync' }),
       });
       assertJsonResponse(res);
       const data = await res.json();
@@ -995,7 +984,7 @@ export function ComponentSourcingPanel({
       window.dispatchEvent(new Event('pcb:board-refresh'));
       setResultShown(true);
       router.refresh();
-      toast.success('Résultat affiché dans le layout et dans KiCad', {
+      toast.success('Résultat affiché dans le layout', {
         description: data.kicadFilePath ? String(data.kicadFilePath) : undefined,
         duration: 10_000,
       });
