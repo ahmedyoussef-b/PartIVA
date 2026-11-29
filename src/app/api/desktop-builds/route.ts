@@ -1,13 +1,20 @@
-// Updated list route – returns installers stored in the database via Prisma
+// Liste des installateurs — réservée aux administrateurs.
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
-    const session = await auth.api.getSession({ headers: request.headers });
-    void session;
+    await requireAdmin();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unauthorized';
+    return NextResponse.json({ error: message }, { status: message === 'Forbidden' ? 403 : 401 });
+  }
 
+  try {
     const latestOnly = new URL(request.url).searchParams.get('latest') === 'true';
 
     const installers = await prisma.desktopInstaller.findMany({
@@ -23,15 +30,14 @@ export async function GET(request: Request) {
       format: i.fileType,
       filename: i.fileUrl.split('/').pop() ?? i.fileUrl,
       size: i.fileSize,
-      downloadUrl: i.fileUrl,
-      checksum: undefined,
+      downloadUrl: `/api/desktop-builds/${i.id}/download`,
       publishedAt: i.createdAt?.toISOString(),
       isLatest: i.isLatest,
     }));
 
-    return NextResponse.json({ builds });
+    return NextResponse.json({ builds }, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
   } catch (error) {
     console.error('desktop-builds list error:', error);
-    return NextResponse.json({ builds: [] }, { status: 500 });
+    return NextResponse.json({ builds: [], error: 'Liste indisponible' }, { status: 500 });
   }
 }

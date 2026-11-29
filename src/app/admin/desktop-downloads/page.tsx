@@ -26,10 +26,21 @@ type Build = {
   isLatest?: boolean;
 };
 
+function detectDeviceOs(): string | null {
+  if (typeof navigator === 'undefined') return null;
+  const ua = navigator.userAgent.toLowerCase();
+  const platform = (
+    navigator as Navigator & { userAgentData?: { platform?: string } }
+  ).userAgentData?.platform?.toLowerCase();
+  const detected = platform || ua;
+  return detected.includes('mac') ? 'macos' : detected.includes('linux') ? 'linux' : 'windows';
+}
+
 export default function DesktopDownloadsPage() {
   const [installers, setInstallers] = useState<Installer[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deviceOs] = useState<string | null>(detectDeviceOs);
 
   const load = () => {
     const apiUrl = process.env.NEXT_PUBLIC_APP_URL
@@ -99,19 +110,24 @@ export default function DesktopDownloadsPage() {
       ? `${(bytes / 1024).toFixed(0)} Ko`
       : `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
 
+  const sorted = [...installers].sort((a, b) => {
+    if (!deviceOs) return 0;
+    return Number(b.os === deviceOs) - Number(a.os === deviceOs);
+  });
+
   if (loading) return <div>Chargement…</div>;
 
   return (
     <div className="mx-auto max-w-6xl p-6">
       <h1 className="mb-6 text-3xl font-bold text-slate-900">Téléchargements Desktop</h1>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {installers.length === 0 ? (
+        {sorted.length === 0 ? (
           <div className="col-span-full rounded-xl border border-slate-200 bg-slate-50 p-12 text-center">
             <Monitor className="mx-auto mb-4 h-12 w-12 text-slate-400" />
             <h3 className="text-lg font-medium text-slate-900">Aucun installateur disponible</h3>
           </div>
         ) : (
-          installers.map((inst) => (
+          sorted.map((inst) => (
             <div
               key={inst.id}
               className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md"
@@ -120,6 +136,11 @@ export default function DesktopDownloadsPage() {
                 <span className="rounded bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
                   {inst.version}
                 </span>
+                {deviceOs === inst.os && (
+                  <span className="rounded bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-700">
+                    Pour cet appareil
+                  </span>
+                )}
                 <span className="text-sm text-slate-500">{formatSize(inst.fileSize)}</span>
               </div>
 
@@ -143,7 +164,7 @@ export default function DesktopDownloadsPage() {
 
               <div className="mt-auto flex flex-col gap-2">
                 <a
-                  href={`${inst.fileUrl}?download=1`}
+                  href={`/api/desktop-builds/${inst.id}/download`}
                   className="flex w-full items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-white transition hover:bg-slate-800"
                 >
                   <Download className="mr-2 h-4 w-4" /> Télécharger
