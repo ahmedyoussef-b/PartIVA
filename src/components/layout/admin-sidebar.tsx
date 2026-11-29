@@ -54,7 +54,6 @@ const ADMIN_NAV = [
 export function AdminSidebar() {
   const pathname = usePathname();
   const { open } = useSidebar();
-  const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
   return (
     <Sidebar className="border-r border-white/10 bg-tech-navy text-white">
@@ -86,10 +85,6 @@ export function AdminSidebar() {
         </div>
         <SidebarMenu className="px-2">
           {ADMIN_NAV.map((item) => {
-            // Skip desktop downloads in Tauri (desktop) mode
-            if (item.href === '/admin/desktop-downloads' && isTauri) {
-              return null;
-            }
             const active =
               pathname === item.href ||
               (item.href !== '/admin/dashboard' && pathname.startsWith(item.href));

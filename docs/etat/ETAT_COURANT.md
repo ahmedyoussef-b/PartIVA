@@ -1136,6 +1136,17 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-29 — Diagnostic des pré-requis PCB
+
+- `prerequisites.ts` : `checkDevicePrerequisites()` réutilise `detectKicadCli`, `detectKicadPython`, la racine des empreintes, Java (`java -version`) et `freerouting.jar` ; rapport `{items, ready, missing}` avec champs obligatoires/optionnels. `resolveJavaBinary()`/`resolveFreeroutingJar()` factorisés depuis la route Freerouting.
+- `GET /api/pcb/prerequisites` : admin uniquement, **`403 TAURI_REQUIRED` hors mode Tauri** — en web, le sidecar contrôlerait le serveur et non le poste de l'admin. `no-store`.
+- Page `/admin/desktop-downloads` : section « Pré-requis d'installation » toujours affichée (Windows x64, WebView2, KiCad 10, Java/jar optionnels), bouton « Vérifier cet appareil » uniquement en Tauri, résultats vert/rouge par dépendance.
+- Menu admin : entrée « Téléchargements Desktop » réaffichée en mode Tauri.
+- `scripts/deploy-installers.ts` (nouveau) : upload des artifacts Tauri vers Vercel Blob + insertion dans `desktop_installers`, idempotent et avec retry sur les coupures Neon.
+- Build Tauri validé : `setup.exe` 114,14 MiB, `.msi` fr-FR/en-US 146,09 MiB chacun.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
