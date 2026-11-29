@@ -1112,6 +1112,18 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-29 — F11 : cadrage de la vue 3D
+
+- Diagnostic : `toScene()` ignorait l'origine du plateau (100,100) et utilisait un repère différent du GLB (recentré sur sa propre boîte), avec une caméra figée à `[90,70,110]` sans cible. D'où le plateau à droite et les composants flottant à gauche.
+- `view3d-frame.ts` (nouveau, pur) : `toScene(x,y,board)` avec `originX/originY` réels et échelle commune ; `computeViewFrame()` calcule une boîte englobante plateau + composants, centre et position de caméra sur une diagonale.
+- `board/render/route.ts` : exposition de `originX`/`originY` en champs plats.
+- `Pcb3DViewer.tsx` : repère partagé entre GLB, marqueurs, ratsnest et grille ; composant `FitCamera` (useThree + ref OrbitControls) qui pose caméra et cible ; bouton « Recentrer la vue » ; état `glbError` avec message « Modèle 3D non disponible — kicad-cli absent » et fallback centré.
+- Tests : `view3d-frame.test.ts` (origine non nulle, cadrage, vue éclatée).
+- Build desktop : le script force webpack et `NODE_OPTIONS=--max-old-space-size=4096` ; premier échec dû à un `tsc` orphelin de contrôle timeout affamant la mémoire, second à un type de ref corrigé (`ComponentRef<typeof OrbitControls>`).
+- typecheck 0, lint 0, vitest 538/538 (69 fichiers), prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

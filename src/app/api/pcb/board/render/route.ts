@@ -72,6 +72,9 @@ export async function GET(req: Request) {
         // rendus : jamais de cache HTTP sur cette lecture.
         board: {
           origin: parsed.origin,
+          // Champs plats pour la vue 3D (l'origine KiCad est souvent 100,100).
+          originX: parsed.origin?.x ?? 0,
+          originY: parsed.origin?.y ?? 0,
           dimensions: parsed.dimensions,
           edges: parsed.edges ?? [],
           tracks: parsed.tracks ?? [],
