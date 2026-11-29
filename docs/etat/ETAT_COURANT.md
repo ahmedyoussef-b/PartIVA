@@ -1124,6 +1124,18 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-29 — Installateurs desktop : gating admin et téléchargement contrôlé
+
+- Audit : trois implémentations concurrentes. La page active `/admin/desktop-downloads` utilisait `/api/desktop-builds` mais son lien pointait directement vers l'URL Blob (`?download=1`) ; `DesktopDownloadsClient.tsx` (upload Vercel Blob) était du code mort ; `/api/admin/desktop-downloads/*` lisait `docs/desktop-releases.json` avec un stockage différent et `force-static` incompatible avec `requireAdmin()` ; `/api/desktop-builds/download` lisait `public/builds` sur disque, incompatible avec le BLOB.
+- `GET /api/desktop-builds` : `requireAdmin()` (401/403), `no-store`, `downloadUrl` remplacée par `/api/desktop-builds/{id}/download`.
+- Nouvelle route `GET /api/desktop-builds/[id]/download` : admin uniquement, lit le Blob via `fetch` ou un fichier local historique, `Content-Disposition` sûr (décodage URI), `Content-Type` par extension.
+- Page : tri des installateurs avec l'OS détecté en premier (badge « Pour cet appareil »), lien de téléchargement passant par la route contrôlée.
+- Suppression du code mort : `DesktopDownloadsClient.tsx` et `/api/admin/desktop-downloads/*`.
+- Tests unitaires : 401/403 sur les deux routes, URL contrôlée, headers de téléchargement, 502 Blob indisponible. typecheck 0, lint 0, vitest 545/545 (71 fichiers), prettier 0, `git diff --check` 0.
+- **Test réel** : base Neon joignable, token Blob présent, mais **0 ligne dans `desktop_installers`** : la page affichera « Aucun installateur disponible » tant que les artifacts du build ne sont pas déployés.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
