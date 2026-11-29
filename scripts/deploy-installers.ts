@@ -81,12 +81,18 @@ try {
       continue;
     }
 
-    const blob = await put(`desktop-installers/v${version}/${name}`, readFileSync(full), {
-      access: 'public',
-      contentType:
-        fileType === 'msi' ? 'application/x-msi' : 'application/vnd.microsoft.portable-executable',
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
+    const blob = await retry('upload ' + name, () =>
+      put(`desktop-installers/v${version}/${name}`, readFileSync(full), {
+        access: 'public',
+        contentType:
+          fileType === 'msi'
+            ? 'application/x-msi'
+            : 'application/vnd.microsoft.portable-executable',
+        token: process.env.BLOB_READ_WRITE_TOKEN,
+        // Les installateurs dépassent 100 MiB : le transfert simple expire.
+        multipart: statSync(full).size > 100 * 1024 * 1024,
+      }),
+    );
     const isLatest = fileType === 'exe'; // le setup NSIS est proposé en premier
     await retry('insert ' + name, () =>
       client.query(
