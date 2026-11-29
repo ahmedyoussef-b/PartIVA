@@ -1,13 +1,43 @@
 'use client';
 
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Canvas } from '@react-three/fiber';
+import {
+  Component,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { Line, OrbitControls, Text, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { computeViewFrame, toScene, type BoardFrame, type ViewFrame } from '@/lib/pcb/view3d-frame';
 
-interface BoardInfo {
-  widthMm: number;
-  heightMm: number;
+type BoardInfo = BoardFrame;
+
+type OrbitControlsRef = ComponentRef<typeof OrbitControls>;
+
+function FitCamera({
+  frame,
+  fitKey,
+  controls,
+}: {
+  frame: ViewFrame;
+  fitKey: number;
+  controls: RefObject<OrbitControlsRef | null>;
+}) {
+  const camera = useThree((state) => state.camera);
+  useEffect(() => {
+    camera.position.set(...frame.camera);
+    camera.lookAt(...frame.target);
+    camera.updateProjectionMatrix();
+    controls.current?.target.set(...frame.target);
+    controls.current?.update();
+  }, [camera, frame, fitKey, controls]);
+  return null;
 }
 
 interface ComponentInfo {
@@ -34,10 +64,6 @@ const NET_COLORS = [
   '#ffaa55',
   '#aa55ff',
 ];
-
-function toScene(x: number, y: number, board: BoardInfo): [number, number, number] {
-  return [(x - board.widthMm / 2) / 5, 0, (y - board.heightMm / 2) / 5];
-}
 
 class ModelErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
@@ -216,13 +242,25 @@ function NetRatsnest({
 
 export function Pcb3DViewer({ projectId }: { projectId: string }) {
   const [url, setUrl] = useState<string | null>(null);
-  const [board, setBoard] = useState<BoardInfo>({ widthMm: 100, heightMm: 80 });
+  const [board, setBoard] = useState<BoardInfo>({
+    widthMm: 100,
+    heightMm: 80,
+    originX: 0,
+    originY: 0,
+  });
   const [components, setComponents] = useState<ComponentInfo[]>([]);
   const [nets, setNets] = useState<NetInfo[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [showNets, setShowNets] = useState(false);
   const [exploded, setExploded] = useState(false);
+  const [glbError, setGlbError] = useState<string | null>(null);
+  const [fitKey, setFitKey] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const controlsRef = useRef<OrbitControlsRef | null>(null);
+  const viewFrame = useMemo(
+    () => computeViewFrame(board, components, exploded),
+    [board, components, exploded],
+  );
 
   useEffect(() => {
     let objectUrl: string | null = null;
@@ -237,6 +275,8 @@ export function Pcb3DViewer({ projectId }: { projectId: string }) {
           setBoard({
             widthMm: data.board?.dimensions?.width || 100,
             heightMm: data.board?.dimensions?.height || 80,
+            originX: data.board?.originX ?? data.board?.origin?.x ?? 0,
+            originY: data.board?.originY ?? data.board?.origin?.y ?? 0,
           });
           setComponents(
             (data.components ?? []).map((c: ComponentInfo) => ({
@@ -256,10 +296,15 @@ export function Pcb3DViewer({ projectId }: { projectId: string }) {
             const bytes = Uint8Array.from(atob(data.base64), (c) => c.charCodeAt(0));
             objectUrl = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
             setUrl(objectUrl);
+            setGlbError(null);
+          } else {
+            setGlbError(data.error ?? 'Modèle 3D non disponible — kicad-cli absent');
           }
+        } else {
+          setGlbError('Modèle 3D non disponible — kicad-cli absent');
         }
       } catch {
-        // fallback paramétrique
+        setGlbError('Modèle 3D non disponible — kicad-cli absent');
       }
     };
     void load();
@@ -314,7 +359,20 @@ export function Pcb3DViewer({ projectId }: { projectId: string }) {
         >
           Capturer
         </button>
+        <button
+          type="button"
+          onClick={() => setFitKey((k) => k + 1)}
+          title="Recadrer la caméra sur le plateau et les composants"
+          className="rounded border border-blue-400 bg-blue-700 px-2 py-1 text-[11px] text-white"
+        >
+          Recentrer la vue
+        </button>
       </div>
+      {glbError && (
+        <div className="absolute top-10 left-2 z-10 rounded border border-amber-400 bg-amber-900/90 px-2 py-1 text-[11px] text-amber-100">
+          {glbError}
+        </div>
+      )}
       {selectedComponent && (
         <div className="absolute top-2 right-2 z-10 w-56 rounded border border-blue-400 bg-gray-900/90 p-2 text-[11px] text-gray-100">
           <div className="font-semibold text-amber-300">{selectedComponent.reference}</div>
@@ -369,7 +427,9 @@ export function Pcb3DViewer({ projectId }: { projectId: string }) {
           <NetRatsnest board={board} nets={nets} components={components} exploded={exploded} />
         )}
         <gridHelper args={[200, 40, '#334155', '#1e293b']} position={[0, exploded ? -4 : -1, 0]} />
+        <FitCamera frame={viewFrame} fitKey={fitKey} controls={controlsRef} />
         <OrbitControls
+          ref={controlsRef}
           enablePan
           enableZoom
           enableRotate
