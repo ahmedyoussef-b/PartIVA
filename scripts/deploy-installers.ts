@@ -35,8 +35,12 @@ if (files.length === 0) {
   process.exit(1);
 }
 
+// Le pooler Neon coupe parfois la connexion : l'URL directe est plus stable
+// pour un script de déploiement ponctuel.
+const connectionString =
+  process.env.DIRECT_URL || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL,
+  connectionString,
   ssl: { rejectUnauthorized: false },
   connectionTimeoutMillis: 15000,
 });
