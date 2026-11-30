@@ -1147,6 +1147,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-30 — Roadmap de refonte PCB-only
+
+- Cartographie exhaustive de la fonctionnalité « pièces » (sous-agent explore) : ~150–200 fichiers supprimables, ~40 à adapter, 25 modèles Prisma, 8 enums, ~45 E2E, 5 dépendances npm.
+- Couplages critiques vérifiés : `Request.partDescription` lu par 8 endroits du flux PCB, `prisma.part` dans le dashboard KPI, `three`/`@react-three` requis par la vue 3D PCB, `exceljs`/`jszip` par BOM/Gerbers. Aucun import du domaine pièces dans `src/components/pcb/**` ou `src/app/api/pcb/**`.
+- Roadmap structurée rédigée dans `docs/roadmap/REFONTE_PCB_ONLY.md` : vision, périmètre, architecture cible, phases P0–P7 avec portes de validation, décisions tests/auth/BDD locale, risques R1–R7, définition de fin et 5 questions ouvertes.
+- 5 questions ouvertes tranchées et consignées dans la roadmap §9 et dans `DECISIONS.md` §16 (formulaire public conservé, KPI PCB, dump avant drop, `RequestType.PIECE` déprécié mais conservé, exécution par phases avec revue).
+- Aucun code modifié ; roadmap **en attente d'exécution**.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
