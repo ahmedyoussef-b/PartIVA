@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Download, Monitor, Trash2, Star, Crown, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { isTauriEnvironment } from '@/lib/app-mode';
 
 type Installer = {
   id: string;
@@ -41,6 +42,29 @@ export default function DesktopDownloadsPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [deviceOs] = useState<string | null>(detectDeviceOs);
+  const [isTauri] = useState(isTauriEnvironment);
+  const [checking, setChecking] = useState(false);
+  const [prereqs, setPrereqs] = useState<{
+    items: Array<{ id: string; label: string; ok: boolean; required: boolean; detail: string }>;
+    ready: boolean;
+    missing: string[];
+  } | null>(null);
+
+  const checkDevice = async () => {
+    if (checking) return;
+    setChecking(true);
+    try {
+      const res = await fetch('/api/pcb/prerequisites', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok || data.error)
+        throw new Error(data.message || data.error || `Erreur ${res.status}`);
+      setPrereqs(data);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Diagnostic impossible');
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const load = () => {
     const apiUrl = process.env.NEXT_PUBLIC_APP_URL
@@ -120,6 +144,62 @@ export default function DesktopDownloadsPage() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <h1 className="mb-6 text-3xl font-bold text-slate-900">Téléchargements Desktop</h1>
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-slate-900">Pré-requis d’installation</h2>
+          {isTauri ? (
+            <button
+              type="button"
+              onClick={() => void checkDevice()}
+              disabled={checking}
+              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            >
+              {checking ? 'Vérification…' : 'Vérifier cet appareil'}
+            </button>
+          ) : (
+            <span className="text-xs text-slate-500">
+              La vérification nécessite PartIVA Desktop — téléchargez l’installateur ci-dessous.
+            </span>
+          )}
+        </div>
+        <ul className="grid grid-cols-1 gap-2 text-sm md:grid-cols-2">
+          <li className="rounded border p-2">
+            <strong>Windows 10/11 x64</strong> — obligatoire
+          </li>
+          <li className="rounded border p-2">
+            <strong>WebView2 Runtime</strong> — obligatoire (téléchargé par l’installateur si
+            absent)
+          </li>
+          <li className="rounded border p-2">
+            <strong>KiCad 10.0.x</strong> — obligatoire pour placement, DRC, Gerbers et vue 3D
+          </li>
+          <li className="rounded border p-2">
+            <strong>Java 17/21/25 + freerouting.jar</strong> — optionnel (routage avancé)
+          </li>
+        </ul>
+        {prereqs && (
+          <div className="mt-3 space-y-1">
+            <p
+              className={`text-sm font-semibold ${prereqs.ready ? 'text-green-700' : 'text-amber-700'}`}
+            >
+              {prereqs.ready
+                ? 'Appareil prêt pour le flux PCB complet.'
+                : 'Dépendances manquantes.'}
+            </p>
+            {prereqs.items.map((item) => (
+              <div key={item.id} className="flex items-start gap-2 text-xs">
+                <span className={item.ok ? 'text-green-600' : 'text-red-600'}>
+                  {item.ok ? '✓' : '✗'}
+                </span>
+                <span>
+                  {item.label} {item.required ? '(obligatoire)' : '(optionnel)'} — {item.detail}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {sorted.length === 0 ? (
           <div className="col-span-full rounded-xl border border-slate-200 bg-slate-50 p-12 text-center">

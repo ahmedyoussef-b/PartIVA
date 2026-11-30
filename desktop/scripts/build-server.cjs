@@ -87,8 +87,25 @@ console.log('T4.2 — vérifié .next/static/chunks →', chunkCount, 'chunks JS
 
 const publicSrc = path.join(root, 'public');
 const publicDest = path.join(serverDir, 'public');
+// F-taille : `opencascade_single.wasm` (42 Mo) n'est référencé nulle part dans
+// src/. Les viewers utilisent `public/wasm/occt-import-js.wasm`, qu'on garde.
+const EXCLUDED_PUBLIC = new Set(['opencascade_single.wasm']);
+function copyPublic(src, dest) {
+  if (!fs.existsSync(src)) return;
+  fs.mkdirSync(dest, { recursive: true });
+  for (const item of fs.readdirSync(src)) {
+    if (EXCLUDED_PUBLIC.has(item)) {
+      console.log('Exclu du bundle desktop :', item);
+      continue;
+    }
+    const srcItem = path.join(src, item);
+    const destItem = path.join(dest, item);
+    if (fs.statSync(srcItem).isDirectory()) copyPublic(srcItem, destItem);
+    else fs.copyFileSync(srcItem, destItem);
+  }
+}
 if (fs.existsSync(publicSrc)) {
-  copyDir(publicSrc, publicDest);
+  copyPublic(publicSrc, publicDest);
   console.log('Copié public/ →', publicDest);
 }
 

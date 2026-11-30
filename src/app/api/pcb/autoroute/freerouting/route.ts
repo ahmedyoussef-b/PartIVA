@@ -12,6 +12,10 @@ import { prepareBoardForWrite } from '@/lib/pcb/kicad-desktop';
 import { checkCdcGate } from '@/lib/pcb/cdc-guard';
 import { runDrc } from '@/lib/pcb/drc';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
+import {
+  resolveFreeroutingJar as freeroutingJar,
+  resolveJavaBinary as javaBinary,
+} from '@/lib/pcb/prerequisites';
 
 export const runtime = 'nodejs';
 
@@ -21,27 +25,6 @@ const ROUTING_TIMEOUT_MS = 10 * 60 * 1000;
 function optimizationPasses(): number {
   const value = Number(process.env.FREEROUTING_PASSES ?? '10');
   return Number.isFinite(value) ? Math.max(1, Math.min(50, Math.floor(value))) : 10;
-}
-
-function freeroutingJar(): string | null {
-  const configured = process.env.FREEROUTING_JAR?.trim();
-  if (configured) return configured;
-  const candidates = [
-    path.join(process.cwd(), 'tools', 'freerouting.jar'),
-    path.join(process.cwd(), 'desktop', 'tools', 'freerouting.jar'),
-  ];
-  return candidates.find((candidate) => existsSync(candidate)) ?? null;
-}
-
-function javaBinary(): string {
-  const configured = process.env.FREEROUTING_JAVA?.trim();
-  if (configured) return configured;
-  // Freerouting v2.6.0 est compilé en Java 25 : privilégier un JDK 25 présent.
-  const candidates = [
-    'C:/Program Files/Eclipse Adoptium/jdk-25.0.5.10002-hotspot/bin/java.exe',
-    'C:/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot/bin/java.exe',
-  ];
-  return candidates.find((candidate) => existsSync(candidate)) ?? 'java';
 }
 
 /**
