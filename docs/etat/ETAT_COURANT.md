@@ -1165,6 +1165,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-30 — Refonte PCB-only P1 (purge des couches pièces)
+
+- 161 chemins supprimés : API pièces/recherche/engine/matériaux, `core/ai-engine/**`, composants `part-*`/workspace/3D CAO/recherche, libs dédiées, connecteurs, schémas, scripts OCCT/embeddings, assets `public/wasm` et `public/models`, pages pièces admin/client/public et E2E morts.
+- **Conservé** : `src/lib/occt/{import-step,tessellate}.ts` et `libcascade` (importés par `components/pcb/VisualComparisonOverlay.tsx:7-8`) ; `three`/`@react-three`, `exceljs`, `jszip`, auth, bloc Prisma PCB, `e2e/pcb/**`.
+- Adaptations minimales pour garder la compilation : `demande-detail-client.tsx` (retrait du panneau V7/RE), `parametres/page.tsx` (retrait scoring), `i18n/fr.ts` (plus de schémas pièces), `schemas/request.ts` (matière en chaîne libre), `data-client.ts` (plus de machines/matériaux), `tsconfig.json` (exclusion des copies serveur `desktop/src-tauri/target/**` et `desktop/server/**`).
+- `package.json` / lock : retrait de `manifold-3d`, `opencascade.js`, `occt-import-js`, `auto-parts-db` et des scripts associés.
+- typecheck 0, lint 0, **vitest 466/466 (54 fichiers)**, prettier 0, `git diff --check` 0. Neon laissé intact (P1001 intermittent) : P2 attendra le snapshot.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

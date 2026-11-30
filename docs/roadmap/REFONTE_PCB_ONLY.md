@@ -35,8 +35,9 @@ PartIVA devient un **studio PCB** : du cahier des charges client à l'export fab
 | Libs pièces | `data/parts.ts`, `part-versions.ts`, `part-transitions.ts`, `part-embeddings.ts`, `part-completeness.ts`, `materials.ts`, `machines.ts`, `industrial-catalog.ts`, `search*.ts`, `multi-search.ts`, `facets.ts`, `external-signal.ts`, `embedding-models.ts`, `elta.ts`, `tecdoc*.ts`, `traceparts.ts`, `wikidata.ts`, `3dcarparts*.ts`, `reverse-engineering.ts`, `actions/parts.ts`, `part-templates.ts`, `convert-candidate.ts`, `reconstruct-from-cad.ts`, `import-cad.ts`, `machines.ts`, `solutions.ts`, `analyze-request.ts`, `src/lib/occt/**`, `src/lib/scoring*`, `src/schemas/{part,search}.ts` |
 | Prisma | ~25 modèles pièces + 8 enums, relations `User` correspondantes, `AuditLog.partVersions` |
 | Desktop Rust | `parts.rs`, `materials.rs` (intégraux), commandes `list_parts`/`get_materials`/`get_plastiques` dans `lib.rs`, tables SQLite 0001–0005 et 0006–0008 à purger |
-| npm | `manifold-3d`, `opencascade.js` (déjà inutilisés), `occt-import-js`, `libcascade`, `auto-parts-db` |
+| npm | `manifold-3d`, `opencascade.js` (déjà inutilisés), `occt-import-js`, `auto-parts-db` — **`libcascade` conservé** |
 | Assets | `public/wasm/**` (~50 Mo), `public/models/**` (CAO), scripts `sync-occt-assets.mjs`, `generate-test-{step,iges}.mjs`, `occt-*-test.mjs`, `backfill-embeddings.ts`, `seed-auto-parts.ts`, `test-real-sources.ts` |
+| OCCT | Suppression de `src/lib/occt/**` **sauf** `import-step.ts` et `tessellate.ts`, importés par `components/pcb/VisualComparisonOverlay.tsx:7-8` |
 | Tests | E2E pièces/RE/recherche/connecteurs/3D (~45 fichiers), unitaires `core/ai-engine/**`, `connectors/**`, `utils/pdf-export`, `machine-recommendation` |
 
 ### 2.2 Ce qui reste (intégralement)
@@ -46,7 +47,7 @@ PartIVA devient un **studio PCB** : du cahier des charges client à l'export fab
 - Auth : `lib/auth.ts`, `auth-server.ts`, `auth-client.ts`, `auth-admin.ts`, `auth-guard.tsx`, `api/auth/[...all]`, `desktop/src-tauri/src/auth.rs`.
 - Upload : `/api/upload*`, `lib/cloudinary.ts`, `@vercel/blob`.
 - IA générique : `groq-client.ts`, `providers.ts`, `providers-meta.ts`, `types.ts`, `config.ts`, `cloudflare-embeddings.ts`, `lib/utils/llm-*`.
-- Dépendances conservées : `three`, `@react-three/fiber`, `@react-three/drei`, `exceljs`, `jszip`, `jspdf`, `cloudinary`, `next-cloudinary`, Better Auth, Prisma, Zod, Zustand, Sonner, Radix, Lucide.
+- Dépendances conservées : `three`, `@react-three/fiber`, `@react-three/drei`, **`libcascade`** (vue comparaison PCB via `lib/occt/import-step` + `tessellate`), `exceljs`, `jszip`, `jspdf`, `cloudinary`, `next-cloudinary`, Better Auth, Prisma, Zod, Zustand, Sonner, Radix, Lucide.
 - Composants partagés : `shared/kpi-card`, `shared/filter-bar`, `domain/pipeline-stepper`, `ui/**`, `layout/**`.
 - Installateurs desktop et page `/admin/desktop-downloads` (F1–F11 livrés).
 
@@ -179,7 +180,7 @@ cd desktop && npm run build:desktop
 | ID | Risque | Mitigation |
 |---|---|---|
 | R1 | Suppression de `Request` ou `partDescription` → casse F1–F11 | P3 : conservés tels quels ; test de non-régression `e2e/pcb/**` à chaque PR |
-| R2 | Suppression de `three`/`exceljs`/`jszip` | Liste blanche §2.2 ; `grep` avant `npm uninstall` |
+| R2 | Suppression de `three`/`libcascade`/`exceljs`/`jszip` | Liste blanche §2.2 ; `grep` avant `npm uninstall` (la vue comparaison PCB importe `lib/occt/*` et `libcascade`) |
 | R3 | Drop de tables en prod → perte de données | Snapshot P0 ; migration additive ; aucune réécriture d'historique |
 | R4 | `PcbProject.requestId` scalaire sans FK → orphelins silencieux | Garder la table `requests` ; audit des `requestId` orphelins avant P2 |
 | R5 | Dashboard vidé de ses KPI | Nouveaux KPI PCB définis en P3 |

@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { MaterialSchema } from './part';
+
+// Ancienne valeur « matière » conservée en chaîne libre pour compatibilité
+// des demandes historiques (les catalogueurs matériaux ont été retirés).
+const MaterialSchema = z.string();
 
 export const RequestStatusSchema = z.enum([
   'new',
