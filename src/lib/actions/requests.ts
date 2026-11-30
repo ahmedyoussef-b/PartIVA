@@ -46,8 +46,7 @@ export async function createRequest(
     const quantity = parseInt((input.get('quantity') as string) || '1', 10) || 1;
     const urgency = input.get('urgency') as string;
     const notes = input.get('notes') as string;
-    const type: 'PIECE' | 'PCB' = (input.get('type') as string) === 'PCB' ? 'PCB' : 'PIECE';
-    const isPcb = type === 'PCB';
+    const type = 'PCB' as const;
 
     // 2. Extraction des fichiers photo
     const rawPhotos = input.getAll('photos');
@@ -56,11 +55,7 @@ export async function createRequest(
     const uploadedPhotoUrls: string[] = [];
 
     // Récupération sécurisée des fichiers
-    if (!rawPhotos || rawPhotos.length === 0) {
-      if (!isPcb) {
-        return { success: false, error: 'Aucune photo fournie.' };
-      }
-    }
+    // Les photos sont optionnelles pour un cahier des charges PCB.
 
     for (let i = 0; i < rawPhotos.length; i++) {
       const item = rawPhotos[i];
@@ -104,10 +99,6 @@ export async function createRequest(
       }
     }
 
-    if (uploadedPhotoUrls.length === 0 && !isPcb) {
-      return { success: false, error: "Échec total de l'upload des photos." };
-    }
-
     // 4. Préparation des données pour Zod
     const payloadForZod = {
       client: {
@@ -124,14 +115,12 @@ export async function createRequest(
     };
 
     console.log(`${DEBUG_PREFIX} Validation Zod...`);
-    const requestSchema = isPcb
-      ? CreateRequestSchema.extend({
-          photos: z
-            .array(z.string().url({ message: 'URL photo invalide' }))
-            .max(10, 'Maximum 10 photos autorisées')
-            .default([]),
-        })
-      : CreateRequestSchema;
+    const requestSchema = CreateRequestSchema.extend({
+      photos: z
+        .array(z.string().url({ message: 'URL photo invalide' }))
+        .max(10, 'Maximum 10 photos autorisées')
+        .default([]),
+    });
     const validated = requestSchema.parse(payloadForZod);
 
     // 5. Résolution Client ID

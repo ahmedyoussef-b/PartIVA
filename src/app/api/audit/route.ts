@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/auth-admin';
 
 const MAX_LOGS = 100;
 
-type AuditEntityType = 'request' | 'part' | 'sync';
+type AuditEntityType = 'request' | 'pcb' | 'sync';
 
 type AuditSeverity = 'info' | 'success' | 'warning';
 
@@ -43,9 +43,9 @@ function mapAction(dbAction: string): AuditAction {
 }
 
 function mapEntityType(dbEntityType: string): AuditEntityType {
-  return ['request', 'part', 'sync'].includes(dbEntityType)
+  return ['request', 'pcb', 'sync'].includes(dbEntityType)
     ? (dbEntityType as AuditEntityType)
-    : 'part';
+    : 'pcb';
 }
 
 function mapSeverity(value: unknown): AuditSeverity {

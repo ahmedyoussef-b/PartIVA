@@ -33,7 +33,7 @@ interface AuditEntry {
   action: AuditAction;
   actor: string;
   entityId: string;
-  entityType: 'request' | 'part' | 'sync';
+  entityType: 'request' | 'pcb' | 'sync';
   description: string;
   severity: 'info' | 'success' | 'warning';
 }
@@ -44,10 +44,10 @@ const ACTION_CONFIG: Record<
 > = {
   sync_pull: { label: 'Sync Cloud', icon: RefreshCw, color: 'text-blue-500' },
   request_received: { label: 'Demande reçue', icon: Database, color: 'text-violet-500' },
-  search_launched: { label: 'Recherche lancée', icon: Search, color: 'text-amber-500' },
-  candidate_selected: { label: 'Candidat validé', icon: CheckCircle2, color: 'text-emerald-500' },
-  reverse_started: { label: 'Reverse CAO', icon: Wrench, color: 'text-orange-500' },
-  machining_started: { label: 'Usinage démarré', icon: Hammer, color: 'text-primary' },
+  search_launched: { label: 'Analyse CDC lancée', icon: Search, color: 'text-amber-500' },
+  candidate_selected: { label: 'Exigence validée', icon: CheckCircle2, color: 'text-emerald-500' },
+  reverse_started: { label: 'Routage lancé', icon: Wrench, color: 'text-orange-500' },
+  machining_started: { label: 'Fabrication lancée', icon: Hammer, color: 'text-primary' },
   completed: { label: 'Dossier clôturé', icon: CheckCircle2, color: 'text-emerald-600' },
 };
 
