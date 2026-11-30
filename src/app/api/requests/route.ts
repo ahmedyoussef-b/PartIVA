@@ -15,7 +15,7 @@ export async function POST(req: Request) {
         clientId: body.clientId,
         machineRef: body.machineRef || '',
         partDescription: body.partDescription || 'Pièce industrielle sans description',
-        type: body.type || 'PIECE', // Valeur par défaut : pièce
+        type: 'PCB',
         partFunction: body.partFunction || '',
         suspectedMaterial: body.suspectedMaterial,
         quantity: Number(body.quantity) || 1,
@@ -23,10 +23,7 @@ export async function POST(req: Request) {
         photos: body.photos || [],
         status: 'PENDING',
       },
-      include: {
-        client: true,
-        projects: true,
-      },
+      include: { client: true },
     });
 
     return NextResponse.json(newRequest, { status: 201 });

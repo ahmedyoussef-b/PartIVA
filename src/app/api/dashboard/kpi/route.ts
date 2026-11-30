@@ -2,6 +2,13 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-admin';
 
+/**
+ * KPI admin — refonte PCB-only (RPO-2).
+ * Six indicateurs PCB : projets, demandes PCB en attente, exigences validées,
+ * routages sans violation, score de routage moyen, exports fabrication.
+ * Les clés historiques `totalParts`/`engine*` sont conservées à 0 jusqu'à la
+ * réécriture du dashboard en P3 pour ne pas casser le rendu courant.
+ */
 export async function GET() {
   console.info('[DASHBOARD:KPI] Requête reçue', { timestamp: new Date().toISOString() });
 
@@ -20,73 +27,56 @@ export async function GET() {
     const [
       pendingCount,
       qualifyingCount,
-      totalParts,
       completedLast30,
-      totalClosedLast30,
-      allParts,
-      totalReProjects,
+      closedLast30,
       totalPcbProjects,
-      pendingRequests,
-      pendingPcbRequirements,
+      pendingPcbRequests,
+      validatedRequirements,
+      drcCleanCount,
+      routingScore,
+      fabricationExports,
     ] = await Promise.all([
       prisma.request.count({ where: { status: 'PENDING' } }),
       prisma.request.count({ where: { status: 'REVIEW' } }),
-      prisma.part.count(),
       prisma.request.count({
         where: { status: 'COMPLETED', updatedAt: { gte: thirtyDaysAgo } },
       }),
       prisma.request.count({
         where: { status: { in: ['COMPLETED', 'REJECTED'] }, updatedAt: { gte: thirtyDaysAgo } },
       }),
-      prisma.part.findMany({ select: { partNumber: true, analysisData: true } }),
-      prisma.reverseEngineeringProject.count(),
       prisma.pcbProject.count(),
-      prisma.request.count({ where: { status: 'PENDING' } }),
       prisma.request.count({ where: { type: 'PCB', status: 'PENDING' } }),
+      prisma.pcbRequirement.count({ where: { status: 'confirmed' } }),
+      prisma.pcbRoutingAttempt.count({ where: { violations: 0 } }),
+      prisma.pcbRoutingAttempt.aggregate({ _avg: { score: true } }),
+      prisma.pcbVersion.count(),
     ]);
 
-    console.info('[DASHBOARD:KPI] Comptes calculés', {
-      totalParts,
-      totalReProjects,
-      totalPcbProjects,
-      pendingRequests,
-      pendingPcbRequirements,
-    });
-
-    const demandesEnAttente = pendingCount + qualifyingCount;
-
     let tauxSucces = 0;
-    if (totalClosedLast30 > 0) {
-      tauxSucces = Number(((completedLast30 / totalClosedLast30) * 100).toFixed(1));
+    if (closedLast30 > 0) {
+      tauxSucces = Number(((completedLast30 / closedLast30) * 100).toFixed(1));
     } else if (completedLast30 > 0) {
       tauxSucces = 100;
     }
 
-    const engineAnalysesCount = allParts.filter((p) => p.analysisData != null).length;
-    const engineGeneratedPartsCount = engineAnalysesCount;
-    const totalEngineParts = allParts.filter(
-      (p) => p.partNumber.startsWith('AUTO-') || p.partNumber.startsWith('CAND-'),
-    ).length;
-
-    let engineSuccessRate = 0;
-    if (totalEngineParts > 0) {
-      engineSuccessRate = Number(((engineGeneratedPartsCount / totalEngineParts) * 100).toFixed(1));
-    } else if (engineGeneratedPartsCount > 0) {
-      engineSuccessRate = 100;
-    }
-
     const result = {
-      demandesEnAttente,
-      piecesEnBdd: totalParts,
+      demandesEnAttente: pendingCount + qualifyingCount,
       tauxSucces,
-      engineAnalysesCount,
-      engineGeneratedPartsCount,
-      engineSuccessRate,
-      totalParts,
-      totalReProjects,
       totalPcbProjects,
-      pendingRequests,
-      pendingPcbRequirements,
+      pendingPcbRequests,
+      validatedRequirements,
+      drcCleanCount,
+      averageRoutingScore: routingScore._avg.score ?? 0,
+      fabricationExports,
+      // Clés historiques — retirées avec la refonte du dashboard en P3.
+      piecesEnBdd: 0,
+      totalParts: 0,
+      totalReProjects: 0,
+      engineAnalysesCount: 0,
+      engineGeneratedPartsCount: 0,
+      engineSuccessRate: 0,
+      pendingRequests: pendingCount,
+      pendingPcbRequirements: pendingPcbRequests,
       lastUpdated: new Date().toISOString(),
     };
 

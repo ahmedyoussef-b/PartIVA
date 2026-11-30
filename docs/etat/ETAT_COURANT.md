@@ -1161,7 +1161,7 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 - Branche `refactor/pcb-only` créée depuis `master` (`97a11aa`), documents de roadmap/arbitrages commités et poussés (`754028b`).
 - Baseline verte : typecheck 0, lint 0, **vitest 548/548 (72 fichiers)**, prettier 0, `git diff --check` 0. Derniers builds réussis avant réforme : CI PR #267 et build Tauri `tauri-build-4` (3 installateurs déployés).
-- **Snapshot BDD bloqué** : Neon renvoie `P1001` (pooler et URL directe) au moment de l'exécution de `scripts/campaign/snapshot-db.ts` (refusé : il exige `partiva_test`) et du dump JSON de secours. À rejouer impérativement avant toute migration de drop (P2) ; aucune donnée n'a été modifiée.
+- **Snapshot BDD initialement bloqué** (`P1001`), rejoué avec succès le 2026-12-01 : 52 tables, 1 018 lignes, 675 003 octets, SHA-256 `307c613e5496eec71b6653ae73d96720939df47f2c6673782205a0addc45fbfe`. Fichier conservé hors dépôt dans `C:\Users\pc\AppData\Local\Temp\opencode\pcb-only-snapshot.json` (données sensibles, non commité). P2 peut démarrer.
 
 ---
 
@@ -1172,6 +1172,17 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 - Adaptations minimales pour garder la compilation : `demande-detail-client.tsx` (retrait du panneau V7/RE), `parametres/page.tsx` (retrait scoring), `i18n/fr.ts` (plus de schémas pièces), `schemas/request.ts` (matière en chaîne libre), `data-client.ts` (plus de machines/matériaux), `tsconfig.json` (exclusion des copies serveur `desktop/src-tauri/target/**` et `desktop/server/**`).
 - `package.json` / lock : retrait de `manifold-3d`, `opencascade.js`, `occt-import-js`, `auto-parts-db` et des scripts associés.
 - typecheck 0, lint 0, **vitest 466/466 (54 fichiers)**, prettier 0, `git diff --check` 0. Neon laissé intact (P1001 intermittent) : P2 attendra le snapshot.
+
+---
+
+## Session 2026-12-01 — Refonte PCB-only P2 (schéma Prisma + migration de drop)
+
+- Schéma Prisma : 24 modèles et 7 enums pièces supprimés ; `User`/`AuditLog` purgés de leurs relations pièces ; `RequestType.PIECE` conservé déprécié, `@default(PCB)`. 26 tables conservées, toutes PCB/auth/LLM/desktop.
+- Migration additive `20261201000000_pcb_only_drop` (historique des migrations intact) : 24 `DROP TABLE` dans l'ordre des FK, drop des enums pièces, `ALTER requests.type SET DEFAULT 'PCB'`. Vérification par comparaison `git show HEAD:prisma/schema.prisma` ↔ schéma courant ↔ SQL : 0 table manquante, 0 suppression en trop.
+- `prisma/seed.ts` réduit (users + audit + requests uniquement) ; `prisma generate` et `prisma validate` verts.
+- Couplages adaptés : `data/requests.ts` et `request-mappers.ts` (plus de relation `projects`), routes `/api/requests`, `/api/dashboard`, sync desktop limitée à `request` + `components`, cahier des charges PCB (plus de `cadFiles`), KPI dashboard reconstruits sur six indicateurs PCB (RPO-2). Route morte `/api/requests/[id]/attempts` supprimée (remplacée par `/api/pcb/projects/[id]/routing-attempts`).
+- Contrôles : typecheck 0, lint 0, vitest 466/466 (54 fichiers), prettier 0, `git diff --check` 0.
+- **Migration non appliquée à Neon** : aucun environnement de copie disponible et consigne « laisser Neon à la fin » ; le snapshot hors dépôt du 2026-12-01 reste le filet de sécurité. Application à valider séparément avant exécution.
 
 ---
 

@@ -182,10 +182,7 @@ export async function createRequest(
         status: 'PENDING',
         photos: validated.photos, // Tableau d'URLs strings
       },
-      include: {
-        client: true,
-        projects: true,
-      },
+      include: { client: true },
     });
 
     console.log(`${DEBUG_PREFIX} ✅ Demande créée:`, { id: request.id, status: request.status });
@@ -241,7 +238,7 @@ export async function updateRequestStatus(
     const request = await prisma.request.update({
       where: { id: input.id },
       data: { status: dbStatus },
-      include: { client: true, projects: true },
+      include: { client: true },
     });
 
     revalidatePath('/admin/demandes');
@@ -271,7 +268,7 @@ export async function updateRequestUrgency(
     const request = await prisma.request.update({
       where: { id: input.id },
       data: { urgency: dbUrgency },
-      include: { client: true, projects: true },
+      include: { client: true },
     });
 
     revalidatePath('/admin/demandes');
