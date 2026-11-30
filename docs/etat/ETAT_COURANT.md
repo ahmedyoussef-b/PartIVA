@@ -1147,6 +1147,34 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-30 — Roadmap de refonte PCB-only
+
+- Cartographie exhaustive de la fonctionnalité « pièces » (sous-agent explore) : ~150–200 fichiers supprimables, ~40 à adapter, 25 modèles Prisma, 8 enums, ~45 E2E, 5 dépendances npm.
+- Couplages critiques vérifiés : `Request.partDescription` lu par 8 endroits du flux PCB, `prisma.part` dans le dashboard KPI, `three`/`@react-three` requis par la vue 3D PCB, `exceljs`/`jszip` par BOM/Gerbers. Aucun import du domaine pièces dans `src/components/pcb/**` ou `src/app/api/pcb/**`.
+- Roadmap structurée rédigée dans `docs/roadmap/REFONTE_PCB_ONLY.md` : vision, périmètre, architecture cible, phases P0–P7 avec portes de validation, décisions tests/auth/BDD locale, risques R1–R7, définition de fin et 5 questions ouvertes.
+- 5 questions ouvertes tranchées et consignées dans la roadmap §9 et dans `DECISIONS.md` §16 (formulaire public conservé, KPI PCB, dump avant drop, `RequestType.PIECE` déprécié mais conservé, exécution par phases avec revue).
+- Aucun code modifié ; roadmap **en attente d'exécution**.
+
+---
+
+## Session 2026-11-30 — Refonte PCB-only P0 (amorçage)
+
+- Branche `refactor/pcb-only` créée depuis `master` (`97a11aa`), documents de roadmap/arbitrages commités et poussés (`754028b`).
+- Baseline verte : typecheck 0, lint 0, **vitest 548/548 (72 fichiers)**, prettier 0, `git diff --check` 0. Derniers builds réussis avant réforme : CI PR #267 et build Tauri `tauri-build-4` (3 installateurs déployés).
+- **Snapshot BDD bloqué** : Neon renvoie `P1001` (pooler et URL directe) au moment de l'exécution de `scripts/campaign/snapshot-db.ts` (refusé : il exige `partiva_test`) et du dump JSON de secours. À rejouer impérativement avant toute migration de drop (P2) ; aucune donnée n'a été modifiée.
+
+---
+
+## Session 2026-11-30 — Refonte PCB-only P1 (purge des couches pièces)
+
+- 161 chemins supprimés : API pièces/recherche/engine/matériaux, `core/ai-engine/**`, composants `part-*`/workspace/3D CAO/recherche, libs dédiées, connecteurs, schémas, scripts OCCT/embeddings, assets `public/wasm` et `public/models`, pages pièces admin/client/public et E2E morts.
+- **Conservé** : `src/lib/occt/{import-step,tessellate}.ts` et `libcascade` (importés par `components/pcb/VisualComparisonOverlay.tsx:7-8`) ; `three`/`@react-three`, `exceljs`, `jszip`, auth, bloc Prisma PCB, `e2e/pcb/**`.
+- Adaptations minimales pour garder la compilation : `demande-detail-client.tsx` (retrait du panneau V7/RE), `parametres/page.tsx` (retrait scoring), `i18n/fr.ts` (plus de schémas pièces), `schemas/request.ts` (matière en chaîne libre), `data-client.ts` (plus de machines/matériaux), `tsconfig.json` (exclusion des copies serveur `desktop/src-tauri/target/**` et `desktop/server/**`).
+- `package.json` / lock : retrait de `manifold-3d`, `opencascade.js`, `occt-import-js`, `auto-parts-db` et des scripts associés.
+- typecheck 0, lint 0, **vitest 466/466 (54 fichiers)**, prettier 0, `git diff --check` 0. Neon laissé intact (P1001 intermittent) : P2 attendra le snapshot.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

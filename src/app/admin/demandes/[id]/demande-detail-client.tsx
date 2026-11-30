@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,12 +12,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-import { ArrowLeft, Search, Phone, Mail, Building, Sparkles, Hammer, FileBox } from 'lucide-react';
+import { ArrowLeft, Phone, Mail, Building } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { mapRequestToUi, type RequestWithRelations } from '@/lib/utils/request-mappers';
 import { FR } from '@/i18n/fr';
 import { updateRequestStatus, updateRequestUrgency } from '@/lib/actions/requests';
-import { createREProjectFromRequest } from '@/lib/actions/reverse-engineering';
 import { useTransition } from 'react';
 import type { RequestStatus, RequestUrgency } from '@/schemas/request';
 
@@ -48,24 +46,6 @@ interface DemandeDetailClientProps {
 export default function DemandeDetailClient({ initialRequest }: DemandeDetailClientProps) {
   const request = mapRequestToUi(initialRequest);
   const [isPending, startTransition] = useTransition();
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-
-  const handleCreateREProjectFromRequest = async () => {
-    setIsSubmitting(true);
-    try {
-      const result = await createREProjectFromRequest(request.id);
-      if (!result.success) {
-        alert(result.error || 'Erreur lors de la création du projet RE');
-        return;
-      }
-      router.push(`/admin/reverse-engineering/${result.projectId}`);
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Erreur inattendue');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-  const router = useRouter();
 
   const handleStatusChange = (status: RequestStatus) => {
     startTransition(async () => {
@@ -83,10 +63,6 @@ export default function DemandeDetailClient({ initialRequest }: DemandeDetailCli
         alert(result.error || "Erreur lors de la mise à jour de l'urgence");
       }
     });
-  };
-
-  const handleSequential = () => {
-    router.push(`/admin/demandes/${request.id}/recherche?sequential=1`);
   };
 
   return (
@@ -160,99 +136,11 @@ export default function DemandeDetailClient({ initialRequest }: DemandeDetailCli
         </div>
       </div>
 
-      {/* Panneau de Décision V7 */}
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-base font-semibold">Panneau de Décision V7</h2>
-          <p className="text-xs text-muted-foreground">
-            4 méthodes indépendantes — ou lancer le flux séquentiel
-          </p>
-        </div>
-        <Button onClick={handleSequential} variant="default" size="sm">
-          Lancer séquentiel
-        </Button>
-      </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card
-          className="cursor-pointer transition-colors hover:border-blue-500/50"
-          onClick={() => router.push(`/admin/demandes/${request.id}/recherche`)}
-        >
-          <CardHeader className="pb-2">
-            <div className="mb-2 w-fit rounded-md bg-blue-500/10 p-2">
-              <Search className="h-5 w-5 text-blue-500" />
-            </div>
-            <CardTitle className="text-sm">Méthode 1 : Catalogue</CardTitle>
-            <CardDescription className="text-xs">
-              Rechercher une pièce standard (Step.parts, CADENAS, FAPI)
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" className="w-full text-xs">
-              Lancer la recherche
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="transition-colors hover:border-amber-500/50">
-          <CardHeader className="pb-2">
-            <div className="mb-2 w-fit rounded-md bg-amber-500/10 p-2">
-              <Sparkles className="h-5 w-5 text-amber-500" />
-            </div>
-            <CardTitle className="text-sm">MÃ©thode 2 : Workspace IA</CardTitle>
-            <CardDescription className="text-xs">
-              Analyser les photos et gÃ©nÃ©rer un modÃ¨le 3D automatiquement
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline" className="w-full text-xs">
-              <Link href={`/workspace?requestId=${request.id}`}>Ouvrir le Workspace</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card
-          className="cursor-pointer transition-colors hover:border-violet-500/50"
-          onClick={handleCreateREProjectFromRequest}
-        >
-          <CardHeader className="pb-2">
-            <div className="mb-2 w-fit rounded-md bg-violet-500/10 p-2">
-              <Hammer className="h-5 w-5 text-violet-500" />
-            </div>
-            <CardTitle className="text-sm">Méthode 3 : Reverse CAO</CardTitle>
-            <CardDescription className="text-xs">
-              Modélisation manuelle par l&apos;admin (si l&apos;IA échoue)
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" className="w-full text-xs" disabled={isSubmitting}>
-              {isSubmitting ? 'Création…' : 'Ouvrir Reverse'}
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="transition-colors hover:border-emerald-500/50">
-          <CardHeader className="pb-2">
-            <div className="mb-2 w-fit rounded-md bg-emerald-500/10 p-2">
-              <FileBox className="h-5 w-5 text-emerald-500" />
-            </div>
-            <CardTitle className="text-sm">Méthode 4 : Import CAO</CardTitle>
-            <CardDescription className="text-xs">
-              Importer un fichier STEP/IGES fourni par le client
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" className="w-full text-xs" asChild>
-              <Link href={`/admin/demandes/${request.id}/import-cad`}>Importer un fichier CAO</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base font-semibold">Cahier des Charges Pièce</CardTitle>
+              <CardTitle className="text-base font-semibold">Cahier des charges</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <p className="leading-relaxed text-foreground">{request.partDescription}</p>
@@ -316,19 +204,6 @@ export default function DemandeDetailClient({ initialRequest }: DemandeDetailCli
                           {photoTag}
                         </div>
                       )}
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                        <Button
-                          size="sm"
-                          className="gap-2"
-                          onClick={() =>
-                            router.push(
-                              `/admin/demandes/${request.id}/recherche?photo=${encodeURIComponent(photoUrl)}`,
-                            )
-                          }
-                        >
-                          <Search className="h-3.5 w-3.5" /> Chercher cette photo
-                        </Button>
-                      </div>
                     </div>
                   );
                 })}

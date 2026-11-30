@@ -1,6 +1,6 @@
 # DÉCISIONS VALIDÉES — PartIVA
 
-**Dernière mise à jour :** 2026-11-15
+**Dernière mise à jour :** 2026-11-30
 **Source :** Création E3-S3 (référencé par `ETAT_COURANT.md` §5) ; synchronisation 2026-11-10 (session DOC-SYNC) ; ouverture V7 (session V7-OUVERTURE) ; clôture V7-B (session V7B) ; clôture V7-C → V7-H (session V7H).
 **Statut :** Registre des décisions validées.
 
@@ -584,3 +584,17 @@
 | P12.0 | Chaine LLM → BDD → placement → KiCad → pistes considered **fonctionnelle mais partielle** | Routage assisté livre en PR #167 : 4 pistes, 1 zone GND, 3 vias ; DRC non vérifié et 13 composants sans net | Ne pas annoncer une « boucle complète terminée » |
 | P12.1 | Roadmap 5 phases archivee dans `docs/roadmap/PCB_STUDIO_ROADMAP.md` | Passage prototype → outil d'ingenierie, par étapes incrémentales testables | Voir phases 1 à 5 du document |
 | P12.2 | Demarrer par **1.3 edition manuelle de la netlist** + **1.1 prompt hierarchique** | Sans netlist complete et corrigeable, placement et routage restent inoperants | P0 ; phases 2-5 reportees |
+
+---
+
+## 16. Refonte PCB-only — arbitrages du 2026-11-30
+
+Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Aucun code modifie, roadmap en attente d'execution.
+
+| ID | Decision | Justification |
+|---|---|---|
+| RPO-1 | `/demande` public conserve et reoriente en depot de cahier PCB ; formulaire connecte `/client/dashboard/creer-piece/pcb` conserve ; action serveur unique `createPcbRequest` | Pas de perte de prise de contact public, pas de duplication |
+| RPO-2 | KPI admin PCB : projets, demandes en attente, exigences validees, plateaux DRC propre, score de routage moyen, exports fabrication | Couvre le cycle complet sans dashboard vide |
+| RPO-3 | Donnees pieces historiques archivees (dump date) avant suppression par migration additive | Risque d'irreversibilite en production |
+| RPO-4 | `RequestType.PIECE` conserve marque deprecated, aucune nouvelle creation, ecrans filtres sur `PCB` | Compatibilite des anciennes lignes, zero migration de conversion |
+| RPO-5 | Execution par phases P0 a P7 avec revue utilisateur et PR verifiable par phase | Risques R1 (flux PCB) et R3 (drop BDD) |

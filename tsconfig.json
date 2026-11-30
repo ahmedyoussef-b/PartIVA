@@ -41,6 +41,8 @@
   ],
   "exclude": [
     "node_modules",
+    "desktop/src-tauri/target/**",
+    "desktop/server/**",
     "desktop/ui",
     "api.disabled",
     "disabled-pages",

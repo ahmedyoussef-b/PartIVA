@@ -1,9 +1,6 @@
 'use client';
 
 import type { RequestWithRelations } from '@/lib/utils/request-mappers';
-import type { MachineWithRelations } from '@/lib/data/machines';
-import type { MaterialWithDetails } from '@/lib/data/materials';
-
 export const isTauri = () => {
   if (typeof window === 'undefined') return false;
   return '__TAURI_INTERNALS__' in window;
@@ -11,7 +8,6 @@ export const isTauri = () => {
 
 export interface DashboardData {
   requests: RequestWithRelations[];
-  machines: MachineWithRelations[];
 }
 
 export async function getDashboard(): Promise<DashboardData> {
@@ -26,17 +22,17 @@ export async function getDashboard(): Promise<DashboardData> {
     const res = await fetch('/api/dashboard');
     if (!res.ok) {
       console.warn('[data-client] /api/dashboard returned', res.status);
-      return { requests: [], machines: [] };
+      return { requests: [] };
     }
     const contentType = res.headers.get('content-type');
     if (!contentType?.includes('application/json')) {
       console.warn('[data-client] /api/dashboard returned non-JSON');
-      return { requests: [], machines: [] };
+      return { requests: [] };
     }
     return res.json();
   } catch (error) {
     console.warn('[data-client] /api/dashboard fetch failed:', error);
-    return { requests: [], machines: [] };
+    return { requests: [] };
   }
 }
 
@@ -88,43 +84,10 @@ export async function getAuditLogs(): Promise<AuditEntry[]> {
   }
 }
 
-export async function getMaterials(): Promise<MaterialWithDetails[]> {
-  if (isTauri()) return window.__TAURI_INTERNALS__!.invoke<MaterialWithDetails[]>('get_materials');
-
-  try {
-    const res = await fetch('/api/materials');
-    if (!res.ok) {
-      console.warn('[data-client] /api/materials returned', res.status);
-      return [];
-    }
-    const contentType = res.headers.get('content-type');
-    if (!contentType?.includes('application/json')) {
-      console.warn('[data-client] /api/materials returned non-JSON');
-      return [];
-    }
-    return (await res.json()) as MaterialWithDetails[];
-  } catch (error) {
-    console.warn('[data-client] /api/materials fetch failed:', error);
-    return [];
-  }
-}
-
 export async function getDemandesFile(): Promise<RequestWithRelations[]> {
   if (isTauri())
     return window.__TAURI_INTERNALS__!.invoke<RequestWithRelations[]>('get_demandes_file');
   return fetch('/api/requests').then((r) => r.json() as Promise<RequestWithRelations[]>);
-}
-
-// TODO(E9-R4): route API web absente — getter prêt pour usage futur
-export async function getReverseCao() {
-  if (isTauri()) return window.__TAURI_INTERNALS__!.invoke('get_reverse_cao');
-  return fetch('/api/reverse-cao').then((r) => r.json());
-}
-
-// TODO(E9-R4): route API web absente — getter prêt pour usage futur
-export async function getPlastiques() {
-  if (isTauri()) return window.__TAURI_INTERNALS__!.invoke('get_plastiques');
-  return fetch('/api/plastiques').then((r) => r.json());
 }
 
 // ─── Authentification ─────────────────────────────────────────
