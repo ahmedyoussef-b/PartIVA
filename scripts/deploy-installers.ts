@@ -6,7 +6,7 @@
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { put } from '@vercel/blob';
+import { head, put } from '@vercel/blob';
 import pg from 'pg';
 import dotenv from 'dotenv';
 
@@ -85,18 +85,33 @@ try {
       continue;
     }
 
-    const blob = await retry('upload ' + name, () =>
-      put(`desktop-installers/v${version}/${name}`, readFileSync(full), {
-        access: 'public',
-        contentType:
-          fileType === 'msi'
-            ? 'application/x-msi'
-            : 'application/vnd.microsoft.portable-executable',
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-        // Les installateurs dépassent 100 MiB : le transfert simple expire.
-        multipart: statSync(full).size > 100 * 1024 * 1024,
-      }),
-    );
+    const pathname = `desktop-installers/v${version}/${name}`;
+    // Une tentative précédente a pu créer le blob sans insérer la ligne BDD.
+    let blobUrl: string | null = null;
+    try {
+      const existingBlob = await head(pathname, { token: process.env.BLOB_READ_WRITE_TOKEN });
+      blobUrl = existingBlob.url;
+      console.log('BLOB EXISTANT RÉCUPÉRÉ', name, blobUrl);
+    } catch {
+      // pas de blob : on l'upload
+    }
+
+    if (!blobUrl) {
+      const blob = await retry('upload ' + name, () =>
+        put(pathname, readFileSync(full), {
+          access: 'public',
+          contentType:
+            fileType === 'msi'
+              ? 'application/x-msi'
+              : 'application/vnd.microsoft.portable-executable',
+          token: process.env.BLOB_READ_WRITE_TOKEN,
+          // Les installateurs dépassent 100 MiB : le transfert simple expire.
+          multipart: statSync(full).size > 100 * 1024 * 1024,
+          allowOverwrite: true,
+        }),
+      );
+      blobUrl = blob.url;
+    }
     const isLatest = fileType === 'exe'; // le setup NSIS est proposé en premier
     await retry('insert ' + name, () =>
       client.query(
@@ -106,13 +121,13 @@ try {
           version,
           'windows',
           fileType,
-          blob.url,
+          blobUrl,
           statSync(full).size,
           isLatest,
         ],
       ),
     );
-    console.log('DÉPLOYÉ', name, statSync(full).size, blob.url);
+    console.log('DÉPLOYÉ', name, statSync(full).size, blobUrl);
   }
   const count = await retry('count', () =>
     client.query('select count(*)::int as n from desktop_installers'),
