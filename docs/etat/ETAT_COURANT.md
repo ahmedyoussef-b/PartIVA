@@ -1157,6 +1157,14 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-11-30 — Refonte PCB-only P0 (amorçage)
+
+- Branche `refactor/pcb-only` créée depuis `master` (`97a11aa`), documents de roadmap/arbitrages commités et poussés (`754028b`).
+- Baseline verte : typecheck 0, lint 0, **vitest 548/548 (72 fichiers)**, prettier 0, `git diff --check` 0. Derniers builds réussis avant réforme : CI PR #267 et build Tauri `tauri-build-4` (3 installateurs déployés).
+- **Snapshot BDD bloqué** : Neon renvoie `P1001` (pooler et URL directe) au moment de l'exécution de `scripts/campaign/snapshot-db.ts` (refusé : il exige `partiva_test`) et du dump JSON de secours. À rejouer impérativement avant toute migration de drop (P2) ; aucune donnée n'a été modifiée.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
