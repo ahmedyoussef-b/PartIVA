@@ -27,13 +27,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   quality: 'Qualité',
 };
 
-function formatSize(bytes: number | null | undefined) {
-  if (!bytes) return '—';
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
-}
-
 function formatDate(date: Date | undefined | null) {
   if (!date) return '—';
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
@@ -70,7 +63,7 @@ export default async function CahierDesChargesPage({
   const request = project.requestId
     ? await prisma.request.findUnique({
         where: { id: project.requestId },
-        include: { cadFiles: true, client: true },
+        include: { client: true },
       })
     : null;
 
@@ -215,29 +208,8 @@ export default async function CahierDesChargesPage({
               Fichiers transmis
             </div>
             <div className="p-4">
-              {photos.length === 0 && request.cadFiles.length === 0 && (
+              {photos.length === 0 && (
                 <p className="text-sm text-gray-500">Aucun fichier transmis.</p>
-              )}
-
-              {request.cadFiles.length > 0 && (
-                <ul className="mb-4 space-y-2">
-                  {request.cadFiles.map((file) => (
-                    <li key={file.id} className="flex items-center gap-2 text-sm">
-                      <FileText className="h-4 w-4 text-gray-400" />
-                      <a
-                        href={file.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-medium text-blue-600 hover:underline"
-                      >
-                        {file.name}
-                      </a>
-                      <span className="text-xs text-gray-500">
-                        {file.fileType} · {formatSize(file.sizeBytes)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
               )}
 
               {photos.length > 0 && (

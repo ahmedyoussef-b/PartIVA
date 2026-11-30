@@ -29,10 +29,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         status: body.status ? body.status.toUpperCase() : request.status,
         updatedAt: new Date(),
       },
-      include: {
-        client: true,
-        projects: true,
-      },
+      include: { client: true },
     });
 
     return NextResponse.json(updated);

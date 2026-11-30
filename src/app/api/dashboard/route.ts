@@ -15,21 +15,14 @@ export async function GET() {
   }
 
   try {
-    // Contrat attendu par src/app/admin/dashboard/page.tsx :
-    // { requests, machines } avec `projects` requis par mapRequestToUi.
-    // Le modèle Request n'a pas de relation `part` (schéma Prisma).
-    const [requests, machines] = await Promise.all([
-      prisma.request.findMany({
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-        include: { client: true, projects: true },
-      }),
-      prisma.machine.findMany({
-        orderBy: { name: 'asc' },
-      }),
-    ]);
+    // Contrat attendu par src/app/admin/dashboard/page.tsx : { requests }.
+    const requests = await prisma.request.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: { client: true },
+    });
 
-    return NextResponse.json({ requests, machines });
+    return NextResponse.json({ requests });
   } catch (error) {
     console.error('[api/dashboard] Failed to fetch:', error);
     return NextResponse.json({ error: 'Failed to fetch dashboard data' }, { status: 500 });

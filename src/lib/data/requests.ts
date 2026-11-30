@@ -1,15 +1,8 @@
 import { prisma } from '@/lib/prisma';
-import type {
-  Request,
-  User,
-  ReverseEngineeringProject,
-  RequestStatus,
-  UrgencyLevel,
-} from '@/generated/prisma/client';
+import type { Request, User, RequestStatus, UrgencyLevel } from '@/generated/prisma/client';
 
 export type RequestWithRelations = Request & {
   client: User | null;
-  projects: ReverseEngineeringProject[];
 };
 
 export async function getRequests(options?: {
@@ -34,10 +27,7 @@ export async function getRequests(options?: {
 
   return prisma.request.findMany({
     where,
-    include: {
-      client: true,
-      projects: true,
-    },
+    include: { client: true },
     orderBy: { createdAt: 'desc' },
     ...(options?.limit ? { take: options.limit } : {}),
   });
@@ -46,10 +36,7 @@ export async function getRequests(options?: {
 export async function getRequestById(id: string): Promise<RequestWithRelations | null> {
   return prisma.request.findUnique({
     where: { id },
-    include: {
-      client: true,
-      projects: true,
-    },
+    include: { client: true },
   });
 }
 

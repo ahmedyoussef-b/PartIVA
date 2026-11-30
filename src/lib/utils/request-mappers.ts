@@ -23,7 +23,6 @@ export type MappedRequest = {
     company?: string;
     phone?: string;
   };
-  projects: RequestWithRelations['projects'];
 };
 
 function toIsoString(value: Date | string | null | undefined): string {
@@ -81,6 +80,5 @@ export function mapRequestToUi(request: RequestWithRelations): MappedRequest {
       company: undefined,
       phone: undefined,
     },
-    projects: request.projects,
   };
 }
