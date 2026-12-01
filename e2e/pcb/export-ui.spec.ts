@@ -1,36 +1,40 @@
 import { test, expect } from '@playwright/test';
-import { prisma } from '@/lib/prisma';
 
 /**
- * V8-D-13-b — Boutons d'export (BOM XLSX / Gerber ZIP) dans la page projet PCB.
- * On seed un projet réel avec 2 composants (cascade supprimée en afterAll),
- * puis on mocke les routes d'export pour tester le déclenchement client-side.
+ * Boutons d'export (BOM XLSX / Gerber ZIP) dans la page projet PCB.
+ * Le projet est créé via l'API (côté serveur E2E) avec un CDC validé pour
+ * franchir le gate d'accès au workspace.
  */
-
 test.describe('PCB Export UI', () => {
-  let projectId: string;
-
-  test.beforeAll(async () => {
-    const project = await prisma.pcbProject.create({
-      data: { name: 'Projet test E2E V8-D-13-b', status: 'draft' },
+  async function createProject(request: import('@playwright/test').APIRequestContext) {
+    const response = await request.post('/api/pcb/requirements/parse', {
+      data: {
+        answers: [],
+        description: 'Projet E2E exports',
+        projectName: 'E2E exports',
+        status: 'requirements_validated',
+      },
     });
-    projectId = project.id;
+    expect(response.status()).toBe(200);
+    const projectId = (await response.json()).projectId as string;
 
-    await prisma.pcbComponent.createMany({
-      data: [
-        { projectId, reference: 'R1', name: 'Resistor 10k', catalogId: 'RC0805FR-0710KL' },
-        { projectId, reference: 'R2', name: 'Resistor 10k', catalogId: 'RC0805FR-0710KL' },
-      ],
+    // Le bouton BOM est désactivé sans composants : en ajouter deux via l'API.
+    const componentsRes = await request.post('/api/pcb/components', {
+      data: {
+        projectId,
+        components: [
+          { reference: 'R1', name: 'Resistor 10k', footprint: '0805' },
+          { reference: 'R2', name: 'Resistor 10k', footprint: '0805' },
+        ],
+      },
     });
-  });
+    expect(componentsRes.status()).toBe(200);
+    return projectId;
+  }
 
-  test.afterAll(async () => {
-    await prisma.pcbProject.deleteMany({
-      where: { id: projectId },
-    });
-  });
+  test('should trigger BOM download on click', async ({ page, request }) => {
+    const projectId = await createProject(request);
 
-  test('should trigger BOM download on click', async ({ page }) => {
     await page.route('**/api/pcb/export/bom', (route) =>
       route.fulfill({
         status: 200,
@@ -53,7 +57,9 @@ test.describe('PCB Export UI', () => {
     expect(download.suggestedFilename()).toMatch(/^BOM-.*\.xlsx$/);
   });
 
-  test('should disable buttons during export', async ({ page }) => {
+  test('should disable buttons during export', async ({ page, request }) => {
+    const projectId = await createProject(request);
+
     await page.route('**/api/pcb/export/bom', async (route) => {
       await new Promise((r) => setTimeout(r, 1500));
       await route.fulfill({
@@ -72,9 +78,6 @@ test.describe('PCB Export UI', () => {
 
     await bomBtn.click();
 
-    // Pendant l'export, le bouton BOM bascule en "⏳ Export..." (nom inaccessible
-    // via /BOM/) : on vérifie donc le bouton Gerber (nom stable) qui doit être
-    // désactivé, ainsi que l'indicateur de chargement.
     await expect(gerberBtn).toBeDisabled();
     await expect(page.locator('button', { hasText: 'Export...' }).first()).toBeDisabled();
   });

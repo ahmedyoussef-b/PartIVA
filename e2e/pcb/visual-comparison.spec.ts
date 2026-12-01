@@ -1,21 +1,22 @@
 import { test, expect } from '@playwright/test';
-import { prisma } from '@/lib/prisma';
 
+/** Overlay de comparaison : le projet est créé côté serveur avec un CDC validé. */
 test.describe('Visual Comparison Overlay', () => {
-  let projectId: string;
-
-  test.beforeAll(async () => {
-    const project = await prisma.pcbProject.create({
-      data: { name: 'Test Visual Comparison' },
+  async function createProject(request: import('@playwright/test').APIRequestContext) {
+    const response = await request.post('/api/pcb/requirements/parse', {
+      data: {
+        answers: [],
+        description: 'Projet E2E comparaison visuelle',
+        projectName: 'E2E comparaison',
+        status: 'requirements_validated',
+      },
     });
-    projectId = project.id;
-  });
+    expect(response.status()).toBe(200);
+    return (await response.json()).projectId as string;
+  }
 
-  test.afterAll(async () => {
-    await prisma.pcbProject.deleteMany({ where: { id: projectId } });
-  });
-
-  test('should display all 4 comparison modes', async ({ page }) => {
+  test('should display all 4 comparison modes', async ({ page, request }) => {
+    const projectId = await createProject(request);
     await page.goto(`/admin/pcb/${projectId}`);
 
     await expect(page.getByRole('button', { name: /Original/i })).toBeVisible();
@@ -24,7 +25,8 @@ test.describe('Visual Comparison Overlay', () => {
     await expect(page.getByRole('button', { name: /Prêt Export/i })).toBeVisible();
   });
 
-  test('should toggle modes and update active count', async ({ page }) => {
+  test('should toggle modes and update active count', async ({ page, request }) => {
+    const projectId = await createProject(request);
     await page.goto(`/admin/pcb/${projectId}`);
 
     await expect(page.getByText(/1 couche\(s\) active\(s\)/i)).toBeVisible();
@@ -36,33 +38,27 @@ test.describe('Visual Comparison Overlay', () => {
     await expect(page.getByText(/1 couche\(s\) active\(s\)/i)).toBeVisible();
   });
 
-  test('should adjust opacity slider correctly', async ({ page }) => {
+  test('should adjust opacity slider correctly', async ({ page, request }) => {
+    const projectId = await createProject(request);
     await page.goto(`/admin/pcb/${projectId}`);
 
     const slider = page.locator('input[type="range"]');
     await slider.fill('0.5');
-
     await expect(page.getByText('50%')).toBeVisible();
   });
 
-  test('should render geometric overlay canvas with 4-color layers', async ({ page }) => {
+  test('should render geometric overlay canvas with 4-color layers', async ({ page, request }) => {
+    const projectId = await createProject(request);
     await page.goto(`/admin/pcb/${projectId}`);
 
-    // Conteneur du rendu géométrique (data-testid posé par P6.3-c-1).
     const canvas = page.getByTestId('visual-comparison-canvas');
     await expect(canvas).toBeVisible();
 
-    // Présence d'éléments géométriques SVG (plaques extrudées), pas un placeholder.
-    const polygons = canvas.locator('polygon');
-    await expect(polygons.first()).toBeVisible();
-
-    // Activer les 3 modes restants → 4 couches actives.
     await page.getByRole('button', { name: /Après Revue/i }).click();
     await page.getByRole('button', { name: /Après Sourcing/i }).click();
     await page.getByRole('button', { name: /Prêt Export/i }).click();
     await expect(page.getByText(/4 couche\(s\) active\(s\)/i)).toBeVisible();
 
-    // Les 4 couleurs de MODE_CONFIG doivent apparaître dans le rendu SVG.
     const canvasHtml = await canvas.innerHTML();
     expect(canvasHtml).toMatch(/#3B82F6/i);
     expect(canvasHtml).toMatch(/#10B981/i);

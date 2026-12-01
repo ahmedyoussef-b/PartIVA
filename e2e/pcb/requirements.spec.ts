@@ -28,8 +28,13 @@ test.describe('PCB - Formulaire intelligent + Requirement Engine', () => {
       await page.getByRole('button', { name: /Suivant/i }).click();
     }
 
-    // Bloc 7 (récapitulatif)
+    // Bloc 7 (récapitulatif) — le formulaire exige désormais un nom de projet
+    // et une idée générale avant la soumission.
     await expect(page.getByText(/Récapitulatif/i)).toBeVisible();
+    await page.getByTestId('input-project-name').fill('Carte test E2E');
+    await page
+      .getByTestId('textarea-general-idea')
+      .fill('Carte de commande moteur pour convoyeur industriel.');
     await page.getByRole('button', { name: /Valider le cahier des charges/i }).click();
 
     // Vérifier la redirection vers le projet créé
