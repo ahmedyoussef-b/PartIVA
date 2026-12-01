@@ -15,8 +15,8 @@ import {
 } from '@/components/ui/sidebar';
 import {
   LayoutDashboard,
-  Camera,
-  PackageCheck,
+  CircuitBoard,
+  Inbox,
   PlusCircle,
   ExternalLink,
   LogOut,
@@ -24,20 +24,21 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+/** Navigation PCB-only de l'espace client. */
 const CLIENT_NAV = [
   {
-    href: '/client/dashboard/creer-piece',
-    label: 'Créer une pièce (Upload photos)',
-    icon: Camera,
+    href: '/client/dashboard/creer-piece/pcb',
+    label: 'Créer un cahier PCB',
+    icon: CircuitBoard,
   },
   {
-    href: '/client/dashboard/pieces-pretes',
-    label: 'Pièces prêtes pour envoi',
-    icon: PackageCheck,
+    href: '/client/dashboard/demandes',
+    label: 'Mes demandes',
+    icon: Inbox,
   },
   {
     href: '/client/dashboard',
-    label: 'Historique de mes pièces',
+    label: 'Vue d’ensemble',
     icon: LayoutDashboard,
   },
 ];
@@ -69,13 +70,13 @@ export function ClientSidebar() {
       <SidebarContent className="py-4">
         {open && (
           <div className="px-3 pb-4">
-            <Link href="/client/dashboard/creer-piece">
+            <Link href="/client/dashboard/creer-piece/pcb">
               <Button
                 size="sm"
                 className="w-full gap-2 rounded-lg bg-tech-primary font-semibold text-white shadow-tech-glow hover:bg-tech-primary-deep"
               >
                 <PlusCircle className="h-4 w-4" />
-                Uploader une pièce
+                Déposer un cahier PCB
               </Button>
             </Link>
           </div>

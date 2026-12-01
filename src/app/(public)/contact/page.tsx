@@ -25,11 +25,11 @@ export default function ContactPage() {
   return (
     <div className="container space-y-12 py-12">
       <div className="max-w-3xl space-y-3">
-        <Badge variant="outline">Atelier & Métrologie</Badge>
-        <h1 className="text-4xl font-extrabold tracking-tight">Contact & Nos Ateliers</h1>
+        <Badge variant="outline">PCB Studio</Badge>
+        <h1 className="text-4xl font-extrabold tracking-tight">Contact & Notre Équipe</h1>
         <p className="text-base leading-relaxed text-muted-foreground">
-          Une urgence d’arrêt de ligne ou un projet d’usinage de série ? Contactez directement nos
-          ingénieurs méthodes et régleurs CNC.
+          Un projet de carte électronique ou une question sur votre cahier des charges ? Contactez
+          directement nos ingénieurs en électronique.
         </p>
       </div>
 
@@ -65,11 +65,11 @@ export default function ContactPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="message">Votre besoin ou description de la pièce</Label>
+                  <Label htmlFor="message">Votre besoin ou description de la carte</Label>
                   <Textarea
                     id="message"
                     required
-                    placeholder="Précisez la matière souhaitée (POM-C, Téflon, etc.), la machine d'origine et la quantité..."
+                    placeholder="Précisez la fonction de la carte, les contraintes d'alimentation et la quantité souhaitée..."
                     className="min-h-[120px]"
                   />
                 </div>
@@ -92,7 +92,7 @@ export default function ContactPage() {
           <Card className="border-border/60">
             <CardHeader>
               <CardTitle className="text-base font-semibold">
-                Atelier Principal (Usinage & CAO)
+                PCB Studio (Conception & CAO)
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
