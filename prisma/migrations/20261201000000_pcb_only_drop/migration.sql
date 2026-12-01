@@ -1,32 +1,38 @@
 -- Refonte PCB-only : suppression des tables de la fonctionnalité « pièces ».
 -- Migration additive (historique conservé). Snapshot de la base effectué avant
 -- exécution (voir docs/etat/ETAT_COURANT.md, session 2026-11-30 P0).
--- Ordre : enfants avant parents, pour ne pas casser les clés étrangères.
+-- CASCADE : aucune table conservée n'a de FK vers ces tables ; les dépendances
+-- résiduelles (jointures implicites, contraintes) sont supprimées avec elles.
 
-DROP TABLE IF EXISTS "fitments";
-DROP TABLE IF EXISTS "part_images";
-DROP TABLE IF EXISTS "part_versions";
-DROP TABLE IF EXISTS "part_specifications";
-DROP TABLE IF EXISTS "part_suppliers";
-DROP TABLE IF EXISTS "fit_reports";
-DROP TABLE IF EXISTS "attachments";
-DROP TABLE IF EXISTS "solutions";
-DROP TABLE IF EXISTS "reconstruction_attempts";
-DROP TABLE IF EXISTS "reverse_engineering_steps";
-DROP TABLE IF EXISTS "reverse_engineering_projects";
-DROP TABLE IF EXISTS "cad_files";
-DROP TABLE IF EXISTS "parts";
-DROP TABLE IF EXISTS "vehicles";
-DROP TABLE IF EXISTS "suppliers";
-DROP TABLE IF EXISTS "part_categories";
-DROP TABLE IF EXISTS "machines";
-DROP TABLE IF EXISTS "materials";
-DROP TABLE IF EXISTS "search_candidates";
-DROP TABLE IF EXISTS "scoring_weights";
-DROP TABLE IF EXISTS "search_histories";
-DROP TABLE IF EXISTS "candidate_feedbacks";
-DROP TABLE IF EXISTS "part_templates";
-DROP TABLE IF EXISTS "WebSearchCache";
+-- Table de jointure implicite Request ↔ ReverseEngineeringProject (dépend
+-- à la fois de requests et de reverse_engineering_projects).
+DROP TABLE IF EXISTS "_RequestToReverseEngineeringProject" CASCADE;
+
+DROP TABLE IF EXISTS "fitments" CASCADE;
+DROP TABLE IF EXISTS "part_images" CASCADE;
+DROP TABLE IF EXISTS "part_versions" CASCADE;
+DROP TABLE IF EXISTS "part_specifications" CASCADE;
+DROP TABLE IF EXISTS "part_suppliers" CASCADE;
+DROP TABLE IF EXISTS "fit_reports" CASCADE;
+DROP TABLE IF EXISTS "attachments" CASCADE;
+DROP TABLE IF EXISTS "solutions" CASCADE;
+DROP TABLE IF EXISTS "reconstruction_attempts" CASCADE;
+DROP TABLE IF EXISTS "reverse_engineering_steps" CASCADE;
+-- cad_files référence reverse_engineering_projects : doit être supprimée avant.
+DROP TABLE IF EXISTS "cad_files" CASCADE;
+DROP TABLE IF EXISTS "reverse_engineering_projects" CASCADE;
+DROP TABLE IF EXISTS "parts" CASCADE;
+DROP TABLE IF EXISTS "vehicles" CASCADE;
+DROP TABLE IF EXISTS "suppliers" CASCADE;
+DROP TABLE IF EXISTS "part_categories" CASCADE;
+DROP TABLE IF EXISTS "machines" CASCADE;
+DROP TABLE IF EXISTS "materials" CASCADE;
+DROP TABLE IF EXISTS "search_candidates" CASCADE;
+DROP TABLE IF EXISTS "scoring_weights" CASCADE;
+DROP TABLE IF EXISTS "search_histories" CASCADE;
+DROP TABLE IF EXISTS "candidate_feedbacks" CASCADE;
+DROP TABLE IF EXISTS "part_templates" CASCADE;
+DROP TABLE IF EXISTS "WebSearchCache" CASCADE;
 
 -- Nouvelle valeur par défaut des demandes : PCB (PIECE reste lisible pour
 -- les demandes historiques).

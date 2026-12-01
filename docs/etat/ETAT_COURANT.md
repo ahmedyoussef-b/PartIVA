@@ -1195,6 +1195,7 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 - E2E `dashboard-kpi.spec.ts` réécrit sur les six titres PCB ; test mort sur la table `Part` supprimé (toujours skippé pour hydratation).
 - Non-régression : aucun fichier sous `api/pcb/**`, `lib/pcb/**`, `components/pcb/**`, `admin/pcb/**` ni `e2e/pcb/**` modifié. 239 tests E2E découverts (45 fichiers). E2E non exécuté localement (serveur déjà sur :3000, `reuseExistingServer: false`).
 - Contrôles : typecheck 0, lint 0, vitest 466/466 (54 fichiers), prettier 0, `git diff --check` 0.
+- **Correctif P2 découvert par les E2E** : la migration de drop échouait sur la DB de test (FK `cad_files → reverse_engineering_projects`, table de jointure implicite `_RequestToReverseEngineeringProject`, puis `part_templates → part_categories`). Ajout du drop de la jointure, réordonnancement de `cad_files` et `CASCADE` sur tous les `DROP TABLE` (aucune table conservée n'a de FK vers une table supprimée). Après `prisma migrate resolve --rolled-back` sur la DB de test, `migrate deploy` passe : **44 tests PCB réussis / 18 échecs**. Les 18 échecs sont des E2E obsolètes sans lien avec P3 (ex. `/admin/pcb` n'affiche plus le statut KiCad depuis F7, sélecteurs de formulaire changés) — à réécrire en P6.
 
 ---
 
