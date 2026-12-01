@@ -1234,7 +1234,9 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 - **Migration appliquée à Neon** : `npx prisma migrate deploy` vert pour `20261201000000_pcb_only_drop`. Vérification post-déploiement : 27 tables (26 modèles + `_prisma_migrations`), 0 table pièce résiduelle, 25 projets PCB / 10 demandes / 4 composants préservés. Snapshot initial intact (SHA-256 `307c613e5496eec71b6653ae73d96720939df47f2c6673782205a0addc45fbfe`, 675 003 octets).
 - Contrôles : `prisma generate` 0, typecheck 0, lint 0, vitest 466/466 (54 fichiers), prettier 0, `git diff --check` 0.
 - Build local non relancé (Turbopack bloque sur cette machine) : couvert par la CI. Build Tauri GUI non exécuté localement (`cargo check` et `cargo test` 11/11 verts en P5).
-- Suite E2E complète lancée localement sur serveur dev préchauffé ; résultat à consigner après exécution.
+- Suite E2E complète : le premier run a été invalidé en cours de route (suppression du config temporaire par l'agent, erreur de procédure) — 78 réussis / 129 échecs non interprétables, 2 skippés, 4 non exécutés. Relance ciblée des projets non-PCB : **49 réussis**, 1 échec, 1 skippé. L'échec (`admin/performance`) venait d'un `sign-in` alors que le projet `admin` possède déjà une session (403) ; test corrigé puis reverifié (6/6).
+- Les E2E `e2e/pcb/**` conservés par décision RPO restent en l'état : 18 tests obsolètes identifiés en P3 (UI changée depuis F7) — dette documentée, non corrigée dans P7. Les tests `vercel-validation` ciblent la production externe et échouent en 403/503 indépendamment du code local.
+- Correctif de branding appliqué et mergé (PR #274) : layouts public/auth/admin alignés sur PCB Studio après signalement de l'utilisateur.
 
 ---
 
