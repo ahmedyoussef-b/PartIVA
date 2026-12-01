@@ -58,7 +58,7 @@ pub struct SyncSummary {
 
 /// Effectue la synchronisation complète web → local.
 /// - tables incrémentales : boucle de pages `since` (curseur sync_metadata) + upsert par id
-/// - tables full-refresh (fitment, part_image, part_version — D-E8P-S03-1) : DELETE + re-pull paginé
+/// - tables full-refresh : DELETE + re-pull paginé (aucune aujourd'hui, les deux tables sont incrémentales)
 pub async fn sync_all(
     pool: &SqlitePool,
     http: &reqwest::Client,
@@ -238,14 +238,6 @@ async fn upsert_table(
     rows: &[serde_json::Value],
 ) -> Result<usize, SyncError> {
     match name {
-        "part" => upsert_parts(pool, rows).await,
-        "vehicle" => upsert_vehicles(pool, rows).await,
-        "fitment" => upsert_fitments(pool, rows).await,
-        "part_image" => upsert_part_images(pool, rows).await,
-        "part_version" => upsert_part_versions(pool, rows).await,
-        "part_specification" => upsert_part_specifications(pool, rows).await,
-        "part_category" => upsert_part_categories(pool, rows).await,
-        "material" => upsert_materials(pool, rows).await,
         "request" => upsert_requests(pool, rows).await,
         "components" => upsert_components(pool, rows).await,
         other => Err(SyncError::Payload(format!("table inconnue : {other}"))),
@@ -259,220 +251,6 @@ fn s(v: &serde_json::Value, key: &str) -> Option<String> {
 
 fn i(v: &serde_json::Value, key: &str) -> Option<i64> {
     v.get(key).and_then(|x| x.as_i64())
-}
-
-fn f(v: &serde_json::Value, key: &str) -> Option<f64> {
-    v.get(key).and_then(|x| x.as_f64())
-}
-
-fn b(v: &serde_json::Value, key: &str) -> Option<i64> {
-    v.get(key)
-        .and_then(|x| x.as_bool())
-        .map(|x| if x { 1 } else { 0 })
-}
-
-async fn upsert_parts(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
-    let mut count = 0;
-    for r in rows {
-        sqlx::query(
-            "INSERT OR REPLACE INTO part (id, part_number, ptv_reference, name, description, status, category_id, client_id, material, auto_category, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(s(r, "id"))
-        .bind(s(r, "partNumber"))
-        .bind(s(r, "ptvReference"))
-        .bind(s(r, "name"))
-        .bind(s(r, "description"))
-        .bind(s(r, "status"))
-        .bind(s(r, "categoryId"))
-        .bind(s(r, "clientId"))
-        .bind(s(r, "material"))
-        .bind(s(r, "autoCategory"))
-        .bind(s(r, "createdAt"))
-        .bind(s(r, "updatedAt"))
-        .execute(pool)
-        .await?;
-        count += 1;
-    }
-    Ok(count)
-}
-
-async fn upsert_vehicles(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
-    let mut count = 0;
-    for r in rows {
-        sqlx::query(
-            "INSERT OR REPLACE INTO vehicle (id, make, model, year, engine, ktype, vin, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(s(r, "id"))
-        .bind(s(r, "make"))
-        .bind(s(r, "model"))
-        .bind(i(r, "year"))
-        .bind(s(r, "engine"))
-        .bind(s(r, "ktype"))
-        .bind(s(r, "vin"))
-        .bind(s(r, "createdAt"))
-        .bind(s(r, "updatedAt"))
-        .execute(pool)
-        .await?;
-        count += 1;
-    }
-    Ok(count)
-}
-
-async fn upsert_fitments(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
-    let mut count = 0;
-    for r in rows {
-        sqlx::query(
-            "INSERT OR REPLACE INTO fitment (id, part_id, vehicle_id, notes, created_at)
-             VALUES (?, ?, ?, ?, ?)",
-        )
-        .bind(s(r, "id"))
-        .bind(s(r, "partId"))
-        .bind(s(r, "vehicleId"))
-        .bind(s(r, "notes"))
-        .bind(s(r, "createdAt"))
-        .execute(pool)
-        .await?;
-        count += 1;
-    }
-    Ok(count)
-}
-
-async fn upsert_part_images(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
-    let mut count = 0;
-    for r in rows {
-        sqlx::query(
-            "INSERT OR REPLACE INTO part_image (id, part_id, url, public_id, alt_text, caption, sort_order, is_primary, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(s(r, "id"))
-        .bind(s(r, "partId"))
-        .bind(s(r, "url"))
-        .bind(s(r, "publicId"))
-        .bind(s(r, "altText"))
-        .bind(s(r, "caption"))
-        .bind(i(r, "order"))
-        .bind(b(r, "isPrimary"))
-        .bind(s(r, "createdAt"))
-        .execute(pool)
-        .await?;
-        count += 1;
-    }
-    Ok(count)
-}
-
-async fn upsert_part_versions(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
-    let mut count = 0;
-    for r in rows {
-        // snapshot : Json web → TEXT JSON sérialisé
-        let snapshot = r
-            .get("snapshot")
-            .map(|v| v.to_string())
-            .unwrap_or_else(|| "{}".to_string());
-        sqlx::query(
-            "INSERT OR REPLACE INTO part_version (id, part_id, version_number, snapshot, audit_log_id, created_by_id, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(s(r, "id"))
-        .bind(s(r, "partId"))
-        .bind(i(r, "versionNumber"))
-        .bind(snapshot)
-        .bind(s(r, "auditLogId"))
-        .bind(s(r, "createdById"))
-        .bind(s(r, "createdAt"))
-        .execute(pool)
-        .await?;
-        count += 1;
-    }
-    Ok(count)
-}
-
-async fn upsert_part_specifications(
-    pool: &SqlitePool,
-    rows: &[serde_json::Value],
-) -> Result<usize, SyncError> {
-    let mut count = 0;
-    for r in rows {
-        sqlx::query(
-            "INSERT OR REPLACE INTO part_specification (id, part_id, key, value, unit, tolerance_min, tolerance_max, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(s(r, "id"))
-        .bind(s(r, "partId"))
-        .bind(s(r, "key"))
-        .bind(s(r, "value"))
-        .bind(s(r, "unit"))
-        .bind(f(r, "toleranceMin"))
-        .bind(f(r, "toleranceMax"))
-        .bind(s(r, "createdAt"))
-        .bind(s(r, "updatedAt"))
-        .execute(pool)
-        .await?;
-        count += 1;
-    }
-    Ok(count)
-}
-
-async fn upsert_part_categories(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
-    let mut count = 0;
-    for r in rows {
-        sqlx::query(
-            "INSERT OR REPLACE INTO part_category (id, name, slug, description, parent_id, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(s(r, "id"))
-        .bind(s(r, "name"))
-        .bind(s(r, "slug"))
-        .bind(s(r, "description"))
-        .bind(s(r, "parentId"))
-        .bind(s(r, "createdAt"))
-        .bind(s(r, "updatedAt"))
-        .execute(pool)
-        .await?;
-        count += 1;
-    }
-    Ok(count)
-}
-
-async fn upsert_materials(
-    pool: &SqlitePool,
-    rows: &[serde_json::Value],
-) -> Result<usize, SyncError> {
-    let mut count = 0;
-    for r in rows {
-        let advantages = serde_json::to_string(&r["advantages"]).unwrap_or_else(|_| "[]".to_string());
-        let common_applications =
-            serde_json::to_string(&r["commonApplications"]).unwrap_or_else(|_| "[]".to_string());
-        sqlx::query(
-            "INSERT OR REPLACE INTO material (
-                id, slug, code, name, category, density, max_temp, tensile_strength,
-                hardness, friction_coefficient, resistance_chemical, food_grade,
-                description, advantages, common_applications, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        )
-        .bind(s(r, "id"))
-        .bind(s(r, "slug"))
-        .bind(s(r, "code"))
-        .bind(s(r, "name"))
-        .bind(s(r, "category"))
-        .bind(f(r, "density"))
-        .bind(i(r, "maxTemp"))
-        .bind(i(r, "tensileStrength"))
-        .bind(s(r, "hardness"))
-        .bind(f(r, "frictionCoefficient"))
-        .bind(s(r, "resistanceChemical"))
-        .bind(b(r, "foodGrade"))
-        .bind(s(r, "description"))
-        .bind(advantages)
-        .bind(common_applications)
-        .bind(s(r, "createdAt"))
-        .bind(s(r, "updatedAt"))
-        .execute(pool)
-        .await?;
-        count += 1;
-    }
-    Ok(count)
 }
 
 async fn upsert_requests(
@@ -601,91 +379,23 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn upsert_parts_maps_web_fields_to_local_columns() {
-        let (pool, db_path) = temp_pool("parts").await;
-        let rows = vec![serde_json::json!({
-            "id": "p1",
-            "partNumber": "PTV-2026-000001",
-            "ptvReference": null,
-            "name": "Roulement",
-            "description": null,
-            "status": "DRAFT",
-            "categoryId": null,
-            "clientId": null,
-            "material": null,
-            "autoCategory": null,
-            "createdAt": "2026-01-01T00:00:00.000Z",
-            "updatedAt": "2026-01-02T00:00:00.000Z"
-        })];
-        let n = upsert_parts(&pool, &rows).await.unwrap();
-        assert_eq!(n, 1);
-        let row: (String, String, String) =
-            sqlx::query_as("SELECT id, part_number, name FROM part WHERE id = 'p1'")
-                .fetch_one(&pool)
-                .await
-                .unwrap();
-        assert_eq!(row.1, "PTV-2026-000001");
-        assert_eq!(row.2, "Roulement");
-        pool.close().await;
-        let _ = std::fs::remove_file(&db_path);
-    }
-
-    #[tokio::test]
-    async fn upsert_fitments_full_refresh_then_delete() {
-        let (pool, db_path) = temp_pool("fitments").await;
-        // dépendances FK (part, vehicle)
-        upsert_parts(
-            &pool,
-            &[serde_json::json!({"id":"p1","partNumber":"A","name":"n","status":"DRAFT","createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z"})],
-        )
-        .await
-        .unwrap();
-        upsert_vehicles(
-            &pool,
-            &[serde_json::json!({"id":"v1","make":"Renault","model":"Clio","year":2010,"createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z"})],
-        )
-        .await
-        .unwrap();
-        upsert_fitments(
-            &pool,
-            &[serde_json::json!({"id":"f1","partId":"p1","vehicleId":"v1","notes":null,"createdAt":"2026-01-01T00:00:00.000Z"})],
-        )
-        .await
-        .unwrap();
-        let c: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM fitment")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
-        assert_eq!(c.0, 1);
-        // full-refresh : purge miroir
-        sqlx::query("DELETE FROM fitment").execute(&pool).await.unwrap();
-        let c2: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM fitment")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
-        assert_eq!(c2.0, 0);
-        pool.close().await;
-        let _ = std::fs::remove_file(&db_path);
-    }
-
-    #[tokio::test]
     async fn metadata_row_created_for_new_table_and_updated() {
         let (pool, db_path) = temp_pool("metadata").await;
-        ensure_metadata_row(&pool, "part_specification", true).await.unwrap();
-        update_metadata(&pool, "part_specification", Some("2026-01-05".into()), 3)
+        ensure_metadata_row(&pool, "request", true).await.unwrap();
+        update_metadata(&pool, "request", Some("2026-01-05".into()), 3)
             .await
             .unwrap();
         let row: (Option<String>, i64) =
-            sqlx::query_as("SELECT last_sync_since, row_count FROM sync_metadata WHERE table_name = 'part_specification'")
+            sqlx::query_as("SELECT last_sync_since, row_count FROM sync_metadata WHERE table_name = 'request'")
                 .fetch_one(&pool)
                 .await
                 .unwrap();
         assert_eq!(row.0.as_deref(), Some("2026-01-05"));
         assert_eq!(row.1, 3);
         // mise à jour sans nouveau curseur : last_sync_since conservé
-        update_metadata(&pool, "part_specification", None, 0).await.unwrap();
+        update_metadata(&pool, "request", None, 0).await.unwrap();
         let row2: (Option<String>,) =
-            sqlx::query_as("SELECT last_sync_since FROM sync_metadata WHERE table_name = 'part_specification'")
+            sqlx::query_as("SELECT last_sync_since FROM sync_metadata WHERE table_name = 'request'")
                 .fetch_one(&pool)
                 .await
                 .unwrap();
@@ -700,15 +410,15 @@ mod tests {
             "version": 1,
             "sync_direction": "web_to_local",
             "tables": [
-                {"name": "part", "model": "Part", "incremental": true, "pageSize": 500},
-                {"name": "fitment", "model": "Fitment", "incremental": false, "pageSize": 500}
+                {"name": "request", "model": "Request", "incremental": true, "pageSize": 500},
+                {"name": "components", "model": "ComponentCatalog", "incremental": true, "pageSize": 500}
             ]
         });
         let m: ManifestResponse = serde_json::from_value(json).unwrap();
         assert_eq!(m.version, 1);
         assert_eq!(m.tables.len(), 2);
         assert!(m.tables[0].incremental);
-        assert!(!m.tables[1].incremental);
+        assert!(m.tables[1].incremental);
         assert_eq!(m.tables[0].page_size, 500);
     }
 }
