@@ -1241,6 +1241,15 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-01 — Correctif auth production (INVALID_ORIGIN)
+
+- Signalement : `POST https://portaliv-a.vercel.app/api/auth/sign-in/email` renvoyait **403 `INVALID_ORIGIN`** alors que localhost fonctionnait.
+- Cause vérifiée par sonde HTTP : `trustedOrigins` ne contenait pas le domaine de production courant (`BETTER_AUTH_URL` Vercel semble encore aligné sur l'ancien domaine), Better Auth automatiquement la whitelist de `baseURL` ne couvrait donc pas `portaliv-a.vercel.app`.
+- Correctif `src/lib/auth.ts` : ajout explicite de `https://portaliv-a.vercel.app` et des origines issues de `BETTER_AUTH_URL` / `NEXT_PUBLIC_APP_URL`.
+- Contrôles : typecheck 0, lint 0, vitest 466/466, prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

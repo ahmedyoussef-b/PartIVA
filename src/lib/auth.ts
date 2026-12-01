@@ -5,6 +5,14 @@ import { prisma } from '@/lib/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { sendPasswordResetEmail } from '@/lib/mail';
 
+// Origines de production : BetterAuth refuse tout sign-in dont l'Origin n'est
+// pas whitelistée (403 INVALID_ORIGIN). `BETTER_AUTH_URL` peut être resté sur
+// l'ancien domaine en production, donc on ajoute aussi le domaine courant et
+// l'URL publique configurée.
+const configuredOrigins = [process.env.BETTER_AUTH_URL, process.env.NEXT_PUBLIC_APP_URL].filter(
+  (value): value is string => Boolean(value?.startsWith('http')),
+);
+
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
@@ -40,6 +48,8 @@ export const auth = betterAuth({
     'http://localhost:*',
     'tauri://localhost',
     'https://part-iva.vercel.app',
+    'https://portaliv-a.vercel.app',
+    ...configuredOrigins,
   ],
   advanced: {
     // E9-R2-septies — pas de cookie __Secure- en HTTP local (sidecar 127.0.0.1)
