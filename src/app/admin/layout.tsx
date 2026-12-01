@@ -76,8 +76,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   clients.
                 </li>
                 <li>
-                  <strong className="text-foreground">Espace Client Permanent :</strong> Upload et
-                  suivi de pièces.
+                  <strong className="text-foreground">Espace Client Permanent :</strong> Dépôt et
+                  suivi de cahiers PCB.
                 </li>
                 <li>
                   <strong className="text-foreground">Mode Hybride Tauri / Admin :</strong> Poste

@@ -16,22 +16,20 @@ export function PublicFooter() {
                 <Cog className="h-5 w-5 stroke-[2.2]" />
               </div>
               <div>
-                <span className="text-base font-bold tracking-tight">PartIVA Atelier</span>
+                <span className="text-base font-bold tracking-tight">PartIVA PCB Studio</span>
                 <span className="block font-mono text-[11px] text-muted-foreground uppercase">
-                  Plastiques Techniques & Usinage Numérique
+                  Conception électronique & fabrication
                 </span>
               </div>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Atelier spécialisé dans la rétro-ingénierie et l’usinage numérique (CNC) de pièces de
-              rechange industrielles en thermoplastiques techniques (POM-C, PTFE, PE1000, PA6,
-              PEEK). Éliminez les arrêts de ligne et délais d’importation coûteux.
+              Studio spécialisé dans la conception de cartes électroniques : cahier des charges,
+              sélection des composants, schémas, routage contrôlé et dossier de fabrication prêt
+              pour votre fabricant.
             </p>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
-              <span>
-                Tolérances d’usinage ISO 2768-mK • Certificats de conformité matière FDA / CE
-              </span>
+              <span>Contrôles DRC/ERC • Devis et export fabrication</span>
             </div>
           </div>
 

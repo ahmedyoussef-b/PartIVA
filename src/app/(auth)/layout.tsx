@@ -17,9 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         <div className="flex flex-col text-left">
           <span className="text-base leading-tight font-bold tracking-tight">PartIVA</span>
-          <span className="font-mono text-[11px] text-muted-foreground uppercase">
-            Plastiques Industriels
-          </span>
+          <span className="font-mono text-[11px] text-muted-foreground uppercase">PCB Studio</span>
         </div>
       </Link>
       <div className="w-full max-w-md">{children}</div>

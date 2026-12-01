@@ -26,7 +26,7 @@ export function PublicHeader() {
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 font-medium text-foreground">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-              Atelier d’Usinage & Reverse Engineering Plastiques • Sousse & Sfax
+              Studio PCB • Conception électronique • Sousse & Sfax
             </span>
             <span className="text-border">|</span>
             <span className="flex items-center gap-1">
@@ -35,7 +35,7 @@ export function PublicHeader() {
           </div>
           <div className="flex items-center gap-3">
             <span className="font-mono text-[11px] text-muted-foreground">
-              Mode Web Public • Espace Client Permanent
+              Mode Web Public • Déposez votre cahier PCB
             </span>
           </div>
         </div>
@@ -50,7 +50,7 @@ export function PublicHeader() {
           <div className="flex flex-col">
             <span className="text-base leading-tight font-bold tracking-tight">PartIVA</span>
             <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-              Usinage Plastiques Industriels
+              PCB Studio
             </span>
           </div>
         </Link>
