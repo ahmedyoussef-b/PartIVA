@@ -34,7 +34,7 @@ test.describe('Placeholder mode (E5-S02)', () => {
   });
 
   test('pages publiques accessibles (pas de redirect placeholder)', async ({ page }) => {
-    for (const route of ['/services', '/contact', '/materiaux']) {
+    for (const route of ['/contact', '/demande', '/demande/confirmation']) {
       await page.goto(route);
       await page.waitForLoadState('domcontentloaded');
       expect(page.url()).not.toContain('/placeholder');

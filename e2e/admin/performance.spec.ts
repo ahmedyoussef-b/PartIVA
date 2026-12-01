@@ -1,22 +1,19 @@
 import { test, expect } from '@playwright/test';
+import { users } from '../fixtures/users';
 
-/**
- * Tests performance pipeline (E4-S05, D-E4-4).
- *
- * Vérifie que la recherche multi-critères
- * retourne un score global.
- */
+/** Contrôle de performance du catalogue de composants PCB. */
+test.describe('Performance catalogue PCB', () => {
+  test('recherche catalogue retourne data et count', async ({ request }) => {
+    const login = await request.post('/api/auth/sign-in/email', {
+      data: { email: users.ADMIN.email, password: users.ADMIN.password },
+    });
+    expect(login.status()).toBe(200);
 
-test.describe('Performance pipeline (E4-S05)', () => {
-  test('recherche multi-critères GET retourne un score global', async ({ request }) => {
-    const response = await request.get('/api/search?mode=multi&q=roulement&limit=5');
+    const response = await request.get('/api/pcb/catalog/search?q=stm32&limit=5');
     expect(response.status()).toBe(200);
     const body = await response.json();
-    expect(body.mode).toBe('multi');
+    expect(Array.isArray(body.data)).toBe(true);
     expect(typeof body.count).toBe('number');
-    expect(Array.isArray(body.results)).toBe(true);
-    if (body.results.length > 0) {
-      expect(typeof body.results[0].score).toBe('number');
-    }
+    expect(body.data.length).toBeLessThanOrEqual(5);
   });
 });

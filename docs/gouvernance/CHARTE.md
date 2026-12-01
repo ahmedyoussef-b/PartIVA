@@ -252,3 +252,9 @@ En cas de contradiction avec une procédure existante, la contradiction doit êt
 La coopération entre les acteurs repose sur une séparation claire des responsabilités, des sources de référence fiables, des autorisations explicites, des résultats vérifiables et une documentation proportionnée aux besoins réels du projet.
 
 L'objectif est de maximiser l'efficacité collective sans sacrifier le contrôle humain, la fiabilité technique ou la traçabilité.
+
+## 17. Périmètre PCB-only
+
+Le produit est un studio de conception de cartes électroniques. La fonctionnalité « pièces » (recherche multi-sources, reverse engineering CAO, usinage, catalogue matériaux) a été retirée par décision du coordinateur ; les documents et modules qui s'y rapportent sont historiques.
+
+Toute nouvelle tâche doit se rattacher au cycle PCB : cahier des charges, exigences, sélection et sourcing des composants, schematic/netlist, placement, routage, contrôles DRC/ERC, devis et exports fabrication. L'ajout d'une couche « pièces » nécessite une décision explicite du coordinateur et une réouverture de la roadmap `docs/roadmap/REFONTE_PCB_ONLY.md`.

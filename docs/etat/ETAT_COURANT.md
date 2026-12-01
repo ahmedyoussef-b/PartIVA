@@ -1220,6 +1220,15 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-01 — Refonte PCB-only P6 (tests et documentation)
+
+- E2E réécrits sur les routes PCB : matrice d'accès, `protected-pages`, `smoke`, `api`, `performance`, `vercel-validation`, `placeholder`, warmup et setup des ids. Les tests de l'API pièces (`/api/search`, `/api/parts`) sont remplacés par des contrôles sur `/api/health`, `/api/pcb/catalog/search` et la sync desktop `request`/`components`.
+- 15 artefacts morts supprimés (fragments `part-versions*`, fixture `submitted-part`, scripts et fichiers `.bak`/`.txt` associés). Aucune référence orpheline restante hors `e2e/pcb/**` conservé tel quel.
+- Documentation : README réorienté PCB, `docs/architecture.md` réécrit, charte §17 « Périmètre PCB-only », dettes historiques marquées obsolètes, décisions §16 mises à jour, `docs/archive/README.md` marquant le dossier historique en lecture seule.
+- Contrôles à faire valider par la CI : typecheck, lint, vitest, prettier, `git diff --check`.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

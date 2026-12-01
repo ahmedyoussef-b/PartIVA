@@ -1,20 +1,15 @@
 import { test, expect } from '@playwright/test';
 
+/** Routes protégées PCB-only : redirection vers /login sans session. */
 const PROTECTED_ROUTES = [
   '/admin/audit',
   '/admin/dashboard',
   '/admin/demandes',
-  '/admin/machines',
-  '/admin/materiaux',
+  '/admin/pcb',
   '/admin/parametres',
-  '/admin/pieces',
-  '/admin/reverse-engineering',
-  '/admin/sync',
-  '/admin/usinage',
   '/client/dashboard',
+  '/client/dashboard/creer-piece/pcb',
   '/client/dashboard/demandes',
-  '/client/dashboard/notifications',
-  '/client/dashboard/pieces-pretes',
 ];
 
 for (const route of PROTECTED_ROUTES) {

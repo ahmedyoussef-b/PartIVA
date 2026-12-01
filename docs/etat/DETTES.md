@@ -8,6 +8,10 @@
 
 ---
 
+> **Refonte PCB-only (2026-12-01).** Les dettes relatives aux pièces, au reverse engineering CAO, aux connecteurs catalogue, aux matériaux et à l'usinage sont devenues **obsolètes** : les couches correspondantes ont été supprimées (P1), le schéma et les migrations nettoyés (P2–P5). Elles sont conservées ci-dessous pour traçabilité historique et ne doivent plus être traitées. Seules les dettes concernant le studio PCB, l'infrastructure et la gouvernance restent actives.
+
+---
+
 ## Haute
 
 ### `D-MIGRATION-CHECKSUM-MANUAL` — Checksum migration V7-D recalculé manuellement
