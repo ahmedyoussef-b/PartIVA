@@ -1,16 +1,16 @@
 /**
- * Public (unauthenticated) access tests.
- * Verifies that protected routes redirect to /login when not authenticated.
+ * Accès public (non authentifié) : les routes protégées redirigent vers /login,
+ * les routes publiques PCB restent accessibles.
  */
 
 import { test, expect } from '@playwright/test';
 
 const protectedRoutes = [
-  '/admin/demandes',
-  '/admin/reverse-engineering',
+  '/admin/dashboard',
+  '/admin/pcb',
   '/client/dashboard',
-  '/client/creer-piece',
-  '/client/pieces-pretes',
+  '/client/dashboard/demandes',
+  '/client/dashboard/creer-piece/pcb',
 ];
 
 for (const path of protectedRoutes) {
@@ -22,11 +22,9 @@ for (const path of protectedRoutes) {
 
 const publicRoutes = [
   '/',
-  '/comment-ca-marche',
   '/contact',
   '/demande',
-  '/materiaux',
-  '/services',
+  '/demande/confirmation',
   '/login',
   '/register',
   '/forgot-password',

@@ -31,7 +31,11 @@ const PRISMA_URGENCY_MAP: Record<string, Request['urgency']> = {
   critical: 'URGENT',
 };
 
-export async function createRequest(
+/**
+ * Action serveur unique pour le dépôt d'un cahier des charges PCB.
+ * Utilisée par le formulaire public `/demande` et par l'espace client.
+ */
+export async function createPcbRequest(
   input: FormData,
 ): Promise<{ success: true; data: Request } | { success: false; error: string }> {
   console.log(`${DEBUG_PREFIX} === DÉBUT ACTION SERVEUR ===`);

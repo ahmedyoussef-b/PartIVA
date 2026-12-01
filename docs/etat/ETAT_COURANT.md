@@ -1199,6 +1199,17 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-01 — Refonte PCB-only P4 (navigation, public, i18n)
+
+- Sidebar admin réduite à cinq entrées : Dashboard, PCB Studio, Audit, Paramètres, Téléchargements Desktop. Sidebar client recréée autour de PCB : créer un cahier, mes demandes, vue d'ensemble.
+- Page publique d'accueil réécrite en services PCB (plus aucun discours pièces/usinage) ; composants `landing/hero-section.tsx` et `landing/service-cards-grid.tsx` supprimés. Page contact reformulée PCB.
+- `/demande` recréé (RPO-1) avec le **formulaire partagé** `components/forms/pcb-request-form.tsx` : une seule action serveur `createPcbRequest` pour le parcours public et le parcours client. Page `/demande/confirmation` ajoutée.
+- `i18n/fr.ts` : statuts/urgences/étapes reformulés PCB. Aucun lien mort vers une route pièces dans `src`.
+- E2E public réécrit sur les routes PCB (`public-pages.spec.ts`, `public/public-access.spec.ts`).
+- Contrôles : typecheck 0, lint 0, vitest 466/466 (54 fichiers), prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

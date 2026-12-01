@@ -16,36 +16,18 @@ import {
 import {
   Download,
   LayoutDashboard,
-  Inbox,
-  Wrench,
-  Boxes,
-  Layers,
-  Cpu,
   CircuitBoard,
-  Hammer,
-  RefreshCw,
   FileSpreadsheet,
   Settings,
   Cog,
   LogOut,
   ExternalLink,
-  Search,
-  Sparkles,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
+/** Navigation PCB-only : plus aucune entrée vers les parcours « pièces ». */
 const ADMIN_NAV = [
   { href: '/admin/dashboard', label: 'Vue d’ensemble', icon: LayoutDashboard },
-  { href: '/admin/recherche', label: 'Recherche', icon: Search },
-  { href: '/admin/demandes', label: 'File Demandes', icon: Inbox, badge: '4' },
-  { href: '/admin/reverse-engineering', label: 'Reverse CAO', icon: Wrench },
-  { href: '/workspace', label: 'Workspace Ingénierie', icon: Sparkles },
-  { href: '/admin/pieces', label: 'Catalogue Pièces BDD', icon: Boxes },
-  { href: '/admin/materiaux', label: 'Plastiques Techniques', icon: Layers },
-  { href: '/admin/machines', label: 'Parc Machines CNC', icon: Cpu },
-  { href: '/admin/usinage', label: 'Atelier Usinage', icon: Hammer },
   { href: '/admin/pcb', label: 'PCB Studio', icon: CircuitBoard },
-  { href: '/admin/sync', label: 'Console Sync Cloud', icon: RefreshCw },
   { href: '/admin/audit', label: 'Journal d’Audit', icon: FileSpreadsheet },
   { href: '/admin/parametres', label: 'Paramètres', icon: Settings },
   { href: '/admin/desktop-downloads', label: 'Téléchargements Desktop', icon: Download },
@@ -100,14 +82,6 @@ export function AdminSidebar() {
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   {open && <span className="flex-1 truncate text-sm">{item.label}</span>}
-                  {open && item.badge && (
-                    <Badge
-                      variant="secondary"
-                      className="h-5 rounded-full bg-white/20 px-1.5 font-mono text-[9px] text-white"
-                    >
-                      {item.badge}
-                    </Badge>
-                  )}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             );

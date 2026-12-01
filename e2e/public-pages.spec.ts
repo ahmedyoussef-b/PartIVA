@@ -1,18 +1,14 @@
 import { test, expect } from '@playwright/test';
 
+/** Routes publiques PCB-only : les anciennes pages « pièces » ont été retirées. */
 const PUBLIC_PAGES = [
   '/',
-  '/comment-ca-marche',
   '/contact',
   '/demande',
   '/demande/confirmation',
   '/forgot-password',
   '/login',
-  '/materiaux',
   '/register',
-  '/services',
-  '/client/creer-piece',
-  '/client/pieces-pretes',
 ];
 
 for (const path of PUBLIC_PAGES) {
