@@ -1250,6 +1250,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-01 — Diagnostic LLM production (compile PCB)
+
+- Signalement : `/admin/pcb/nouveau` → `POST /api/pcb/requirements/compile` = **502**, avec erreur Google `401 ACCESS_TOKEN_TYPE_UNSUPPORTED`.
+- Logs runtime Vercel (30 min) : tous les fournisseurs échouent — `groq 404`, `cerebras 402`, `together 401`, `deepinfra 402`, `mistral 402`, `sambanova 402`, `openrouter 402`, `google 401`. Cooldown Cerebras persistant (498 min). Cause = credentials/quota, pas le code applicatif.
+- Sonde locale : `GROQ_MODEL=openai/gpt-oss-120b` renvoie `content: ""` et la réponse dans `reasoning`, que le client rejette ; les providers locaux 402 sont également épuisés. Le fichier `.env` local contient une clé `GOOGLE_GENAI_API_AQKEY` mal orthographiée (hors dépôt).
+- Code : `groq-client.ts` essaie aussi `GEMINI_API_KEY` comme fournisseur indépendant ; `compile/route.ts` renvoie désormais **503 + message explicite** au lieu d'un 502 opaque.
+- Action requise côté production : fournir au moins un fournisseur LLM avec clé valide et quota, puis redéployer. Aucune clé secrète n'a été modifiée ni écrite dans le dépôt.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

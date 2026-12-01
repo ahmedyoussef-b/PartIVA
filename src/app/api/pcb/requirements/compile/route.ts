@@ -249,7 +249,15 @@ export async function POST(req: Request) {
         : typeof e === 'object' && e && 'message' in e
           ? String((e as { message: unknown }).message)
           : 'Erreur LLM';
-    return NextResponse.json({ error: message }, { status: 502 });
+    // 502 (Bad Gateway) masquait la vraie cause : tous les fournisseurs LLM
+    // étaient épuisés/invalides. 503 + message explicite pour l'interface.
+    return NextResponse.json(
+      {
+        error: 'Aucun fournisseur LLM disponible',
+        detail: message.slice(0, 500),
+      },
+      { status: 503 },
+    );
   } finally {
     guard.release();
   }

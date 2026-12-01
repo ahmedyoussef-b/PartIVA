@@ -213,16 +213,32 @@ function buildProviders(primaryApiKey?: string): LLMProvider[] {
     });
   }
 
+  const googleBaseUrl = (
+    process.env.GOOGLE_GENAI_BASE_URL?.trim() ||
+    'https://generativelanguage.googleapis.com/v1beta/openai'
+  ).replace(/\/$/, '');
+  const googleModel = process.env.GOOGLE_GENAI_MODEL?.trim() || 'gemini-3.8-flash';
+
   const googleKey = process.env.GOOGLE_GENAI_API_KEY?.trim();
   if (googleKey) {
     list.push({
       name: 'google',
-      baseUrl: (
-        process.env.GOOGLE_GENAI_BASE_URL?.trim() ||
-        'https://generativelanguage.googleapis.com/v1beta/openai'
-      ).replace(/\/$/, ''),
+      baseUrl: googleBaseUrl,
       apiKey: googleKey,
-      model: process.env.GOOGLE_GENAI_MODEL?.trim() || 'gemini-3.8-flash',
+      model: googleModel,
+    });
+  }
+
+  // Certains déploiements fournissent la clé AI Studio sous `GEMINI_API_KEY`
+  // (et non `GOOGLE_GENAI_API_KEY`) : on l'essaie aussi comme fournisseur
+  // indépendant, sans court-circuiter une clé Google invalide.
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  if (geminiKey && geminiKey !== googleKey) {
+    list.push({
+      name: 'gemini',
+      baseUrl: googleBaseUrl,
+      apiKey: geminiKey,
+      model: googleModel,
     });
   }
 
