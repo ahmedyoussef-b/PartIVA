@@ -1210,6 +1210,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-01 — Refonte PCB-only P5 (BDD locale Tauri et sync)
+
+- Rust : suppression de `src/parts.rs`, `src/materials.rs` et du test `tests/parts_integration.rs` ; retrait des commandes `list_parts`, `search_parts`, `get_part`, `get_materials`, `get_material_by_slug`, `get_reverse_cao`, `get_plastiques` du registre Tauri. `get_dashboard` ne renvoie plus `machines`.
+- `sync.rs` : registre d'upsert limité à `request` et `components` ; suppression des helpers et tests de sync pièces ; test d'intégration wiremock réécrit sur les deux tables PCB.
+- Migration SQLite `0009_pcb_only_drop.sql` (historique 0001 → 0008 conservé) : drop des huit tables pièces et nettoyage des curseurs `sync_metadata` orphelins. Test `db.rs` : tables PCB attendues, tables pièces explicitement absentes.
+- `cargo check` 0, **`cargo test` 11/11** (8 unités, 2 auth, 1 sync), `cargo fmt --check` signale uniquement un drift de style préexistant sur le crate (non corrigé pour éviter un diff massif hors périmètre).
+- Web : typecheck 0, lint 0, vitest 466/466 (54 fichiers), prettier 0, `git diff --check` 0. Build Tauri GUI non exécuté localement.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

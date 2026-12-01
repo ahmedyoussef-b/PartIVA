@@ -56,18 +56,16 @@ mod tests {
 
     let names: Vec<&str> = rows.iter().map(|(n,)| n.as_str()).collect();
     for expected in [
-      "part",
-      "vehicle",
-      "fitment",
-      "part_image",
-      "part_version",
       "sync_metadata",
-      "part_specification",
-      "part_category",
+      "request",
       "components",
+      "components_fts",
       "_sqlx_migrations",
     ] {
       assert!(names.contains(&expected), "table manquante : {expected}");
+    }
+    for removed in ["part", "vehicle", "fitment", "part_image", "part_version", "material"] {
+      assert!(!names.contains(&removed), "table pièces résiduelle : {removed}");
     }
   }
 }
