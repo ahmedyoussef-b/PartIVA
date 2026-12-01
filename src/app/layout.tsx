@@ -7,17 +7,15 @@ import { RegisterSW } from '@/components/pwa/register-sw';
 import { CommitBadge } from '@/components/dev/CommitBadge';
 
 export const metadata: Metadata = {
-  title: 'Atelier Pièces Industrielles — Fabrication Plastique à la demande',
+  title: 'PartIVA PCB Studio — Conception de cartes électroniques',
   description:
-    'Fabrication et rétro-ingénierie de pièces de rechange industrielles en plastique technique (POM-C, PTFE, UHMW-PE, PA6, PEEK) à la demande en Tunisie. Évitez les arrêts de ligne.',
+    'Du cahier des charges à la carte électronique fabriquée : exigences, schematic, placement, routage contrôlé, contrôles DRC et exports fabrication.',
   keywords: [
-    'Usinage plastique Tunisie',
-    'Pièces de rechange industrielles',
-    'POM-C',
-    'PTFE Téflon',
-    'UHMW-PE PE1000',
-    'Tournage fraisage CNC plastique',
-    'Reverse engineering',
+    ' conception PCB Tunisie',
+    'cahier des charges électronique',
+    'routage PCB',
+    'JLCPCB',
+    'fabrication de cartes électroniques',
     'Sfax',
     'Tunis',
   ],

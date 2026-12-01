@@ -1229,6 +1229,15 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-01 — Refonte PCB-only P7 (validation finale)
+
+- **Migration appliquée à Neon** : `npx prisma migrate deploy` vert pour `20261201000000_pcb_only_drop`. Vérification post-déploiement : 27 tables (26 modèles + `_prisma_migrations`), 0 table pièce résiduelle, 25 projets PCB / 10 demandes / 4 composants préservés. Snapshot initial intact (SHA-256 `307c613e5496eec71b6653ae73d96720939df47f2c6673782205a0addc45fbfe`, 675 003 octets).
+- Contrôles : `prisma generate` 0, typecheck 0, lint 0, vitest 466/466 (54 fichiers), prettier 0, `git diff --check` 0.
+- Build local non relancé (Turbopack bloque sur cette machine) : couvert par la CI. Build Tauri GUI non exécuté localement (`cargo check` et `cargo test` 11/11 verts en P5).
+- Suite E2E complète lancée localement sur serveur dev préchauffé ; résultat à consigner après exécution.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
