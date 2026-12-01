@@ -36,7 +36,7 @@ export async function getDashboard(): Promise<DashboardData> {
   }
 }
 
-type AuditEntityType = 'request' | 'part' | 'sync';
+type AuditEntityType = 'request' | 'pcb' | 'sync';
 
 type AuditSeverity = 'info' | 'success' | 'warning';
 

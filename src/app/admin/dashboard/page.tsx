@@ -2,52 +2,32 @@
 
 import * as React from 'react';
 import { getDashboard } from '@/lib/data-client';
-import { mapRequestToUi } from '@/lib/utils/request-mappers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { KpiCard } from '@/components/shared/kpi-card';
 import AuthGuard from '@/lib/auth-guard';
-import { cn } from '@/lib/utils';
 import {
   ArrowRight,
-  Inbox,
   Cpu,
+  Inbox,
   Layers,
-  Package,
+  CheckCircle2,
+  Gauge,
+  PackageCheck,
   Plus,
-  Activity,
-  Wrench,
-  TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
-import type { MappedRequest } from '@/lib/utils/request-mappers';
+import { mapRequestToUi, type MappedRequest } from '@/lib/utils/request-mappers';
 
 interface KpiData {
-  demandesEnAttente: number;
-  piecesEnBdd: number;
-  tauxSucces: number;
-  engineAnalysesCount?: number;
-  engineGeneratedPartsCount?: number;
-  engineSuccessRate?: number;
-  totalParts?: number;
-  totalReProjects?: number;
   totalPcbProjects?: number;
-  pendingRequests?: number;
-  pendingPcbRequirements?: number;
+  pendingPcbRequests?: number;
+  validatedRequirements?: number;
+  drcCleanCount?: number;
+  averageRoutingScore?: number;
+  fabricationExports?: number;
   lastUpdated?: string;
 }
-
-const STAT_CARDS = [
-  { title: 'Total Pièces', href: '/admin/pieces', icon: Package, valueKey: 'totalParts' },
-  {
-    title: 'Total Projets RE',
-    href: '/admin/reverse-engineering',
-    icon: Layers,
-    valueKey: 'totalReProjects',
-  },
-  { title: 'Total Projets PCB', href: '/admin/pcb', icon: Cpu, valueKey: 'totalPcbProjects' },
-  { title: 'Demandes en cours', href: '/admin/demandes', icon: Inbox, valueKey: 'pendingRequests' },
-] as const;
 
 function AdminDashboardPageContent() {
   const [requests, setRequests] = React.useState<MappedRequest[]>([]);
@@ -56,8 +36,6 @@ function AdminDashboardPageContent() {
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
-    console.info('[DASHBOARD:UI] Poste de contrôle monté', { timestamp: new Date().toISOString() });
-
     let mounted = true;
 
     async function fetchData() {
@@ -69,12 +47,11 @@ function AdminDashboardPageContent() {
 
         const { requests: reqs } = dashboardData;
         if (!mounted) return;
-        setRequests(reqs?.map(mapRequestToUi) || []);
+        setRequests((reqs ?? []).map(mapRequestToUi));
 
         if (kpiRes.ok) {
           const data = (await kpiRes.json()) as KpiData;
           if (mounted) setKpi(data);
-          console.info('[DASHBOARD:UI] Données réelles affichées', { kpis: data });
         }
       } catch (error) {
         console.error('[DASHBOARD:UI] Failed to fetch dashboard:', error);
@@ -88,8 +65,6 @@ function AdminDashboardPageContent() {
     }
 
     fetchData();
-    console.info('[DASHBOARD:UI] Cartes statistiques rendues');
-
     return () => {
       mounted = false;
     };
@@ -103,187 +78,123 @@ function AdminDashboardPageContent() {
     );
   }
 
+  const kpis = [
+    {
+      title: 'Projets PCB',
+      value: kpi?.totalPcbProjects ?? 0,
+      description: 'Cahiers des charges suivis',
+      icon: Cpu,
+      variant: 'default' as const,
+    },
+    {
+      title: 'Demandes PCB en attente',
+      value: kpi?.pendingPcbRequests ?? 0,
+      description: 'À qualifier',
+      icon: Inbox,
+      variant: 'warning' as const,
+    },
+    {
+      title: 'Exigences validées',
+      value: kpi?.validatedRequirements ?? 0,
+      description: 'CDC confirmées',
+      icon: Layers,
+      variant: 'success' as const,
+    },
+    {
+      title: 'Routages sans violation',
+      value: kpi?.drcCleanCount ?? 0,
+      description: 'Plateaux DRC propre',
+      icon: CheckCircle2,
+      variant: 'success' as const,
+    },
+    {
+      title: 'Score de routage moyen',
+      value: `${kpi?.averageRoutingScore ?? 0}/100`,
+      description: 'Qualité des routages',
+      icon: Gauge,
+      variant: 'info' as const,
+    },
+    {
+      title: 'Exports fabrication',
+      value: kpi?.fabricationExports ?? 0,
+      description: 'Versions générées',
+      icon: PackageCheck,
+      variant: 'default' as const,
+    },
+  ];
+
   return (
     <div data-testid="dashboard-content" className="mx-auto max-w-7xl space-y-8">
-      {/* En-tête */}
       <div>
         <h1 className="font-heading text-2xl font-bold tracking-tight text-gray-900">
-          Poste de Contrôle
+          Poste de Contrôle PCB
         </h1>
         <p className="mt-0.5 text-sm text-gray-500">
-          Files d&apos;attente, création rapide et statistiques d&apos;un coup d&apos;œil.
+          Cahiers des charges, routages et exports d&apos;un coup d&apos;œil.
         </p>
       </div>
 
-      {/* Section 1 — Files d'attente */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="border-amber-300 bg-amber-50/40">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-sm font-semibold">
-                Pièces reçues (non consultées)
-              </CardTitle>
-              <Inbox className="h-4 w-4 text-amber-600" />
-            </div>
-          </CardHeader>
-          <CardContent className="flex items-end justify-between gap-4">
-            <span className="text-3xl font-bold text-amber-600">
-              {kpiLoading ? '—' : (kpi?.pendingRequests ?? 0)}
-            </span>
-            <Link
-              href="/admin/demandes"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-            >
-              Voir tout
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card className="border-amber-300 bg-amber-50/40">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="text-sm font-semibold">
-                Cahiers des charges PCB reçus (non consultés)
-              </CardTitle>
-              <Cpu className="h-4 w-4 text-amber-600" />
-            </div>
-          </CardHeader>
-          <CardContent className="flex items-end justify-between gap-4">
-            <span className="text-3xl font-bold text-amber-600">
-              {kpiLoading ? '—' : (kpi?.pendingPcbRequirements ?? 0)}
-            </span>
-            <Link
-              href="/admin/pcb/requirements"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-            >
-              Voir tout
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* Section 2 — Création rapide */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <section>
         <Button asChild variant="outline" className="h-auto justify-start gap-3 p-4">
-          <Link
-            href="/admin/pieces/nouveau"
-            onClick={() =>
-              console.info('[DASHBOARD:UI] Action création cliquée', { type: 'piece' })
-            }
-          >
+          <Link href="/admin/pcb/nouveau">
             <Plus className="h-5 w-5" />
-            <span className="text-sm font-semibold">Nouvelle pièce (interne)</span>
-          </Link>
-        </Button>
-
-        <Button asChild variant="outline" className="h-auto justify-start gap-3 p-4">
-          <Link
-            href="/admin/pcb/nouveau"
-            onClick={() => console.info('[DASHBOARD:UI] Action création cliquée', { type: 'pcb' })}
-          >
-            <Plus className="h-5 w-5" />
-            <span className="text-sm font-semibold">Nouveau cahier des charges PCB (interne)</span>
+            <span className="text-sm font-semibold">Nouveau cahier des charges PCB</span>
           </Link>
         </Button>
       </section>
 
-      {/* Section 3 — Cartes de statistiques */}
       <section className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STAT_CARDS.map((stat) => {
-            const Icon = stat.icon;
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {kpis.map((item) => {
+            const Icon = item.icon;
             return (
-              <Card key={stat.title}>
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="text-sm font-semibold">{stat.title}</CardTitle>
-                    <Icon className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <span className="text-2xl font-bold text-muted-foreground">
-                    {kpiLoading ? '—' : (kpi?.[stat.valueKey] ?? '--')}
-                  </span>
-                </CardContent>
-              </Card>
+              <div key={item.title} data-testid="kpi-card" data-kpi-title={item.title}>
+                <KpiCard
+                  title={item.title}
+                  value={kpiLoading ? '—' : item.value}
+                  description={item.description}
+                  icon={Icon}
+                  variant={item.variant}
+                />
+              </div>
             );
           })}
         </div>
-
-        {/* KPI existants conservés */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div data-testid="kpi-card" data-kpi-title="Demandes en attente">
-            <KpiCard
-              title="Demandes en attente"
-              value={kpiLoading ? '—' : (kpi?.demandesEnAttente ?? 0)}
-              description="À qualifier / chercher"
-              variant="warning"
-            />
-          </div>
-          <div data-testid="kpi-card" data-kpi-title="Pièces en BDD">
-            <KpiCard
-              title="Pièces en BDD"
-              value={kpiLoading ? '—' : `${kpi?.piecesEnBdd ?? requests.length} réf.`}
-              description="Source de vérité Neon Postgres"
-              variant="default"
-            />
-          </div>
-          <div data-testid="kpi-card" data-kpi-title="Taux de succès">
-            <KpiCard
-              title="Taux de succès"
-              value={kpiLoading ? '—' : kpi && kpi.tauxSucces > 0 ? `${kpi.tauxSucces}%` : 'N/A'}
-              description="30 derniers jours (clôturées)"
-              variant="success"
-            />
-          </div>
-          <div data-testid="kpi-card" data-kpi-title="Analyses lancées">
-            <KpiCard
-              title="Analyses lancées"
-              value={kpiLoading ? '—' : (kpi?.engineAnalysesCount ?? 0)}
-              description="Moteur workspace"
-              variant="default"
-              icon={Activity}
-            />
-          </div>
-          <div data-testid="kpi-card" data-kpi-title="Pièces générées">
-            <KpiCard
-              title="Pièces générées"
-              value={kpiLoading ? '—' : (kpi?.engineGeneratedPartsCount ?? 0)}
-              description="Par le moteur"
-              variant="default"
-              icon={Wrench}
-            />
-          </div>
-          <div data-testid="kpi-card" data-kpi-title="Taux de succès moteur">
-            <KpiCard
-              title="Taux de succès moteur"
-              value={
-                kpiLoading
-                  ? '—'
-                  : kpi && (kpi.engineSuccessRate ?? 0) > 0
-                    ? `${kpi.engineSuccessRate}%`
-                    : 'N/A'
-              }
-              description="Pièces analysées / générées"
-              variant="success"
-              icon={TrendingUp}
-            />
-          </div>
-        </div>
       </section>
 
-      {/* Section 4 — Activité récente */}
       <section>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Activité récente</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className={cn('text-sm text-muted-foreground')}>
-              Historique des activités (à venir)
-            </p>
+            {requests.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Aucune demande récente.</p>
+            ) : (
+              <ul className="divide-y divide-gray-100">
+                {requests.slice(0, 5).map((request) => (
+                  <li
+                    key={request.id}
+                    className="flex items-center justify-between gap-4 py-2 text-sm"
+                  >
+                    <Link
+                      href={`/admin/demandes/${request.id}`}
+                      className="truncate font-medium hover:underline"
+                    >
+                      {request.partDescription}
+                    </Link>
+                    <span className="shrink-0 text-xs text-muted-foreground">{request.status}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              href="/admin/demandes"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              Voir toutes les demandes
+              <ArrowRight className="h-3 w-3" />
+            </Link>
           </CardContent>
         </Card>
       </section>

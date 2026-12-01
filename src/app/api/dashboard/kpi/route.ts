@@ -6,8 +6,6 @@ import { requireAdmin } from '@/lib/auth-admin';
  * KPI admin — refonte PCB-only (RPO-2).
  * Six indicateurs PCB : projets, demandes PCB en attente, exigences validées,
  * routages sans violation, score de routage moyen, exports fabrication.
- * Les clés historiques `totalParts`/`engine*` sont conservées à 0 jusqu'à la
- * réécriture du dashboard en P3 pour ne pas casser le rendu courant.
  */
 export async function GET() {
   console.info('[DASHBOARD:KPI] Requête reçue', { timestamp: new Date().toISOString() });
@@ -68,15 +66,6 @@ export async function GET() {
       drcCleanCount,
       averageRoutingScore: routingScore._avg.score ?? 0,
       fabricationExports,
-      // Clés historiques — retirées avec la refonte du dashboard en P3.
-      piecesEnBdd: 0,
-      totalParts: 0,
-      totalReProjects: 0,
-      engineAnalysesCount: 0,
-      engineGeneratedPartsCount: 0,
-      engineSuccessRate: 0,
-      pendingRequests: pendingCount,
-      pendingPcbRequirements: pendingPcbRequests,
       lastUpdated: new Date().toISOString(),
     };
 
