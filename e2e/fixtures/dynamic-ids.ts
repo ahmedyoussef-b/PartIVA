@@ -3,7 +3,6 @@ import path from 'node:path';
 
 export interface DynamicIds {
   request: string;
-  requestSearch: string;
   requestClient: string;
 }
 
@@ -23,4 +22,4 @@ export function resolveId(ids: DynamicIds, key: NonNullable<RouteAccessDynamicKe
   return ids[key];
 }
 
-export type RouteAccessDynamicKey = 'request' | 'requestSearch' | 'requestClient';
+export type RouteAccessDynamicKey = 'request' | 'requestClient';

@@ -19,13 +19,12 @@ warmup.setTimeout(120_000);
 
 const routesToWarm = [
   '/',
-  '/materiaux',
+  '/contact',
+  '/demande',
   '/client/dashboard',
-  '/client/creer-piece',
-  '/client/pieces-pretes',
-  '/admin/demandes',
-  '/admin/reverse-engineering',
-  '/admin/pieces',
+  '/client/dashboard/demandes',
+  '/admin/dashboard',
+  '/admin/pcb',
 ];
 
 warmup('warm up dev server routes', async ({ page }) => {

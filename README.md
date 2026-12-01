@@ -1,6 +1,8 @@
 # PartIVA
 
-**SaaS/marketplace industriel B2B** — Recherche fédérée multi-sources, reverse engineering, scoring multi-critères, workflow de fabrication.
+**Studio PCB B2B** — Du cahier des charges à la carte électronique fabriquée : exigences, schematic, placement, routage contrôlé et exports fabrication.
+
+> Refonte en cours : la fonctionnalité « pièces » a été retirée. Voir [docs/roadmap/REFONTE_PCB_ONLY.md](docs/roadmap/REFONTE_PCB_ONLY.md).
 
 **Positionnement :** [docs/positioning.md](docs/positioning.md)
 
@@ -86,13 +88,15 @@ Voir [docs/architecture.md](docs/architecture.md).
 | E1 → E9 | Fondations, recherche, desktop | ✅ |
 | E10 → E16 | Purge dettes, validation, 3D | ✅ |
 | E17 → E21 | Clôture dettes, auth Vercel | ✅ |
-| E22 → E24 | Refonte UI, CRUD pièces, robustesse Prisma | ✅ |
-| E25 | Correctif timeout sources externes | ✅ |
-| E26 | Réforme de la procédure de coopération | 🟡 En cours |
+| E22 → E24 | Refonte UI, CRUD pièces, robustesse Prisma | ✅ historique |
+| E25 | Correctif timeout sources externes | ✅ historique |
+| E26 | Réforme de la procédure de coopération | ✅ |
+| Refonte PCB-only P0 → P6 | Snapshot, purge couches pièces, schéma/migration Prisma, couplages admin, navigation, desktop/sync, tests & docs | ✅ |
+| Refonte PCB-only P7 | Validation finale et application de la migration sur Neon | ⏳ |
 
-**Baseline :** ESLint 0/0 · TypeScript 0 · Prettier 0 · Build 61/61 pages (prerender `/admin/machines` bloqué par `D-E23-PRISMA-POOLER-TIMEOUT`) · E2E 4/4 setups.
+**Baseline :** ESLint 0 · TypeScript 0 · Prettier 0 · Vitest 466/466 · `cargo test` 11/11 · Build CI vert · E2E 4/4 setups.
 
-**Dettes actives :** 6 (voir `docs/etat/DETTES.md`).
+**Dettes actives :** voir `docs/etat/DETTES.md` (dettes « pièces » devenues obsolètes après la refonte).
 
 **Structure documentaire :** `docs/gouvernance/`, `docs/etat/`, `docs/modeles/`, `docs/sessions/`.
 

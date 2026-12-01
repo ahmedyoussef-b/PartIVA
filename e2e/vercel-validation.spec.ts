@@ -3,9 +3,10 @@ import { test, expect } from '@playwright/test';
 const BASE_URL = 'https://part-iva.vercel.app';
 
 const pages = [
+  { path: '/', name: 'Accueil public' },
   { path: '/admin/dashboard', name: 'Admin Dashboard' },
+  { path: '/admin/pcb', name: 'Admin PCB Studio' },
   { path: '/admin/demandes', name: 'Admin Demandes' },
-  { path: '/admin/materiaux', name: 'Admin Matériaux' },
   { path: '/admin/audit', name: 'Admin Audit' },
   { path: '/login', name: 'Login' },
   { path: '/register', name: 'Register' },

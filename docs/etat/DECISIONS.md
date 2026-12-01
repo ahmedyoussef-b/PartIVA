@@ -589,7 +589,7 @@
 
 ## 16. Refonte PCB-only — arbitrages du 2026-11-30
 
-Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Aucun code modifie, roadmap en attente d'execution.
+Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees sur `master` (PR #268 a #273) ; P7 (validation finale et application de la migration a Neon) reste a executer.
 
 | ID | Decision | Justification |
 |---|---|---|
