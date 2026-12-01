@@ -1260,6 +1260,19 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-01 — Nettoyage structurel des fichiers morts
+
+- Analyse par graphe d'imports (`@/` + relatifs) croisée avec `git grep` : **54 fichiers supprimés**, 6 031 lignes retirées.
+- Racine : `neon.ts`, `cridentiels.md.txt` (fichier de credentials versionné), `E101-F_prompt.txt`, `PATCH_SUMMARY.md`, `check_status*.ps1`.
+- Composants/pages morts : `admin/demandes/demandes-client.tsx`, page `admin/sync`, 10 composants PCB orphelins (`AutoModePanel`, `KiCadStatus`, `PcbProjectWorkspace`, `PriceCard`, `PcbPriceCounter`, `PcbProposalDiff`, `PcbRollbackDialog`, `GlbViewer`, `RequirementSummary`, `SourcingTable`) et 3 fichiers `shared` (`filter-bar`, `page-header`, `index`).
+- Libs mortes : `cloudflare-embeddings`, `ai/config`, `providers-meta`, `rag-search`, `cloudinary`, `embeddings`, `pcb/autorouter`, `auto-orchestrator`, `ui-store`, `file-formats`.
+- UI kit sans usage : `alert`, `dialog`, `select`, `skeleton`, `tabs`, `progress`.
+- Ancienne app statique `desktop/ui/**` (16 fichiers, pages pièces) supprimée ; exclusions retirées de `.prettierignore`, `eslint.config.mjs` et `tsconfig.json`. Note historique ajoutée dans `docs/TAURI_SIDECAR_ARCHITECTURE.md`.
+- Conservés : `/admin/pcb/requirements` (fonctionnel mais non lié), `/api/sync` + store + indicateur d'en-tête (encore branchés), `public/sw.js`, `src/proxy.ts`, `postcss.config.mjs`, `prisma/seed.ts`. Artifacts non suivis (`out/`, `.venv-kicad`) intouchés.
+- Contrôles : typecheck 0, lint 0, vitest 466/466, prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

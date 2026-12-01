@@ -14,13 +14,9 @@ package-lock.json
 .claude/
 .windsurf/
 
-# E8P/E9 — Desktop UI and server (build artifacts)
+# E8P/E9 — Desktop server (build artifacts)
 desktop/server
 desktop/src-tauri
-desktop/ui/.next
-desktop/ui/out
-desktop/ui/test-results
-desktop/ui/playwright-report
 
 # Config infra (formatage manuel, hors baseline applicative)
 next.config.mjs
