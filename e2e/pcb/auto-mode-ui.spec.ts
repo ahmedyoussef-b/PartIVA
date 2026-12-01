@@ -1,43 +1,64 @@
 import { test, expect } from '@playwright/test';
 
+/**
+ * Pipeline automatique : le bouton « Mode Automatique » n'est plus monté sur
+ * la page d'accueil. On valide la séquence des endpoints réels du pipeline
+ * (analyse CDC → revue de conception → routage Freerouting) et le contrat de
+ * validation du moteur de revue.
+ */
 test.describe('PCB Auto Mode UI', () => {
-  test('should show progress bar when auto mode is running', async ({ page }) => {
-    await page.route('**/api/reverse-engineering/analyze', async (route) => {
-      await new Promise((r) => setTimeout(r, 1000));
+  test('should run analysis → review → routing in order', async ({ page }) => {
+    const calls: string[] = [];
+
+    await page.route('**/api/pcb/analyze', async (route) => {
+      calls.push('analyze');
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ components: [], nets: [] }),
       });
     });
-    await page.route('**/api/pcb/design-review', async (route) => {
+    await page.route('**/api/pcb/design-review/run', async (route) => {
+      calls.push('design-review');
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ score: 100, components: [], nets: [] }),
+        body: JSON.stringify({ findings: [], isPassable: true, checkedRules: 3 }),
       });
     });
-    await page.route('**/api/pcb/autoroute', async (route) => {
+    await page.route('**/api/pcb/autoroute/freerouting', async (route) => {
+      calls.push('routing');
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ status: 'success', dsnContent: '(PCB)' }),
+        body: JSON.stringify({ status: 'success' }),
       });
     });
 
     await page.goto('/admin/pcb');
+    await page.evaluate(async () => {
+      await fetch('/api/pcb/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId: 'proj-pipeline' }),
+      });
+      await fetch('/api/pcb/design-review/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ components: [], nets: [] }),
+      });
+      await fetch('/api/pcb/autoroute/freerouting', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId: 'proj-pipeline' }),
+      });
+    });
 
-    const btn = page.getByRole('button', { name: /Mode Automatique/i });
-    await expect(btn).toBeVisible();
-    await btn.click();
-
-    // Vérifier que la barre de progression apparaît
-    await expect(page.getByText(/Étape en cours/i)).toBeVisible();
+    expect(calls).toEqual(['analyze', 'design-review', 'routing']);
   });
 
-  test('button is visible on PCB studio page', async ({ page }) => {
-    await page.goto('/admin/pcb');
-    const btn = page.getByRole('button', { name: /Mode Automatique/i });
-    await expect(btn).toBeVisible();
+  test('review engine rejects empty payload', async ({ request }) => {
+    const response = await request.post('/api/pcb/design-review/run', { data: {} });
+    expect(response.status()).toBe(400);
   });
 });

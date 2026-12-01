@@ -23,18 +23,18 @@ test.describe('PCB - Soumission formulaire', () => {
     await page.getByTestId('input-main_functions').fill('Mesurer');
     await page.getByRole('button', { name: /Suivant/i }).click();
 
-    // Naviguer jusqu'au dernier bloc (4 clics)
+    // Parcours jusqu'au bloc 7 (récapitulatif) : 4 clics restants.
     for (let i = 0; i < 4; i++) {
       await page.getByRole('button', { name: /Suivant/i }).click();
     }
 
-    // Cliquer Valider
+    // Champs obligatoires du récapitulatif.
+    await page.getByTestId('input-project-name').fill('Carte soumission E2E');
+    await page.getByTestId('textarea-general-idea').fill('Carte de test de soumission.');
+
     await page.getByRole('button', { name: /Valider le cahier des charges/i }).click();
 
-    // Vérifier que l'API a été appelée
     expect(apiCalled).toBe(true);
-
-    // Vérifier la redirection vers /admin/pcb/proj-123
     await page.waitForURL('**/admin/pcb/proj-123');
     expect(page.url()).toContain('/admin/pcb/proj-123');
   });

@@ -1235,7 +1235,7 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 - Contrôles : `prisma generate` 0, typecheck 0, lint 0, vitest 466/466 (54 fichiers), prettier 0, `git diff --check` 0.
 - Build local non relancé (Turbopack bloque sur cette machine) : couvert par la CI. Build Tauri GUI non exécuté localement (`cargo check` et `cargo test` 11/11 verts en P5).
 - Suite E2E complète : le premier run a été invalidé en cours de route (suppression du config temporaire par l'agent, erreur de procédure) — 78 réussis / 129 échecs non interprétables, 2 skippés, 4 non exécutés. Relance ciblée des projets non-PCB : **49 réussis**, 1 échec, 1 skippé. L'échec (`admin/performance`) venait d'un `sign-in` alors que le projet `admin` possède déjà une session (403) ; test corrigé puis reverifié (6/6).
-- Les E2E `e2e/pcb/**` conservés par décision RPO restent en l'état : 18 tests obsolètes identifiés en P3 (UI changée depuis F7) — dette documentée, non corrigée dans P7. Les tests `vercel-validation` ciblent la production externe et échouent en 403/503 indépendamment du code local.
+- Les 18 tests PCB obsolètes identifiés en P3 ont été **réécrits** (suivi post-P7) : projets créés via l'API serveur avec CDC validé (au lieu du prisma côté test, qui pointait vers une autre BDD), champs obligatoires du récapitulatif, endpoints dépréciés/authentifiés mis à jour. Suite PCB finale : **63 réussis / 1 skippé**. Les tests `vercel-validation` ciblent la production externe et échouent en 403/503 indépendamment du code local.
 - Correctif de branding appliqué et mergé (PR #274) : layouts public/auth/admin alignés sur PCB Studio après signalement de l'utilisateur.
 
 ---

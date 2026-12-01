@@ -1,16 +1,24 @@
 import { test, expect } from '@playwright/test';
 
+type RequestContext = import('@playwright/test').APIRequestContext;
+
+async function createValidatedProject(request: RequestContext) {
+  const response = await request.post('/api/pcb/requirements/parse', {
+    data: {
+      answers: [],
+      description: 'Projet E2E revue de conception',
+      projectName: 'E2E revue',
+      status: 'requirements_validated',
+    },
+  });
+  expect(response.status()).toBe(200);
+  return (await response.json()).projectId as string;
+}
+
+/** UI de revue de conception : affichage des bloqueurs et de l'état validé. */
 test.describe('PCB Design Review UI', () => {
   test('should display blocker findings when present', async ({ page, request }) => {
-    // Créer un projet
-    const createRes = await request.post('/api/pcb/requirements/parse', {
-      data: {
-        answers: [
-          { blockId: 'usage', questionId: 'usage_type', answer: 'prototype', status: 'confirmed' },
-        ],
-      },
-    });
-    const { projectId } = await createRes.json();
+    const projectId = await createValidatedProject(request);
 
     await page.route('**/api/pcb/design-review/run', async (route) => {
       await route.fulfill({
@@ -42,15 +50,7 @@ test.describe('PCB Design Review UI', () => {
   });
 
   test('should show pass state when no blockers', async ({ page, request }) => {
-    // Créer un projet
-    const createRes = await request.post('/api/pcb/requirements/parse', {
-      data: {
-        answers: [
-          { blockId: 'usage', questionId: 'usage_type', answer: 'prototype', status: 'confirmed' },
-        ],
-      },
-    });
-    const { projectId } = await createRes.json();
+    const projectId = await createValidatedProject(request);
 
     await page.route('**/api/pcb/design-review/run', async (route) => {
       await route.fulfill({
@@ -68,6 +68,6 @@ test.describe('PCB Design Review UI', () => {
     await page.goto(`/admin/pcb/${projectId}`);
     await page.getByRole('button', { name: /Lancer la revue/i }).click();
 
-    await expect(page.getByText('Revue validée')).toBeVisible();
+    await expect(page.getByText(/Revue validée/i)).toBeVisible();
   });
 });
