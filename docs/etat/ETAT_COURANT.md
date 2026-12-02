@@ -1282,6 +1282,14 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — État des bases et migration SQLite locale
+
+- État relevé : Neon 27 tables / 39 migrations à jour, 0 table pièce ; `partiva_test` 27 tables / 39 migrations à jour ; SQLite desktop encore au stade 8 migrations avec 8 tables pièces (`part` 1 526, `vehicle` 510, etc.).
+- Migration `0009_pcb_only_drop` appliquée manuellement à `%APPDATA%\PartIVA\partiva.db` (copie de sécurité hors dépôt : `C:\Users\pc\AppData\Local\Temp\opencode\partiva-sqlite-before-pcb-only.db`, SHA-256 `bbee3fec65d9fcdd3e3834f62a1966d2d18aafe51796ce2c32a262bace236572`). Enregistrement `_sqlx_migrations` v9 inséré avec checksum SHA-384 vérifié identique au fichier.
+- Résultat : 10 tables, 0 table pièce, `sync_metadata` purgé (7 → 0). Aucune donnée PCB locale perdue (`components`, `request` étaient vides).
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
