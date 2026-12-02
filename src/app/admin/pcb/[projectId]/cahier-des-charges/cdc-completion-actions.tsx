@@ -80,7 +80,7 @@ export function CdcCompletionActions({
         type="button"
         onClick={() => void confirmAll()}
         disabled={saving}
-        className="rounded border border-green-300 bg-white px-2 py-1 font-semibold text-green-700 disabled:opacity-50"
+        className="rounded border border-green-300 bg-card px-2 py-1 font-semibold text-green-700 disabled:opacity-50"
         title={
           unconfirmed > 0
             ? 'Confirmer toutes les exigences puis valider le CDC si tout est complet'

@@ -5,10 +5,10 @@ import { Cpu, FileText, ArrowRight } from 'lucide-react';
 
 export default function PcbStudioPage() {
   return (
-    <main className="min-h-screen bg-gray-50 p-8">
+    <main className="min-h-screen bg-background p-8">
       <header className="mb-8">
         <h1 className="text-2xl font-bold">PCB Design Studio</h1>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           Choisissez votre point de départ pour la conception de la carte.
         </p>
       </header>
@@ -16,7 +16,7 @@ export default function PcbStudioPage() {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Link
           href="/admin/pcb/nouveau"
-          className="group rounded border bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+          className="group rounded border bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
           onClick={() =>
             console.info('[PCB:STUDIO] Choix du mode de conception', { mode: 'from_scratch' })
           }
@@ -25,7 +25,7 @@ export default function PcbStudioPage() {
             <Cpu className="h-6 w-6" />
           </div>
           <h2 className="text-lg font-semibold">Concevoir une nouvelle carte</h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Partir de zéro : définir les exigences et concevoir la carte étape par étape.
           </p>
           <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600">
@@ -36,7 +36,7 @@ export default function PcbStudioPage() {
 
         <Link
           href="/admin/pcb/projets"
-          className="group rounded border bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+          className="group rounded border bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
           onClick={() =>
             console.info('[PCB:STUDIO] Choix du mode de conception', { mode: 'from_client' })
           }
@@ -47,7 +47,7 @@ export default function PcbStudioPage() {
           <h2 className="text-lg font-semibold">
             Concevoir à partir d&apos;un cahier des charges client
           </h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Reprendre une demande client non consultée et concevoir la carte selon ses
             spécifications.
           </p>

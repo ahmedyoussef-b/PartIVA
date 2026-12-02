@@ -12,7 +12,7 @@ export default function MagasinAuditPage() {
   return (
     <div className="space-y-4 p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-gray-800">
+        <h1 className="text-lg font-semibold text-foreground">
           Audit complet du magasin de composants
         </h1>
         <Link href={`/admin/pcb/${projectId}`}>

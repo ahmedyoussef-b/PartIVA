@@ -47,8 +47,8 @@ export function RequirementInput({
   };
 
   return (
-    <div className="rounded-lg border bg-white p-3">
-      <div className="mb-2 text-sm font-semibold text-gray-700">Cahier des charges</div>
+    <div className="rounded-lg border bg-card p-3">
+      <div className="mb-2 text-sm font-semibold text-muted-foreground">Cahier des charges</div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" asChild>
           <Link href={`/admin/pcb/${projectId}/cahier-des-charges`}>

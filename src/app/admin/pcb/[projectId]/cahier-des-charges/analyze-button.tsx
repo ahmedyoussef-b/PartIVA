@@ -89,13 +89,13 @@ export function AnalyzeButton({
       )}
 
       {report && report.dropped > 0 && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted-foreground">
           {report.dropped} exigence(s) non confirmée(s) par la seconde passe
         </p>
       )}
 
       {report && report.doublePass === 'failed' && (
-        <p className="text-xs text-gray-500">Seconde passe indisponible</p>
+        <p className="text-xs text-muted-foreground">Seconde passe indisponible</p>
       )}
     </div>
   );

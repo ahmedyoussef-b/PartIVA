@@ -126,10 +126,10 @@ function AdminDashboardPageContent() {
   return (
     <div data-testid="dashboard-content" className="mx-auto max-w-7xl space-y-8">
       <div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-gray-900">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
           Poste de Contrôle PCB
         </h1>
-        <p className="mt-0.5 text-sm text-gray-500">
+        <p className="mt-0.5 text-sm text-muted-foreground">
           Cahiers des charges, routages et exports d&apos;un coup d&apos;œil.
         </p>
       </div>

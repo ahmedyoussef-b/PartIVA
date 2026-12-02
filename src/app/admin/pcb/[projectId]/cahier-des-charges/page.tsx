@@ -35,8 +35,8 @@ function formatDate(date: Date | undefined | null) {
 function Row({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div className="flex flex-col gap-0.5 py-1.5 sm:flex-row sm:gap-4">
-      <dt className="w-44 shrink-0 text-xs font-semibold text-gray-500">{label}</dt>
-      <dd className="text-sm whitespace-pre-wrap text-gray-800">{value?.trim() || '—'}</dd>
+      <dt className="w-44 shrink-0 text-xs font-semibold text-muted-foreground">{label}</dt>
+      <dd className="text-sm whitespace-pre-wrap text-foreground">{value?.trim() || '—'}</dd>
     </div>
   );
 }
@@ -112,19 +112,19 @@ export default async function CahierDesChargesPage({
   );
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-gray-50">
-      <div className="flex items-center justify-between gap-3 border-b bg-white px-4 py-2">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
+      <div className="flex items-center justify-between gap-3 border-b bg-card px-4 py-2">
         <div className="flex items-center gap-3">
           <Link
             href={`/admin/pcb/${projectId}`}
-            className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            className="inline-flex items-center gap-1.5 rounded border border-input bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted"
           >
             <ArrowLeft className="h-4 w-4" />
             Retour à l&apos;atelier
           </Link>
           <div>
-            <h1 className="text-lg leading-tight font-bold text-gray-900">Cahier des charges</h1>
-            <p className="text-xs text-gray-500">
+            <h1 className="text-lg leading-tight font-bold text-foreground">Cahier des charges</h1>
+            <p className="text-xs text-muted-foreground">
               {project.name} · ID: {projectId}
               {project.status === 'requirements_validated' && (
                 <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold text-green-700">
@@ -170,18 +170,18 @@ export default async function CahierDesChargesPage({
         )}
 
         {!request && generalIdeaText && (
-          <section className="overflow-hidden rounded-lg border bg-white">
-            <div className="flex items-center gap-2 border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+          <section className="overflow-hidden rounded-lg border bg-card">
+            <div className="flex items-center gap-2 border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
               <FileText className="h-4 w-4" />
               Idée générale (projet interne)
             </div>
-            <div className="p-4 text-sm whitespace-pre-wrap text-gray-800">{generalIdeaText}</div>
+            <div className="p-4 text-sm whitespace-pre-wrap text-foreground">{generalIdeaText}</div>
           </section>
         )}
 
         {request && (
-          <section className="overflow-hidden rounded-lg border bg-white">
-            <div className="flex items-center gap-2 border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+          <section className="overflow-hidden rounded-lg border bg-card">
+            <div className="flex items-center gap-2 border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
               <FileText className="h-4 w-4" />
               Demande client
             </div>
@@ -202,14 +202,14 @@ export default async function CahierDesChargesPage({
         )}
 
         {request && (
-          <section className="overflow-hidden rounded-lg border bg-white">
-            <div className="flex items-center gap-2 border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+          <section className="overflow-hidden rounded-lg border bg-card">
+            <div className="flex items-center gap-2 border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
               <Paperclip className="h-4 w-4" />
               Fichiers transmis
             </div>
             <div className="p-4">
               {photos.length === 0 && (
-                <p className="text-sm text-gray-500">Aucun fichier transmis.</p>
+                <p className="text-sm text-muted-foreground">Aucun fichier transmis.</p>
               )}
 
               {photos.length > 0 && (
@@ -220,7 +220,7 @@ export default async function CahierDesChargesPage({
                       href={url}
                       target="_blank"
                       rel="noreferrer"
-                      className="group relative block aspect-square overflow-hidden rounded border bg-gray-100"
+                      className="group relative block aspect-square overflow-hidden rounded border bg-muted"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -240,8 +240,8 @@ export default async function CahierDesChargesPage({
           </section>
         )}
 
-        <section className="overflow-hidden rounded-lg border bg-white">
-          <div className="border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+        <section className="overflow-hidden rounded-lg border bg-card">
+          <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
             Qualité du CDC
           </div>
           <div className="space-y-2 p-4 text-xs">
@@ -250,18 +250,18 @@ export default async function CahierDesChargesPage({
               <span className="font-semibold">
                 {Math.round(quality.completeness.score * 100)} %
               </span>{' '}
-              <span className="text-gray-500">
+              <span className="text-muted-foreground">
                 ({quality.completeness.covered.length}/6 catégories)
               </span>
             </p>
 
             {quality.completeness.missing.length > 0 && (
               <div className="flex flex-wrap items-center gap-1">
-                <span className="text-gray-500">Manquantes :</span>
+                <span className="text-muted-foreground">Manquantes :</span>
                 {quality.completeness.missing.map((cat) => (
                   <span
                     key={cat}
-                    className="rounded border px-1.5 py-0.5 text-[10px] text-gray-600"
+                    className="rounded border px-1.5 py-0.5 text-[10px] text-muted-foreground"
                   >
                     {CATEGORY_LABELS[cat] ?? cat}
                   </span>
@@ -295,20 +295,20 @@ export default async function CahierDesChargesPage({
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-lg border bg-white">
-          <div className="border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+        <section className="overflow-hidden rounded-lg border bg-card">
+          <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
             Compilation technique
           </div>
           <div className="p-4">
             {project.requirements.length === 0 ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 Aucun champ technique renseigné pour l&apos;instant.
               </p>
             ) : (
               <div className="space-y-4">
                 {Object.entries(requirementsByCategory).map(([category, items]) => (
                   <div key={category}>
-                    <h3 className="mb-2 text-xs font-bold tracking-wide text-gray-500 uppercase">
+                    <h3 className="mb-2 text-xs font-bold tracking-wide text-muted-foreground uppercase">
                       {CATEGORY_LABELS[category] ?? category}
                     </h3>
                     <dl className="divide-y divide-gray-100">
@@ -317,7 +317,7 @@ export default async function CahierDesChargesPage({
                           key={requirement.id}
                           className="flex flex-col gap-0.5 py-1.5 sm:flex-row"
                         >
-                          <dt className="w-56 shrink-0 text-xs font-semibold text-gray-600">
+                          <dt className="w-56 shrink-0 text-xs font-semibold text-muted-foreground">
                             <span className="inline-flex items-center gap-1.5">
                               {requirement.key}
                               {requirement.status === 'to_verify' && (
@@ -337,7 +337,9 @@ export default async function CahierDesChargesPage({
                               status: requirement.status,
                             }}
                           />
-                          <span className="text-[10px] text-gray-400">{requirement.status}</span>
+                          <span className="text-[10px] text-muted-foreground">
+                            {requirement.status}
+                          </span>
                         </div>
                       ))}
                     </dl>
