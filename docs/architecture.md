@@ -70,6 +70,18 @@ Sidecar Next.js, BDD locale SQLite, commandes Tauri PCB (`search_components`, `g
 
 ---
 
-## 5. Contrôles avant livraison
+## 5. Flux de transit web → local (S1–S4)
+
+Neon sert de **bac de transit** ; la BDD SQLite locale (Tauri) est la **source de vérité** des projets PCB complets et de l'audit des composants.
+
+1. Le web dépose les données dans Neon (`Request`, projets PCB, CDC, composants…).
+2. Tauri `sync_now` tire les 15 tables via `/api/desktop/sync/*` et les upsert en SQLite de façon transactionnelle.
+3. Tauri appelle `/api/desktop/sync/complete` avec les IDs réellement écrits ; seules ces lignes reçoivent `syncedAt`.
+4. Un cron Vercel quotidien appelle `/api/desktop/sync/purge-due` (protégé par `CRON_SECRET`) : purge après `SYNC_PURGE_DELAY_HOURS` (24 h), enfants avant parents. Échec de marquage = retry idempotent à la sync suivante.
+5. Après compilation du CDC, la commande Tauri `find_similar_projects` interroge l'index FTS5 local et propose les projets existants. En mode web pur, la recherche affiche un message « desktop requis ».
+
+---
+
+## 6. Contrôles avant livraison
 
 `npm run typecheck`, `npm run lint`, `npx vitest run`, `npx prettier --check .`, `git diff --check`, puis CI de la PR. Côté Rust : `cargo check` et `cargo test`. La roadmap et les décisions sont dans `docs/roadmap/REFONTE_PCB_ONLY.md` et `docs/etat/DECISIONS.md` (§16).
