@@ -1353,6 +1353,14 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Design Renovia étendu aux tokens techniques
+
+- Alignement des tokens legacy `tech-*` (TemplateMonster / ITAgency / MultiIT) sur la palette éditoriale : navy → ink `#0a0a0a`, primary → forêt `#275f4b`, primary-light/deep/accent → teintes forêt, surface/subtle → blanc/ambre, border → gris chaud, text-heading/body/muted réalignés, `--shadow-tech-glow` repointé sur le vert forêt.
+- UI kit : `Input`/`Textarea` passés des couleurs grises hardcodées (`gray-300/bg-white/text-gray-900`) aux tokens sémantiques (`border-input bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary…`).
+- Résultat : plus aucun token bleu électrique (`primary`, `tech-*`, `ring`) ne subsiste dans le design system light ; le fond de canvas 3D PCB (`PcbCanvas`) reste noir volontairement (visuel technique).
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
