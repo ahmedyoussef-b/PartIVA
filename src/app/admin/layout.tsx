@@ -104,18 +104,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     !STATIC_PCB_SEGMENTS.has(pcbSegs[3] ?? '');
 
   if (isPcbWorkspace) {
-    return <div className="h-screen w-full overflow-hidden bg-gray-50">{children}</div>;
+    return <div className="h-screen w-full overflow-hidden bg-background">{children}</div>;
   }
 
   return (
     <SidebarProvider>
       <AdminSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 shadow-tech-sm">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-card px-6 shadow-tech-sm">
           <div className="flex items-center gap-3">
             <SidebarTrigger />
             <div className="flex items-center gap-2">
-              <span className="font-heading text-sm font-semibold text-gray-900">
+              <span className="font-heading text-sm font-semibold text-foreground">
                 Poste de Contrôle Atelier
               </span>
               <Badge
@@ -130,11 +130,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-4">
             <NotificationBell />
             <ThemeToggle />
-            <div className="flex items-center gap-2.5 border-l border-gray-200 pl-4">
+            <div className="flex items-center gap-2.5 border-l border-border pl-4">
               <div className="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-50 text-xs font-bold text-emerald-600">
                 ADM
               </div>
-              <span className="hidden text-xs font-medium text-gray-700 sm:inline">
+              <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
                 {isTauri ? 'Admin (Tauri)' : session?.user?.name || 'Admin'}
               </span>
             </div>
@@ -145,7 +145,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 await signOut();
                 router.push('/login');
               }}
-              className="h-8 gap-1.5 px-3 text-xs text-gray-600 hover:text-gray-900"
+              className="h-8 gap-1.5 px-3 text-xs text-muted-foreground hover:text-foreground"
               title="Déconnexion"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -154,7 +154,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto bg-gray-50 p-6 md:p-8">{children}</main>
+        <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
