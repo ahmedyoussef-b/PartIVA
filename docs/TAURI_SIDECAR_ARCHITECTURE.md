@@ -3,6 +3,8 @@
 > ⚠️ **CONTRAT TECHNIQUE V8-TAURI-1-a** : Ce document acte la migration de l'architecture statique actuelle vers une architecture sidecar Node pour supporter le PCB Studio Web (SSR + API).
 
 > **Statut :** proposition non actée — relance de `D-E9-R6-2` (sidecar non supporté, close en E9-R7 par abandon). Ce document ne rouvre pas la décision ; il consigne un audit @216ed3e et 5 bloquants B1→B5 pour arbitrage coordinateur.
+>
+> **Mise à jour (refonte PCB-only, 2026-12-01) :** `desktop/ui/` a été supprimé. Les références à l'approche statique ci-dessous sont historiques ; l'interface desktop est désormais le serveur sidecar racine (`.next-desktop`), sans duplication de pages.
 
 ## 1. Vue d'ensemble de la Dualité
 
