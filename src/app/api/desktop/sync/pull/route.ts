@@ -119,6 +119,232 @@ async function fetchTable(
           },
         },
       });
+    case 'pcb_projects':
+      return prisma.pcbProject.findMany({
+        where: updatedFilter,
+        orderBy: { updatedAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          initialDescription: true,
+          status: true,
+          cadFileUrl: true,
+          cadFileName: true,
+          kicadFilePath: true,
+          sourcingCache: true,
+          cdcHash: true,
+          requestId: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+    case 'pcb_requirements':
+      return prisma.pcbRequirement.findMany({
+        where: updatedFilter,
+        orderBy: { updatedAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          projectId: true,
+          category: true,
+          key: true,
+          value: true,
+          status: true,
+          source: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+    case 'pcb_requirement_forms':
+      return prisma.requirementForm.findMany({
+        where: updatedFilter,
+        orderBy: { updatedAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: { id: true, projectId: true, blocks: true, createdAt: true, updatedAt: true },
+      });
+    case 'pcb_requirement_answers':
+      return prisma.requirementAnswer.findMany({
+        where: updatedFilter,
+        orderBy: { updatedAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          formId: true,
+          blockId: true,
+          questionId: true,
+          answer: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+    case 'pcb_components':
+      return prisma.pcbComponent.findMany({
+        where: updatedFilter,
+        orderBy: { updatedAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          projectId: true,
+          reference: true,
+          name: true,
+          catalogId: true,
+          symbol: true,
+          footprint: true,
+          model3d: true,
+          properties: true,
+          positionX: true,
+          positionY: true,
+          rotation: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+    case 'pcb_pins':
+      return prisma.pcbPin.findMany({
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          componentId: true,
+          number: true,
+          name: true,
+          type: true,
+          createdAt: true,
+        },
+      });
+    case 'pcb_nets':
+      return prisma.pcbNet.findMany({
+        where: updatedFilter,
+        orderBy: { updatedAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          projectId: true,
+          name: true,
+          pins: true,
+          source: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+    case 'pcb_proposals':
+      return prisma.pcbProposal.findMany({
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          projectId: true,
+          action: true,
+          target: true,
+          payload: true,
+          reason: true,
+          status: true,
+          requiresValidation: true,
+          createdAt: true,
+          resolvedAt: true,
+        },
+      });
+    case 'pcb_validations':
+      return prisma.pcbValidation.findMany({
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          projectId: true,
+          type: true,
+          status: true,
+          report: true,
+          createdAt: true,
+        },
+      });
+    case 'pcb_checkpoints':
+      return prisma.pcbCheckpoint.findMany({
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: { id: true, projectId: true, label: true, snapshot: true, createdAt: true },
+      });
+    case 'pcb_versions':
+      return prisma.pcbVersion.findMany({
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: { id: true, projectId: true, version: true, snapshot: true, createdAt: true },
+      });
+    case 'pcb_routing_attempts':
+      return prisma.pcbRoutingAttempt.findMany({
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          projectId: true,
+          score: true,
+          tracks: true,
+          violations: true,
+          placement: true,
+          routing: true,
+          createdAt: true,
+        },
+      });
+    case 'pcb_wizard_validations':
+      return prisma.pcbWizardValidation.findMany({
+        orderBy: { createdAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: { id: true, projectId: true, step: true, validatedBy: true, createdAt: true },
+      });
+    case 'pcb_component_catalog':
+      return prisma.componentCatalog.findMany({
+        where: updatedFilter,
+        orderBy: { updatedAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          name: true,
+          componentType: true,
+          category: true,
+          symbol: true,
+          footprint: true,
+          model3d: true,
+          supplier: true,
+          supplierRef: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+    case 'pcb_component_prices':
+      return prisma.componentPrice.findMany({
+        where: updatedFilter,
+        orderBy: { updatedAt: 'asc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          catalogId: true,
+          price: true,
+          currency: true,
+          supplier: true,
+          stockStatus: true,
+          stock: true,
+          updatedAt: true,
+        },
+      });
     default:
       return [];
   }

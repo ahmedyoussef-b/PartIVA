@@ -56,11 +56,26 @@ mod tests {
 
     let names: Vec<&str> = rows.iter().map(|(n,)| n.as_str()).collect();
     for expected in [
+      "_sqlx_migrations",
       "sync_metadata",
       "request",
       "components",
       "components_fts",
-      "_sqlx_migrations",
+      "pcb_projects",
+      "pcb_requirements",
+      "pcb_requirement_forms",
+      "pcb_requirement_answers",
+      "pcb_components",
+      "pcb_pins",
+      "pcb_nets",
+      "pcb_proposals",
+      "pcb_validations",
+      "pcb_checkpoints",
+      "pcb_versions",
+      "pcb_routing_attempts",
+      "pcb_wizard_validations",
+      "pcb_component_catalog",
+      "pcb_component_prices",
     ] {
       assert!(names.contains(&expected), "table manquante : {expected}");
     }

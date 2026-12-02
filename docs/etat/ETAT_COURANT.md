@@ -1290,6 +1290,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Transit web → local, phase S1 (modèle local complet)
+
+- Migration SQLite `0010_pcb_full.sql` : 15 tables miroir des modèles PCB web (`pcb_projects`, `pcb_requirements`, formulaires/réponses CDC, composants, pins, nets, proposals, validations, checkpoints, versions, routing attempts, wizard validations, catalogue et prix composants). Appliquée à la BDD locale (25 tables au total, checksum v10 vérifié).
+- `src/lib/sync/tables.ts` étendu aux 15 tables (parents avant enfants) ; `/api/desktop/sync/pull` expose leurs champs via Prisma.
+- `desktop/src-tauri/src/sync.rs` : 15 upserts transactionnels + helpers JSON/float/bool ; test `upsert_pcb_project_and_children_map_web_fields` ajouté. `db.rs` vérifie la présence des 15 tables.
+- Contrôles : typecheck 0, lint 0, vitest 466/466, prettier 0, `git diff --check` 0, **`cargo test` 12/12** (9 unités, 2 auth, 1 sync).
+- Prochaines phases : S2 purge différée après confirmation Tauri, S3 recherche FTS5 de projets similaires, S4 validation.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
