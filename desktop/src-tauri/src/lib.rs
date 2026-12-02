@@ -9,6 +9,7 @@ pub mod components;
 pub mod config;
 pub mod db;
 pub mod logging;
+pub mod pcb_search;
 pub mod requests;
 pub mod sync;
 
@@ -239,7 +240,8 @@ pub fn run() {
       get_dashboard,
       get_audit_logs,
       get_demandes_file,
-      search_components
+      search_components,
+      find_similar_projects
     ])
     .build(tauri::generate_context!())
     .expect("error while building tauri application");
@@ -324,6 +326,19 @@ async fn search_components(
 ) -> Result<Vec<components::ComponentRow>, String> {
   let limit = limit.unwrap_or(20).clamp(1, 100);
   components::search_components(&state.pool, &query, limit)
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// S3 — projets PCB similaires (FTS5 local, à partir du CDC compilé).
+#[tauri::command]
+async fn find_similar_projects(
+  state: tauri::State<'_, AppState>,
+  query: String,
+  limit: Option<i64>,
+) -> Result<Vec<pcb_search::SimilarProject>, String> {
+  let limit = limit.unwrap_or(5).clamp(1, 20);
+  pcb_search::find_similar(&state.pool, &query, limit)
     .await
     .map_err(|e| e.to_string())
 }

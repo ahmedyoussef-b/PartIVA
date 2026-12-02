@@ -6,6 +6,7 @@ import { requirementBlocks } from '@/lib/pcb/requirement-blocks';
 import { detectIncoherences } from '@/lib/pcb/incoherence-detector';
 import { checkConstraintViolations } from '@/lib/pcb/negative-constraints';
 import type { CompileConflict, CompileViolation, RequirementAnswer } from '@/lib/pcb/types';
+import { SimilarProjectsPanel } from '@/components/pcb/SimilarProjectsPanel';
 
 export function RequirementForm({
   projectId,
@@ -23,6 +24,8 @@ export function RequirementForm({
   const [projectName, setProjectName] = useState(initialProjectName);
   const [generalIdea, setGeneralIdea] = useState('');
   const [compiledText, setCompiledText] = useState('');
+  // S3 — déclenche la recherche de projets similaires dès que le CDC est compilé.
+  const [similarQuery, setSimilarQuery] = useState('');
   // Première version générée par « Compiler » : conservée même si l'utilisateur
   // relance la compilation ou modifie le texte avant de valider.
   const [firstCompiledText, setFirstCompiledText] = useState('');
@@ -266,6 +269,7 @@ export function RequirementForm({
                           nextConflicts.length === 0 &&
                           serverViolations.length === 0;
                         setCompiledText(compiled);
+                        setSimilarQuery(compiled);
                         setConstraints(nextConstraints);
                         setConflicts(nextConflicts);
                         // Piège F1 : la première compilation sert d'initialDescription.
@@ -307,6 +311,8 @@ export function RequirementForm({
                     </button>
                   )}
                 </div>
+
+                <SimilarProjectsPanel query={similarQuery} />
 
                 {constraints.length > 0 && (
                   <div className="mt-2 rounded border border-blue-200 bg-blue-50 p-2 text-xs text-blue-800">

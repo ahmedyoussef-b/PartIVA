@@ -62,6 +62,7 @@ mod tests {
       "components",
       "components_fts",
       "pcb_projects",
+      "pcb_projects_fts",
       "pcb_requirements",
       "pcb_requirement_forms",
       "pcb_requirement_answers",
