@@ -11,9 +11,6 @@ package-lock.json
 .kilocode/
 .kilo/
 .agents/
-.claude/
-.windsurf/
-
 # E8P/E9 — Desktop server (build artifacts)
 desktop/server
 desktop/src-tauri

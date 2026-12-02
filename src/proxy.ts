@@ -107,6 +107,5 @@ export const config = {
     '/api/parts/:path*',
     '/api/requests/:path*',
     '/api/upload/:path*',
-    '/api/sync/:path*',
   ],
 };
