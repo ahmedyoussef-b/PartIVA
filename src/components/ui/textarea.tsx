@@ -13,7 +13,7 @@ function Textarea({
   return (
     <textarea
       className={cn(
-        'flex min-h-[80px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-tech-sm placeholder:text-gray-400 focus-visible:border-tech-primary focus-visible:ring-2 focus-visible:ring-tech-primary/20 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'flex min-h-[80px] w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground shadow-tech-sm placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       ref={ref}
