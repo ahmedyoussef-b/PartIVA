@@ -1273,6 +1273,15 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Retrait du stub de sync et des pages redondantes
+
+- Faux module de synchronisation supprimé : témoin d'en-tête `SyncStatusIndicator`, store Zustand (`pendingCount: 3`, logs simulés), endpoint stub `/api/sync` et son entrée dans le matcher `src/proxy.ts`. Le layout admin n'exécute plus le timer de 45 s qui appelait ce stub. La vraie sync desktop reste `/api/desktop/sync/*` + commande Tauri `sync_now`.
+- Page `/admin/pcb/requirements` et son endpoint GET `/api/pcb/requirements` supprimés : redondants avec `/admin/pcb/projets` (file des cahiers reçus et projets locaux) et leurs liens « Détails » menaient à une route inexistante.
+- Copies redondantes de skills agent `.claude/` et `.windsurf/` supprimées (10 skills identiques à ceux de `.agents/`, hash SHA-256 vérifié). `.agents/` conservé comme source canonique.
+- Contrôles : à consigner après exécution.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

@@ -4,14 +4,12 @@ import * as React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { AdminSidebar } from '@/components/layout/admin-sidebar';
-import { SyncStatusIndicator } from '@/components/layout/sync-status-indicator';
 import { NotificationBell } from '@/components/layout/notification-bell';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useSyncStore } from '@/lib/stores/sync-store';
 import { useAppMode } from '@/lib/app-mode';
 import { useSession, signOut } from '@/lib/auth-client';
 import { ShieldAlert, ArrowLeft, Lock, LogOut } from 'lucide-react';
@@ -19,17 +17,8 @@ import { ShieldAlert, ArrowLeft, Lock, LogOut } from 'lucide-react';
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { triggerSync } = useSyncStore();
   const { isTauri } = useAppMode();
   const { data: session, isPending } = useSession();
-
-  React.useEffect(() => {
-    if (!isTauri) return;
-    const timer = setInterval(() => {
-      triggerSync().catch(() => {});
-    }, 45_000);
-    return () => clearInterval(timer);
-  }, [triggerSync, isTauri]);
 
   // T4.7 (V8-D-14) — auth par la session Better Auth (plus le keyring).
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === 'ADMIN';
@@ -139,8 +128,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="flex items-center gap-4">
-            <SyncStatusIndicator />
-            <div className="hidden h-4 w-px bg-gray-200 sm:block" />
             <NotificationBell />
             <ThemeToggle />
             <div className="flex items-center gap-2.5 border-l border-gray-200 pl-4">
