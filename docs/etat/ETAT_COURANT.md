@@ -1330,6 +1330,18 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Refonte UI/UX du site public (inspiration Renovia)
+
+- Analyse de `https://renovia.framer.website/` : ADN éditorial artisanal premium — serif display géant (H1 ~96 px, tracking −0,03 em), palette chaleureuse (ivoire, grège chaud, noir, signal jaune `#E8F842`, vert forêt `#275F4B`, pastels KPI bleu/lavande/rose, section chaude `#F8F5F2`, FAQ gris), sections centrées très aérées, CTA noir pill avec pastille jaune, typographie Inter + Instrument Serif, chiffres clés en serif vert forêt.
+- Refonte accueil publique `/` : hero `bg-ink` + motif PCB vectoriel (`CircuitArt`, composant `src/components/landing/`), eyebrow, H1 `font-display clamp(3rem,7vw,6rem)`, promesse, 3 cartes valeurs pastel (Méthode/Sourcing/Qualité), grille KPI 2×2 (`bg-section-warm` + pastels), 3 services alternés texte/visuel, FAQ accordions, CTA final.
+- Design tokens ajoutés dans `globals.css` (`--color-sand`, `--color-ink`, `--color-signal`, `--color-forest`, `--color-section-warm`, `--color-kpi-blue/lavender/rose`, `--color-faq`) + utilitaires `font-display`/`eyebrow` ; font display = Instrument Serif via `next/font/local` (woff2 local, conforme au lint `no-restricted-imports`).
+- Alignements : header/footer publics et page Contact sur la nouvelle palette (ink/forest/sand), CTA Contact en `bg-ink hover:bg-forest`.
+- Finition UI/UX : CTA final Renovia (fond signal jaune) remplaçant le CTA noir invisible sur fond noir.
+- Vérification : rendu local via serveur dev (snapshot a11y OK : hero « Votre carte, pensée puis fabriquée. », sections promesse/valeurs/KPI/services/FAQ/CTA présentes).
+- Contrôles : typecheck 0, lint 0, vitest 476/476, prettier 0, `git diff --check` 0.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
