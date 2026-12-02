@@ -1342,6 +1342,17 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Application du design Renovia à toutes les pages
+
+- Portée : design system global, plus aucune page à réécrire isolément.
+- Tokens sémantiques `:root` (light) réécrits vers la palette éditoriale PartIVA : background ambre clair (`36 33% 98%`), foreground noir (`0 0% 4%`), primary forêt (`158 42% 26%`), secondary/muted/accent ambre clair, border gris chaud (`30 8% 90%`), ring forêt.
+- Conséquence : toutes les pages (public, auth, admin, client, PCB studio) qui consomment `bg-primary`, `text-foreground`, `bg-card`, `border-border`, `bg-muted`… adoptent automatiquement la nouvelle palette via les tokens — aucune réécriture par page requise.
+- Typographie : `h1`–`h6` passent en `font-display` (Instrument Serif) avec tracking −0,02 em via `@layer base`.
+- Étendu : la refonte landing/header/footer/contact (PR #288) + tokens globaux = design appliqué à l'ensemble de l'app.
+- Non couvert : tokens dark (`.dark`) — volontairement laissés inchangés (design public light-only).
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

@@ -116,33 +116,33 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    --background: 36 33% 98%;
+    --foreground: 0 0% 4%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 0 0% 4%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 0 0% 4%;
 
-    --primary: 217 91% 48%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 158 42% 26%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 94%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 36 33% 96%;
+    --secondary-foreground: 0 0% 4%;
 
-    --muted: 210 30% 92%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 36 33% 96%;
+    --muted-foreground: 24 6% 45%;
 
-    --accent: 210 40% 93%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 36 33% 96%;
+    --accent-foreground: 0 0% 4%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214 32% 88%;
-    --input: 214 32% 88%;
-    --ring: 217 91% 48%;
+    --border: 30 8% 90%;
+    --input: 30 8% 90%;
+    --ring: 158 42% 26%;
 
     --radius: 0.5rem;
   }
@@ -186,6 +186,16 @@
     font-feature-settings:
       'rlig' 1,
       'calt' 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display), Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.02em;
   }
 }
 
