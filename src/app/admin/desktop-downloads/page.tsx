@@ -143,21 +143,21 @@ export default function DesktopDownloadsPage() {
 
   return (
     <div className="mx-auto max-w-6xl p-6">
-      <h1 className="mb-6 text-3xl font-bold text-slate-900">Téléchargements Desktop</h1>
+      <h1 className="mb-6 text-3xl font-bold text-foreground">Téléchargements Desktop</h1>
       <section className="rounded-xl border border-border bg-card p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-slate-900">Pré-requis d’installation</h2>
+          <h2 className="text-lg font-semibold text-foreground">Pré-requis d’installation</h2>
           {isTauri ? (
             <button
               type="button"
               onClick={() => void checkDevice()}
               disabled={checking}
-              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+              className="rounded-lg bg-tech-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
             >
               {checking ? 'Vérification…' : 'Vérifier cet appareil'}
             </button>
           ) : (
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted-foreground">
               La vérification nécessite PartIVA Desktop — téléchargez l’installateur ci-dessous.
             </span>
           )}
@@ -202,9 +202,9 @@ export default function DesktopDownloadsPage() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {sorted.length === 0 ? (
-          <div className="col-span-full rounded-xl border border-border bg-slate-50 p-12 text-center">
-            <Monitor className="mx-auto mb-4 h-12 w-12 text-slate-400" />
-            <h3 className="text-lg font-medium text-slate-900">Aucun installateur disponible</h3>
+          <div className="col-span-full rounded-xl border border-border bg-muted p-12 text-center">
+            <Monitor className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+            <h3 className="text-lg font-medium text-foreground">Aucun installateur disponible</h3>
           </div>
         ) : (
           sorted.map((inst) => (
@@ -213,7 +213,7 @@ export default function DesktopDownloadsPage() {
               className="flex flex-col rounded-xl border border-border bg-card p-6 shadow-sm transition hover:shadow-md"
             >
               <div className="mb-4 flex items-center justify-between">
-                <span className="rounded bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
+                <span className="rounded bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                   {inst.version}
                 </span>
                 {deviceOs === inst.os && (
@@ -221,7 +221,7 @@ export default function DesktopDownloadsPage() {
                     Pour cet appareil
                   </span>
                 )}
-                <span className="text-sm text-slate-500">{formatSize(inst.fileSize)}</span>
+                <span className="text-sm text-muted-foreground">{formatSize(inst.fileSize)}</span>
               </div>
 
               {inst.isLatest && (
@@ -232,20 +232,20 @@ export default function DesktopDownloadsPage() {
 
               <div className="mb-6 flex items-center">
                 <div className="mr-3">
-                  <Monitor className="h-6 w-6 text-slate-700" />
+                  <Monitor className="h-6 w-6 text-muted-foreground" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-slate-900 capitalize">
+                  <h3 className="font-semibold text-foreground capitalize">
                     PartIVA pour {inst.os}
                   </h3>
-                  <p className="text-sm text-slate-500">.{inst.fileType}</p>
+                  <p className="text-sm text-muted-foreground">.{inst.fileType}</p>
                 </div>
               </div>
 
               <div className="mt-auto flex flex-col gap-2">
                 <a
                   href={`/api/desktop-builds/${inst.id}/download`}
-                  className="flex w-full items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-white transition hover:bg-slate-800"
+                  className="flex w-full items-center justify-center rounded-lg bg-tech-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-tech-primary-deep"
                 >
                   <Download className="mr-2 h-4 w-4" /> Télécharger
                 </a>

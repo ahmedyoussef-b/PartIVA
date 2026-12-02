@@ -92,7 +92,7 @@ function CtaLink({ label, tone = 'ink' }: { label: string; tone?: 'ink' | 'signa
 
 export default function HomePage() {
   return (
-    <div className="bg-white text-ink">
+    <div className="bg-background text-foreground">
       {/* Hero — photo remplacée par un motif PCB vectoriel sombre */}
       <section className="relative overflow-hidden bg-ink text-white">
         <div className="pointer-events-none absolute inset-0 opacity-25">
@@ -183,7 +183,7 @@ export default function HomePage() {
               className="grid gap-8 rounded-2xl bg-section-warm p-6 md:grid-cols-2 md:items-center"
             >
               <div
-                className={`relative flex h-64 items-center justify-center overflow-hidden rounded-xl bg-white ${
+                className={`relative flex h-64 items-center justify-center overflow-hidden rounded-xl bg-muted ${
                   index % 2 === 1 ? 'md:order-2' : ''
                 }`}
               >

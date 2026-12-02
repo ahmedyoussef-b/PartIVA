@@ -38,18 +38,18 @@ export function AdminSidebar() {
   const { open } = useSidebar();
 
   return (
-    <Sidebar className="border-r border-white/10 bg-tech-navy text-white">
-      <SidebarHeader className="border-b border-white/10">
+    <Sidebar className="border-r border-border bg-background text-foreground">
+      <SidebarHeader className="border-b border-border">
         <Link href="/admin/dashboard" className="flex items-center gap-2.5 overflow-hidden">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-tech-primary shadow-tech-glow">
             <Cog className="h-5 w-5 text-white" />
           </div>
           {open && (
             <div className="flex flex-col">
-              <span className="font-heading text-sm leading-none font-bold tracking-tight text-white">
+              <span className="font-heading text-sm leading-none font-bold tracking-tight text-foreground">
                 PartIVA
               </span>
-              <span className="mt-1 font-mono text-[9px] tracking-wider text-white/60 uppercase">
+              <span className="mt-1 font-mono text-[9px] tracking-wider text-muted-foreground uppercase">
                 Atelier Admin
               </span>
             </div>
@@ -60,7 +60,7 @@ export function AdminSidebar() {
       <SidebarContent className="py-4">
         <div className="px-3 pb-2">
           {open && (
-            <span className="px-2 text-[10px] font-semibold tracking-[0.18em] text-white/40 uppercase">
+            <span className="px-2 text-[10px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
               Opérations
             </span>
           )}
@@ -78,7 +78,7 @@ export function AdminSidebar() {
                   href={item.href}
                   active={active}
                   title={item.label}
-                  className="group h-9 gap-2.5 rounded-lg px-2.5 text-white/70 transition-all hover:bg-white/10 hover:text-white data-[active=true]:bg-tech-primary data-[active=true]:text-white data-[active=true]:shadow-tech-glow"
+                  className="group h-9 gap-2.5 rounded-full px-2.5 text-foreground/70 transition-all hover:bg-accent hover:text-foreground data-[active=true]:bg-tech-primary data-[active=true]:text-white data-[active=true]:shadow-tech-glow"
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   {open && <span className="flex-1 truncate text-sm">{item.label}</span>}
@@ -89,11 +89,11 @@ export function AdminSidebar() {
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/10">
+      <SidebarFooter className="border-t border-border">
         <div className="flex w-full flex-col gap-1 px-2 py-2">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             title="Aller sur le site public"
           >
             <ExternalLink className="h-4 w-4 shrink-0" />
@@ -101,7 +101,7 @@ export function AdminSidebar() {
           </Link>
           <Link
             href="/login"
-            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-rose-200"
+            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-rose-600 transition-colors hover:bg-rose-500/10 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-500/20 dark:hover:text-rose-300"
             title="Déconnexion"
           >
             <LogOut className="h-4 w-4 shrink-0" />
