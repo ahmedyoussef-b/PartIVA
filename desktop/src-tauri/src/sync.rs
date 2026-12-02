@@ -240,6 +240,21 @@ async fn upsert_table(
     match name {
         "request" => upsert_requests(pool, rows).await,
         "components" => upsert_components(pool, rows).await,
+        "pcb_projects" => upsert_pcb_projects(pool, rows).await,
+        "pcb_requirements" => upsert_pcb_requirements(pool, rows).await,
+        "pcb_requirement_forms" => upsert_pcb_requirement_forms(pool, rows).await,
+        "pcb_requirement_answers" => upsert_pcb_requirement_answers(pool, rows).await,
+        "pcb_components" => upsert_pcb_components(pool, rows).await,
+        "pcb_pins" => upsert_pcb_pins(pool, rows).await,
+        "pcb_nets" => upsert_pcb_nets(pool, rows).await,
+        "pcb_proposals" => upsert_pcb_proposals(pool, rows).await,
+        "pcb_validations" => upsert_pcb_validations(pool, rows).await,
+        "pcb_checkpoints" => upsert_pcb_checkpoints(pool, rows).await,
+        "pcb_versions" => upsert_pcb_versions(pool, rows).await,
+        "pcb_routing_attempts" => upsert_pcb_routing_attempts(pool, rows).await,
+        "pcb_wizard_validations" => upsert_pcb_wizard_validations(pool, rows).await,
+        "pcb_component_catalog" => upsert_pcb_component_catalog(pool, rows).await,
+        "pcb_component_prices" => upsert_pcb_component_prices(pool, rows).await,
         other => Err(SyncError::Payload(format!("table inconnue : {other}"))),
     }
 }
@@ -251,6 +266,17 @@ fn s(v: &serde_json::Value, key: &str) -> Option<String> {
 
 fn i(v: &serde_json::Value, key: &str) -> Option<i64> {
     v.get(key).and_then(|x| x.as_i64())
+}
+fn f(v: &serde_json::Value, key: &str) -> Option<f64> {
+    v.get(key).and_then(|x| x.as_f64())
+}
+
+fn b(v: &serde_json::Value, key: &str) -> Option<i64> {
+    v.get(key).and_then(|x| x.as_bool()).map(|x| if x { 1 } else { 0 })
+}
+
+fn json(v: &serde_json::Value, key: &str, default: &str) -> String {
+    v.get(key).map(|x| x.to_string()).unwrap_or_else(|| default.to_string())
 }
 
 async fn upsert_requests(
@@ -345,6 +371,313 @@ async fn upsert_components(
     Ok(count)
 }
 
+
+async fn upsert_pcb_projects(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_projects (id, name, description, initial_description, status, cad_file_url, cad_file_name, kicad_file_path, sourcing_cache, cdc_hash, request_id, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "name").unwrap_or_default())
+        .bind(s(r, "description"))
+        .bind(s(r, "initialDescription"))
+        .bind(s(r, "status").unwrap_or_else(|| "draft".to_string()))
+        .bind(s(r, "cadFileUrl"))
+        .bind(s(r, "cadFileName"))
+        .bind(s(r, "kicadFilePath"))
+        .bind(json(r, "sourcingCache", "null"))
+        .bind(s(r, "cdcHash"))
+        .bind(s(r, "requestId"))
+        .bind(s(r, "createdAt"))
+        .bind(s(r, "updatedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_requirements(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_requirements (id, project_id, category, key, value, status, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(s(r, "category").unwrap_or_default())
+        .bind(s(r, "key").unwrap_or_default())
+        .bind(s(r, "value").unwrap_or_default())
+        .bind(s(r, "status").unwrap_or_else(|| "proposed".to_string()))
+        .bind(s(r, "source"))
+        .bind(s(r, "createdAt"))
+        .bind(s(r, "updatedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_requirement_forms(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_requirement_forms (id, project_id, blocks, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(json(r, "blocks", "[]"))
+        .bind(s(r, "createdAt"))
+        .bind(s(r, "updatedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_requirement_answers(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_requirement_answers (id, form_id, block_id, question_id, answer, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "formId"))
+        .bind(s(r, "blockId").unwrap_or_default())
+        .bind(s(r, "questionId").unwrap_or_default())
+        .bind(s(r, "answer").unwrap_or_default())
+        .bind(s(r, "status").unwrap_or_else(|| "proposed".to_string()))
+        .bind(s(r, "createdAt"))
+        .bind(s(r, "updatedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_components(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_components (id, project_id, reference, name, catalog_id, symbol, footprint, model3d, properties, position_x, position_y, rotation, status, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(s(r, "reference").unwrap_or_default())
+        .bind(s(r, "name").unwrap_or_default())
+        .bind(s(r, "catalogId"))
+        .bind(s(r, "symbol"))
+        .bind(s(r, "footprint"))
+        .bind(s(r, "model3d"))
+        .bind(json(r, "properties", "null"))
+        .bind(f(r, "positionX"))
+        .bind(f(r, "positionY"))
+        .bind(f(r, "rotation"))
+        .bind(s(r, "status").unwrap_or_else(|| "proposed".to_string()))
+        .bind(s(r, "createdAt"))
+        .bind(s(r, "updatedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_pins(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_pins (id, component_id, number, name, type, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "componentId"))
+        .bind(s(r, "number").unwrap_or_default())
+        .bind(s(r, "name").unwrap_or_default())
+        .bind(s(r, "type"))
+        .bind(s(r, "createdAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_nets(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_nets (id, project_id, name, pins, source, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(s(r, "name").unwrap_or_default())
+        .bind(json(r, "pins", "null"))
+        .bind(s(r, "source").unwrap_or_else(|| "llm".to_string()))
+        .bind(s(r, "status").unwrap_or_else(|| "proposed".to_string()))
+        .bind(s(r, "createdAt"))
+        .bind(s(r, "updatedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_proposals(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_proposals (id, project_id, action, target, payload, reason, status, requires_validation, created_at, resolved_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(s(r, "action").unwrap_or_default())
+        .bind(s(r, "target").unwrap_or_default())
+        .bind(json(r, "payload", "{}"))
+        .bind(s(r, "reason"))
+        .bind(s(r, "status").unwrap_or_else(|| "pending".to_string()))
+        .bind(b(r, "requiresValidation").unwrap_or(1))
+        .bind(s(r, "createdAt"))
+        .bind(s(r, "resolvedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_validations(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_validations (id, project_id, type, status, report, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(s(r, "type").unwrap_or_default())
+        .bind(s(r, "status").unwrap_or_default())
+        .bind(json(r, "report", "null"))
+        .bind(s(r, "createdAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_checkpoints(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_checkpoints (id, project_id, label, snapshot, created_at) VALUES (?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(s(r, "label").unwrap_or_default())
+        .bind(json(r, "snapshot", "{}"))
+        .bind(s(r, "createdAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_versions(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_versions (id, project_id, version, snapshot, created_at) VALUES (?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(i(r, "version").unwrap_or(0))
+        .bind(json(r, "snapshot", "{}"))
+        .bind(s(r, "createdAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_routing_attempts(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_routing_attempts (id, project_id, score, tracks, violations, placement, routing, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(i(r, "score"))
+        .bind(i(r, "tracks").unwrap_or(0))
+        .bind(i(r, "violations").unwrap_or(0))
+        .bind(i(r, "placement").unwrap_or(0))
+        .bind(i(r, "routing").unwrap_or(0))
+        .bind(s(r, "createdAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_wizard_validations(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_wizard_validations (id, project_id, step, validated_by, created_at) VALUES (?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "projectId"))
+        .bind(s(r, "step").unwrap_or_default())
+        .bind(s(r, "validatedBy"))
+        .bind(s(r, "createdAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_component_catalog(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_component_catalog (id, name, component_type, category, symbol, footprint, model3d, supplier, supplier_ref, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "name").unwrap_or_default())
+        .bind(s(r, "componentType"))
+        .bind(s(r, "category").unwrap_or_default())
+        .bind(s(r, "symbol").unwrap_or_default())
+        .bind(s(r, "footprint").unwrap_or_default())
+        .bind(s(r, "model3d"))
+        .bind(s(r, "supplier"))
+        .bind(s(r, "supplierRef"))
+        .bind(s(r, "createdAt"))
+        .bind(s(r, "updatedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
+async fn upsert_pcb_component_prices(pool: &SqlitePool, rows: &[serde_json::Value]) -> Result<usize, SyncError> {
+    let mut count = 0;
+    for r in rows {
+        sqlx::query(
+            "INSERT OR REPLACE INTO pcb_component_prices (id, catalog_id, price, currency, supplier, stock_status, stock, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(s(r, "id"))
+        .bind(s(r, "catalogId"))
+        .bind(f(r, "price").unwrap_or(0.0))
+        .bind(s(r, "currency").unwrap_or_else(|| "EUR".to_string()))
+        .bind(s(r, "supplier"))
+        .bind(s(r, "stockStatus"))
+        .bind(i(r, "stock").unwrap_or(0))
+        .bind(s(r, "updatedAt"))
+        .execute(pool).await?;
+        count += 1;
+    }
+    Ok(count)
+}
+
 /// A7.1-b — reconstruction de l'index FTS5 (miroir read-only : DELETE + INSERT … SELECT).
 pub async fn rebuild_components_fts(pool: &SqlitePool) -> Result<(), sqlx::Error> {
     sqlx::query("DELETE FROM components_fts").execute(pool).await?;
@@ -400,6 +733,49 @@ mod tests {
                 .await
                 .unwrap();
         assert_eq!(row2.0.as_deref(), Some("2026-01-05"));
+        pool.close().await;
+        let _ = std::fs::remove_file(&db_path);
+    }
+
+    #[tokio::test]
+    async fn upsert_pcb_project_and_children_map_web_fields() {
+        let (pool, db_path) = temp_pool("pcb_full").await;
+        let project = serde_json::json!({
+            "id": "p1",
+            "name": "Carte test",
+            "description": "Description validée",
+            "initialDescription": "Idée initiale",
+            "status": "manufacturing_ready",
+            "cdcHash": "hash-1",
+            "requestId": "r1",
+            "createdAt": "2026-12-02T00:00:00.000Z",
+            "updatedAt": "2026-12-02T00:01:00.000Z"
+        });
+        assert_eq!(upsert_pcb_projects(&pool, &[project]).await.unwrap(), 1);
+
+        let requirement = serde_json::json!({
+            "id": "req1",
+            "projectId": "p1",
+            "category": "usage",
+            "key": "usage_type",
+            "value": "prototype",
+            "status": "confirmed",
+            "createdAt": "2026-12-02T00:00:00.000Z",
+            "updatedAt": "2026-12-02T00:01:00.000Z"
+        });
+        assert_eq!(upsert_pcb_requirements(&pool, &[requirement]).await.unwrap(), 1);
+
+        let row: (String, String, String, String) = sqlx::query_as(
+            "SELECT p.name, p.initial_description, r.category, r.value
+             FROM pcb_projects p JOIN pcb_requirements r ON r.project_id = p.id WHERE p.id = 'p1'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(row.0, "Carte test");
+        assert_eq!(row.1, "Idée initiale");
+        assert_eq!(row.2, "usage");
+        assert_eq!(row.3, "prototype");
         pool.close().await;
         let _ = std::fs::remove_file(&db_path);
     }
