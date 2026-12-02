@@ -38,11 +38,11 @@ export default async function PcbProjetsPage() {
   console.info('[PCB:PROJETS] Liste des projets locaux chargée');
 
   return (
-    <main className="min-h-screen bg-gray-50 p-8">
+    <main className="min-h-screen bg-background p-8">
       <header className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Projets PCB</h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             File d&apos;attente des cahiers des charges reçus et projets locaux.
           </p>
         </div>
@@ -55,16 +55,16 @@ export default async function PcbProjetsPage() {
       <section className="mb-10">
         <h2 className="mb-3 text-lg font-semibold">
           Projets reçus (non consultés){' '}
-          <span className="text-sm font-normal text-gray-500">({received.length})</span>
+          <span className="text-sm font-normal text-muted-foreground">({received.length})</span>
         </h2>
         {received.length === 0 ? (
-          <div className="rounded border bg-white p-6 text-center text-sm text-gray-500">
+          <div className="rounded border bg-card p-6 text-center text-sm text-muted-foreground">
             Aucun cahier des charges PCB reçu.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded border bg-white">
+          <div className="overflow-x-auto rounded border bg-card">
             <table className="w-full text-sm">
-              <thead className="bg-gray-100 text-left text-xs text-gray-500 uppercase">
+              <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                 <tr>
                   <th className="px-4 py-2">ID</th>
                   <th className="px-4 py-2">Description</th>
@@ -75,13 +75,13 @@ export default async function PcbProjetsPage() {
               </thead>
               <tbody>
                 {received.map((r) => (
-                  <tr key={r.id} className="border-t hover:bg-gray-50">
+                  <tr key={r.id} className="border-t hover:bg-background">
                     <td className="px-4 py-2 font-mono text-xs font-bold text-primary">
                       {r.id.slice(0, 8)}
                     </td>
                     <td className="px-4 py-2">{r.partDescription || '—'}</td>
                     <td className="px-4 py-2">{r.client?.name || r.client?.email || '—'}</td>
-                    <td className="px-4 py-2 whitespace-nowrap text-gray-500">
+                    <td className="px-4 py-2 whitespace-nowrap text-muted-foreground">
                       {formatDate(r.createdAt)}
                     </td>
                     <td className="px-4 py-2 text-right">
@@ -107,22 +107,24 @@ export default async function PcbProjetsPage() {
       <section>
         <h2 className="mb-3 text-lg font-semibold">
           Projets locaux{' '}
-          <span className="text-sm font-normal text-gray-500">({localProjects.length})</span>
+          <span className="text-sm font-normal text-muted-foreground">
+            ({localProjects.length})
+          </span>
           {emptyCount > 0 && (
-            <span className="ml-2 text-xs font-normal text-gray-400">
+            <span className="ml-2 text-xs font-normal text-muted-foreground">
               ({emptyCount} projet{emptyCount > 1 ? 's' : ''} vide{emptyCount > 1 ? 's' : ''} masqué
               {emptyCount > 1 ? 's' : ''})
             </span>
           )}
         </h2>
         {localProjects.length === 0 ? (
-          <div className="rounded border bg-white p-6 text-center text-sm text-gray-500">
+          <div className="rounded border bg-card p-6 text-center text-sm text-muted-foreground">
             Aucun projet local en cours.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded border bg-white">
+          <div className="overflow-x-auto rounded border bg-card">
             <table className="w-full text-sm">
-              <thead className="bg-gray-100 text-left text-xs text-gray-500 uppercase">
+              <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                 <tr>
                   <th className="px-4 py-2">ID</th>
                   <th className="px-4 py-2">Nom du projet</th>
@@ -133,17 +135,17 @@ export default async function PcbProjetsPage() {
               </thead>
               <tbody>
                 {localProjects.map((p) => (
-                  <tr key={p.id} className="border-t hover:bg-gray-50">
+                  <tr key={p.id} className="border-t hover:bg-background">
                     <td className="px-4 py-2 font-mono text-xs font-bold text-primary">
                       {p.id.slice(0, 8)}
                     </td>
                     <td className="px-4 py-2">{p.name}</td>
                     <td className="px-4 py-2">
-                      <span className="rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium">
+                      <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium">
                         {p.status}
                       </span>
                     </td>
-                    <td className="px-4 py-2 whitespace-nowrap text-gray-500">
+                    <td className="px-4 py-2 whitespace-nowrap text-muted-foreground">
                       {formatDate(p.updatedAt)}
                     </td>
                     <td className="px-4 py-2 text-right">

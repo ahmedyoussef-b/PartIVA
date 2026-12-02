@@ -64,7 +64,7 @@ export function CdcGateActions({
           disabled={!ready}
           title={ready ? 'Ouvrir le layout PCB' : reason}
           onClick={() => router.push(`/admin/pcb/${projectId}`)}
-          className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+          className="rounded bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           Passer au Layout PCB
         </button>

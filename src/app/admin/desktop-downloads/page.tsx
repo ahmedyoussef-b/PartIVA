@@ -144,7 +144,7 @@ export default function DesktopDownloadsPage() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <h1 className="mb-6 text-3xl font-bold text-slate-900">Téléchargements Desktop</h1>
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="rounded-xl border border-border bg-card p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-slate-900">Pré-requis d’installation</h2>
           {isTauri ? (
@@ -202,7 +202,7 @@ export default function DesktopDownloadsPage() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {sorted.length === 0 ? (
-          <div className="col-span-full rounded-xl border border-slate-200 bg-slate-50 p-12 text-center">
+          <div className="col-span-full rounded-xl border border-border bg-slate-50 p-12 text-center">
             <Monitor className="mx-auto mb-4 h-12 w-12 text-slate-400" />
             <h3 className="text-lg font-medium text-slate-900">Aucun installateur disponible</h3>
           </div>
@@ -210,7 +210,7 @@ export default function DesktopDownloadsPage() {
           sorted.map((inst) => (
             <div
               key={inst.id}
-              className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md"
+              className="flex flex-col rounded-xl border border-border bg-card p-6 shadow-sm transition hover:shadow-md"
             >
               <div className="mb-4 flex items-center justify-between">
                 <span className="rounded bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">

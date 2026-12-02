@@ -145,8 +145,8 @@ export default async function PcbProjectPage({
     : undefined;
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-gray-50">
-      <div className="flex items-center justify-between gap-3 border-b bg-white px-4 py-2">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
+      <div className="flex items-center justify-between gap-3 border-b bg-card px-4 py-2">
         <div className="flex items-center gap-3">
           <WorkspaceBackButton />
           <KicadFileInput
@@ -155,8 +155,8 @@ export default async function PcbProjectPage({
             current={project.kicadFilePath}
           />
           <div>
-            <h1 className="text-lg leading-tight font-bold text-gray-900">{project.name}</h1>
-            <p className="text-xs text-gray-500">
+            <h1 className="text-lg leading-tight font-bold text-foreground">{project.name}</h1>
+            <p className="text-xs text-muted-foreground">
               ID: {projectId} • {project.components.length} composants • {project.nets.length}{' '}
               réseaux
             </p>
@@ -165,7 +165,7 @@ export default async function PcbProjectPage({
         <span
           className={`rounded-full px-3 py-1 text-xs font-bold ${
             complianceResult.pending
-              ? 'bg-gray-100 text-gray-700'
+              ? 'bg-muted text-muted-foreground'
               : complianceResult.isCompliant
                 ? 'bg-green-100 text-green-800'
                 : 'bg-red-100 text-red-800'
@@ -184,11 +184,11 @@ export default async function PcbProjectPage({
           <ActionProgressProvider>
             <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4 xl:flex-row">
               {/* Colonne gauche : Layout PCB */}
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border bg-white p-6">
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border bg-card p-6">
                 <ActionProgressBar />
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-semibold text-gray-800">Layout PCB</h2>
-                  <span className="text-sm font-semibold text-gray-700">
+                  <h2 className="font-semibold text-foreground">Layout PCB</h2>
+                  <span className="text-sm font-semibold text-muted-foreground">
                     {priceTotal.lineCount === 0
                       ? 'Coût : —'
                       : `Coût estimé : ${(priceTotal.currency === 'EUR'
@@ -246,8 +246,8 @@ export default async function PcbProjectPage({
                 <CapitalizeButton projectId={projectId} />
 
                 {/* Étape 6 — Conformité physique */}
-                <div className="overflow-hidden rounded-lg border bg-white">
-                  <div className="border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+                <div className="overflow-hidden rounded-lg border bg-card">
+                  <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
                     Conformité Physique
                   </div>
                   <div className="p-4">
@@ -256,8 +256,8 @@ export default async function PcbProjectPage({
                 </div>
 
                 {/* Étape 7 — Visualisation */}
-                <div className="overflow-hidden rounded-lg border bg-white">
-                  <div className="border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+                <div className="overflow-hidden rounded-lg border bg-card">
+                  <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
                     Visualisation
                   </div>
                   <div className="p-4">
@@ -266,8 +266,8 @@ export default async function PcbProjectPage({
                 </div>
 
                 {/* Étape 8 — Fabrication */}
-                <div className="overflow-hidden rounded-lg border bg-white">
-                  <div className="border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+                <div className="overflow-hidden rounded-lg border bg-card">
+                  <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
                     Fabrication
                   </div>
                   <div className="p-4">
@@ -285,8 +285,8 @@ export default async function PcbProjectPage({
                 </div>
 
                 {/* Tâche support — Audit du magasin */}
-                <div className="overflow-hidden rounded-lg border bg-white">
-                  <div className="border-b bg-gray-50 p-3 text-sm font-semibold text-gray-700">
+                <div className="overflow-hidden rounded-lg border bg-card">
+                  <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
                     Approvisionnement
                   </div>
                   <div className="p-4">
