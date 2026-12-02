@@ -131,6 +131,10 @@ pub async fn sync_all(
         if table.name == "components" {
             rebuild_components_fts(pool).await?;
         }
+        // S3 — index de recherche des projets après synchronisation de ceux-ci.
+        if table.name == "pcb_projects" {
+            rebuild_pcb_projects_fts(pool).await?;
+        }
 
         update_metadata(
             pool,
@@ -716,6 +720,18 @@ async fn upsert_pcb_component_prices(pool: &SqlitePool, rows: &[serde_json::Valu
         count += 1;
     }
     Ok(count)
+}
+
+/// S3 — reconstruction de l'index FTS5 des projets PCB (miroir read-only).
+pub async fn rebuild_pcb_projects_fts(pool: &SqlitePool) -> Result<(), sqlx::Error> {
+    sqlx::query("DELETE FROM pcb_projects_fts").execute(pool).await?;
+    sqlx::query(
+        "INSERT INTO pcb_projects_fts (project_id, name, description, initial_description)
+         SELECT id, name, description, initial_description FROM pcb_projects",
+    )
+    .execute(pool)
+    .await?;
+    Ok(())
 }
 
 /// A7.1-b — reconstruction de l'index FTS5 (miroir read-only : DELETE + INSERT … SELECT).

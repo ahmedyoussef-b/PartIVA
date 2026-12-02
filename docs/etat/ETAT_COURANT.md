@@ -1311,6 +1311,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Transit web → local, phase S3 (recherche similaire)
+
+- Migration locale `0011_pcb_projects_fts.sql` : index FTS5 sur `name`, `description`, `initial_description` des projets ; reconstruit après chaque sync de `pcb_projects`.
+- Nouveau module Rust `pcb_search.rs` : requête FTS5 BM25 nettoyée (OR sur mots ≥ 2 caractères), repli LIKE, commande Tauri `find_similar_projects` enregistrée dans `lib.rs`.
+- UI : `SimilarProjectsPanel` affiché juste après la compilation du CDC dans `RequirementForm` ; liens vers les projets locaux avec score. En mode web pur, message « disponible en mode desktop » (BDD locale indisponible).
+- BDD locale migrée en v11 (checksum vérifié). Test Rust `finds_similar_project_from_local_fts` ajouté.
+- Contrôles : typecheck 0, lint 0, vitest 469/469, prettier 0, `git diff --check` 0, cargo test 13/13.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
