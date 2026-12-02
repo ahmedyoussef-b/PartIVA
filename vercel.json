@@ -8,5 +8,11 @@
   "regions": ["cdg1"],
   "env": {
     "NODE_ENV": "production"
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/desktop/sync/purge-due",
+      "schedule": "0 3 * * *"
+    }
+  ]
 }
