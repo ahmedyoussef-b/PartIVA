@@ -25,9 +25,11 @@ export default function ContactPage() {
   return (
     <div className="container space-y-12 py-12">
       <div className="max-w-3xl space-y-3">
-        <Badge variant="outline">PCB Studio</Badge>
-        <h1 className="text-4xl font-extrabold tracking-tight">Contact & Notre Équipe</h1>
-        <p className="text-base leading-relaxed text-muted-foreground">
+        <Badge variant="outline" className="border-ink/20 text-ink">
+          PCB Studio
+        </Badge>
+        <h1 className="font-display text-5xl tracking-tight">Contact & Notre Équipe</h1>
+        <p className="text-base leading-relaxed text-ink/70">
           Un projet de carte électronique ou une question sur votre cahier des charges ? Contactez
           directement nos ingénieurs en électronique.
         </p>
@@ -77,7 +79,7 @@ export default function ContactPage() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full gap-2 font-bold shadow-md"
+                  className="w-full gap-2 bg-ink font-bold text-white shadow-md hover:bg-forest"
                 >
                   <Send className="h-4 w-4" />
                   {loading ? 'Envoi en cours...' : 'Envoyer ma demande'}
@@ -89,39 +91,39 @@ export default function ContactPage() {
 
         {/* Info & Addresses */}
         <div className="space-y-6 lg:col-span-5">
-          <Card className="border-border/60">
+          <Card className="border-ink/10">
             <CardHeader>
               <CardTitle className="text-base font-semibold">
                 PCB Studio (Conception & CAO)
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm text-muted-foreground">
+            <CardContent className="space-y-4 text-sm text-ink/70">
               <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-forest" />
                 <span>Zone Industrielle Poudrière II, Route de Gabès km 3, Sfax, Tunisie</span>
               </div>
               <div className="flex items-center gap-3">
-                <Phone className="h-5 w-5 shrink-0 text-primary" />
+                <Phone className="h-5 w-5 shrink-0 text-forest" />
                 <span>+216 74 123 456 / +216 98 765 432</span>
               </div>
               <div className="flex items-center gap-3">
-                <Mail className="h-5 w-5 shrink-0 text-primary" />
+                <Mail className="h-5 w-5 shrink-0 text-forest" />
                 <span>sfax@atelier-pieces.tn</span>
               </div>
               <div className="flex items-center gap-3">
-                <Clock className="h-5 w-5 shrink-0 text-primary" />
+                <Clock className="h-5 w-5 shrink-0 text-forest" />
                 <span>Lun - Sam : 07h30 - 18h00 (Astreinte week-end)</span>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border/60">
+          <Card className="border-ink/10">
             <CardHeader>
               <CardTitle className="text-base font-semibold">
                 Bureau Commercial & Dépôt Tunis
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm text-muted-foreground">
+            <CardContent className="space-y-4 text-sm text-ink/70">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <span>Parc Technologique El Ghazela, Raoued, Ariana / Tunis</span>

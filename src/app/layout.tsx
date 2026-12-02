@@ -1,6 +1,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { inter, poppins, firaCode } from '@/app/fonts/index';
+import { inter, poppins, firaCode, instrumentSerif } from '@/app/fonts/index';
 import { Providers } from './providers';
 import { Toaster } from '@/components/ui/sonner';
 import { RegisterSW } from '@/components/pwa/register-sw';
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${poppins.variable} ${firaCode.variable} font-sans antialiased`}
+        className={`${inter.variable} ${poppins.variable} ${firaCode.variable} ${instrumentSerif.variable} font-sans antialiased`}
       >
         <Providers>{children}</Providers>
         <Toaster richColors position="top-right" />
