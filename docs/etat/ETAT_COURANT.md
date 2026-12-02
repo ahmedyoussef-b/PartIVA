@@ -1361,6 +1361,14 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Design Renovia : dark mode + E2E toggle
+
+- Tokens `.dark` (design sombre éditorial PartIVA) : background `0 0% 5%`, foreground ambre clair, card/popover sombres, primary forêt lumineuse (`158 42% 52%`), secondary/muted/accent sombres, border `0 0% 16%`, ring forêt — cohérent avec la direction éditoriale de la lumière.
+- E2E `e2e/public/design-theme.spec.ts` : bascule sombre → clair via le menu Radix du toggle sur `/`, assertion sur la classe `dark` de `<html>`. **Local : 5 passed** (warmup + setups + design-theme) via serveur dev.
+- Design désormais appliqué à toutes les pages : landing (PR #288), tokens globaux + typo display (PR #289), tokens tech + inputs (PR #290), dark mode (cette session).
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
