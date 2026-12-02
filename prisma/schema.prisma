@@ -107,10 +107,12 @@ model Request {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   client            User?         @relation("UserRequests", fields: [clientId], references: [id])
+  syncedAt          DateTime?
 
   @@index([status])
   @@index([clientId])
   @@index([urgency])
+  @@index([syncedAt])
   @@map("requests")
 }
 
@@ -203,8 +205,10 @@ model PcbProject {
   checkpoints     PcbCheckpoint[]
   versions        PcbVersion[]
   routingAttempts PcbRoutingAttempt[]
+  syncedAt        DateTime?
 
   @@index([requestId])
+  @@index([syncedAt])
   @@map("pcb_projects")
 }
 
@@ -219,8 +223,10 @@ model PcbRequirement {
   source    String? // provenance : phrase du CDC client ou id de modèle du corpus
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+  syncedAt  DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_requirements")
 }
 
@@ -242,9 +248,11 @@ model PcbComponent {
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
-  pins PcbPin[]
+  pins     PcbPin[]
+  syncedAt DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_components")
 }
 
@@ -256,8 +264,10 @@ model PcbPin {
   name        String
   type        String? // input | output | power | ground | bidirectional
   createdAt   DateTime     @default(now())
+  syncedAt    DateTime?
 
   @@index([componentId])
+  @@index([syncedAt])
   @@map("pcb_pins")
 }
 
@@ -271,8 +281,10 @@ model PcbNet {
   status    String     @default("proposed")
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+  syncedAt  DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_nets")
 }
 
@@ -288,8 +300,10 @@ model PcbProposal {
   requiresValidation Boolean    @default(true)
   createdAt          DateTime   @default(now())
   resolvedAt         DateTime?
+  syncedAt           DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_proposals")
 }
 
@@ -301,8 +315,10 @@ model PcbValidation {
   status    String // pass | fail | warning
   report    Json?
   createdAt DateTime   @default(now())
+  syncedAt  DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_validations")
 }
 
@@ -313,8 +329,10 @@ model PcbCheckpoint {
   label     String
   snapshot  Json // état complet du PCB Core
   createdAt DateTime   @default(now())
+  syncedAt  DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_checkpoints")
 }
 
@@ -325,8 +343,10 @@ model PcbVersion {
   version   Int
   snapshot  Json
   createdAt DateTime   @default(now())
+  syncedAt  DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_versions")
 }
 
@@ -340,8 +360,10 @@ model PcbRoutingAttempt {
   placement  Int
   routing    Int
   createdAt  DateTime   @default(now())
+  syncedAt   DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_routing_attempts")
 }
 
@@ -358,8 +380,10 @@ model ComponentCatalog {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  prices ComponentPrice[]
+  prices   ComponentPrice[]
+  syncedAt DateTime?
 
+  @@index([syncedAt])
   @@map("pcb_component_catalog")
 }
 
@@ -373,33 +397,39 @@ model ComponentPrice {
   stockStatus String? // in_stock | low_stock | out_of_stock
   stock       Int              @default(0)
   updatedAt   DateTime         @updatedAt
+  syncedAt    DateTime?
 
   @@index([catalogId])
+  @@index([syncedAt])
   @@map("pcb_component_prices")
 }
 
 model RequirementForm {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   projectId String
   blocks    Json // structure des 7 blocs
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  syncedAt  DateTime?
 
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_requirement_forms")
 }
 
 model RequirementAnswer {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   formId     String
   blockId    String
   questionId String
   answer     String
-  status     String   @default("proposed") // confirmed | proposed | to_verify | missing
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  status     String    @default("proposed") // confirmed | proposed | to_verify | missing
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  syncedAt   DateTime?
 
   @@index([formId])
+  @@index([syncedAt])
   @@map("pcb_requirement_answers")
 }
 
@@ -439,13 +469,15 @@ model LlmDailyUsage {
 
 // Validations explicites des étapes du wizard par un administrateur.
 model PcbWizardValidation {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   projectId   String
   step        String
   validatedBy String?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  syncedAt    DateTime?
 
   @@unique([projectId, step])
   @@index([projectId])
+  @@index([syncedAt])
   @@map("pcb_wizard_validations")
 }

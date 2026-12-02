@@ -4,6 +4,7 @@
 // Auth : session BetterAuth transmise en Bearer (PARTIVA_SYNC_TOKEN, décision D-E8P-S05-1 = A —
 // token dev ; login interactif + keyring en E8P-S06, D-E8P-S01-9).
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use sqlx::SqlitePool;
 use thiserror::Error;
 
@@ -76,6 +77,7 @@ pub async fn sync_all(
     }
 
     let mut rows_total = 0usize;
+    let mut synced_ids: HashMap<String, Vec<String>> = HashMap::new();
     for table in &manifest.tables {
         ensure_metadata_row(pool, &table.name, table.incremental).await?;
         let since = if table.incremental {
@@ -104,6 +106,12 @@ pub async fn sync_all(
                 }
                 let upserted = upsert_table(pool, &table.name, &page.data).await?;
                 synced += upserted;
+                let ids = synced_ids.entry(table.name.clone()).or_default();
+                for row in &page.data {
+                    if let Some(id) = s(row, "id") {
+                        ids.push(id);
+                    }
+                }
                 if table.incremental {
                     if let Some(max) = max_updated_at_in(&page.data) {
                         max_updated_at = Some(match max_updated_at {
@@ -144,11 +152,43 @@ pub async fn sync_all(
         );
     }
 
+    // Confirmation non bloquante : si le marquage échoue, la sync locale
+    // reste valide et sera rejouée à la prochaine exécution (idempotente).
+    if let Err(e) = notify_complete(http, token, base, &synced_ids).await {
+        log::warn!("[sync] confirmation web impossible : {}", e);
+    }
+
     Ok(SyncSummary {
         tables_synced: manifest.tables.len(),
         rows_total,
         duration_ms: started.elapsed().as_millis(),
     })
+}
+
+/// Marque côté web les lignes effectivement écrites en local (purge différée).
+async fn notify_complete(
+    http: &reqwest::Client,
+    token: &str,
+    base: &str,
+    synced_ids: &HashMap<String, Vec<String>>,
+) -> Result<(), SyncError> {
+    let tables: Vec<serde_json::Value> = synced_ids
+        .iter()
+        .filter(|(_, ids)| !ids.is_empty())
+        .map(|(name, ids)| serde_json::json!({ "name": name, "ids": ids }))
+        .collect();
+    if tables.is_empty() {
+        return Ok(());
+    }
+    let response = http
+        .post(format!("{base}/complete"))
+        .bearer_auth(token)
+        .json(&serde_json::json!({ "tables": tables }))
+        .send()
+        .await?
+        .error_for_status()?;
+    log::info!("[sync] confirmation web: {}", response.status());
+    Ok(())
 }
 
 pub async fn fetch_manifest(

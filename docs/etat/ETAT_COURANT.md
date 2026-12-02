@@ -1300,6 +1300,17 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Transit web → local, phase S2 (confirmation + purge différée)
+
+- Migration Prisma additive `20261202000000_transit_synced_at` : colonne `syncedAt` + index sur 16 tables ; appliquée à Neon et à `partiva_test` sans perte de données.
+- `POST /api/desktop/sync/complete` (auth session/Bearer) marque comme synchronisées uniquement les lignes confirmées par Tauri, à partir d'une whitelist issue de `SYNC_TABLES`.
+- `POST /api/desktop/sync/purge-due` (cron protégé par `CRON_SECRET`) supprime les lignes marquées depuis plus de `SYNC_PURGE_DELAY_HOURS` (24 h par défaut), enfants avant parents. Cron Vercel quotidien 03:00 UTC configuré dans `vercel.json`.
+- Les deux variables ont été posées dans l'environnement Production Vercel (valeurs secrètes, non versionnées).
+- Tauri : `sync_all` collecte les IDs réellement upsertés et appelle `/complete` après succès ; échec du marquage = simple warning, rejoué à la sync suivante (idempotent).
+- Tests : 3 tests de politique de purge ajoutés ; contrôles typecheck 0, lint 0, vitest 469/469, prettier 0, `git diff --check` 0, cargo test 12/12.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.
