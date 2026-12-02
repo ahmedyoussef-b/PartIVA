@@ -1321,6 +1321,15 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-02 — Transit web → local, phase S4 (validation)
+
+- Tests ajoutés : `purge-policy.test.ts` (délai/limite), `complete/route.test.ts` (auth, whitelist, marquage), `purge-due/route.test.ts` (secret, purge) et E2E `e2e/pcb/similar-projects.spec.ts` (mode Tauri mocké + mode web).
+- Vérification locale de l'E2E du panneau : **7/7** (warmup, setups, 2 tests).
+- Documentation : `docs/architecture.md` §5 et README §4 décrivent le flux Neon → SQLite, la purge différée et la recherche FTS5 locale.
+- Contrôles : typecheck 0, lint 0, vitest 476/476, prettier 0, `git diff --check` 0, cargo test 13/13.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

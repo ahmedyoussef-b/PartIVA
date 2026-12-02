@@ -79,6 +79,8 @@ Ouvrir [http://localhost:3000](http://localhost:3000).
 
 Voir [docs/architecture.md](docs/architecture.md).
 
+**Flux de données :** Neon sert de bac de transit ; la BDD locale Tauri conserve les projets PCB complets et l'audit des composants. Une sync unidirectionnelle confirmée marque les lignes `syncedAt`, puis un cron les purge après 24 h. La recherche de projets similaires tourne sur l'index FTS5 local en mode desktop.
+
 ---
 
 ## 5. État du projet
