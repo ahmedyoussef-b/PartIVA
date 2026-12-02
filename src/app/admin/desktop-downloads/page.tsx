@@ -144,7 +144,7 @@ export default function DesktopDownloadsPage() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <h1 className="mb-6 text-3xl font-bold text-foreground">Téléchargements Desktop</h1>
-      <section className="rounded-xl border border-border bg-card p-6">
+      <section className="rounded-xl border border-border p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-foreground">Pré-requis d’installation</h2>
           {isTauri ? (

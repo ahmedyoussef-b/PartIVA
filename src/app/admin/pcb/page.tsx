@@ -21,14 +21,14 @@ export default function PcbStudioPage() {
             console.info('[PCB:STUDIO] Choix du mode de conception', { mode: 'from_scratch' })
           }
         >
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-signal text-ink">
             <Cpu className="h-6 w-6" />
           </div>
           <h2 className="text-lg font-semibold">Concevoir une nouvelle carte</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Partir de zéro : définir les exigences et concevoir la carte étape par étape.
           </p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600">
+          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-signal">
             Créer un projet vierge
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
@@ -41,7 +41,7 @@ export default function PcbStudioPage() {
             console.info('[PCB:STUDIO] Choix du mode de conception', { mode: 'from_client' })
           }
         >
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-forest text-foreground">
             <FileText className="h-6 w-6" />
           </div>
           <h2 className="text-lg font-semibold">
@@ -51,7 +51,7 @@ export default function PcbStudioPage() {
             Reprendre une demande client non consultée et concevoir la carte selon ses
             spécifications.
           </p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-emerald-600">
+          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-forest">
             Voir les demandes clients
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
@@ -59,7 +59,7 @@ export default function PcbStudioPage() {
       </div>
 
       <div className="mt-8">
-        <Link href="/admin/pcb/bibliotheque" className="text-sm text-blue-600 hover:underline">
+        <Link href="/admin/pcb/bibliotheque" className="text-sm text-signal hover:underline">
           Consulter la bibliothèque de composants →
         </Link>
       </div>

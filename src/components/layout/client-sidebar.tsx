@@ -48,7 +48,7 @@ export function ClientSidebar() {
   const { open } = useSidebar();
 
   return (
-    <Sidebar className="border-r border-border bg-background text-foreground">
+    <Sidebar className="border-r border-border bg-sand text-foreground">
       <SidebarHeader className="border-b border-border">
         <Link href="/client/dashboard" className="flex items-center gap-2.5 overflow-hidden">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-tech-primary shadow-tech-glow">

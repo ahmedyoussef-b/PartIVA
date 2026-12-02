@@ -166,8 +166,8 @@ function Btn({
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded px-2 py-1 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 ${
-        active ? 'bg-gray-200 font-medium' : ''
+      className={`rounded px-2 py-1 hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50 ${
+        active ? 'bg-primary/20 font-medium text-primary-foreground' : ''
       }`}
     >
       {children}
@@ -274,7 +274,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#111315';
+    ctx.fillStyle = 'var(--color-tech-navy, #0a0a0a)';
     ctx.fillRect(0, 0, W, H);
 
     const { bw, bh, ox, oy, scale, tx, ty } = getTransform();
@@ -282,7 +282,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     const sy = (y: number) => ty + y * scale;
     const comps = data?.components ?? [];
 
-    ctx.fillStyle = '#0b1a14';
+    ctx.fillStyle = 'var(--color-tech-navy, #0a0a0a)';
     ctx.fillRect(sx(ox), sy(oy), bw * scale, bh * scale);
 
     if (showGrid) {
@@ -293,14 +293,16 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       for (let x = startX; x <= ox + bw; x += step) {
         for (let y = startY; y <= oy + bh; y += step) {
           const isMajor = x % major === 0 && y % major === 0;
-          ctx.fillStyle = isMajor ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.07)';
+          ctx.fillStyle = isMajor
+            ? 'rgba(var(--color-tech-text-body, 255), 0.2)'
+            : 'rgba(var(--color-tech-text-body, 255), 0.07)';
           ctx.beginPath();
           ctx.arc(sx(x), sy(y), isMajor ? 1.1 : 0.6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
-    ctx.strokeStyle = '#d8c84b';
+    ctx.strokeStyle = 'var(--color-signal, #e8f842)';
     ctx.lineWidth = Math.max(1.5, 0.18 * scale);
     for (const e of data?.board?.edges ?? []) drawGraphic(ctx, e, sx, sy, scale);
     if ((data?.board?.edges ?? []).length === 0)
@@ -318,9 +320,13 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         }
         ctx.closePath();
         const isBack = zone.layer === 'B.Cu';
-        ctx.fillStyle = isBack ? 'rgba(77,139,216,0.18)' : 'rgba(224,108,90,0.18)';
+        ctx.fillStyle = isBack
+          ? 'rgba(var(--color-tech-primary, 27, 55, 75), 0.18)'
+          : 'rgba(var(--color-signal, 232, 248, 66), 0.18)';
         ctx.fill();
-        ctx.strokeStyle = isBack ? 'rgba(120,170,230,0.55)' : 'rgba(230,140,120,0.55)';
+        ctx.strokeStyle = isBack
+          ? 'rgba(var(--color-tech-primary, 27, 55, 75), 0.55)'
+          : 'rgba(var(--color-signal, 232, 248, 66), 0.55)';
         ctx.lineWidth = Math.max(0.6, 0.05 * scale);
         ctx.stroke();
       }
@@ -329,7 +335,11 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       ctx.lineJoin = 'round';
       for (const track of data?.board?.tracks ?? []) {
         ctx.strokeStyle =
-          track.layer === 'F.Cu' ? '#e06c5a' : track.layer === 'B.Cu' ? '#4d8bd8' : '#b58cff';
+          track.layer === 'F.Cu'
+            ? 'var(--color-signal, #e8f842)'
+            : track.layer === 'B.Cu'
+              ? 'var(--color-tech-primary, #275f4b)'
+              : 'var(--color-tech-navy, #0a0a0a)';
         ctx.lineWidth = Math.max(0.8, track.width * scale);
         ctx.beginPath();
         ctx.moveTo(sx(track.start.x), sy(track.start.y));
@@ -340,7 +350,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       // Vias
       for (const via of data?.board?.vias ?? []) {
         const r = Math.max(1.5, (via.size * scale) / 2);
-        ctx.fillStyle = '#d8b45a';
+        ctx.fillStyle = 'var(--color-signal, #e8f842)';
         ctx.beginPath();
         ctx.arc(sx(via.x), sy(via.y), r, 0, Math.PI * 2);
         ctx.fill();
@@ -355,14 +365,14 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     if (showNets) {
       const byRef = new Map(comps.map((c) => [c.reference, c]));
       const palette = [
-        '#ff5555',
-        '#55ff55',
-        '#5555ff',
-        '#ffff55',
-        '#ff55ff',
-        '#55ffff',
-        '#ffaa55',
-        '#aa55ff',
+        'var(--color-tech-primary, #275f4b)',
+        'var(--color-signal, #e8f842)',
+        'var(--color-tech-navy, #0a0a0a)',
+        'var(--color-sand, #cdcac6)',
+        'var(--color-ink, #0a0a0a)',
+        'var(--color-forest, #275f4b)',
+        'var(--color-signal, #e8f842)',
+        'var(--color-kpi-blue, #e9f2ff)',
       ];
       let colorIdx = 0;
       for (const net of data?.nets ?? []) {
@@ -447,13 +457,16 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           py = sy(comp.y);
         const bw2 = m.width + 6,
           bh2 = Math.max(10, 1.25 * scale + 4);
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillStyle = 'rgba(var(--color-tech-body, 0, 0, 0, 0.45))';
         ctx.fillRect(px - bw2 / 2, py - bh2 / 2, bw2, bh2);
         ctx.fillStyle = '#ffffff';
         ctx.fillText(text, px, py);
       }
       if (dragComp?.ref === comp.reference || busyRef === comp.reference) {
-        ctx.strokeStyle = dragComp?.ref === comp.reference ? '#38bdf8' : '#f59e0b';
+        ctx.strokeStyle =
+          dragComp?.ref === comp.reference
+            ? 'var(--color-tech-primary, #275f4b)'
+            : 'var(--color-signal, #e8f842)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(sx(comp.x), sy(comp.y), Math.max(10, 3 * scale), 0, Math.PI * 2);

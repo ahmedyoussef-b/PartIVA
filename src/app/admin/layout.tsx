@@ -54,7 +54,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </CardHeader>
 
           <CardContent className="space-y-6 pt-2">
-            <div className="space-y-3 rounded-xl border bg-card p-4 text-xs text-muted-foreground">
+            <div className="space-y-3 rounded-xl border border-border p-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-2 font-semibold text-foreground">
                 <Lock className="h-4 w-4 text-primary" />
                 Règles d&rsquo;accès :
