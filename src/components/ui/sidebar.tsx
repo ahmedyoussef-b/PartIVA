@@ -177,7 +177,7 @@ export function SidebarMenuItem({
   ref,
   ...props
 }: React.LiHTMLAttributes<HTMLLIElement> & { ref?: React.Ref<HTMLLIElement> }) {
-  return <li ref={ref} className={cn('list-none min-w-0', className)} {...props} />;
+  return <li ref={ref} className={cn('min-w-0 list-none', className)} {...props} />;
 }
 
 interface SidebarMenuButtonProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -202,9 +202,7 @@ export function SidebarMenuButton({
       className={cn(
         'flex items-center rounded-lg text-sm font-medium transition-colors',
         'h-10',
-        open
-          ? 'w-full gap-2 px-3 justify-start'
-          : 'w-10 mx-auto p-0 justify-center',
+        open ? 'w-full justify-start gap-2 px-3' : 'mx-auto w-10 justify-center p-0',
         active
           ? 'bg-accent font-semibold text-accent-foreground shadow-xs'
           : 'text-muted-foreground',
