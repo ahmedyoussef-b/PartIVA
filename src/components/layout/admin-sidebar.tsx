@@ -22,6 +22,7 @@ import {
   Cog,
   LogOut,
   ExternalLink,
+  X,
 } from 'lucide-react';
 
 /** Navigation PCB-only : plus aucune entrée vers les parcours « pièces ». */
@@ -30,12 +31,12 @@ const ADMIN_NAV = [
   { href: '/admin/pcb', label: 'PCB Studio', icon: CircuitBoard },
   { href: '/admin/audit', label: 'Journal d’Audit', icon: FileSpreadsheet },
   { href: '/admin/parametres', label: 'Paramètres', icon: Settings },
-  { href: '/admin/desktop-downloads', label: 'Téléchargements Desktop', icon: Download },
+  { href: '/admin/desktop-downloads', label: 'Téléchargements', icon: Download },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { open } = useSidebar();
+  const { expanded, setMobileOpen } = useSidebar();
 
   return (
     <Sidebar className="border-r border-border bg-sand text-foreground dark:bg-card">
@@ -44,7 +45,7 @@ export function AdminSidebar() {
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-tech-primary shadow-tech-glow">
             <Cog className="h-5 w-5 text-white" />
           </div>
-          {open && (
+          {expanded && (
             <div className="flex flex-col">
               <span className="font-heading text-sm leading-none font-bold tracking-tight text-foreground">
                 PartIVA
@@ -55,11 +56,19 @@ export function AdminSidebar() {
             </div>
           )}
         </Link>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Fermer le menu"
+          className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </SidebarHeader>
 
       <SidebarContent className="py-4">
         <div className="px-3 pb-2">
-          {open && (
+          {expanded && (
             <span className="px-2 text-[10px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
               Opérations
             </span>
@@ -81,7 +90,7 @@ export function AdminSidebar() {
                   className="group h-9 gap-2.5 rounded-full px-2.5 text-foreground/70 transition-all hover:bg-accent hover:text-foreground data-[active=true]:bg-tech-primary data-[active=true]:text-white data-[active=true]:shadow-tech-glow"
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  {open && <span className="flex-1 truncate text-sm">{item.label}</span>}
+                  {expanded && <span className="flex-1 truncate text-sm">{item.label}</span>}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             );
@@ -97,7 +106,7 @@ export function AdminSidebar() {
             title="Aller sur le site public"
           >
             <ExternalLink className="h-4 w-4 shrink-0" />
-            {open && <span>Voir le site public</span>}
+            {expanded && <span>Voir le site public</span>}
           </Link>
           <Link
             href="/login"
@@ -105,7 +114,7 @@ export function AdminSidebar() {
             title="Déconnexion"
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {open && <span>Déconnexion</span>}
+            {expanded && <span>Déconnexion</span>}
           </Link>
         </div>
       </SidebarFooter>

@@ -66,8 +66,8 @@ export default async function PcbProjetsPage() {
             Aucun cahier des charges PCB reçu.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded border bg-card">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border bg-card">
+            <table className="w-full min-w-[640px] text-sm">
               <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                 <tr>
                   <th className="px-4 py-2">ID</th>
@@ -93,7 +93,7 @@ export default async function PcbProjetsPage() {
                         <input type="hidden" name="requestId" value={r.id} />
                         <button
                           type="submit"
-                          className="rounded bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                          className="rounded-lg bg-tech-primary px-3 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
                         >
                           Concevoir
                         </button>
@@ -126,8 +126,8 @@ export default async function PcbProjetsPage() {
             Aucun projet local en cours.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded border bg-card">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border bg-card">
+            <table className="w-full min-w-[640px] text-sm">
               <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                 <tr>
                   <th className="px-4 py-2">ID</th>

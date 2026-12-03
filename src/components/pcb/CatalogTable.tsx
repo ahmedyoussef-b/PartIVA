@@ -1,7 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { Search } from 'lucide-react';
 import type { CatalogComponent } from '@/lib/pcb/catalog';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 export function CatalogTable({ initial }: { initial: CatalogComponent[] }) {
   const [rows, setRows] = useState(initial);
@@ -29,71 +41,94 @@ export function CatalogTable({ initial }: { initial: CatalogComponent[] }) {
   }
 
   return (
-    <div>
-      <input
-        type="text"
-        placeholder="Rechercher un composant..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="mb-4 w-full rounded border p-2"
-      />
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b text-left">
-            <th className="p-2">Nom</th>
-            <th className="p-2">Catégorie</th>
-            <th className="p-2">Prix</th>
-            <th className="p-2">Fournisseur</th>
-            <th className="p-2">Stock</th>
-            <th className="p-2">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filtered.map((r) => (
-            <tr key={r.id} className="border-b">
-              <td className="p-2">{r.name}</td>
-              <td className="p-2">{r.category}</td>
-              <td className="p-2">
-                {editingId === r.id ? (
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={editPrice}
-                    onChange={(e) => setEditPrice(e.target.value)}
-                    className="w-20 rounded border p-1"
-                  />
-                ) : (
-                  `${r.price ?? '—'} ${r.currency ?? ''}`
-                )}
-              </td>
-              <td className="p-2">{r.supplier ?? '—'}</td>
-              <td className="p-2">{r.stockStatus ?? '—'}</td>
-              <td className="p-2">
-                {editingId === r.id ? (
-                  <button
-                    type="button"
-                    onClick={() => savePrice(r.id)}
-                    className="rounded bg-blue-600 px-2 py-1 text-xs text-white"
-                  >
-                    Enregistrer
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingId(r.id);
-                      setEditPrice(String(r.price ?? ''));
-                    }}
-                    className="rounded border px-2 py-1 text-xs"
-                  >
-                    Éditer prix
-                  </button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-4">
+      <div className="relative w-full sm:w-80">
+        <Search className="absolute top-3 left-3 h-4 w-4 text-muted-foreground" />
+        <Input
+          type="text"
+          placeholder="Rechercher un composant…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-9 text-xs"
+        />
+      </div>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+            {filtered.length} composant(s)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="px-0 pb-0 sm:px-6 sm:pb-6">
+          {filtered.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground sm:px-0">
+              Aucun composant ne correspond à la recherche.
+            </p>
+          ) : (
+            <Table className="min-w-[720px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nom</TableHead>
+                  <TableHead>Catégorie</TableHead>
+                  <TableHead>Prix</TableHead>
+                  <TableHead>Fournisseur</TableHead>
+                  <TableHead>Stock</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium text-foreground">{r.name}</TableCell>
+                    <TableCell className="text-muted-foreground">{r.category}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {editingId === r.id ? (
+                        <Input
+                          type="number"
+                          step="0.01"
+                          value={editPrice}
+                          onChange={(e) => setEditPrice(e.target.value)}
+                          className="h-8 w-24 text-xs"
+                        />
+                      ) : (
+                        `${r.price ?? '—'} ${r.currency ?? ''}`.trim()
+                      )}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{r.supplier ?? '—'}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        {r.stockStatus ?? '—'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {editingId === r.id ? (
+                        <button
+                          type="button"
+                          onClick={() => savePrice(r.id)}
+                          className="rounded-lg bg-tech-primary px-2.5 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                        >
+                          Enregistrer
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(r.id);
+                            setEditPrice(String(r.price ?? ''));
+                          }}
+                          className="rounded-lg border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        >
+                          Éditer prix
+                        </button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

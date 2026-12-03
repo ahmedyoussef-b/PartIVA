@@ -44,9 +44,9 @@ export function KicadFileInput({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex w-full max-w-[420px] flex-wrap items-center gap-2 sm:w-auto">
       <Input
-        className="h-8 w-[420px] text-xs"
+        className="h-8 min-w-0 flex-1 text-xs sm:w-[420px] sm:flex-none"
         placeholder="C:\...\carte.kicad_pcb"
         value={value}
         onChange={(e) => setValue(e.target.value)}
