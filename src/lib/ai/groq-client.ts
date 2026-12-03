@@ -45,24 +45,40 @@ function withDbTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
 
 async function getCooldownUntil(provider: string): Promise<number> {
   const memory = providerCooldown.get(provider) ?? 0;
-  if (memory > Date.now()) return memory;
-
+  if (memory > Date.now()) {
+    console.info('[LLM:cooldown:read]', {
+      provider,
+      source: 'memory',
+      remainingMs: memory - Date.now(),
+    });
+    return memory;
+  }
   try {
     const { prisma } = await import('@/lib/prisma');
     const row = await withDbTimeout(
       prisma.llmProviderCooldown.findUnique({ where: { provider } }),
       null,
     );
-    if (!row) return 0;
+    if (!row) {
+      console.info('[LLM:cooldown:read]', { provider, source: 'db', state: 'none' });
+      return 0;
+    }
     const until = row.until.getTime();
     if (until > Date.now()) {
       providerCooldown.set(provider, until);
+      console.info('[LLM:cooldown:read]', {
+        provider,
+        source: 'db',
+        state: 'active',
+        remainingMs: until - Date.now(),
+      });
       return until;
     }
     await withDbTimeout(
       prisma.llmProviderCooldown.delete({ where: { provider } }).catch(() => undefined),
       undefined,
     );
+    console.info('[LLM:cooldown:read]', { provider, source: 'db', state: 'expired' });
     return 0;
   } catch {
     return 0;
@@ -88,6 +104,7 @@ async function setCooldown(provider: string, until: number, reason?: string): Pr
 
 async function clearCooldown(provider: string): Promise<void> {
   providerCooldown.delete(provider);
+  console.info('[LLM:cooldown:clear]', { provider });
   try {
     const { prisma } = await import('@/lib/prisma');
     await withDbTimeout(

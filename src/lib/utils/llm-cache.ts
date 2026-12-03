@@ -61,23 +61,31 @@ export function clearLlmCache(): void {
 // L2 persistant : best-effort, ne doit jamais faire échouer l'appel LLM.
 export async function getLlmCacheAsync<T>(key: string): Promise<T | undefined> {
   const memory = getLlmCache<T>(key);
-  if (memory !== undefined) return memory;
+  if (memory !== undefined) {
+    console.info('[LLM:cache] hit (L1)', { key: key.slice(0, 12) });
+    return memory;
+  }
 
   try {
     const { prisma } = await import('@/lib/prisma');
     const row = await withDbTimeout(prisma.llmCacheEntry.findUnique({ where: { key } }), null);
-    if (!row) return undefined;
+    if (!row) {
+      console.info('[LLM:cache] miss', { key: key.slice(0, 12) });
+      return undefined;
+    }
 
     if (row.expiresAt.getTime() <= Date.now()) {
       await withDbTimeout(
         prisma.llmCacheEntry.delete({ where: { key } }).catch(() => undefined),
         undefined,
       );
+      console.info('[LLM:cache] miss (expired)', { key: key.slice(0, 12) });
       return undefined;
     }
 
     const ttl = row.expiresAt.getTime() - Date.now();
     setLlmCache(key, row.value as T, ttl);
+    console.info('[LLM:cache] hit (L2)', { key: key.slice(0, 12), ttlMs: ttl });
     return row.value as T;
   } catch {
     return undefined;

@@ -104,12 +104,22 @@ async function readDbTokens(provider: string): Promise<number | null> {
 
 export async function getDailyTokens(provider = 'global'): Promise<number> {
   const k = key(provider);
-  if (Date.now() - (lastSync.get(k) ?? 0) < SYNC_INTERVAL_MS) return memoryTokens.get(k) ?? 0;
+  if (Date.now() - (lastSync.get(k) ?? 0) < SYNC_INTERVAL_MS) {
+    const cached = memoryTokens.get(k) ?? 0;
+    console.info('[LLM:budget:read]', { provider, used: cached, source: 'memory' });
+    return cached;
+  }
 
   const db = await readDbTokens(provider);
   if (db !== null) memoryTokens.set(k, db);
   lastSync.set(k, Date.now());
-  return memoryTokens.get(k) ?? 0;
+  const used = memoryTokens.get(k) ?? 0;
+  console.info('[LLM:budget:read]', {
+    provider,
+    used,
+    source: db !== null ? 'db' : 'memory-stale',
+  });
+  return used;
 }
 
 export function addDailyTokens(tokens: number, provider = 'global'): void {
