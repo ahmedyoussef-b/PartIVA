@@ -1,7 +1,7 @@
 # État courant du projet
 
 **Date de mise à jour :** 2026-12-03
-**Dernière sous-étape :** Système visuel « atelier PCB » (public, auth, client, admin) + corrections responsives admin (déc 2026) — branche `fix/admin-shell-header-junction` (modifications **non commitées**)
+**Dernière sous-étape :** Système visuel « atelier PCB » (public, auth, client, admin) + corrections responsives admin (déc 2026) — branche `fix/admin-shell-header-junction` **mergeée sur master** (modifications **non commitées** en attente synchronisation master)
 **Branche courante :** `feat/design-revue-sidebar-bg`
 **Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (tous fichiers) · validation Playwright responsive admin sur 3 formats (mobile 390×844, tablette 768×1024, desktop 1440×900) — 0 overflow horizontal · 0 erreur console · tiroir mobile ouvert/fermé · captures ×2 clair/sombre.
 **Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130). **Design system « atelier PCB » appliqué (2026-12-03)** — correctif racine des tokens HSL, composants décoratifs partagés et refonte de toutes les surfaces (public, auth, client, admin) ; cf. session dédiée ci-dessous.
@@ -1380,6 +1380,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 - **Vérifications** : `npm run typecheck` 0, `npm run lint` 0 (seul l'avertissement `.eslintignore` déprécié), `prettier --check` OK sur les fichiers modifiés, captures Playwright clair/sombre/mobile/admin/client sans erreur console.
 - **Finitions de shell** (2026-12-03, suite) : le header admin/client était en `bg-sand/95` avec un filet `border-ink/10`, alors que la sidebar et son en-tête logo sont en `bg-sand` avec `border-border` — la teinte et le trait décrochaient à la jonction. Le header passe en `bg-sand` plein (`dark:bg-card`) et `border-border`, sans ombre ni backdrop-blur : bandeau supérieur continu, vérifié en clair et en sombre.
 - **Artefacts temporaires** : scripts `scripts/tmp-*.mjs` et dossier `shots/` supprimés (non versionnés).
+
+---
+
+## Session 2026-12-03 — Validation runtime du coupe-circuit LLM (seuil 200 000 tokens/jour)
+
+- **Contexte** : sous-étapes 2.1 (instrumentation logs, commit `8f3a11a`) et 2.2 (test du coupe-circuit) closes sur la branche `fix/admin-shell-header-junction`.
+- **Constat** : le seuil réel du coupe-circuit journalier est **200 000 tokens/jour** (`DEFAULT_DAILY_TOKEN_BUDGET = 200_000` dans `src/lib/utils/llm-budget.ts`), et non 100 000 comme mentionné dans les versions antérieures de la documentation (v8.17). La documentation a été corrigée.
+- **Preuve runtime** : `[LLM:budget] Fournisseur épuisé { provider: 'groq', used: 202757, budget: 200000 }` observé dans les logs `npm run dev`, suivi de la bascule vers le provider suivant (`[LLM] groq budget épuisé, bascule vers le suivant`) puis d'un appel réussi `[LLM:usage] { provider: 'gemini', ... }`.
+- **Non-régression cache** : clics suivants sur le même CDC servis par `[LLM:cache] hit (L1)` sans `[LLM:usage]`.
+- **Instrumentation** : commit `8f3a11a` (7 `console.*` : `[LLM:cache]`, `[LLM:budget:read]`, `[LLM:cooldown:read]`, `[LLM:cooldown:clear]`), logique métier inchangée, checks R3 verts.
 
 ---
 

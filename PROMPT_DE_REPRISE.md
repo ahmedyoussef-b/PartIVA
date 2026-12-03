@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.17
-**Date :** 2026-11-24
-**Commit HEAD :** `fbf4daa` (merge PR #153, 2026-11-24)
-**Branche :** master
-**Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**.
-**Dernière étape close :** PR #153 (live KiCad sync, audit magasin en DT, netlist LLM + placement déterministe, workflow `tauri dev`, correctifs quota LLM P11 A→J) — préc. PR #148 (bundle plateau KiCad).
-**Prochaine étape :** revalider en environnement réel le coupe-circuit journalier et le cache/cooldown partagés (migrations appliquées le 2026-11-24), puis instrumenter les logs `[LLM:usage]` / `[LLM:budget]`.
+**Version :** 8.19
+**Date :** 2026-12-03
+**Commit HEAD :** `8f3a11a` (feat(llm): instrumentation logs [LLM:cache], [LLM:budget:read], [LLM:cooldown:read|clear])
+**Branche :** fix/admin-shell-header-junction
+**Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)**.
+**Dernière étape close :** 2.1 (instrumentation logs LLM, commit `8f3a11a`) + 2.2 (validation runtime du coupe-circuit 200 000 tokens/jour) — préc. PR #153 (live KiCad sync, P11 A→J).
+**Prochaine étape :** à définir par le coordinateur (ex. P12, clôture de session, ou reprise du chantier sidebar).
 
 ---
 
@@ -35,7 +35,7 @@
 3. Vérifier `git log --oneline -3` (HEAD).
 4. Émettre le prompt de la prochaine étape (§4).
 
-> **CLAUSE DE CLÔTURE** — cette régénération v8.16 est déclenchée par la validation coordinateur de PR #148 (bundle du plateau KiCad réel + tracing du build, commit `9b84159`). Elle ne déclenche AUCUNE autre étape.
+> **CLAUSE DE CLÔTURE** — cette régénération v8.19 est déclenchée par la validation coordinateur des sous-étapes 2.1 (instrumentation logs LLM, commit `8f3a11a`), 2.2 (validation runtime du coupe-circuit), 2.3-A (doc seuil 200k corrigée) et 2.3-B (dette `D-LLM-MODELES-OBSOLETES` créée), le 2026-12-03. Le seuil du coupe-circuit est acté à **200 000 tokens/jour** (décision coordinateur 2026-12-03). Elle ne déclenche AUCUNE autre étape.
 
 ---
 
@@ -51,9 +51,9 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | --- | --- |
 | **Projet** | PartIVA |
 | **Version** | V7 close — V8 close (V8-B-6 intégralement clôturée) — V8-C-2a close — V8-D-4 close (dette requalifiée « résolution partielle ») — V8-D-5 / TÂCHE 1/2/3 closes — V8-D-7 PCB Design Studio close (a→g) — V8-D-8 → V8-D-13-b tracés (`DECISIONS.md` §14) — P5 (cartographie) close — **V8-D-14 close** — **P6.3 → P10 closes (2026-11-19)** — **Fast-Track P7 close (Phases A-E, V1-V44)** — **post-Fast-Track commité (SYNC-3)** — **fix chemin plateau KiCad (PR #143)** — **fix normalizeBoardPath platform-aware (PR #146)** — **bundle du plateau KiCad réel dans le build (PR #148)** — **clôture documentaire SYNC-1 → SYNC-4** |
-| **HEAD** | `fbf4daa` (merge PR #153, 2026-11-24) |
-| **Dernière étape close** | **PR #153** (live KiCad sync, audit magasin DT, netlist LLM + placement, `tauri dev`, P11 A→J : 0 appel sur CDC inchangé, coupe-circuit 100 k tokens/j, cache L2 chat/moteur) |
-| **Prochaine étape** | Revalider en réel le coupe-circuit 100 k tokens/j et le cache/cooldown L2 (migrations appliquées le 2026-11-24) |
+| **HEAD** | `8f3a11a` (feat(llm): instrumentation logs, 2026-12-03) |
+| **Dernière étape close** | **2.1** (instrumentation logs LLM, commit `8f3a11a`) + **2.2** (validation runtime coupe-circuit 200 000 tokens/jour) — préc. PR #153 (live KiCad sync, P11 A→J) |
+| **Prochaine étape** | À définir par le coordinateur (ex. P12, clôture de session, ou reprise du chantier sidebar) |
 
 ### Dettes haute / moyenne / basse actives
 
@@ -74,6 +74,7 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | `D-PCB-KICAD-VERSION-DEPENDENCY` | Moyenne | `kicad-cli` requis sur le poste Tauri |
 | `D-SESSIONS-P1-P6-NON-INDEXEES` | Moyenne | Sessions P1→P6 (incl. V8-D-14) non indexées dans `docs/sessions/INDEX.md` |
 | `D-PREUVES-NON-PERSISTEES` | Moyenne | Captures et logs runtime (`partiva-desktop.log`) dans `%TEMP%`, non persistés |
+| `D-LLM-MODELES-OBSOLETES` | Moyenne | Modèles LLM configurés obsolètes/inaccessibles (groq 404, gemini 404, providers 401/402) — fallback masque les erreurs |
 | `D-V8-B-1-C-NOUVEAU-DOUBLON` | Basse | Route `/admin/part-templates/nouveau` conservée en parallèle de `/new`. |
 | `D-V8-B-1-D-SPEC-EMPLACEMENT` | Basse | Spec E2E placée dans `e2e/admin/`. Décision (p) actée. |
 | `D-PROCEDURE-WRAPPER-KILO` | Basse | `bash` Kilo = wrapper PowerShell, autorisé |
@@ -143,12 +144,12 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | (ap-2) | Dépassement §8 assumé sur `ETAT_COURANT.md` (+48/−6) — tableau des 19 PR incompressible sans création de fichier non listé. Réf. FIX-DOC-REPRISE 2026-11-17. |
 | (ap-3) | `D-V8-D-4-COMPARE-VISUAL-VALIDATION` maintenue OUVERTE, requalifiée « résolution partielle v2 » (PR #128 `621e1a4` + PR #131 `7b5a7eb` : rendu **SVG géométrique** 4 couches ; reste schématique, logs `[OCCT:compare]` absents en Desktop). Fermeture impossible sans preuve (charte §10). |
 | (ap-4) | Leçon L61 — en Mode R2, si le prompt unitaire et le READY sont reçus dans le même tour, l'IA interne signale l'écart dans l'accusé et poursuit. L60 reste attribuée (pas de backtick dans guillemets doubles). |
+| (aq) | Seuil du coupe-circuit journalier = **200 000 tokens/jour** (statu quo du code, `DEFAULT_DAILY_TOKEN_BUDGET`), doc v8.17 (100 k) corrigée. Preuve runtime : `[LLM:budget] Fournisseur épuisé { provider: 'groq', used: 202757, budget: 200000 }`. |
 
 ### 5 dernières sessions
 
 | ID | Date | Objet | Statut |
 | --- | --- | --- | --- |
-| V8-D-5 / T2 | 2026-11-15 | Assistant IA workspace (squelette chat, MessageList, E2E) | ✅ |
 | V8-D-5 / T3 | 2026-11-15 | Automatisation E2E panneaux rétractables (3 tests, viewport) | ✅ |
 | D-REGISTRE-ETAT-NETTOYAGE | 2026-11-15 | Nettoyage DETTES.md (triplon, entrées résolues, anomalie L13) | ✅ |
 | V8-D-7 (a→g) | 2026-11-16 | PCB Design Studio : modèle Prisma, formulaire, bibliothèque, AI Engine, checkpoints, UI | ✅ |
@@ -175,7 +176,8 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | PR #146 | 2026-11-22 | Fix `normalizeBoardPath` platform-aware (win32 conserve le chemin drive, POSIX → `/c/x`) — `030c2d5` | ✅ |
 | PR #148 | 2026-11-22 | Bundle plateau KiCad réel + tracing du build Vercel + doc `PARTIVA_KICAD_BOARD` — `9b84159` | ✅ |
 | PCB desktop (PR #153) | 2026-11-23 → 2026-11-24 | `tauri dev`, drag-drop live, sync KiCad IPC, audit magasin DT, netlist LLM + placement déterministe | ✅ |
-| P11 A→J (PR #153) | 2026-11-24 | Anti-fuite quota LLM : 0 appel sur CDC inchangé, cooldown/cache L2 persistants, coupe-circuit 100 k tokens/j, fallback 9 providers, build Turbopack corrigé — merge `fbf4daa` | ✅ |
+| P11 A→J (PR #153) | 2026-11-24 | Anti-fuite quota LLM : 0 appel sur CDC inchangé, cooldown/cache L2 persistants, coupe-circuit 200 k tokens/jour (200 000 tokens, cf. DEFAULT_DAILY_TOKEN_BUDGET dans src/lib/utils/llm-budget.ts), fallback 9 providers, build Turbopack corrigé — merge `fbf4daa` | ✅ |
+| 2.1 / 2.2 / 2.3-A / 2.3-B / 2.3-C | 2026-12-03 | Instrumentation LLM + validation coupe-circuit 200k + dette modèles obsolètes + régénération v8.19 — commit `8f3a11a` | ✅ |
 
 ---
 
@@ -188,6 +190,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 **Migrations LLM appliquées (2026-11-24)** : `20261124120000_add_llm_state` (cooldown + cache L2 + `cdcHash`) et `20261124130000_add_llm_daily_usage` (compteur journalier) déployées avec succès ; `prisma migrate status` = *Database schema is up to date*. Drift historique résolu : `migrate resolve --applied` sur `20261123130000_add_component_type`, `20261123140000_add_component_stock`, `20261123150000_add_sourcing_cache` (colonnes déjà présentes en base). Prochaine action : revalider le coupe-circuit et le cache partagé en environnement réel (logs `[LLM:usage]`, `[LLM:budget]`).
 
 *Note v8.17 (2026-11-24) : PR #153 mergée (`fbf4daa`). Vérifications : typecheck ✅, lint ✅, vitest 351/351 ✅, prettier ✅, prisma validate ✅, 4 checks CI verts (Build/TypeScript/ESLint+Prettier/Vercel).*
+
+*Note v8.18 (2026-12-03) : corrections responsives administration — branche `fix/admin-shell-header-junction` mergeée sur `master`. Travaux effectués : (1) header admin/client unifié `bg-sand`+`border-border` (suppression `bg-sand/95`/`border-ink/10`/shadow/blur) pour bandeau continu; (2) sidebar mobile drawer `w-72` avec backdrop, Échap close, scroll lock, close-on-route-change; (3) labels masqués sous `lg`, icône-only logout; (4) tables tokens Tailwind v4 (`border-border`, `bg-muted/50`, `text-muted-foreground`, `hover:bg-muted/40`); (5) grids empilées `parametres` (1→2 cols `sm:`), `projets` `min-w-[640px]`, `CatalogTable` `min-w-[720px]`; (6) `kicad-file-input` largeur fluide; (7) validation Playwright 3 formats × 8 routes : 0 overflow horizontal, 0 erreur console, drawer ouvert/fermé. Vérifications : `npm run typecheck` ✅, `prettier --check` ✅, validation visuelle Playwright ✅. Aucun artefact `scripts/tmp-*.mjs` conservé.*
+
+*Options restantouvertes : (a) validation finale icônes sidebarrétractée ; (b) confirmation par coordinateur du rendu mobile/desktop ; (c) intégration docs gouvernance ; (d) synchronisation DETTES/DECISIONS ; (e) poursuite P11 quota LLM ; (f) C3 canvas lisible ; (g) validation E2E admin ; (h) nettoyage dettes résiduelles. (Aucune nouvelle étape code sans spec — charte §9.)*
 
 *Note v8.15 (2026-11-22) : Fast-Track P7 clos (44 étapes V1-V44), post-Fast-Track commité (`20e5993`), clôture documentaire (`57b0b00`), correctifs ESLint CI (`11220be`), fix chemin plateau KiCad (`36302a6`), fix `normalizeBoardPath` platform-aware (`030c2d5`), merge `master` via PR #146. `D-FT-P7-PRISMA-DRIFT` soldée (migration `20261120154239`) ; `D-FT-P7-HEAD-DIVERGENCE` soldée par ce merge. Vérifications : typecheck ✅, 344 tests / 40 fichiers ✅, prettier ✅, lint ✅, 3 checks CI verts.*
 

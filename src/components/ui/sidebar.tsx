@@ -116,6 +116,8 @@ export function Sidebar({
           // Mobile : tiroir hors-écran, ouvert via le bouton du header.
           'max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:h-full max-md:w-72 max-md:shadow-2xl',
           mobileOpen ? 'max-md:translate-x-0' : 'max-md:-translate-x-full',
+          // Empêche le débordement d'icônes lorsqu'on rétracte la barre.
+          'min-w-0',
           className,
         )}
         {...props}
@@ -175,7 +177,7 @@ export function SidebarMenuItem({
   ref,
   ...props
 }: React.LiHTMLAttributes<HTMLLIElement> & { ref?: React.Ref<HTMLLIElement> }) {
-  return <li ref={ref} className={cn('list-none', className)} {...props} />;
+  return <li ref={ref} className={cn('min-w-0 list-none', className)} {...props} />;
 }
 
 interface SidebarMenuButtonProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -191,15 +193,21 @@ export function SidebarMenuButton({
   ref,
   ...props
 }: SidebarMenuButtonProps & { ref?: React.Ref<HTMLAnchorElement> }) {
+  const { open } = useSidebar();
+
   return (
     <a
       ref={ref}
       href={href}
       className={cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
+        'flex items-center rounded-lg text-sm font-medium transition-colors',
+        'h-10',
+        open ? 'w-full justify-start gap-2 px-3' : 'mx-auto w-10 justify-center p-0',
         active
           ? 'bg-accent font-semibold text-accent-foreground shadow-xs'
           : 'text-muted-foreground',
+        // Empêche le débordement d'icônes en mode barre rétractée.
+        'min-w-0',
         className,
       )}
       {...props}
