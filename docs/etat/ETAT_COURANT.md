@@ -1378,6 +1378,7 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 - **Typographie** : Instrument Serif limité aux `h1` (les `h2`–`h6` restent en sans-serif pour la lisibilité) ; `::selection`, scrollbar, focus visibles et `text-wrap` équilibré.
 - **Correctifs de robustesse** : `KpiCard` n'envoie plus d'icônes composants à un composant client depuis un serveur ; score de routage admin borné à 100 ; barre latérale sombre corrigée (`dark:bg-card`) ; blocs `main` admin/client alignés sur un conteneur `max-w-[1440px]` avec fond blueprint.
 - **Vérifications** : `npm run typecheck` 0, `npm run lint` 0 (seul l'avertissement `.eslintignore` déprécié), `prettier --check` OK sur les fichiers modifiés, captures Playwright clair/sombre/mobile/admin/client sans erreur console.
+- **Finitions de shell** (2026-12-03, suite) : le header admin/client était en `bg-sand/95` avec un filet `border-ink/10`, alors que la sidebar et son en-tête logo sont en `bg-sand` avec `border-border` — la teinte et le trait décrochaient à la jonction. Le header passe en `bg-sand` plein (`dark:bg-card`) et `border-border`, sans ombre ni backdrop-blur : bandeau supérieur continu, vérifié en clair et en sombre.
 - **Artefacts temporaires** : scripts `scripts/tmp-*.mjs` et dossier `shots/` supprimés (non versionnés).
 
 ---
