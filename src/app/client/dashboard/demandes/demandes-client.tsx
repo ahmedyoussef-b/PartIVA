@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Search, PlusCircle, Eye, Filter } from 'lucide-react';
+import { PageHeader } from '@/components/layout/page-shell';
 import { mapRequestToUi, type RequestWithRelations } from '@/lib/utils/request-mappers';
 import { FR } from '@/i18n/fr';
 import { formatDate } from '@/lib/utils';
@@ -55,21 +56,21 @@ export default function DemandesClient({ initialRequests }: DemandesClientProps)
   const isAllView = activeTab === 'all';
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Mes Demandes</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Historique complet des demandes soumises (pièces mécaniques et cartes électroniques).
-          </p>
-        </div>
-        <Link href="/demande">
-          <Button className="gap-2 font-bold shadow-md">
-            <PlusCircle className="h-4 w-4" />
-            Nouvelle demande
-          </Button>
-        </Link>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        index="02"
+        eyebrow="Historique"
+        title="Mes demandes"
+        description="Historique complet des demandes soumises (pièces mécaniques et cartes électroniques)."
+        actions={
+          <Link href="/demande">
+            <Button className="gap-2 rounded-full">
+              <PlusCircle className="h-4 w-4" />
+              Nouvelle demande
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Onglets par type */}
       <div className="flex flex-wrap items-center gap-2">

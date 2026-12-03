@@ -54,7 +54,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </CardHeader>
 
           <CardContent className="space-y-6 pt-2">
-            <div className="space-y-3 rounded-xl border bg-card p-4 text-xs text-muted-foreground">
+            <div className="space-y-3 rounded-xl border border-border p-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-2 font-semibold text-foreground">
                 <Lock className="h-4 w-4 text-primary" />
                 Règles d&rsquo;accès :
@@ -111,7 +111,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <SidebarProvider>
       <AdminSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-ink/10 bg-sand px-6 text-ink shadow-tech-sm dark:border-border dark:bg-background dark:text-foreground">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-ink/10 bg-sand/95 px-6 text-ink shadow-tech-sm backdrop-blur-md dark:border-border dark:bg-background/95 dark:text-foreground">
           <div className="flex items-center gap-3">
             <SidebarTrigger />
             <div className="flex items-center gap-2">
@@ -154,7 +154,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">{children}</main>
+        <main className="relative flex-1 overflow-y-auto bg-background">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-blueprint [mask-image:linear-gradient(to_bottom,black,transparent_55%)] opacity-25"
+          />
+          <div className="relative mx-auto w-full max-w-[1440px] px-5 py-6 md:px-8 md:py-8">
+            {children}
+          </div>
+        </main>
       </SidebarInset>
     </SidebarProvider>
   );

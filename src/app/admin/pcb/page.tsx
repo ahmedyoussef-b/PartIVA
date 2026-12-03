@@ -1,68 +1,100 @@
 'use client';
 
 import Link from 'next/link';
-import { Cpu, FileText, ArrowRight } from 'lucide-react';
+import { Cpu, FileText, ArrowRight, Library } from 'lucide-react';
+import { FrameCorners, PcbFrame } from '@/components/layout/decor';
+import { PageHeader } from '@/components/layout/page-shell';
 
 export default function PcbStudioPage() {
   return (
-    <main className="min-h-screen bg-background p-8">
-      <header className="mb-8">
-        <h1 className="text-2xl font-bold">PCB Design Studio</h1>
-        <p className="text-sm text-muted-foreground">
-          Choisissez votre point de départ pour la conception de la carte.
-        </p>
-      </header>
+    <div className="mx-auto max-w-6xl space-y-8">
+      <PageHeader
+        index="03"
+        eyebrow="PCB Design Studio"
+        title="Choisissez votre point de départ"
+        description="Partez de zéro ou reprenez un cahier des charges client : le studio vous guide jusqu’au dossier de fabrication."
+      />
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Link
           href="/admin/pcb/nouveau"
-          className="group rounded border bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
+          className="group relative block"
           onClick={() =>
             console.info('[PCB:STUDIO] Choix du mode de conception', { mode: 'from_scratch' })
           }
         >
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-600">
-            <Cpu className="h-6 w-6" />
-          </div>
-          <h2 className="text-lg font-semibold">Concevoir une nouvelle carte</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Partir de zéro : définir les exigences et concevoir la carte étape par étape.
-          </p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600">
-            Créer un projet vierge
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </span>
+          <PcbFrame
+            tone="signal"
+            className="h-full transition-all group-hover:-translate-y-1 group-hover:shadow-lg"
+          >
+            <div className="flex items-start justify-between">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-signal text-ink">
+                <Cpu className="h-6 w-6" />
+              </span>
+              <span className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground/60">
+                01
+              </span>
+            </div>
+            <h2 className="mt-6 font-display text-2xl leading-tight">
+              Concevoir une nouvelle carte
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Partir de zéro : définir les exigences et concevoir la carte étape par étape.
+            </p>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-forest dark:text-emerald-400">
+              Créer un projet vierge
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </PcbFrame>
         </Link>
 
         <Link
           href="/admin/pcb/projets"
-          className="group rounded border bg-card p-6 shadow-sm transition-shadow hover:shadow-md"
+          className="group relative block"
           onClick={() =>
             console.info('[PCB:STUDIO] Choix du mode de conception', { mode: 'from_client' })
           }
         >
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <FileText className="h-6 w-6" />
-          </div>
-          <h2 className="text-lg font-semibold">
-            Concevoir à partir d&apos;un cahier des charges client
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Reprendre une demande client non consultée et concevoir la carte selon ses
-            spécifications.
-          </p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-emerald-600">
-            Voir les demandes clients
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </span>
+          <PcbFrame
+            tone="forest"
+            className="h-full transition-all group-hover:-translate-y-1 group-hover:shadow-lg"
+          >
+            <div className="flex items-start justify-between">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-forest text-white dark:bg-emerald-500 dark:text-emerald-950">
+                <FileText className="h-6 w-6" />
+              </span>
+              <span className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground/60">
+                02
+              </span>
+            </div>
+            <h2 className="mt-6 font-display text-2xl leading-tight">
+              Concevoir à partir d’un cahier client
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Reprendre une demande client non consultée et concevoir la carte selon ses
+              spécifications.
+            </p>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-forest dark:text-emerald-400">
+              Voir les demandes clients
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </PcbFrame>
         </Link>
       </div>
 
-      <div className="mt-8">
-        <Link href="/admin/pcb/bibliotheque" className="text-sm text-blue-600 hover:underline">
-          Consulter la bibliothèque de composants →
+      <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card p-5">
+        <FrameCorners tone="forest" size="sm" />
+        <Link
+          href="/admin/pcb/bibliotheque"
+          className="flex items-center justify-between gap-4 text-sm font-medium"
+        >
+          <span className="flex items-center gap-2.5">
+            <Library className="h-4 w-4 text-forest dark:text-emerald-400" />
+            Consulter la bibliothèque de composants
+          </span>
+          <ArrowRight className="h-4 w-4 text-muted-foreground" />
         </Link>
       </div>
-    </main>
+    </div>
   );
 }

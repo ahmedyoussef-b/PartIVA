@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Download, Monitor, Trash2, Star, Crown, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isTauriEnvironment } from '@/lib/app-mode';
+import { PageHeader } from '@/components/layout/page-shell';
 
 type Installer = {
   id: string;
@@ -142,9 +143,14 @@ export default function DesktopDownloadsPage() {
   if (loading) return <div>Chargement…</div>;
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
-      <h1 className="mb-6 text-3xl font-bold text-foreground">Téléchargements Desktop</h1>
-      <section className="rounded-xl border border-border bg-card p-6">
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        index="06"
+        eyebrow="Applications"
+        title="Téléchargements Desktop"
+        description="Installeurs et builds de l’application PartIVA pour le poste atelier."
+      />
+      <section className="rounded-xl border border-border p-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-foreground">Pré-requis d’installation</h2>
           {isTauri ? (

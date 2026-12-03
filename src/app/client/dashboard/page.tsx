@@ -2,10 +2,12 @@ import { getCurrentUser } from '@/lib/auth-server';
 import { getRequests } from '@/lib/data/requests';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PipelineStepper } from '@/components/domain/pipeline-stepper';
+import { PageHeader } from '@/components/layout/page-shell';
+import { KpiCard } from '@/components/shared/kpi-card';
 import { FR } from '@/i18n/fr';
 import { formatDate } from '@/lib/utils';
 import { FileText, Clock, Hammer, CheckCircle2, PlusCircle, ArrowRight } from 'lucide-react';
@@ -29,74 +31,58 @@ export default async function ClientDashboardPage() {
 
   return (
     <div className="max-w-6xl space-y-8">
-      {/* Top Banner */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Espace Maintenance & Commandes
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Suivez la numérisation CAO, l&apos;usinage et l&apos;expédition de vos pièces
-            industrielles.
-          </p>
-        </div>
-        <Link href="/demande">
-          <Button className="gap-2 font-bold shadow-md">
-            <PlusCircle className="h-4 w-4" />
-            Demander une refabrication
-          </Button>
-        </Link>
-      </div>
+      {/* En-tête de page */}
+      <PageHeader
+        index="01"
+        eyebrow="Espace client"
+        title={
+          <>
+            Vos cartes,
+            <br />
+            <span className="text-forest italic dark:text-emerald-400">suivies en direct.</span>
+          </>
+        }
+        description="Suivez la numérisation CAO, l’usinage et l’expédition de vos pièces industrielles, du dépôt du cahier au dossier de fabrication."
+        actions={
+          <Link href="/demande">
+            <Button className="gap-2 rounded-full">
+              <PlusCircle className="h-4 w-4" />
+              Demander une refabrication
+            </Button>
+          </Link>
+        }
+      />
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between p-4 pb-2">
-            <span className="text-xs font-medium text-muted-foreground">Demandes actives</span>
-            <FileText className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="font-mono text-2xl font-black">{requests.length}</div>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">Votre espace client</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between p-4 pb-2">
-            <span className="text-xs font-medium text-muted-foreground">Usinage en cours</span>
-            <Hammer className="h-4 w-4 text-amber-500" />
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="font-mono text-2xl font-black text-amber-500">
-              {requests.filter((req) => req.status === 'IN_PROGRESS').length}
-            </div>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">Sur vos demandes</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between p-4 pb-2">
-            <span className="text-xs font-medium text-muted-foreground">Pièces livrées</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="font-mono text-2xl font-black text-emerald-500">
-              {requests.filter((req) => req.status === 'COMPLETED').length}
-            </div>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">Année en cours</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between p-4 pb-2">
-            <span className="text-xs font-medium text-muted-foreground">Délai moyen constaté</span>
-            <Clock className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="font-mono text-2xl font-black">3.4 j</div>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">vs 8 semaines import</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          title="Demandes actives"
+          value={requests.length}
+          description="Votre espace client"
+          icon={FileText}
+          variant="default"
+        />
+        <KpiCard
+          title="Usinage en cours"
+          value={requests.filter((req) => req.status === 'IN_PROGRESS').length}
+          description="Sur vos demandes"
+          icon={Hammer}
+          variant="warning"
+        />
+        <KpiCard
+          title="Pièces livrées"
+          value={requests.filter((req) => req.status === 'COMPLETED').length}
+          description="Année en cours"
+          icon={CheckCircle2}
+          variant="success"
+        />
+        <KpiCard
+          title="Délai moyen constaté"
+          value="3.4 j"
+          description="vs 8 semaines import"
+          icon={Clock}
+          variant="info"
+        />
       </div>
 
       {/* Active Requests List */}

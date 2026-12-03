@@ -55,14 +55,14 @@ interface NetInfo {
 }
 
 const NET_COLORS = [
-  '#ff5555',
-  '#55ff55',
-  '#5555ff',
-  '#ffff55',
-  '#ff55ff',
-  '#55ffff',
-  '#ffaa55',
-  '#aa55ff',
+  'var(--color-tech-primary, #275f4b)',
+  'var(--color-signal, #e8f842)',
+  'var(--color-tech-navy, #0a0a0a)',
+  'var(--color-sand, #cdcac6)',
+  'var(--color-ink, #0a0a0a)',
+  'var(--color-forest, #275f4b)',
+  'var(--color-signal, #e8f842)',
+  'var(--color-kpi-blue, #e9f2ff)',
 ];
 
 class ModelErrorBoundary extends Component<
@@ -113,7 +113,11 @@ function FallbackBoard({
     <group>
       <mesh receiveShadow position={[0, exploded ? -3 : -0.4, 0]}>
         <boxGeometry args={[width, 0.8, depth]} />
-        <meshStandardMaterial color="#1d6b3a" metalness={0.1} roughness={0.7} />
+        <meshStandardMaterial
+          color="var(--color-tech-primary, #275f4b)"
+          metalness={0.1}
+          roughness={0.7}
+        />
       </mesh>
       <mesh position={[0, exploded ? -1.5 : -0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[width, depth]} />

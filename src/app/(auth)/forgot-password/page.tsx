@@ -35,9 +35,13 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <Card className="border-border/60 shadow-xl">
-      <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-2xl font-bold">Mot de passe oublié</CardTitle>
+    <Card className="shadow-frame relative overflow-hidden rounded-2xl border-border/70 bg-card">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-forest via-signal to-forest"
+      />
+      <CardHeader className="space-y-1 pt-8 text-center">
+        <CardTitle className="font-display text-3xl leading-tight">Mot de passe oublié</CardTitle>
         <CardDescription>
           Indiquez votre email pour recevoir un lien de réinitialisation
         </CardDescription>

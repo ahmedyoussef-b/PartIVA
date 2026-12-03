@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { concevoirDepuisDemande, supprimerProjetBrouillon } from './actions';
+import { PageHeader } from '@/components/layout/page-shell';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,18 +39,21 @@ export default async function PcbProjetsPage() {
   console.info('[PCB:PROJETS] Liste des projets locaux chargée');
 
   return (
-    <main className="min-h-screen bg-background p-8">
-      <header className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Projets PCB</h1>
-          <p className="text-sm text-muted-foreground">
-            File d&apos;attente des cahiers des charges reçus et projets locaux.
-          </p>
-        </div>
-        <Link href="/admin/pcb" className="text-sm text-blue-600 hover:underline">
-          ← Retour au Studio
-        </Link>
-      </header>
+    <div className="mx-auto max-w-6xl space-y-8">
+      <PageHeader
+        index="03"
+        eyebrow="Projets"
+        title="Projets PCB"
+        description="File d’attente des cahiers des charges reçus et projets locaux."
+        actions={
+          <Link
+            href="/admin/pcb"
+            className="text-sm font-medium text-forest hover:underline dark:text-emerald-400"
+          >
+            ← Retour au Studio
+          </Link>
+        }
+      />
 
       {/* Section 1 — Projets reçus */}
       <section className="mb-10">
@@ -168,6 +172,6 @@ export default async function PcbProjetsPage() {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

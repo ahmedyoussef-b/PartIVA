@@ -113,11 +113,11 @@ export default async function CahierDesChargesPage({
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
-      <div className="flex items-center justify-between gap-3 border-b bg-card px-4 py-2">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
         <div className="flex items-center gap-3">
           <Link
             href={`/admin/pcb/${projectId}`}
-            className="inline-flex items-center gap-1.5 rounded border border-input bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded border border-input px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted"
           >
             <ArrowLeft className="h-4 w-4" />
             Retour à l&apos;atelier
@@ -170,7 +170,7 @@ export default async function CahierDesChargesPage({
         )}
 
         {!request && generalIdeaText && (
-          <section className="overflow-hidden rounded-lg border bg-card">
+          <section className="overflow-hidden rounded-lg border border-border">
             <div className="flex items-center gap-2 border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
               <FileText className="h-4 w-4" />
               Idée générale (projet interne)
@@ -180,7 +180,7 @@ export default async function CahierDesChargesPage({
         )}
 
         {request && (
-          <section className="overflow-hidden rounded-lg border bg-card">
+          <section className="overflow-hidden rounded-lg border border-border">
             <div className="flex items-center gap-2 border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
               <FileText className="h-4 w-4" />
               Demande client
@@ -202,7 +202,7 @@ export default async function CahierDesChargesPage({
         )}
 
         {request && (
-          <section className="overflow-hidden rounded-lg border bg-card">
+          <section className="overflow-hidden rounded-lg border border-border">
             <div className="flex items-center gap-2 border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
               <Paperclip className="h-4 w-4" />
               Fichiers transmis
@@ -240,7 +240,7 @@ export default async function CahierDesChargesPage({
           </section>
         )}
 
-        <section className="overflow-hidden rounded-lg border bg-card">
+        <section className="overflow-hidden rounded-lg border border-border">
           <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
             Qualité du CDC
           </div>
@@ -295,7 +295,7 @@ export default async function CahierDesChargesPage({
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-lg border bg-card">
+        <section className="overflow-hidden rounded-lg border border-border">
           <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
             Compilation technique
           </div>

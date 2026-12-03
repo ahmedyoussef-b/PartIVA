@@ -16,6 +16,7 @@ import {
   Hammer,
 } from 'lucide-react';
 import { getAuditLogs } from '@/lib/data-client';
+import { PageHeader } from '@/components/layout/page-shell';
 import AuthGuard from '@/lib/auth-guard';
 
 type AuditAction =
@@ -81,21 +82,19 @@ function AdminAuditPageContent() {
   });
 
   return (
-    <div className="max-w-5xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Journal d&apos;Audit
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Traçabilité complète de toutes les actions métier et opérations système.
-          </p>
-        </div>
-        <Button variant="outline" className="gap-2 text-xs">
-          <FileSpreadsheet className="h-4 w-4" />
-          Exporter CSV
-        </Button>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        index="04"
+        eyebrow="Traçabilité"
+        title="Journal d’audit"
+        description="Traçabilité complète de toutes les actions métier et opérations système."
+        actions={
+          <Button variant="outline" className="gap-2 rounded-full text-xs">
+            <FileSpreadsheet className="h-4 w-4" />
+            Exporter CSV
+          </Button>
+        }
+      />
 
       {/* Search */}
       <div className="relative w-full sm:w-80">

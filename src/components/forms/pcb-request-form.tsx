@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { createPcbRequest } from '@/lib/actions/requests';
+import { FrameCorners } from '@/components/layout/decor';
 import { Cpu, Tag, ListChecks, Paperclip, Loader2, X } from 'lucide-react';
 
 interface PcbRequestFormProps {
@@ -142,30 +143,37 @@ export function PcbRequestForm({ mode = 'client' }: PcbRequestFormProps) {
   const removeFile = (url: string) => setFileUrls((prev) => prev.filter((u) => u !== url));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 pb-12">
-      <div className="flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-1.5 flex items-center gap-2">
-            <Badge variant="outline" className="border-primary/30 text-primary">
-              {isPublic ? 'Dépôt public' : 'Espace Client Permanent'}
-            </Badge>
-            <Badge variant="secondary" className="text-xs">
-              Cahier des charges PCB
-            </Badge>
+    <div className="mx-auto max-w-5xl space-y-6 pb-12">
+      <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card p-6 sm:p-8">
+        <FrameCorners tone="forest" />
+        <div className="pointer-events-none absolute inset-0 bg-blueprint [mask-image:linear-gradient(to_bottom,black,transparent)] opacity-30" />
+        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <Badge
+                variant="outline"
+                className="border-forest/30 text-forest dark:text-emerald-400"
+              >
+                {isPublic ? 'Dépôt public' : 'Espace Client Permanent'}
+              </Badge>
+              <Badge variant="secondary" className="text-xs">
+                Cahier des charges PCB
+              </Badge>
+            </div>
+            <h1 className="font-display text-4xl leading-[1.02] tracking-tight sm:text-5xl">
+              {isPublic ? 'Déposer un cahier des charges PCB' : 'Concevoir une carte électronique'}
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Décrivez votre projet, sa fonction et vos contraintes. Nos ingénieurs électroniques
+              prennent le relais.
+            </p>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {isPublic ? 'Déposer un cahier des charges PCB' : 'Concevoir une carte électronique'}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Décrivez votre projet, sa fonction et vos contraintes. Nos ingénieurs électroniques
-            prennent le relais.
-          </p>
+          <Link href={isPublic ? '/' : '/client/dashboard'}>
+            <Button variant="outline" className="shrink-0 rounded-full">
+              ← Retour
+            </Button>
+          </Link>
         </div>
-        <Link href={isPublic ? '/' : '/client/dashboard'}>
-          <Button variant="outline" className="shrink-0">
-            ← Retour
-          </Button>
-        </Link>
       </div>
 
       {error && (
@@ -178,10 +186,12 @@ export function PcbRequestForm({ mode = 'client' }: PcbRequestFormProps) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-8">
-        <Card className="border-border shadow-sm">
+        <Card className="relative overflow-hidden border-border/70 shadow-xs">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Tag className="h-5 w-5 text-primary" />
+            <CardTitle className="flex items-center gap-2.5 text-lg">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest/10 text-forest dark:bg-emerald-400/10 dark:text-emerald-400">
+                <Tag className="h-4 w-4" />
+              </span>
               0. Informations client
             </CardTitle>
             <CardDescription>Vos coordonnées pour identifier la demande.</CardDescription>
@@ -225,10 +235,12 @@ export function PcbRequestForm({ mode = 'client' }: PcbRequestFormProps) {
           </CardContent>
         </Card>
 
-        <Card className="border-border shadow-sm">
+        <Card className="relative overflow-hidden border-border/70 shadow-xs">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Cpu className="h-5 w-5 text-primary" />
+            <CardTitle className="flex items-center gap-2.5 text-lg">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest/10 text-forest dark:bg-emerald-400/10 dark:text-emerald-400">
+                <Cpu className="h-4 w-4" />
+              </span>
               1. Votre carte électronique
             </CardTitle>
             <CardDescription>Décrivez le projet, sa fonction et les contraintes.</CardDescription>
@@ -303,11 +315,13 @@ export function PcbRequestForm({ mode = 'client' }: PcbRequestFormProps) {
           </CardContent>
         </Card>
 
-        <Card className="border-border shadow-sm">
+        <Card className="relative overflow-hidden border-border/70 shadow-xs">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Paperclip className="h-5 w-5 text-primary" />
+              <CardTitle className="flex items-center gap-2.5 text-lg">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest/10 text-forest dark:bg-emerald-400/10 dark:text-emerald-400">
+                  <Paperclip className="h-4 w-4" />
+                </span>
                 2. Fichiers joints (facultatif)
               </CardTitle>
               <Badge variant="secondary" className="font-mono text-xs">
