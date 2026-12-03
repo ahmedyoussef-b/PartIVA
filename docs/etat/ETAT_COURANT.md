@@ -1,10 +1,10 @@
 # État courant du projet
 
-**Date de mise à jour :** 2026-11-22
-**Dernière sous-étape :** Itérations C1+C2 — nettoyage données PCB + garde-fou `%TEMP%` + faux positif GND — `master` = `d50f4c0`
-**Branche courante :** `fast-track/p7-dashboard-pcb` (**à jour avec `origin`**, C1+C2 = `398930c` poussé ; `master` = `origin/master` = `d50f4c0`)
-**Tests :** 341 (40 fichiers) · `prettier --check .` ✅ · `npm run typecheck` ✅
-**Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130).
+**Date de mise à jour :** 2026-12-03
+**Dernière sous-étape :** Système visuel « atelier PCB » (public, auth, client, admin) + correctif racine des tokens HSL — branche `feat/design-revue-sidebar-bg` (modifications **non commitées**)
+**Branche courante :** `feat/design-revue-sidebar-bg`
+**Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (fichiers modifiés) · validation visuelle Playwright (public, auth, admin, client, mobile, dark)
+**Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130). **Design system « atelier PCB » appliqué (2026-12-03)** — correctif racine des tokens HSL, composants décoratifs partagés et refonte de toutes les surfaces (public, auth, client, admin) ; cf. session dédiée ci-dessous.
 
 ---
 
@@ -1366,6 +1366,19 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 - Tokens `.dark` (design sombre éditorial PartIVA) : background `0 0% 5%`, foreground ambre clair, card/popover sombres, primary forêt lumineuse (`158 42% 52%`), secondary/muted/accent sombres, border `0 0% 16%`, ring forêt — cohérent avec la direction éditoriale de la lumière.
 - E2E `e2e/public/design-theme.spec.ts` : bascule sombre → clair via le menu Radix du toggle sur `/`, assertion sur la classe `dark` de `<html>`. **Local : 5 passed** (warmup + setups + design-theme) via serveur dev.
 - Design désormais appliqué à toutes les pages : landing (PR #288), tokens globaux + typo display (PR #289), tokens tech + inputs (PR #290), dark mode (cette session).
+
+---
+
+## Session 2026-12-03 — Système visuel « atelier PCB » (branche `feat/design-revue-sidebar-bg`)
+
+- **Cause racine corrigée** : les tokens sémantiques étaient exposés en triplets HSL bruts (`--color-background: var(--background)`), donc `bg-background`, `bg-card`, `border-border`, boutons et cartes rendaient transparent/invalide. Les alias `@theme inline` sont désormais enveloppés dans `hsl(var(--…))` ; les règles `body`/`*` utilisent aussi `hsl(var(--border))`.
+- **Nouveau système partagé** : `src/components/layout/decor.tsx` (`FrameCorners`, `PcbFrame`, `Blueprint`, `TraceLines`, `TraceRule`, `CoordTag`) et `src/components/layout/page-shell.tsx` (`PageShell`, `PageHeader`, `SectionHeading`). Chaque zone a son identité : public forêt/signal + blueprint, auth panneau sombre scindé + signal, client forêt, admin forêt/ambre.
+- **Primitives** : `button.tsx` et `card.tsx` repassés sur les tokens sémantiques (variantes `tech`/`tech-outline` conservées pour compatibilité) ; `KpiCard` devenu serveur-compatible (plus de `'use client'`) et restylé (barre d'accent, pastille d'icône, tendance).
+- **Pages refondues** : accueil (hero fiche projet, promesse, chiffres, frise F1–F11, services alternés, FAQ, CTA final), contact (formulaire encadré + sites + urgence), demande + confirmation, layout auth scindé et 4 formulaires auth, shells admin/client (blueprint + conteneurs), dashboards admin/client, demandes, audit, paramètres, téléchargements desktop, studio PCB, projets, bibliothèque, formulaire CDC partagé.
+- **Typographie** : Instrument Serif limité aux `h1` (les `h2`–`h6` restent en sans-serif pour la lisibilité) ; `::selection`, scrollbar, focus visibles et `text-wrap` équilibré.
+- **Correctifs de robustesse** : `KpiCard` n'envoie plus d'icônes composants à un composant client depuis un serveur ; score de routage admin borné à 100 ; barre latérale sombre corrigée (`dark:bg-card`) ; blocs `main` admin/client alignés sur un conteneur `max-w-[1440px]` avec fond blueprint.
+- **Vérifications** : `npm run typecheck` 0, `npm run lint` 0 (seul l'avertissement `.eslintignore` déprécié), `prettier --check` OK sur les fichiers modifiés, captures Playwright clair/sombre/mobile/admin/client sans erreur console.
+- **Artefacts temporaires** : scripts `scripts/tmp-*.mjs` et dossier `shots/` supprimés (non versionnés).
 
 ---
 

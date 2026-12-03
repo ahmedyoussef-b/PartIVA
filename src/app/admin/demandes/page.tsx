@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Search, FileText, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/layout/page-shell';
 import Link from 'next/link';
 import AuthGuard from '@/lib/auth-guard';
 
@@ -83,27 +84,25 @@ function AdminDemandesPageContent() {
   };
 
   return (
-    <div className="max-w-5xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            File de fabrication
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Demandes reçues → Recherche matériaux → Validation → Usinage CNC.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-2"
-          onClick={handleRefresh}
-          disabled={isRefreshing || loading}
-        >
-          <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-          {isRefreshing ? 'Actualisation...' : 'Actualiser'}
-        </Button>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        index="02"
+        eyebrow="Production"
+        title="File de fabrication"
+        description="Demandes reçues → Recherche matériaux → Validation → Usinage CNC."
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2 rounded-full"
+            onClick={handleRefresh}
+            disabled={isRefreshing || loading}
+          >
+            <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            {isRefreshing ? 'Actualisation…' : 'Actualiser'}
+          </Button>
+        }
+      />
 
       <div className="relative w-full sm:w-80">
         <Search className="absolute top-3 left-3 h-4 w-4 text-muted-foreground" />

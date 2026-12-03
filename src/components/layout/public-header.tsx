@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Cog, Phone, ArrowRight, Menu, X, UserCheck, Sparkles } from 'lucide-react';
+import { CircuitBoard, Phone, ArrowRight, Menu, X, UserCheck, Sparkles } from 'lucide-react';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 
 // En mode Web public, accès réservé à 2 pages uniquement : Accueil et Contact & Atelier
@@ -19,44 +19,57 @@ export function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-ink/10 bg-sand text-ink backdrop-blur">
-      {/* Top micro-bar */}
-      <div className="hidden border-b border-ink/10 bg-ink/5 px-4 py-1.5 text-xs text-ink/60 md:block">
-        <div className="container flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 font-medium text-ink">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-forest" />
-              Studio PCB • Conception électronique • Sousse & Sfax
+    <header className="sticky top-0 z-50 w-full border-b border-ink/10 bg-sand/90 text-ink backdrop-blur-md dark:border-border dark:bg-background/90 dark:text-foreground">
+      {/* Filet signature */}
+      <div
+        aria-hidden="true"
+        className="h-[3px] w-full bg-gradient-to-r from-forest via-signal to-forest"
+      />
+
+      {/* Bandeau atelier */}
+      <div className="hidden border-b border-ink/10 bg-ink/[0.03] md:block dark:border-border dark:bg-muted/40">
+        <div className="container flex h-8 items-center justify-between text-[11px] text-ink/60 dark:text-muted-foreground">
+          <div className="flex items-center gap-5">
+            <span className="flex items-center gap-2 font-medium text-ink dark:text-foreground">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-forest opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-forest" />
+              </span>
+              Studio PCB · Conception électronique · Sousse &amp; Sfax
             </span>
-            <span className="text-ink/40">|</span>
-            <span className="flex items-center gap-1">
+            <span className="h-3 w-px bg-ink/15 dark:bg-border" />
+            <a
+              href="tel:+21627803761"
+              className="flex items-center gap-1.5 transition-colors hover:text-forest"
+            >
               <Phone className="h-3 w-3 text-forest" /> +216 27 80 37 61
-            </span>
+            </a>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-[11px] text-ink/55">
-              Mode Web Public • Déposez votre cahier PCB
-            </span>
-          </div>
+          <span className="font-mono text-[10px] tracking-[0.16em] uppercase">
+            Dépôt de cahier PCB · Réponse sous 48 h
+          </span>
         </div>
       </div>
 
-      {/* Main navigation */}
-      <div className="container flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-white shadow-sm">
-            <Cog className="h-6 w-6 stroke-[2.2]" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-base leading-tight font-bold tracking-tight">PartIVA</span>
-            <span className="font-mono text-[11px] tracking-wider text-forest uppercase">
+      {/* Navigation principale */}
+      <div className="container flex h-[68px] items-center justify-between gap-4">
+        <Link href="/" className="group flex items-center gap-3">
+          <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-white shadow-sm transition-transform group-hover:-rotate-3 dark:bg-forest">
+            <CircuitBoard className="h-5 w-5 stroke-[2]" />
+            <span
+              aria-hidden="true"
+              className="absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full border-2 border-sand bg-signal dark:border-background"
+            />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-heading text-[15px] font-bold tracking-tight">PartIVA</span>
+            <span className="mt-1 font-mono text-[10px] tracking-[0.22em] text-forest uppercase dark:text-emerald-400">
               PCB Studio
             </span>
-          </div>
+          </span>
         </Link>
 
-        {/* Desktop Nav - 2 pages uniquement */}
-        <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
+        <nav className="hidden items-center gap-1 rounded-full border border-ink/10 bg-white/50 p-1 md:flex dark:border-border dark:bg-card/60">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (
@@ -64,8 +77,10 @@ export function PublicHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'py-1 text-sm font-medium transition-colors hover:text-forest',
-                  active ? 'border-b-2 border-forest font-bold text-forest' : 'text-ink/60',
+                  'rounded-full px-4 py-1.5 text-[13px] font-medium transition-all',
+                  active
+                    ? 'bg-ink text-white shadow-sm dark:bg-forest'
+                    : 'text-ink/65 hover:bg-ink/5 hover:text-ink dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground',
                 )}
               >
                 {item.label}
@@ -74,8 +89,7 @@ export function PublicHeader() {
           })}
         </nav>
 
-        {/* Actions Client Permanent */}
-        <div className="hidden items-center gap-3 sm:flex">
+        <div className="hidden items-center gap-2 sm:flex">
           <ThemeToggle />
           <Link href="/login">
             <Button variant="ghost" size="sm" className="gap-1.5 font-medium">
@@ -86,7 +100,7 @@ export function PublicHeader() {
           <Link href="/register">
             <Button
               size="sm"
-              className="gap-2 bg-ink font-semibold text-white shadow-sm hover:bg-forest"
+              className="gap-2 rounded-full bg-ink px-4 font-semibold text-white hover:bg-forest dark:bg-forest dark:hover:bg-emerald-600"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Devenir Client Permanent
@@ -95,38 +109,41 @@ export function PublicHeader() {
           </Link>
         </div>
 
-        {/* Mobile controls */}
         <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
           <button
-            className="p-2 text-ink"
+            type="button"
+            className="rounded-lg border border-ink/10 p-2 text-ink dark:border-border dark:text-foreground"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Tiroir mobile */}
       {mobileMenuOpen && (
-        <div className="space-y-4 border-b border-ink/10 bg-sand px-4 py-6 md:hidden">
-          <nav className="flex flex-col gap-3">
+        <div className="border-t border-ink/10 bg-sand px-4 py-5 md:hidden dark:border-border dark:bg-background">
+          <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  'rounded-md p-2.5 text-sm font-medium transition-colors',
-                  pathname === item.href ? 'bg-ink/5 font-semibold text-forest' : 'text-ink',
+                  'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  pathname === item.href
+                    ? 'bg-ink text-white dark:bg-forest'
+                    : 'text-ink/75 hover:bg-ink/5 dark:text-muted-foreground dark:hover:bg-muted',
                 )}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
-          <div className="flex flex-col gap-2 border-t pt-4">
+          <div className="mt-4 flex flex-col gap-2 border-t border-ink/10 pt-4 dark:border-border">
             <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
               <Button variant="outline" className="w-full gap-2">
                 <UserCheck className="h-4 w-4" />
@@ -134,7 +151,7 @@ export function PublicHeader() {
               </Button>
             </Link>
             <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
-              <Button className="w-full gap-2 bg-ink font-semibold text-white hover:bg-forest">
+              <Button className="w-full gap-2 rounded-full bg-ink font-semibold text-white hover:bg-forest dark:bg-forest">
                 Devenir Client Permanent <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>

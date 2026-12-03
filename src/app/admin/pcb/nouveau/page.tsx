@@ -9,8 +9,8 @@ export default function NouveauPcbPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-background py-8">
+    <div className="py-2">
       <RequirementForm />
-    </main>
+    </div>
   );
 }

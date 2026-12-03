@@ -1,14 +1,20 @@
 import { listCatalog } from '@/lib/pcb/catalog';
 import { CatalogTable } from '@/components/pcb/CatalogTable';
+import { PageHeader } from '@/components/layout/page-shell';
 
 export const dynamic = 'force-dynamic';
 
 export default async function BibliothequePage() {
   const components = await listCatalog();
   return (
-    <main className="min-h-screen bg-background p-8">
-      <h1 className="mb-6 text-2xl font-bold">Bibliothèque de composants</h1>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        index="03"
+        eyebrow="Catalogue"
+        title="Bibliothèque de composants"
+        description="Références, empreintes et prix unitaires disponibles pour le sourcing."
+      />
       <CatalogTable initial={components} />
-    </main>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { getDashboard } from '@/lib/data-client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { KpiCard } from '@/components/shared/kpi-card';
+import { PageHeader } from '@/components/layout/page-shell';
 import AuthGuard from '@/lib/auth-guard';
 import {
   ArrowRight,
@@ -109,7 +110,7 @@ function AdminDashboardPageContent() {
     },
     {
       title: 'Score de routage moyen',
-      value: `${kpi?.averageRoutingScore ?? 0}/100`,
+      value: `${Math.min(100, Math.round(Number(kpi?.averageRoutingScore ?? 0)))}/100`,
       description: 'Qualité des routages',
       icon: Gauge,
       variant: 'info' as const,
@@ -125,23 +126,26 @@ function AdminDashboardPageContent() {
 
   return (
     <div data-testid="dashboard-content" className="mx-auto max-w-7xl space-y-8">
-      <div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-          Poste de Contrôle PCB
-        </h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Cahiers des charges, routages et exports d&apos;un coup d&apos;œil.
-        </p>
-      </div>
-
-      <section>
-        <Button asChild variant="outline" className="h-auto justify-start gap-3 p-4">
-          <Link href="/admin/pcb/nouveau">
-            <Plus className="h-5 w-5" />
-            <span className="text-sm font-semibold">Nouveau cahier des charges PCB</span>
-          </Link>
-        </Button>
-      </section>
+      <PageHeader
+        index="01"
+        eyebrow="Poste de contrôle"
+        title={
+          <>
+            L’atelier PCB,
+            <br />
+            <span className="text-forest italic dark:text-emerald-400">d’un coup d’œil.</span>
+          </>
+        }
+        description="Cahiers des charges, routages et exports de fabrication : tout ce qui compte pour piloter la production."
+        actions={
+          <Button asChild className="gap-2 rounded-full">
+            <Link href="/admin/pcb/nouveau">
+              <Plus className="h-4 w-4" />
+              Nouveau cahier des charges
+            </Link>
+          </Button>
+        }
+      />
 
       <section className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

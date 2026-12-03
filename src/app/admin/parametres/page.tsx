@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Settings, Bell, Shield, Palette, Save, RefreshCw, Info, CheckCircle2 } from 'lucide-react';
+import { PageHeader } from '@/components/layout/page-shell';
 
 const SETTINGS_SECTIONS = [
   { id: 'atelier', label: 'Atelier', icon: Settings },
@@ -27,14 +28,13 @@ export default function AdminParametresPage() {
   };
 
   return (
-    <div className="max-w-5xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Paramètres</h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Configuration de la plateforme admin — connexion cloud, notifications et préférences
-          atelier.
-        </p>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        index="05"
+        eyebrow="Configuration"
+        title="Paramètres"
+        description="Configuration de la plateforme admin — connexion cloud, notifications et préférences atelier."
+      />
 
       <div className="flex flex-col gap-6 sm:flex-row">
         {/* Sidebar nav */}

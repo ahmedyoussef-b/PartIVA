@@ -8,8 +8,11 @@ export const metadata = {
 
 export default function DemandePcbPage() {
   return (
-    <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
-      <PcbRequestForm mode="public" />
+    <div className="relative min-h-screen overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 bg-blueprint [mask-image:linear-gradient(to_bottom,black,transparent_60%)] opacity-35" />
+      <div className="relative container py-10 sm:py-14">
+        <PcbRequestForm mode="public" />
+      </div>
     </div>
   );
 }

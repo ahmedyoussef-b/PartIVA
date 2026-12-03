@@ -6,28 +6,27 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer',
+  'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default:
-          'bg-tech-primary text-white shadow-tech-sm hover:bg-tech-primary-deep transition-colors',
+        default: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:shadow-md',
         destructive: 'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
         outline:
-          'border border-gray-300 bg-white text-gray-700 shadow-tech-sm hover:bg-gray-50 hover:text-gray-900',
-        secondary: 'bg-gray-100 text-gray-900 shadow-sm hover:bg-gray-200',
-        ghost: 'hover:bg-gray-100 hover:text-gray-900',
+          'border border-border bg-card text-foreground shadow-xs hover:border-foreground/25 hover:bg-muted',
+        secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/70',
+        ghost: 'text-foreground/80 hover:bg-muted hover:text-foreground',
         success: 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700',
         warning: 'bg-amber-600 text-white shadow-sm hover:bg-amber-700',
-        tech: 'bg-tech-primary text-white rounded-full font-semibold shadow hover:bg-tech-accent hover:shadow-tech-glow transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0',
+        tech: 'rounded-full bg-forest font-semibold text-white shadow hover:-translate-y-0.5 hover:bg-forest/90 hover:shadow-tech-glow active:translate-y-0 dark:bg-emerald-500 dark:text-emerald-950',
         'tech-outline':
-          'border border-white/40 bg-transparent text-white rounded-full font-medium hover:border-tech-primary hover:bg-white/10 transition-all duration-300',
+          'rounded-full border border-white/40 bg-transparent font-medium text-white transition-all duration-300 hover:border-signal hover:bg-white/10',
       },
       size: {
-        default: 'h-9 rounded-lg px-4 py-2',
-        sm: 'h-8 rounded-lg px-3 text-xs',
-        lg: 'h-11 rounded-lg px-8 text-base',
-        icon: 'h-9 w-9 rounded-lg',
+        default: 'h-9 px-4 py-2',
+        sm: 'h-8 px-3 text-xs',
+        lg: 'h-11 px-8 text-base',
+        icon: 'h-9 w-9',
       },
     },
     defaultVariants: {

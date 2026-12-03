@@ -50,15 +50,21 @@ export default function RegisterPage() {
   };
 
   return (
-    <Card className="mx-auto max-w-md border-border/60 shadow-xl">
-      <CardHeader className="space-y-1 text-center">
+    <Card className="shadow-frame relative mx-auto max-w-md overflow-hidden rounded-2xl border-border/70 bg-card">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-forest via-signal to-forest"
+      />
+      <CardHeader className="space-y-1 pt-8 text-center">
         <div className="mb-1 flex justify-center">
           <Badge variant="outline" className="border-primary/30 text-primary">
             Adhésion Client Permanent
           </Badge>
         </div>
-        <CardTitle className="text-2xl font-bold">Créer mon Espace Client Permanent</CardTitle>
-        <CardDescription>
+        <CardTitle className="font-display text-3xl leading-tight">
+          Créer mon Espace Client Permanent
+        </CardTitle>
+        <CardDescription className="mx-auto max-w-sm">
           Accédez au dépôt libre de photos de pièces à reproduire et visualisez vos pièces prêtes à
           l’envoi.
         </CardDescription>
