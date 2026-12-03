@@ -576,6 +576,7 @@
 | P11.6 | Invalidation du cache sourcing par `sourcingCache.cdcHash` | Un CDC modifie devait generer une nouvelle BOM ; un CDC identique ne devait rien recalculer | **0** appel si CDC inchange, 1 sinon |
 | P11.7 | Coupe-circuit journalier **dur** a 100 000 tokens (UTC), persistant (`LlmDailyUsage`), avec repli memoire | `LLM_DAILY_TOKEN_BUDGET` n'etait qu'un log : aucun arret d'appel | Tout appel LLM est refuse au-dela du plafond ; migration `20261124130000_add_llm_daily_usage` requise pour le partage entre instances |
 | P11.8 | Cache L2 pour chat/fiche et idempotence `/api/engine` ; rate limit photo | 2 routes n'avaient aucun cache, le moteur pouvait rejouer le pipeline complet | 0 appel sur requete identique ; -1 a -3 appels par Analyse |
+| P11.9 | Seuil du coupe-circuit journalier acte a **200 000 tokens/jour** (statu quo du code, `DEFAULT_DAILY_TOKEN_BUDGET = 200_000` dans `src/lib/utils/llm-budget.ts`) ; doc v8.17 obsolete (100 k) corrigee | La doc mentionnait 100 k tokens/j alors que le code applique 200 000 ; contradiction levee par validation runtime | Preuve runtime 2026-12-03 : `[LLM:budget] Fournisseur épuisé { provider: 'groq', used: 202757, budget: 200000 }` puis bascule vers le provider suivant |
 
 ### 15.8 - Roadmap PCB Studio (P12, 2026-11-24)
 

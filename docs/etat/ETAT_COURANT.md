@@ -1383,6 +1383,16 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 
 ---
 
+## Session 2026-12-03 — Validation runtime du coupe-circuit LLM (seuil 200 000 tokens/jour)
+
+- **Contexte** : sous-étapes 2.1 (instrumentation logs, commit `8f3a11a`) et 2.2 (test du coupe-circuit) closes sur la branche `fix/admin-shell-header-junction`.
+- **Constat** : le seuil réel du coupe-circuit journalier est **200 000 tokens/jour** (`DEFAULT_DAILY_TOKEN_BUDGET = 200_000` dans `src/lib/utils/llm-budget.ts`), et non 100 000 comme mentionné dans les versions antérieures de la documentation (v8.17). La documentation a été corrigée.
+- **Preuve runtime** : `[LLM:budget] Fournisseur épuisé { provider: 'groq', used: 202757, budget: 200000 }` observé dans les logs `npm run dev`, suivi de la bascule vers le provider suivant (`[LLM] groq budget épuisé, bascule vers le suivant`) puis d'un appel réussi `[LLM:usage] { provider: 'gemini', ... }`.
+- **Non-régression cache** : clics suivants sur le même CDC servis par `[LLM:cache] hit (L1)` sans `[LLM:usage]`.
+- **Instrumentation** : commit `8f3a11a` (7 `console.*` : `[LLM:cache]`, `[LLM:budget:read]`, `[LLM:cooldown:read]`, `[LLM:cooldown:clear]`), logique métier inchangée, checks R3 verts.
+
+---
+
 ## Prochaine étape
 
 **Roadmap active :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` (P12, 5 phases). Prochaine action retenue : **Phase 1.3 — édition manuelle de la netlist**, couplée à 1.1 (prompt hiérarchique), avant toute amélioration du placement ou du routage.

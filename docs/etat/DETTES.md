@@ -217,6 +217,20 @@
 
 ---
 
+### `D-LLM-MODELES-OBSOLETES` — Modèles LLM configurés obsolètes ou inaccessibles
+
+- **Statut :** Active
+- **Sévérité :** Moyenne
+- **Cause :** plusieurs modèles LLM configurés dans `.env.local` sont obsolètes ou inaccessibles (au 2026-12-03) : `GROQ_MODEL=llama-3.3-70b-versatile` → 404 (retiré le 16/08/2026), `GOOGLE_GENAI_MODEL=gemini-2.5-flash` → 404 (remplacé par `gemini-3.5-flash-lite`), et plusieurs providers retournent 401/402 (together, deepinfra, mistral, sambanova, openrouter). Le fallback multi-provider masque ces erreurs, mais chaque appel perd du temps à tester les providers indisponibles avant d'atteindre un provider fonctionnel (gemini).
+- **Périmètre :** `.env.local` (`GROQ_MODEL`, `GOOGLE_GENAI_MODEL`), liste des providers actifs (`src/lib/ai/providers.ts`), `src/lib/ai/groq-client.ts`.
+- **Effort estimé :** Moyen.
+- **Bloquant :** Non.
+- **Condition de résolution :** (1) mettre à jour `GROQ_MODEL` vers `openai/gpt-oss-120b` (ou autre modèle actuel), (2) vérifier `GOOGLE_GENAI_MODEL=gemini-3.5-flash-lite` déjà en place, (3) investiguer les 401/402 (clés valides ? crédits ? comptes actifs ?), (4) retirer de la liste des providers actifs ceux qui ne sont pas viables.
+- **Preuve :** logs `npm run dev` du 2026-12-03 contenant `[LLM] groq failed (404)`, `[LLM] gemini failed (404)`, `[LLM] together failed (401)`, `[LLM] deepinfra failed (402)`, etc.
+- **Réf. :** Session 2026-12-03 (validation runtime coupe-circuit).
+
+---
+
 ## Basse
 
 ### `D-V2-CACHE-HIT-LATENCY-12S` — Mesure POST HIT à faire
