@@ -10,7 +10,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     <SidebarProvider>
       <ClientSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-ink/10 bg-sand/95 px-6 text-ink shadow-tech-sm backdrop-blur-md dark:border-border dark:bg-background/95 dark:text-foreground">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-sand px-6 text-ink dark:bg-card dark:text-foreground">
           <div className="flex items-center gap-3">
             <SidebarTrigger />
             <div className="flex items-center gap-2">
