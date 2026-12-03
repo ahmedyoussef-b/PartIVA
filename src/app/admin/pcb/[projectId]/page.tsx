@@ -146,24 +146,26 @@ export default async function PcbProjectPage({
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
           <WorkspaceBackButton />
           <KicadFileInput
             key={project.kicadFilePath ?? 'no-file'}
             projectId={projectId}
             current={project.kicadFilePath}
           />
-          <div>
-            <h1 className="text-lg leading-tight font-bold text-foreground">{project.name}</h1>
-            <p className="text-xs text-muted-foreground">
+          <div className="min-w-0">
+            <h1 className="truncate text-lg leading-tight font-bold text-foreground">
+              {project.name}
+            </h1>
+            <p className="truncate text-xs text-muted-foreground">
               ID: {projectId} • {project.components.length} composants • {project.nets.length}{' '}
               réseaux
             </p>
           </div>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-xs font-bold ${
+          className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
             complianceResult.pending
               ? 'bg-muted text-muted-foreground'
               : complianceResult.isCompliant
@@ -182,9 +184,9 @@ export default async function PcbProjectPage({
       <PcbEditorProvider>
         <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
           <ActionProgressProvider>
-            <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4 xl:flex-row">
+            <div className="flex flex-1 flex-col gap-4 overflow-hidden p-3 sm:p-4 xl:flex-row">
               {/* Colonne gauche : Layout PCB */}
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border bg-card p-6">
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border bg-card p-4 sm:p-6">
                 <ActionProgressBar />
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="font-semibold text-foreground">Layout PCB</h2>

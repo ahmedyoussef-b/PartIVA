@@ -23,7 +23,7 @@ function TableHeader({
   return (
     <thead
       ref={ref}
-      className={cn('border-b border-gray-200 bg-gray-50 [&_tr]:border-b', className)}
+      className={cn('border-b border-border bg-muted/50 [&_tr]:border-b', className)}
       {...props}
     />
   );
@@ -60,7 +60,7 @@ function TableRow({
     <tr
       ref={ref}
       className={cn(
-        'border-b border-gray-100 transition-colors hover:bg-blue-50/40 data-[state=selected]:bg-blue-50/60',
+        'border-b border-border transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted',
         className,
       )}
       {...props}
@@ -77,7 +77,7 @@ function TableHead({
     <th
       ref={ref}
       className={cn(
-        'h-11 px-4 text-left align-middle font-heading text-xs font-semibold tracking-wider text-gray-500 uppercase [&:has([role=checkbox])]:pr-0',
+        'h-11 px-4 text-left align-middle font-heading text-xs font-semibold tracking-wider text-muted-foreground uppercase [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}

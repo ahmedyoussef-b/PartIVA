@@ -21,6 +21,7 @@ import {
   ExternalLink,
   LogOut,
   Cog,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -45,7 +46,7 @@ const CLIENT_NAV = [
 
 export function ClientSidebar() {
   const pathname = usePathname();
-  const { open } = useSidebar();
+  const { expanded, setMobileOpen } = useSidebar();
 
   return (
     <Sidebar className="border-r border-border bg-sand text-foreground dark:bg-card">
@@ -54,7 +55,7 @@ export function ClientSidebar() {
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-tech-primary shadow-tech-glow">
             <Cog className="h-5 w-5 text-white" />
           </div>
-          {open && (
+          {expanded && (
             <div className="flex flex-col">
               <span className="font-heading text-sm leading-none font-bold tracking-tight text-foreground">
                 PartIVA
@@ -65,10 +66,18 @@ export function ClientSidebar() {
             </div>
           )}
         </Link>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Fermer le menu"
+          className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </SidebarHeader>
 
       <SidebarContent className="py-4">
-        {open && (
+        {expanded && (
           <div className="px-3 pb-4">
             <Link href="/client/dashboard/creer-piece/pcb">
               <Button
@@ -83,7 +92,7 @@ export function ClientSidebar() {
         )}
 
         <div className="px-3 pb-2">
-          {open && (
+          {expanded && (
             <span className="px-2 text-[10px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
               Suivi
             </span>
@@ -105,7 +114,7 @@ export function ClientSidebar() {
                   className="group h-9 gap-2.5 rounded-full px-2.5 text-foreground/70 transition-all hover:bg-accent hover:text-foreground data-[active=true]:bg-tech-primary data-[active=true]:text-white data-[active=true]:shadow-tech-glow"
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  {open && <span className="flex-1 truncate text-sm">{item.label}</span>}
+                  {expanded && <span className="flex-1 truncate text-sm">{item.label}</span>}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             );
@@ -121,7 +130,7 @@ export function ClientSidebar() {
             title="Retour au site public"
           >
             <ExternalLink className="h-4 w-4 shrink-0" />
-            {open && <span>Retour au site public</span>}
+            {expanded && <span>Retour au site public</span>}
           </Link>
           <Link
             href="/login"
@@ -129,7 +138,7 @@ export function ClientSidebar() {
             title="Déconnexion"
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {open && <span>Déconnexion</span>}
+            {expanded && <span>Déconnexion</span>}
           </Link>
         </div>
       </SidebarFooter>

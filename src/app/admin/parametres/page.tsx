@@ -129,7 +129,7 @@ export default function AdminParametresPage() {
                       className="font-mono text-xs"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label className="text-xs">Intervalle de sync (secondes)</Label>
                       <Input type="number" defaultValue={45} className="font-mono text-xs" />

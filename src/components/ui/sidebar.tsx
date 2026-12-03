@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { usePathname } from 'next/navigation';
 import { PanelLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -8,6 +9,11 @@ interface SidebarContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
   toggleSidebar: () => void;
+  /** Tiroir mobile (indépendant du repli desktop). */
+  mobileOpen: boolean;
+  setMobileOpen: (open: boolean) => void;
+  /** `true` si les libellés doivent être visibles (desktop déplié ou tiroir mobile). */
+  expanded: boolean;
 }
 
 const SidebarContext = React.createContext<SidebarContextValue | undefined>(undefined);
@@ -30,10 +36,51 @@ export function SidebarProvider({
   className?: string;
 }) {
   const [open, setOpen] = React.useState(defaultOpen);
-  const toggleSidebar = React.useCallback(() => setOpen((prev) => !prev), []);
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const pathname = usePathname();
+
+  // Ferme le tiroir mobile à chaque navigation.
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Verrouille le scroll de fond et ferme sur Échap quand le tiroir est ouvert.
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  const toggleSidebar = React.useCallback(() => {
+    const isMobile =
+      typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+    if (isMobile) {
+      setMobileOpen((value) => !value);
+    } else {
+      setOpen((value) => !value);
+    }
+  }, []);
 
   return (
-    <SidebarContext.Provider value={{ open, setOpen, toggleSidebar }}>
+    <SidebarContext.Provider
+      value={{
+        open,
+        setOpen,
+        toggleSidebar,
+        mobileOpen,
+        setMobileOpen,
+        expanded: open || mobileOpen,
+      }}
+    >
       <div className={cn('flex min-h-screen w-full bg-background', className)}>{children}</div>
     </SidebarContext.Provider>
   );
@@ -45,20 +92,37 @@ export function Sidebar({
   ref,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }) {
-  const { open } = useSidebar();
+  const { open, mobileOpen, setMobileOpen } = useSidebar();
 
   return (
-    <aside
-      ref={ref}
-      className={cn(
-        'relative z-30 flex shrink-0 flex-col border-r bg-card/60 text-card-foreground backdrop-blur transition-all duration-300 ease-in-out',
-        open ? 'w-64' : 'w-16',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </aside>
+    <>
+      {/* Voile mobile */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMobileOpen(false)}
+        className={cn(
+          'fixed inset-0 z-40 bg-ink/50 backdrop-blur-sm transition-opacity duration-300 md:hidden',
+          mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+      />
+
+      <aside
+        ref={ref}
+        className={cn(
+          'z-30 flex shrink-0 flex-col border-r bg-card/60 text-card-foreground backdrop-blur transition-all duration-300 ease-in-out',
+          // Desktop : colonne repliable, pleine hauteur.
+          'md:sticky md:top-0 md:h-screen md:translate-x-0',
+          open ? 'md:w-64' : 'md:w-16',
+          // Mobile : tiroir hors-écran, ouvert via le bouton du header.
+          'max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:h-full max-md:w-72 max-md:shadow-2xl',
+          mobileOpen ? 'max-md:translate-x-0' : 'max-md:-translate-x-full',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </aside>
+    </>
   );
 }
 
@@ -151,7 +215,11 @@ export function SidebarInset({
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }) {
   return (
-    <div ref={ref} className={cn('flex flex-1 flex-col overflow-hidden', className)} {...props} />
+    <div
+      ref={ref}
+      className={cn('flex min-w-0 flex-1 flex-col overflow-hidden', className)}
+      {...props}
+    />
   );
 }
 
@@ -160,12 +228,13 @@ export function SidebarTrigger({
   ref,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { ref?: React.Ref<HTMLButtonElement> }) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, mobileOpen, open } = useSidebar();
   return (
     <button
       ref={ref}
       type="button"
       onClick={toggleSidebar}
+      aria-expanded={mobileOpen || open}
       className={cn(
         'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
         className,
@@ -173,7 +242,7 @@ export function SidebarTrigger({
       {...props}
     >
       <PanelLeft className="h-4 w-4" />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">Basculer la navigation</span>
     </button>
   );
 }
