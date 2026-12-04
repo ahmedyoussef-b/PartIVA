@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.19
-**Date :** 2026-12-03
-**Commit HEAD :** `8f3a11a` (feat(llm): instrumentation logs [LLM:cache], [LLM:budget:read], [LLM:cooldown:read|clear])
-**Branche :** fix/admin-shell-header-junction
-**Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)**.
-**Dernière étape close :** 2.1 (instrumentation logs LLM, commit `8f3a11a`) + 2.2 (validation runtime du coupe-circuit 200 000 tokens/jour) — préc. PR #153 (live KiCad sync, P11 A→J).
-**Prochaine étape :** à définir par le coordinateur (ex. P12, clôture de session, ou reprise du chantier sidebar).
+**Version :** 8.27
+**Date :** 2026-12-04
+**Commit HEAD :** `46d91e7` (fix(admin): responsive sidebar + instrumentation LLM + clôture P11 (seuil 200k) (#298))
+**Branche :** master
+**Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
+**Dernière étape close :** Sous-étape 3.9 (état des lieux Modules 1-3) + Sous-étape 3.10 (alignement documentaire sur le code).
+**Prochaine étape :** choix des outils de pose (kicad-tools, circuit-weaver, pyplacer, Traceforge) pour le Module 3, ou décision du coordinateur.
 
 ---
 
@@ -35,7 +35,7 @@
 3. Vérifier `git log --oneline -3` (HEAD).
 4. Émettre le prompt de la prochaine étape (§4).
 
-> **CLAUSE DE CLÔTURE** — cette régénération v8.19 est déclenchée par la validation coordinateur des sous-étapes 2.1 (instrumentation logs LLM, commit `8f3a11a`), 2.2 (validation runtime du coupe-circuit), 2.3-A (doc seuil 200k corrigée) et 2.3-B (dette `D-LLM-MODELES-OBSOLETES` créée), le 2026-12-03. Le seuil du coupe-circuit est acté à **200 000 tokens/jour** (décision coordinateur 2026-12-03). Elle ne déclenche AUCUNE autre étape.
+> **CLAUSE DE CLÔTURE** — cette régénération v8.27 est déclenchée par la validation coordinateur de l'alignement documentaire sur le code (2026-12-04). Elle ne déclenche AUCUNE autre étape. Session non commit0�e (28 fichiers modifiYés, ~45 non suivis) : à vérifier par le coordinateur avant de continuer (R8).
 
 ---
 
@@ -51,10 +51,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | --- | --- |
 | **Projet** | PartIVA |
 | **Version** | V7 close — V8 close (V8-B-6 intégralement clôturée) — V8-C-2a close — V8-D-4 close (dette requalifiée « résolution partielle ») — V8-D-5 / TÂCHE 1/2/3 closes — V8-D-7 PCB Design Studio close (a→g) — V8-D-8 → V8-D-13-b tracés (`DECISIONS.md` §14) — P5 (cartographie) close — **V8-D-14 close** — **P6.3 → P10 closes (2026-11-19)** — **Fast-Track P7 close (Phases A-E, V1-V44)** — **post-Fast-Track commité (SYNC-3)** — **fix chemin plateau KiCad (PR #143)** — **fix normalizeBoardPath platform-aware (PR #146)** — **bundle du plateau KiCad réel dans le build (PR #148)** — **clôture documentaire SYNC-1 → SYNC-4** |
-| **HEAD** | `8f3a11a` (feat(llm): instrumentation logs, 2026-12-03) |
-| **Dernière étape close** | **2.1** (instrumentation logs LLM, commit `8f3a11a`) + **2.2** (validation runtime coupe-circuit 200 000 tokens/jour) — préc. PR #153 (live KiCad sync, P11 A→J) |
-| **Prochaine étape** | À définir par le coordinateur (ex. P12, clôture de session, ou reprise du chantier sidebar) |
-
+| **HEAD** | `dde1369` (chore: reprise sidebar responsive + docs post-P11) |
+| **Dernière étape close** | **Sous-étape 3.9** (état des lieux) + **Sous-étape 3.10** (alignement documentaire sur le code) |
+| **Prochaine étape** | choix des outils de pose (kicad-tools, circuit-weaver, pyplacer, Traceforge) pour le Module 3, ou décision du coordinateur |
+| **Commit HEAD** | `46d91e7` (réel) |
 ### Dettes haute / moyenne / basse actives
 
 | ID | Sévérité | Objet |
@@ -146,6 +146,113 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | (ap-4) | Leçon L61 — en Mode R2, si le prompt unitaire et le READY sont reçus dans le même tour, l'IA interne signale l'écart dans l'accusé et poursuit. L60 reste attribuée (pas de backtick dans guillemets doubles). |
 | (aq) | Seuil du coupe-circuit journalier = **200 000 tokens/jour** (statu quo du code, `DEFAULT_DAILY_TOKEN_BUDGET`), doc v8.17 (100 k) corrigée. Preuve runtime : `[LLM:budget] Fournisseur épuisé { provider: 'groq', used: 202757, budget: 200000 }`. |
 
+### Cartographie du flux
+
+Le flux global est :
+
+`CDC1 → [IA + Module 1] → CDC2 → [IA + Module 2] → SPEC1 → [IA + Module 3] → DESIGN1 → [IA + Module 4] → GERBER1`
+
+1. **CDC** : `CDC1` (texte libre) → `CDC2` (cahier des charges structuré).
+2. **Compilation** : `CDC2` → `SPEC1` (spécification technique semi-structurée).
+3. **Conception** : `SPEC1` → `DESIGN1` (design complet).
+4. **Pose/Routage** : `DESIGN1` → `GERBER1` (fichiers de fabrication).
+
+Chaque module est autonome et interchangeable ; l'IA est présente aux 4 étapes (compréhension, traduction, génération, optimisation).
+
+### Module 1 — CDC : architecture à 3 niveaux
+
+Le Module 1 transforme `CDC1` (texte libre) en `CDC2` (cahier des charges structuré et éditable) via 3 niveaux :
+
+- **Niveau 1 — Moteur de Règles** : règles d'art déterministes ("si... alors...") codées en dur, garantissant la cohérence minimale.
+- **Niveau 2 — Système Intelligent** : base de connaissances (corpus, datasheets, projets similaires) + apprentissage des corrections de l'utilisateur.
+- **Niveau 3 — Système Créatif** : génération de solutions nouvelles et optimisation multi-critères (coût, taille, consommation, fiabilité).
+
+À partir de `CDC1`, le Module 1 identifie 4 types de points : **clairs** (explicites), **flous** (ambigus), **absents** (manquants), **contradictoires** (incohérents). `CDC2` est éditable par l'utilisateur, et ses corrections alimentent l'apprentissage (Niveau 2).
+
+### Architecture RAG locale
+
+La BDD vectorielle est locale (poste Tauri), découplée de la BDD relationnelle web (Neon).
+
+- **Technologie** : SQLite + extension vectorielle (`sqlite-vss` ou `sqlite-vec`) ou LanceDB, embarqué dans Tauri.
+- **Arborescence sémantique** : `RAG/Datasheets/`, `RAG/CDC_References/`, `RAG/Application_Notes/`, `RAG/Standards/` — les noms de fichiers et de dossiers portent le contexte.
+- **Métadonnées par chunk** : `document_type`, `function`, `component`, `context`, `path` ; le retrieval filtre par métadonnées avant la recherche vectorielle.
+- **3 sources prioritaires** : JLCPCB-KiCad-Library, CircuitSnips, TI Application Notes.
+
+### Boucle de validation du Module 1
+
+Le Module 1 fonctionne en boucle : chaque validation de l'utilisateur déclenche une nouvelle passe, jusqu'à un verdict VERT.
+
+- **Flux** : `CDC1` → Module 1 (Passe 1) → `CDC2` préliminaire → Édition utilisateur → Module 1 (Passe 2) → Verdict **VERT/ROUGE`.
+- **Interface** : liste rétractable de propositions à sélectionner (obligatoire / contextuel / optionnel).
+- **CDC2** : texte technique rédigé par PartIVA, structuré en 7 sections (Contexte, Fonctionnel, Électronique, Mécanique, Fabrication, Qualité, Coût), avec sources citées.
+- **Stockage** : `CDC2` + sélections + sources + horodatage.
+
+### Innovations pour la coordination Modules 1-2
+
+Les 8 innovations suivantes perfectionnent le passage, la coordination et les performances entre les Modules 1 (CDC) et 2 (Compilation).
+
+| Innovation | Problème résolu | Impact |
+|---|---|---|
+| 1. Contexte Partagé (ProjectContext) | Rupture de contexte | Cohérence |
+| 2. Cache de Calcul (CalculationCache) | Recalculs inutiles | Performance |
+| 3. Négociation M1-M2 | CDC irréaliste | Cohérence |
+| 4. Versionnage Sémantique | Pas de traçabilité | Traçabilité |
+| 5. RAG Partagé avec Filtres | Duplication | Maintenance |
+| 6. Feedback Loop SPEC1→CDC2 | Pas d'apprentissage | Apprentissage |
+| 7. Tableau de Bord unifié | Pas de visibilité | UX |
+| 8. Mode Simulation (dry-run) | Pas d'exploration | UX |
+
+### Pont d'approvisionnement
+
+Pipeline de normalisation en 5 couches qui transforme les données hétérogènes (PDF, HTML, Markdown, GitHub) en objets structurés pour la BDD relationnelle (règles d'art) et la BDD vectorielle (RAG_CDC, RAG_SPEC).
+
+- **Architecture en 5 couches** : Collecteur → Normaliseur → Enrichisseur → Routeur → Indexeur.
+- **Structure de données** : tables `Rule`, `RuleCategory`, `RuleApplication`, `RuleValidation`, `CdcReference`, `ComponentCatalog` (relationnelle) + table `chunks` (vectorielle).
+- **Arborescence physique** : `rag_data/` (`RAG_CDC`, `RAG_SPEC`).
+- **Scripts** : `collector.ts`, `normalizer.ts`, `enricher.ts`, `router.ts`, `indexer.ts`, `pipeline.ts`.
+- **17 sources web identifiées** (JLCPCB-KiCad-Library, CircuitSnips, TI Application Notes, PCB Parts MCP Server, KiCad Custom DRC, JLCPCB DRC, Footprintku AI, Awesome PCB Workflow, Awesome KiCad Projects, pcb-designs (mp-se), AtlasPCB, T/ZSA 304-2025, IPC Standards, DigiKey/Octopart/Mouser, Archive Team, FireFish, KiCad Documentation).
+- **Défis et mitigations** : hétérogénéité des formats, qualité des sources, volume, chunking sémantique, cohérence des embeddings, mise à jour périodique, doublons, licences.
+
+### Boucle de validation du Module 3 (Conception)
+
+La boucle du Module 3 fonctionne comme celles des Modules 1 et 2 : l'utilisateur modifie `DESIGN1`, clique sur « Vérifier », le Module 3 (Passe 2) rend un verdict VERT/ROUGE. La boucle ne s'arrête que sur un verdict VERT.
+
+- **Flux** : `[SPEC1 + ProjectContext]` → Module 3 (Passe 1 : Génération) → `DESIGN1` préliminaire → Édition utilisateur → Module 3 (Passe 2 : Verdict) → VERT → `DESIGN1` validé → Module 4 (ROUGE → retour à l'édition).
+- **Interface** : liste rétractable de propositions à sélectionner, critères typés (obligatoire Niveau 1, contextuel Niveau 2, optionnel Niveau 3) — ex: Netlist complète, Placement dans le cadre 30x30mm, Connecteur sur le bord supérieur, DRC/ERC, Simulation first-pass, Optimisations.
+- **Verdict** : statut global VERT/ROUGE ; points bloquants (netlist incomplète, hors cadre, chevauchement, contrainte violée, DRC/ERC échoué, simulation échouée) ; points d'attention (optimisations refusées, points non traités, alternatives) ; historique (diff + décisions).
+- **Stockage** : `DesignValidation` (id, design_id, verdict, points_bloquants, points_attention, optimisations_acceptees, optimisations_refusees, validated_by, validated_at, diff_from_previous) + `DesignSelection` (id, validation_id, criterion_id, selected_option, justification, selected_at).
+- **Liens** : met à jour `ProjectContext`, réutilise `CalculationCache`, peut déclencher une négociation avec le Module 2, versionne `DESIGN1`, alimente le Tableau de Bord et le Mode Simulation.
+- **Défis** : performance (< 5 s), complexité de l'interface (8 critères), négociation, traçabilité.
+
+### Outils open source pour le Module 3 (Placement + Netlist)
+
+Outils open source facilitant la pose (placement) et la génération de netlist pour le Module 3 (Conception), mostly Python natifs compatibles KiCad.
+
+- **Traceforge** : agent IA open source KiCad (schémas, placement, routage, DRC/ERC depuis langage naturel). Architecture spec → schéma → PCB → pose/routage → vérification, proche du flux `SPEC1 → DESIGN1`. Peut servir de serveur MCP.
+- **kicad-tools** : boîte à outils Python pour agents IA, sorties JSON, sans GUI KiCad. `PlacementOptimizer` (force-directed + algorithmes évolutifs), interface de raisonnement pour LLM, parse schématiques → netlist. **Option A privilégiée** (moteur d'exécution).
+- **pyplacer** : placement autonome (BSD) par recuit simulé, lit `.kicad_pcb` non placé → nouveau fichier placé. Léger, cartes peu denses. **Option C** (placement rapide).
+- **circuit-weaver** : automatisation KiCad, commande `optimize-placement` depuis YAML, génère `.kicad_sch` + validation stricte, compétence `kicad_pcb_place` (placement guidé).
+
+**Recommandation** : `kicad-tools` (moteur d'exécution) et `Traceforge` (référence workflow complet) sont les plus adaptés au flux « IA + règles + BDD ».
+
+### État réel de l'implémentation (2026-12-04)
+
+Les Modules 1-3 sont implémentés dans les chemins réels (pas dans les dossiers canoniques). Voir `docs/roadmap/ROADMAP_EVOLUTION.md` section « État réel de l'implémentation (2026-12-04) » pour le détail complet (chemins, tables Prisma, tests, dettes).
+
+Tables Prisma : 30 modèles dont `CDCDocument` et `CDCSelection`. Architecture BDD hybride documentée dans `docs/ARCHITECTURE_BDD.md`.
+
+### Règles d'or (version 2026-12-04)
+
+Les 20 règles d'or transversales (R1 à R18 conservées, R19 conservée, **R20 — Alignement Documentaire sur le Code** ajoutée) sont définies dans `docs/gouvernance/REGLES_OR.md`.
+
+### Règles d'or
+
+Les 19 règles d'or transversales (dont R11 — Guidage par les Règles d'Art, R12 — RAG Local et Structuré, R13 — Validation Itérative du CDC, R14 — Contexte Partagé et Négociation, R15 — Versionnage et Traçabilité des Décisions, R16 et R17 — Pont d'Approvisionnement et Qualité des Données, R18 — Validation Itérative du Design et R19 — Outils d'Exécution du Module 3) sont définies dans `docs/gouvernance/REGLES_OR.md`.
+
+### Roadmap d'évolution
+
+La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLUTION.md`.
+
 ### 5 dernières sessions
 
 | ID | Date | Objet | Statut |
@@ -213,6 +320,8 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 - `docs/etat/DETTES.md` — dettes complètes
 - `docs/etat/DECISIONS.md` — décisions complètes
 - `docs/sessions/INDEX.md` — historique sessions
+- `docs/roadmap/ROADMAP_EVOLUTION.md` — feuille de route 4 chantiers
+- `docs/gouvernance/REGLES_OR.md` — 10 règles d'or transversales
 
 **Instruction** : si l'IA externe a besoin de détails, demander à l'utilisateur de coller le fichier. Ne pas supposer.
 

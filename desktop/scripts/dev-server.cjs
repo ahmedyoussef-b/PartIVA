@@ -224,8 +224,24 @@ function startNext() {
 
 portIsListening(Number(port)).then((listening) => {
   if (listening) {
-    console.log(`[dev] serveur déjà actif sur ${port}, réutilisation.`);
-    process.exit(0);
+    // Un serveur Next.js tourne déjà sur ce port (instance de `tauri dev`
+    // précédente, ou `npm run dev` resté ouvert). Réutiliser ce serveur est
+    // correct POUR LE SERVEUR, mais Tauri démarre alors une webview supplémentaire
+    // pointant vers le même port : plusieurs webviews partageant le même HMR
+    // Turbopack provoquent des rechargements `/` en boucle infinie.
+    // On tue l'ancienne instance de dev-server et on reprend le port proprement.
+    console.log(`[dev] port ${port} déjà occupé — nettoyage de l'instance précédente.`);
+    try {
+      // Tuer les processus Node qui écoutent sur le port (next dev, dev-server).
+      execSync(
+        `for /f "tokens=5" %a in ('netstat -ano ^| findstr :${port} ^| findstr LISTENING') do taskkill /F /PID %a`,
+        { stdio: 'ignore' },
+      );
+    } catch {
+      /* best-effort */
+    }
+    // Petite attente pour libérer le port avant de redémarrer.
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
   }
   startNext();
 });

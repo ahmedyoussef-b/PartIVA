@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaClient } from '@/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hashPassword } from 'better-auth/crypto';
+import seedRules from './seed.rules';
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -24,11 +25,17 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log('🌱 Starting seed...');
 
-  // ── Cleanup (reverse dependency order) ──────────────────────────────
-  console.log('🧹 Cleaning existing data...');
-  await prisma.auditLog.deleteMany();
-  await prisma.request.deleteMany();
-  await prisma.user.deleteMany();
+  // ── Seed des règles d'art (nouveau) ────────────────────────────────
+  console.log('🌿 Seeding 28 rules d\'art...');
+  try {
+    await seedRules(prisma);
+    console.log('✅ 28 règles insérées avec succès');
+  } catch (error) {
+    console.error(
+      '⚠️  Erreur seed rules, continuation:',
+      error instanceof Error ? error.message : String(error),
+    );
+  }
 
   // ── Users ───────────────────────────────────────────────────────────
   // E24-R2 — CI fournit E2E_ADMIN_EMAIL/PASSWORD ; fallback sur ADMIN_* pour la prod réelle.
@@ -261,6 +268,7 @@ async function main() {
     users: await prisma.user.count(),
     auditLogs: await prisma.auditLog.count(),
     requests: await prisma.request.count(),
+    rules: await prisma.rule.count(),
   };
   for (const [table, count] of Object.entries(counts)) {
     console.log(`  ${table}: ${count}`);

@@ -39,7 +39,7 @@ export default function RegisterPage() {
       }
 
       toast.success('Bienvenue ! Votre compte client a été créé.');
-      const targetUrl = '/client/dashboard/creer-piece';
+      const targetUrl = '/client/dashboard/creer-piece/pcb';
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = targetUrl;
     } catch (err) {

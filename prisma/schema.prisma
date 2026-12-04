@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 model User {
@@ -323,13 +323,16 @@ model PcbValidation {
 }
 
 model PcbCheckpoint {
-  id        String     @id @default(cuid())
-  projectId String
-  project   PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  label     String
-  snapshot  Json // état complet du PCB Core
-  createdAt DateTime   @default(now())
-  syncedAt  DateTime?
+  id             String     @id @default(cuid())
+  projectId      String
+  project        PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label          String
+  snapshot       Json // état complet du PCB Core
+  cdcVersion     Int?       @default(1)
+  criteresValides Json?
+  commentaires   String?
+  createdAt      DateTime   @default(now())
+  syncedAt       DateTime?
 
   @@index([projectId])
   @@index([syncedAt])
@@ -480,4 +483,65 @@ model PcbWizardValidation {
   @@index([projectId])
   @@index([syncedAt])
   @@map("pcb_wizard_validations")
+}
+
+model CDCDocument {
+  id                    String         @id @default(cuid())
+  projectId             String         @unique
+  version               Int            @default(1)
+  statut                String         @default("EN_REVISION")
+  texte                 String         @default("")
+  dateValidation        DateTime?
+  utilisateurValidation String?
+  sourceCitations       Json?
+  projectContextJson    Json?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  selections            CDCSelection[]
+
+  @@map("cdc_documents")
+}
+
+model CDCSelection {
+  id                 String      @id @default(cuid())
+  cdcDocumentId      String
+  cdcDocument        CDCDocument @relation(fields: [cdcDocumentId], references: [id], onDelete: Cascade)
+  criterionId        String
+  optionSelectionnee String
+  justification      String?
+  dateSelection      DateTime    @default(now())
+
+  @@index([cdcDocumentId])
+  @@map("cdc_selections")
+}
+
+model RuleCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  rules       Rule[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("rule_categories")
+}
+
+model Rule {
+  id          String       @id @default(cuid())
+  name        String
+  description String?
+  formula     String?
+  inputs      Json?
+  outputs     Json?
+  constraints String?
+  source      String?
+  version     Int          @default(1)
+  status      String       @default("active")
+  categoryId  String
+  category    RuleCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([categoryId])
+  @@map("rules")
 }

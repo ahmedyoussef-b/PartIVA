@@ -211,10 +211,10 @@ export async function POST(req: Request) {
       const candidates = await prisma.componentCatalog.findMany({
         where: {
           OR: [
-            { name: { contains: kw, mode: 'insensitive' } },
-            { category: { contains: kw, mode: 'insensitive' } },
-            { footprint: { contains: String(p.footprintName ?? ''), mode: 'insensitive' } },
-            { supplierRef: { contains: kw, mode: 'insensitive' } },
+            { name: { contains: kw,  } },
+            { category: { contains: kw,  } },
+            { footprint: { contains: String(p.footprintName ?? ''),  } },
+            { supplierRef: { contains: kw,  } },
           ],
         },
         select: {
@@ -616,10 +616,10 @@ Règles :
       const candidates = await prisma.componentCatalog.findMany({
         where: {
           OR: [
-            { name: { contains: kw, mode: 'insensitive' } },
-            { category: { contains: kw, mode: 'insensitive' } },
-            { footprint: { contains: p.footprintName, mode: 'insensitive' } },
-            { supplierRef: { contains: kw, mode: 'insensitive' } },
+            { name: { contains: kw,  } },
+            { category: { contains: kw,  } },
+            { footprint: { contains: p.footprintName,  } },
+            { supplierRef: { contains: kw,  } },
           ],
         },
         select: {
@@ -875,3 +875,4 @@ Règles :
     guard.release();
   }
 }
+

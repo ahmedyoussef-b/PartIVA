@@ -25,10 +25,10 @@ export async function GET(req: Request) {
   const results = await prisma.componentCatalog.findMany({
     where: {
       OR: [
-        { name: { contains: q, mode: 'insensitive' } },
-        { category: { contains: q, mode: 'insensitive' } },
-        { footprint: { contains: q, mode: 'insensitive' } },
-        { supplierRef: { contains: q, mode: 'insensitive' } },
+        { name: { contains: q,  } },
+        { category: { contains: q,  } },
+        { footprint: { contains: q,  } },
+        { supplierRef: { contains: q,  } },
       ],
     },
     select: {
@@ -47,3 +47,4 @@ export async function GET(req: Request) {
   console.info('[PCB:CATALOG:SEARCH] Requête', { q, limit, count: results.length });
   return NextResponse.json({ data: results, count: results.length });
 }
+

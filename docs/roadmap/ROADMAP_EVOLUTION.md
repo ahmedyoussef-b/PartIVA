@@ -1,0 +1,570 @@
+# ROADMAP D'ÉVOLUTION — PartIVA
+
+**Type :** Feuille de route stratégique (4 chantiers)
+**Version :** 1.0
+**Date :** 2026-12-03
+**Statut :** Validé par le coordinateur
+**Portée :** Les 4 étapes du flux PCB : CDC → Compilation → Conception → Pose/Routage
+
+## 1. Cartographie des 4 chantiers
+
+1. **CDC (Cahier des Charges)** : point d'entrée, description du besoin. Entrée : `CDC1` (texte libre). Sortie : `CDC2` (cahier des charges structuré).
+2. **Compilation en propos technique** : traduction du besoin en spécifications semi-techniques. Entrée : `CDC2`. Sortie : `SPEC1` (spécification technique semi-structurée).
+3. **Conception** : structuration en exigences formelles (PcbRequirement, PcbComponent, PcbNet). Entrée : `SPEC1`. Sortie : `DESIGN1` (design complet).
+4. **Pose de composants et routage** : matérialisation physique. Entrée : `DESIGN1`. Sortie : `GERBER1` (fichiers de fabrication).
+
+## 2. Schéma de flux
+
+`CDC1 → [IA + Module 1] → CDC2 → [IA + Module 2] → SPEC1 → [IA + Module 3] → DESIGN1 → [IA + Module 4] → GERBER1`
+
+Chaque module est autonome et interchangeable. L'IA est présente aux 4 étapes, mais son rôle change (compréhension, traduction, génération, optimisation).
+
+## 3. Objectifs de maturité par chantier
+
+### Chantier 1 — CDC (objectif : CDC Intelligent, Guidé et Éditable)
+
+#### État actuel
+Champ texte libre (CDC1), compilation IA basique (CDC2 partiel, non éditable).
+
+#### Architecture cible : Module 1 à 3 niveaux
+
+Le Module 1 n'est pas un simple formulaire. C'est un système à 3 couches qui transforme CDC1 en CDC2 éditable.
+
+**Niveau 1 — Moteur de Règles (Fondation Déterministe)**
+- Ensemble de règles "si... alors..." codées en dur, basées sur les règles d'art de l'électronique et de l'automatisme.
+- Exemples : une LED nécessite une résistance de limitation ; un NE555 en astable a un rapport cyclique dépendant de R1, R2, C ; une alimentation 5V DC nécessite un condensateur de découplage.
+- Rôle : garantir la cohérence minimale, ne pas laisser passer les erreurs grossières.
+- Limite : rigide, ne gère que ce qui est codé.
+
+**Niveau 2 — Système Intelligent (Couche Adaptative)**
+- S'appuie sur une base de connaissances large (corpus de schémas, datasheets, projets similaires).
+- Apprend des corrections de l'utilisateur (feedback loop).
+- Propose des options par similarité (comparaison avec des CDC historiques).
+- Rôle : souplesse, adaptation aux cas inédits.
+- Limite : plus lent, dépend de la qualité du corpus.
+
+**Niveau 3 — Système Créatif (Couche d'Innovation)**
+- Génère des solutions nouvelles en combinant les connaissances des niveaux 1 et 2.
+- Optimise multi-critères (coût, taille, consommation, fiabilité).
+- Détecte des opportunités d'amélioration non exprimées par l'utilisateur.
+- Rôle : innovation, optimisation.
+- Limite : imprévisible, doit être encadré par les niveaux 1 et 2.
+
+#### Les 4 types de points (sortie du Module 1)
+
+À partir de CDC1, le Module 1 produit 4 catégories de points :
+
+1. **Points clairs** : ce qui est explicitement exprimé dans CDC1. → À valider par l'utilisateur.
+2. **Points flous** : ce qui est ambigu (ex: "1Hz" sans rapport cyclique). → Proposer des options techniques.
+3. **Points absents** : ce qui manque (ex: température non renseignée). → Proposer des options cohérentes.
+4. **Points contradictoires** : ce qui est incohérent (ex: LED 5V sur alimentation 3.3V). → Proposer une correction.
+
+#### Sortie : CDC2 éditable
+
+CDC2 est un cahier des charges structuré, éditable par l'utilisateur. Chaque point (clair, flou, absent, contradictoire) est identifié avec sa proposition (règle, connaissance, création). L'utilisateur accepte, refuse ou modifie. Chaque correction alimente le Niveau 2 (apprentissage).
+
+#### Critères d'acceptation
+- CDC2 est éditable par l'utilisateur.
+- Chaque point est identifié (clair/flou/absent/contradictoire).
+- Chaque proposition est traçable (niveau 1, 2 ou 3).
+- Les corrections de l'utilisateur alimentent la base de connaissances.
+
+### Chantier 2 (Compilation) : Traducteur Expert (valeurs de composants calculées, document technique structuré, boucle de review).
+### Chantier 3 (Conception) : Studio Modulaire (7 blocs découplés, contraintes de fabrication intégrées, simulation first-pass).
+### Chantier 4 (Pose/Routage) : Atelier de Fabrication (routage natif, DRC/ERC dans le studio, exports automatiques, traçabilité complète).
+
+## 4. Principes transversaux
+
+Voir `docs/gouvernance/REGLES_OR.md`.
+
+## Architecture RAG locale (2026-12-03)
+
+### Principe
+La BDD vectorielle est locale (sur le poste Tauri), découplée de la BDD relationnelle Neon (qui reste la BDD web). Le RAG local garantit la latence, la confidentialité et la disponibilité hors-ligne.
+
+### Technologie
+SQLite + extension vectorielle (`sqlite-vss` ou `sqlite-vec`) ou LanceDB. Embarqué dans Tauri.
+
+### Arborescence sémantique
+Les documents sont organisés selon une arborescence dont les noms de fichiers et de dossiers portent le contexte :
+
+RAG/
+  Datasheets/
+    <Fabricant>/
+      <Composant>/
+        <Application>/
+          <Fichier>.md (ou .pdf)
+  CDC_References/
+    <Fonction>/ (ex: Alimentation_5V, Redresseur, Oscillateur)
+      <Nom_Projet>/
+        <Fichier>.kicad_sch
+        <Fichier>.md (contexte)
+  Application_Notes/
+    <Fabricant>/
+      <Reference>/
+        <Fichier>.md
+  Standards/
+    <Organisme>/ (ex: IPC, IEC)
+      <Standard>/
+        <Fichier>.md
+
+Chaque chunk vectorisé porte des métadonnées : `document_type`, `function`, `component`, `context`, `path`. Le retrieval filtre par métadonnées avant la recherche vectorielle.
+
+### Sources web identifiées (10)
+1. Octopart (moteur de recherche de composants)
+2. DigiKey (distributeur majeur)
+3. Texas Instruments — Application Notes
+4. IPC Store — Standards PCB
+5. CircuitSnips (bibliothèque de sous-circuits KiCad)
+6. JLCPCB-KiCad-Library (bibliothèque de composants KiCad)
+7. Mouser — Library Loader (SamacSys)
+8. Archive Team — IC Datasheets
+9. FireFish (Zenodo) — Exemple de projet open-hardware complet
+10. KiCad Documentation officielle
+
+### Sources prioritaires (3)
+1. JLCPCB-KiCad-Library : 50 composants de base avec symboles, empreintes, datasheets liées, prix.
+2. CircuitSnips : sous-circuits KiCad prêts à l'emploi, classés par fonction (régulateur, protection, oscillateur, etc.).
+3. TI Application Notes : règles d'art explicites, citables, pour le Niveau 1 (Moteur de Règles).
+
+### Lien avec la pyramide à 3 niveaux
+- Niveau 1 (Règles) : enrichi par les documents structurés (datasheets, application notes). Chaque règle peut citer sa source.
+- Niveau 2 (Intelligent) : apprentissage par similarité via l'arborescence des CDC. Les corrections de l'utilisateur alimentent la base.
+- Niveau 3 (Créatif) : propositions créatives ancrées dans un CDC existant ou une application note, avec citation.
+
+## Boucle de validation du Module 1 (2026-12-03)
+
+### Principe
+Le Module 1 n'est pas un simple analyseur linéaire. C'est un validateur itératif. Chaque validation de l'utilisateur déclenche une nouvelle passe du Module 1, jusqu'à ce qu'un verdict VERT soit rendu. La boucle ne s'arrête que sur un verdict VERT.
+
+### Flux
+[CDC1] → Module 1 (Passe 1 : Interprétation) → CDC2 préliminaire
+       ↓
+[Utilisateur — Édition] → Modifie, corrige, valide les propositions
+       ↓
+[Utilisateur clique "Vérifier"] → Module 1 (Passe 2 : Verdict)
+       ↓
+[Verdict ROUGE] → Retour à l'édition
+[Verdict VERT] → CDC2 rédigé (texte final) → Module 2
+
+### Contenu du verdict (Passe 2)
+- Statut global : VERT (validé) ou ROUGE (à corriger).
+- Liste des points bloquants (critères obligatoires non satisfaits).
+- Liste des points d'attention (critères contextuels, optimisations).
+- Propositions de correction (Niveau 1, 2 ou 3).
+- Historique des modifications depuis la dernière passe.
+
+### Interface de vérification
+Les critères sont présentés sous forme de liste rétractable de propositions à sélectionner. Chaque critère est :
+- Replié par défaut (titre visible).
+- Déplié au clic (options à sélectionner).
+- Typé : obligatoire (Niveau 1), contextuel (Niveau 2), optionnel (Niveau 3).
+
+L'utilisateur sélectionne les options, le système vérifie la cohérence, et le verdict est agrégé à partir des sélections.
+
+### Rédaction de CDC2 (après verdict VERT)
+CDC2 n'est plus un ensemble de champs. C'est un texte technique rédigé par PartIVA (via l'IA du Module 1), structuré en 7 sections (Contexte, Fonctionnel, Électronique, Mécanique, Fabrication, Qualité, Coût), avec :
+- Les sélections de l'utilisateur explicitées.
+- Les règles d'art appliquées (Niveau 1).
+- Les sources citées (Niveau 2 via RAG local).
+- Les optimisations proposées (Niveau 3).
+
+CDC2 est stocké en base (texte + sélections + sources + horodatage).
+
+## Innovations pour la coordination Modules 1-2 (2026-12-03)
+
+Les 8 innovations suivantes perfectionnent le passage, la coordination et les performances entre les Modules 1 (CDC) et 2 (Compilation).
+
+### Innovation 1 — Contexte Partagé (ProjectContext)
+Objet stocké en base, partagé entre les deux modules. Contient :
+- Les alternatives refusées (ex: NE555 DIP-8 refusé, SOIC-8 préféré).
+- Les critères validés avec réserves.
+- Les optimisations refusées.
+- Les points d'attention identifiés.
+- Le Module 2 le lit avant ses calculs. Le Module 1 le met à jour à chaque Passe 2.
+
+### Innovation 2 — Cache de Calcul (CalculationCache)
+Cache partagé qui stocke les résultats des calculs déjà effectués. Si le Module 1 a calculé une valeur (ex: R_LED=220Ω), le Module 2 la réutilise. Si une valeur change, le cache est invalidé et les calculs sont refaits.
+
+### Innovation 3 — Négociation M1-M2
+Mécanisme de négociation entre les deux modules. Si le Module 2 détecte qu'une spécification est irréaliste, il peut :
+- Proposer une alternative.
+- Demander une modification du CDC.
+- Escalader à l'utilisateur.
+La négociation est bloquante : tant qu'elle n'est pas résolue, le Module 2 ne peut pas produire SPEC1.
+
+### Innovation 4 — Versionnage Sémantique
+Système de versionnage qui stocke chaque version de CDC2 et de SPEC1, avec numéro de version, diff, signature (qui a validé, quand, verdict), et lien de dépendance (si CDC2 change, SPEC1 est marqué obsolète).
+
+### Innovation 5 — RAG Partagé avec Filtres
+Une seule collection vectorielle avec des filtres de métadonnées (`module=cdc`, `module=spec`, `module=both`). Le Module 1 filtre sur `cdc`, le Module 2 sur `spec`. Une seule pipeline d'ingestion, une seule base à maintenir.
+
+### Innovation 6 — Feedback Loop SPEC1 → CDC2
+Si le Module 2 découvre une information qui remet en cause CDC2, il peut :
+- Mettre à jour CDC2 avec la nouvelle information.
+- Demander une validation via la boucle de validation du Module 1.
+- Stocker la correction dans le ProjectContext.
+
+### Innovation 7 — Tableau de Bord unifié
+Interface qui montre en temps réel : état de CDC1, CDC2, SPEC1, calculs, historique des modifications, alertes (incohérences, négociations en cours).
+
+### Innovation 8 — Mode Simulation (dry-run)
+Mode qui permet à l'utilisateur de tester ses choix sans valider. Utilise les mêmes calculs que les modules, mais ne stocke pas les résultats. Affiche un aperçu des conséquences.
+
+### Tableau récapitulatif
+
+| Innovation | Problème résolu | Impact |
+|---|---|---|
+| 1. Contexte Partagé | Rupture de contexte | Cohérence |
+| 2. Cache de Calcul | Recalculs inutiles | Performance |
+| 3. Négociation M1-M2 | CDC irréaliste | Cohérence |
+| 4. Versionnage Sémantique | Pas de traçabilité | Traçabilité |
+| 5. RAG Partagé avec Filtres | Duplication | Maintenance |
+| 6. Feedback Loop SPEC1→CDC2 | Pas d'apprentissage | Apprentissage |
+| 7. Tableau de Bord unifié | Pas de visibilité | UX |
+| 8. Mode Simulation | Pas d'exploration | UX |
+
+## Pont d'approvisionnement (Data Pipeline) — 2026-12-03
+
+### Architecture en 5 couches
+
+[Sources Web] → [Collecteur] → [Normaliseur] → [Enrichisseur] → [Routeur] → [Indexeur]
+                                                                                      ↓
+                                                              ┌───────────────────────┴───────────────────────┐
+                                                              ↓                                               ↓
+                                                    [BDD Relationnelle]                              [BDD Vectorielle]
+                                                    (règles d'art, CDC)                              (RAG_CDC, RAG_SPEC)
+
+### Couche 1 — Collecteur (Ingestion brute)
+- Récupère les documents depuis les sources web (PDF, HTML, Markdown, JSON, dépôts GitHub).
+- Stocke les fichiers bruts dans `raw/<source_id>/<date>/<fichier>` avec `_metadata.json` (URL, date, licence, checksum SHA-256, taille).
+- Rate limiting : 1 req/sec par domaine. Reprise sur erreur : 3 tentatives avec backoff exponentiel. Cache local : si checksum identique, pas de re-téléchargement.
+
+### Couche 2 — Normaliseur (Conversion de format)
+- Convertit tous les documents en Markdown structuré (UTF-8 sans BOM), stocké dans `normalized/<source_id>/<document_id>/content.md` + `_metadata.json`.
+- PDF → Markdown : `pdf-parse` ou LLM vision (Gemini, GPT-4o) pour les schémas.
+- HTML → Markdown : `cheerio` + `turndown`, suppression navigation/publicités.
+- KiCad (`.kicad_sym`, `.kicad_mod`, `.kicad_sch`) → Markdown descriptif.
+- `.kicad_dru` → JSON structuré (règles DRC).
+- Chunking sémantique : chaque section (`##`) est un chunk, les tableaux restent entiers.
+
+### Couche 3 — Enrichisseur (Extraction de métadonnées)
+- Ajoute les métadonnées obligatoires : `document_type`, `module` (cdc/spec/both), `function`, `component`, `context`, `source`, `version`, `language`, `chunks_count`, `rules_extracted`.
+- Extrait les règles d'art (calcul, compatibilité, dimensionnement) via LLM, au format JSON : `rule_id`, `category`, `name`, `formula`, `inputs`, `outputs`, `constraints`, `source_url`, `source_type`, `version`, `status`.
+- Stocke dans `enriched/` + JSON règles.
+
+### Couche 4 — Routeur (Aiguillage vers les BDD)
+- Règle d'art → BDD relationnelle (`Rule`) + `RAG_SPEC/Regles`.
+- CDC historique → BDD relationnelle (`CdcReference`) + `RAG_CDC/CDC_References`.
+- Datasheet → `RAG_SPEC/Datasheets`.
+- Application note → `RAG_SPEC/Application_Notes`.
+- Standard (IPC) → `RAG_SPEC/Standards`.
+- Composant → `RAG_SPEC/Composants` + `ComponentCatalog`.
+- Template de CDC → `RAG_CDC/Templates`.
+- Applique les conventions de nommage (kebab-case/snake_case, sans accents).
+
+### Couche 5 — Indexeur (Vectorisation)
+- Découpe les documents en chunks sémantiques (500-1500 tokens).
+- Génère les embeddings avec un modèle unique (document + requête).
+- Stocke dans `sqlite-vss` ou `LanceDB` : `id`, `content`, `embedding`, `metadata` (document_type, module, function, component, context, source, path).
+- Index sur `module`, `component`, `function`.
+
+### Structure de données cible
+
+**BDD relationnelle (Prisma) :**
+- `RuleCategory` : id, name, description
+- `Rule` : id, category_id, name, formula, inputs (json), outputs (json), constraints (json), source_url, source_type, version, status, created_at, updated_at
+- `RuleApplication` : id, rule_id, project_id, inputs (json), outputs (json), applied_at, applied_by
+- `RuleValidation` : id, rule_id, test_case (json), expected_output (json), actual_output (json), status, tested_at
+- `CdcReference` : id, function, name, context, source_url, version, status
+- `ComponentCatalog` : id, reference, manufacturer, datasheet_url, footprint, package, price, stock
+
+**BDD vectorielle :**
+- `chunks` : id, content, embedding, document_type, module, function, component, context, source_url, path, created_at
+
+### Arborescence physique
+
+rag_data/
+  RAG_CDC/
+    CDC_References/<Fonction>/<Nom_Projet>/<Fichier>.md
+    Regles_Art/<Domaine>/<Regle>.md
+    Templates/<Type_CDC>/<Template>.md
+  RAG_SPEC/
+    Datasheets/<Fabricant>/<Composant>/<Application>/<Fichier>.md
+    Application_Notes/<Fabricant>/<Reference>/<Fichier>.md
+    Formules/<Domaine>/<Formule>.md
+    Composants/<Reference>/<Fiche>.md
+    Standards/<Organisme>/<Standard>/<Fichier>.md
+
+### Scripts du pipeline
+
+| Script | Rôle | Entrée | Sortie |
+|---|---|---|---|
+| `collector.ts` | Télécharger les sources | URLs | `raw/` |
+| `normalizer.ts` | Convertir en Markdown | `raw/` | `normalized/` |
+| `enricher.ts` | Extraire métadonnées + règles | `normalized/` | `enriched/` + JSON règles |
+| `router.ts` | Aiguiller vers BDD/rag_data | `enriched/` | `Rule`, `rag_data/` |
+| `indexer.ts` | Vectoriser les chunks | `rag_data/` | BDD vectorielle |
+| `pipeline.ts` | Orchestrer les 5 couches | - | Logs + résultats |
+
+### Défis et mitigations
+
+| Défi | Mitigation |
+|---|---|
+| Hétérogénéité des formats | Normaliseur multi-format (PDF, HTML, KiCad, Markdown) |
+| Qualité des sources | Validation des métadonnées (champs obligatoires) |
+| Volume des données | Pipeline incrémental (checksum, pas de réingestion) |
+| Chunking sémantique | Chunking par section, tableaux entiers |
+| Cohérence des embeddings | Modèle unique (document + requête) |
+| Mise à jour périodique | Cron + détection des changements (checksum) |
+| Doublons | Détection SHA-256 + déduplication |
+| Licences | Stockage dans `_metadata.json` + vérification avant ingestion |
+
+### Sources web identifiées (17)
+1. JLCPCB-KiCad-Library (composants KiCad)
+2. CircuitSnips (sous-circuits KiCad)
+3. TI Application Notes (règles d'art)
+4. PCB Parts MCP Server (382 sources de règles)
+5. KiCad Custom DRC Rules (`.kicad_dru`)
+6. KiCAD-Custom-DRC-Rules-for-JLCPCB (règles DRC JLCPCB)
+7. Footprintku AI (DFM-oriented ECAD Library)
+8. Awesome PCB Workflow (outils open-source)
+9. Awesome KiCad Projects (projets open-source)
+10. pcb-designs (mp-se) (PCB testés)
+11. AtlasPCB — 12 DFM Changes (règles DFM chiffrées)
+12. T/ZSA 304-2025 (standard chinois DFM/Reliability)
+13. IPC Standards (IPC-2221, IPC-7351, IPC-2222)
+14. DigiKey, Octopart, Mouser (datasheets)
+15. Archive Team — IC Datasheets (sources de secours)
+16. FireFish (Zenodo) (projet open-hardware complet)
+17. KiCad Documentation officielle
+
+## Boucle de validation du Module 3 (Conception) — 2026-12-03
+
+### Principe
+La boucle du Module 3 fonctionne exactement comme celles des Modules 1 et 2 : l'utilisateur modifie `DESIGN1`, clique sur « Vérifier », le Module 3 (Passe 2) rend un verdict VERT/ROUGE. La boucle ne s'arrête que sur un verdict VERT.
+
+### Flux de la boucle (Module 3)
+
+[SPEC1 + ProjectContext]
+       ↓
+[Module 3 — Passe 1 : Génération] → [DESIGN1 préliminaire]
+       ↓
+[Édition utilisateur]
+(vérifie la netlist, ajuste le placement, accepte/refuse les optimisations)
+       ↓
+[Utilisateur clique "Vérifier"]
+       ↓
+[Module 3 — Passe 2 : Verdict]
+       ↓
+┌───────────────┴───────────────┐
+↓                               ↓
+[Verdict ROUGE]          [Verdict VERT]
+↓                               ↓
+Retour à l'édition      [DESIGN1 validé] → Module 4
+
+### Interface de vérification (liste rétractable)
+
+Comme pour les Modules 1 et 2, l'interface est une liste rétractable de propositions à sélectionner. Les critères sont typés : obligatoire (Niveau 1), contextuel (Niveau 2), optionnel (Niveau 3). Chaque critère est replié par défaut (titre visible), déplié au clic (options à sélectionner).
+
+Exemple de critères pour `DESIGN1` :
+- Critère 1 — Netlist complète (obligatoire) : tous les composants de SPEC1 sont dans la netlist, toutes les connexions sont définies, aucun net orphelin.
+- Critère 2 — Placement dans le cadre 30x30mm (obligatoire) : tous les composants sont dans le cadre, aucun chevauchement, C2 à moins de 5mm de U1.
+- Critère 3 — Connecteur sur le bord supérieur (obligatoire) : J1 est sur le bord supérieur (Y=0mm).
+- Critère 4 — LED sur le bord (contextuel).
+- Critère 5 — Validation DRC/ERC (obligatoire).
+- Critère 6 — Simulation first-pass (obligatoire).
+- Critère 7 — Optimisations Niveau 3 (optionnel).
+- Critère 8 — Points d'attention (optionnel).
+
+### Contenu du verdict (Passe 2)
+
+**Statut global :** VERT ou ROUGE.
+
+**Points bloquants (verdict ROUGE) :**
+- Netlist incomplète : un composant de `SPEC1` n'est pas dans la netlist.
+- Placement hors cadre : un composant est en dehors du cadre 30x30mm.
+- Chevauchement : deux composants se chevauchent.
+- Contrainte de placement violée : C2 n'est pas à moins de 5mm de U1.
+- DRC/ERC échoué : une règle de conception est violée.
+- Simulation échouée : la fréquence, le courant ou la dissipation ne sont pas conformes.
+
+**Points d'attention (non bloquants) :**
+- Optimisations refusées : « vous avez refusé le plan de masse, êtes-vous sûr ? ».
+- Points d'attention non traités : « vérifier la dissipation thermique du NE555 ».
+- Alternatives proposées : « un NE555 en SOIC-8 réduirait l'encombrement, mais nécessite un PCB CMS ».
+
+**Historique :**
+- Ce qui a changé depuis la dernière passe (diff entre la version précédente et la version actuelle).
+- Les décisions prises (acceptées/refusées) et leur justification.
+
+### Critères de vérification (typés)
+
+**Critères obligatoires (Niveau 1) :**
+- Netlist complète (tous les composants de `SPEC1` sont présents, toutes les connexions sont définies).
+- Placement dans le cadre (aucun composant hors cadre, aucun chevauchement).
+- Contraintes de placement respectées (C2 à moins de 5mm de U1, J1 sur le bord supérieur, D1 sur le bord).
+- DRC/ERC passé (pas de violation des règles de conception).
+- Simulation first-pass conforme (fréquence, courant, dissipation dans les tolérances).
+
+**Critères contextuels (Niveau 2) :**
+- Cohérence avec les CDC historiques : « un CDC similaire a placé les composants différemment, voulez-vous voir ? ».
+- Cohérence avec les règles de placement : « placer les composants par blocs fonctionnels » (règle d'art).
+- Cohérence avec `ProjectContext` : « vous aviez refusé la LED CMS, le placement actuel utilise une LED traversante, c'est cohérent ».
+
+**Critères optionnels (Niveau 3) :**
+- Optimisations proposées : « ajouter un plan de masse », « rapprocher R1 et R2 », « utiliser un NE555 SOIC-8 ».
+- Alternatives de placement : « placer D1 sur le bord inférieur pour une meilleure visibilité ».
+- Alternatives de routage : « router la piste de signal en premier, puis l'alimentation ».
+
+### Stockage (traçabilité)
+
+Chaque verdict est stocké dans une table `DesignValidation` :
+- `id` (uuid), `design_id` (fk → `DESIGN1`), `verdict` (VERT/ROUGE), `points_bloquants` (json), `points_attention` (json), `optimisations_acceptees` (json), `optimisations_refusees` (json), `validated_by` (string), `validated_at` (timestamp), `diff_from_previous` (json).
+
+Chaque sélection de l'utilisateur est stockée dans `DesignSelection` :
+- `id` (uuid), `validation_id` (fk → `DesignValidation`), `criterion_id` (string), `selected_option` (string), `justification` (text, optionnel), `selected_at` (timestamp).
+
+### Lien avec les innovations
+- **Contexte Partagé (`ProjectContext`)** : la boucle met à jour le `ProjectContext` avec les décisions du Module 3 (optimisations acceptées/refusées, placements ajustés).
+- **Cache de Calcul (`CalculationCache`)** : la boucle réutilise les valeurs calculées par le Module 2, et les stocke si de nouvelles valeurs sont calculées.
+- **Négociation** : si la Passe 2 détecte une incohérence avec `SPEC1`, elle peut déclencher une négociation avec le Module 2 (ex: « le placement ne peut pas respecter la contrainte C2 < 5mm, il faut changer le boîtier du NE555 »).
+- **Versionnage Sémantique** : chaque version de `DESIGN1` est stockée avec son diff.
+- **Feedback Loop** : si la Passe 2 détecte une information qui remet en cause `SPEC1`, elle peut remonter l'information au Module 2.
+- **Tableau de Bord** : l'utilisateur voit l'état de `DESIGN1` en temps réel, avec le verdict et les points bloquants.
+- **Mode Simulation** : l'utilisateur peut tester des placements sans valider.
+
+### Défis à anticiper
+1. **Performance** : chaque Passe 2 déclenche une vérification complète (netlist, placement, DRC/ERC, simulation). Il faut que ce soit rapide (< 5 secondes).
+2. **Complexité de l'interface** : avec 8 critères, l'utilisateur peut être submergé. Il faut une interface claire, avec des critères regroupés par thème.
+3. **Négociation** : si la Passe 2 détecte une incohérence avec `SPEC1`, la négociation peut être longue. Il faut un mécanisme de résolution rapide.
+4. **Traçabilité** : chaque sélection doit être stockée avec sa justification. Cela peut générer beaucoup de données.
+
+## Outils open source pour le Module 3 (Placement + Netlist) — 2026-12-03
+
+Plusieurs outils open source peuvent faciliter la pose (placement) et la génération de netlist pour le Module 3 (Conception). Beaucoup sont des outils Python natifs compatibles KiCad, avec un haut degré d'automatisation.
+
+### 1. Traceforge — le plus complet, adapté à l'architecture « IA + règles »
+Agent IA open source conçu pour KiCad, capable de générer des schémas, effectuer le placement, le routage et exécuter les vérifications DRC/ERC à partir d'une description en langage naturel.
+- **Pose** : pose automatique des composants selon les spécifications de conception (design spec).
+- **Netlist** : génère des schémas avec connexions netlist claires et lisibles, prend en charge la correspondance schéma/PCB.
+- **Points forts** : architecture (spec → schéma → PCB → pose/routage → vérification) correspond presque parfaitement au flux `SPEC1 → DESIGN1`. Peut servir de serveur MCP à Claude Code/Cursor.
+
+### 2. kicad-tools — la bibliothèque la plus adaptée aux « agents IA »
+Boîte à outils Python conçue spécifiquement pour les agents IA (LLM), sorties au format JSON, sans interface graphique KiCad.
+- **Pose** : module `PlacementOptimizer`, optimisation du placement basée sur la physique (force-directed) et algorithmes évolutifs. Peut servir d'interface de raisonnement pour les LLM (l'IA décide de la stratégie, l'outil exécute les calculs géométriques).
+- **Netlist** : parse les fichiers schématiques et extrait les informations de netlist.
+- **Avantage** : philosophie (sortie JSON, CLI, API Python) idéale pour l'intégration backend.
+
+### 3. pyplacer — placement autonome, léger et lisible
+Outil open source (licence BSD) utilisant le recuit simulé (Simulated Annealing) pour minimiser la longueur totale des connexions, les chevauchements et la congestion de routage.
+- **Pose** : lit un `.kicad_pcb` avec composants non placés, exécute le recuit simulé, génère un nouveau fichier avec les composants placés.
+- **Positionnement** : « point de départ » pour l'expérimentation, adapté aux cartes peu denses, non à la fabrication directe. Peut servir de moteur de placement local rapide pour le Module 3.
+
+### 4. circuit-weaver — optimisation du placement prête à l'emploi
+Bibliothèque d'automatisation KiCad avec workflow complet, commande dédiée `optimize-placement`.
+- **Pose** : `circuit-weaver optimize-placement` optimise directement le placement à partir d'un fichier YAML décrivant la conception.
+- **Netlist** : génère de vrais fichiers `.kicad_sch` et effectue une validation stricte.
+- **Avantage** : compétence `kicad_pcb_place` pour le placement guidé (scénarios avec intervention humaine).
+
+### Recommandation pour le Module 3
+- **Option A (privilégiée)** : `kicad-tools` comme moteur d'exécution — `PlacementOptimizer` appelé par le Module 3 comme « bibliothèque de règles » ; l'IA (Niveau 3) décide de la stratégie, `kicad-tools` exécute le calcul géométrique et génère la netlist.
+- **Option B** : `Traceforge` comme référence de workflow complet (spec → pose/routage), notamment l'usage de l'IA pour générer un `design.yaml` (contenant la netlist) puis effectuer le placement.
+- **Option C** : `pyplacer` comme algorithme de placement rapide pour cartes simples (ex: clignotant LED) à valider.
+
+`kicad-tools` et `Traceforge` sont les plus adaptés au flux « IA + règles + BDD ».
+
+## Architecture RAG locale (2026-12-03)
+
+### Principe
+La BDD vectorielle est locale (sur le poste Tauri), découplée de la BDD relationnelle Neon (qui reste la BDD web). Le RAG local garantit la latence, la confidentialité et la disponibilité hors-ligne.
+
+### Technologie
+SQLite + extension vectorielle (`sqlite-vss` ou `sqlite-vec`) ou LanceDB. Embarqué dans Tauri.
+
+### Arborescence sémantique
+Les documents sont organisés selon une arborescence dont les noms de fichiers et de dossiers portent le contexte :
+
+RAG/
+  Datasheets/
+    <Fabricant>/
+      <Composant>/
+        <Application>/
+          <Fichier>.md (ou .pdf)
+  CDC_References/
+    <Fonction>/ (ex: Alimentation_5V, Redresseur, Oscillateur)
+      <Nom_Projet>/
+        <Fichier>.kicad_sch
+        <Fichier>.md (contexte)
+  Application_Notes/
+    <Fabricant>/
+      <Reference>/
+        <Fichier>.md
+  Standards/
+    <Organisme>/ (ex: IPC, IEC)
+      <Standard>/
+        <Fichier>.md
+
+Chaque chunk vectorisé porte des métadonnées : `document_type`, `function`, `component`, `context`, `path`. Le retrieval filtre par métadonnées avant la recherche vectorielle.
+
+### Sources web identifiées (10)
+1. Octopart (moteur de recherche de composants)
+2. DigiKey (distributeur majeur)
+3. Texas Instruments — Application Notes
+4. IPC Store — Standards PCB
+5. CircuitSnips (bibliothèque de sous-circuits KiCad)
+6. JLCPCB-KiCad-Library (bibliothèque de composants KiCad)
+7. Mouser — Library Loader (SamacSys)
+8. Archive Team — IC Datasheets
+9. FireFish (Zenodo) — Exemple de projet open-hardware complet
+10. KiCad Documentation officielle
+
+### Sources prioritaires (3)
+1. JLCPCB-KiCad-Library : 50 composants de base avec symboles, empreintes, datasheets liées, prix.
+2. CircuitSnips : sous-circuits KiCad prêts à l'emploi, classés par fonction (régulateur, protection, oscillateur, etc.).
+3. TI Application Notes : règles d'art explicites, citables, pour le Niveau 1 (Moteur de Règles).
+
+### Lien avec la pyramide à 3 niveaux
+- Niveau 1 (Règles) : enrichi par les documents structurés (datasheets, application notes). Chaque règle peut citer sa source.
+- Niveau 2 (Intelligent) : apprentissage par similarité via l'arborescence des CDC. Les corrections de l'utilisateur alimentent la base.
+- Niveau 3 (Créatif) : propositions créatives ancrées dans un CDC existant ou une application note, avec citation.
+
+## État réel de l'implémentation (2026-12-04)
+
+Les Modules 1-3 sont implémentés, mais pas dans les dossiers canoniques documentés. Voici les chemins réels :
+
+### Module 1 — CDC
+- `src/lib/pcb/cdc-gate.ts`, `cdc-validation-state.ts`, `negative-constraints.ts`, `incoherence-detector.ts`
+- `src/app/api/pcb/requirements/` (parse, add, compile)
+- `src/app/api/cdc/validation-state/` (endpoint dédié)
+- `src/components/layout/CdcValidationChecklist.tsx`, `cdc-gate-actions.tsx`
+- Tables Prisma : `RequirementForm`, `RequirementAnswer`, `CDCDocument`, `CDCSelection`, `PcbRequirement`, `PcbCheckpoint`
+- Tests : `compile/route.test.ts`, `parse/route.test.ts`, `add/route.test.ts`, tests unitaires gate
+
+### Module 2 — Compilation
+- `src/lib/pcb/calculator/led-flasher.ts`
+- `src/lib/ai/ai-engine.ts`, `groq-client.ts`, `providers.ts`
+- `src/lib/utils/llm-cache.ts`, `llm-budget.ts`, `llm-guard.ts`
+- `src/app/api/pcb/requirements/validate/`
+- Tables Prisma : `LlmCacheEntry`, `LlmDailyUsage`, `LlmProviderCooldown`, `PcbVersion`
+- Tests : `groq-client.test.ts`, `llm-budget.test.ts`, `llm-guard.test.ts`, `validate/route.test.ts`
+- Note : SPEC1 est implémenté via les champs `spec1Calculations` et `spec1Complete` (pas de module `src/lib/spec/` dédié).
+
+### Module 3 — Conception
+- `src/lib/pcb/netlist-validation.ts`, `netlist-guidance.ts`, `netlist-plan.ts`, `pin-diagnostics.ts`, `placement.ts`, `design-review.ts`, `design-review-engine.ts`, `simulation.ts`, `drc.ts`, `kicad-file-reader.ts`, `kicad-path.ts`
+- `src/components/pcb/VisualComparisonOverlay.tsx`
+- `src/app/api/pcb/` (analyze, place, design-review, simulate, board/render)
+- Tables Prisma : `PcbComponent`, `PcbPin`, `PcbNet`, `PcbProposal`, `PcbValidation`, `ComponentCatalog`, `ComponentPrice`
+- Tests : `netlist-*.test.ts`, `placement.test.ts`, `verify-placement.test.ts`, `drc.test.ts`, `pin-diagnostics.test.ts`, `design-review-engine.spec.ts` (E2E)
+
+### Module 4 — Pose/Routage (partiel)
+- `src/lib/pcb/kicad-bridge.ts`, `kicad-desktop.ts`, `board-lock.ts`
+- `src/app/api/pcb/` (route, autoroute, export/*, projects/[id]/routing-attempts)
+- Tables Prisma : `PcbRoutingAttempt`, `PcbVersion`, `PcbCheckpoint`
+- Tests : `autoroute.spec.ts`, `export.spec.ts`, `export-ui.spec.ts`, `ipc.spec.ts`, `kicad-status.spec.ts`
+- Dettes actives : `D-PCB-AUTOROUTER-ABSENT`, `D-PCB-KICAD-IPC-GUI-DEPENDENCY`, `D-PCB-KICAD-VERSION-DEPENDENCY`
+- Note : les dettes `D-PCB-*` référencent des fichiers Rust inexistants (`src-tauri/src/pcb/*.rs`). À corriger dans DETTES.md (sous-étape dédiée ultérieure).
+
+### Architecture BDD hybride
+- `src/lib/prisma-local.ts`, `prisma-web.ts`, `src/lib/db/mode.ts`, `src/lib/vector/*`, `scripts/generate-clients.mjs`, `prisma/schema.web.prisma`
+- Documentée dans `docs/ARCHITECTURE_BDD.md`

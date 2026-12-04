@@ -11,29 +11,22 @@ export interface DashboardData {
 }
 
 export async function getDashboard(): Promise<DashboardData> {
+  // Mode web & sidecar Tauri — interroger le serveur Next.js en priorité
+  // (les commandes Rust `get_dashboard` sont des stubs vides).
+  try {
+    const res = await fetch('/api/dashboard');
+    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+      return res.json();
+    }
+    console.warn('[data-client] /api/dashboard returned', res.status);
+  } catch (error) {
+    console.warn('[data-client] /api/dashboard fetch failed:', error);
+  }
+
   if (isTauri()) {
     return window.__TAURI_INTERNALS__!.invoke<DashboardData>('get_dashboard');
   }
-
-  // Mode web — en export statique (NEXT_EXPORT=true) les Route Handlers ne
-  // sont pas servis : la réponse peut être une page 404/HTML → r.json() levait
-  // `SyntaxError: Unexpected token '<'`. Fallback propre vers des listes vides.
-  try {
-    const res = await fetch('/api/dashboard');
-    if (!res.ok) {
-      console.warn('[data-client] /api/dashboard returned', res.status);
-      return { requests: [] };
-    }
-    const contentType = res.headers.get('content-type');
-    if (!contentType?.includes('application/json')) {
-      console.warn('[data-client] /api/dashboard returned non-JSON');
-      return { requests: [] };
-    }
-    return res.json();
-  } catch (error) {
-    console.warn('[data-client] /api/dashboard fetch failed:', error);
-    return { requests: [] };
-  }
+  return { requests: [] };
 }
 
 type AuditEntityType = 'request' | 'pcb' | 'sync';
@@ -61,27 +54,20 @@ interface AuditEntry {
 }
 
 export async function getAuditLogs(): Promise<AuditEntry[]> {
-  if (isTauri()) return window.__TAURI_INTERNALS__!.invoke<AuditEntry[]>('get_audit_logs');
-
-  // Mode web — en export statique (NEXT_EXPORT=true) les Route Handlers ne
-  // sont pas servis : la réponse peut être une page 404/HTML → r.json() levait
-  // `SyntaxError: Unexpected token '<'`. Fallback propre vers un tableau vide.
+  // Mode web & sidecar Tauri — interroger le serveur Next.js en priorité
+  // (les commandes Rust `get_audit_logs` sont des stubs vides).
   try {
     const res = await fetch('/api/audit');
-    if (!res.ok) {
-      console.warn('[data-client] /api/audit returned', res.status);
-      return [];
+    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+      return (await res.json()) as AuditEntry[];
     }
-    const contentType = res.headers.get('content-type');
-    if (!contentType?.includes('application/json')) {
-      console.warn('[data-client] /api/audit returned non-JSON');
-      return [];
-    }
-    return (await res.json()) as AuditEntry[];
+    console.warn('[data-client] /api/audit returned', res.status);
   } catch (error) {
     console.warn('[data-client] /api/audit fetch failed:', error);
-    return [];
   }
+
+  if (isTauri()) return window.__TAURI_INTERNALS__!.invoke<AuditEntry[]>('get_audit_logs');
+  return [];
 }
 
 export async function getDemandesFile(): Promise<RequestWithRelations[]> {

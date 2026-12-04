@@ -1,0 +1,24 @@
+
+> partiva-desktop@0.1.0 tauri
+> npx tauri build
+
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `node ./scripts/build-server.cjs`
+Starting server build...
+Current directory: F:\PartIVA
+Running Next.js build (webpack)...
+
+> atelier-pieces-industrielles@0.1.0 build
+> prisma generate && next build --webpack
+
+Loaded Prisma config from prisma7.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+
+✔ Generated Prisma Client (7.10.0) to .\src\generated\prisma in 702ms
+
+▲ Next.js 16.4.6 (webpack)
+- Environments: .env.local, .env
+✓ Running next.config.mjs took 102ms
+
+  Creating an optimized production build ...

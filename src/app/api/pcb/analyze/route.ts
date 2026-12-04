@@ -125,10 +125,10 @@ export async function POST(req: Request) {
       const results = await prisma.componentCatalog.findMany({
         where: {
           OR: [
-            { name: { contains: kw, mode: 'insensitive' } },
-            { category: { contains: kw, mode: 'insensitive' } },
-            { footprint: { contains: kw, mode: 'insensitive' } },
-            { supplierRef: { contains: kw, mode: 'insensitive' } },
+            { name: { contains: kw } },
+            { category: { contains: kw } },
+            { footprint: { contains: kw } },
+            { supplierRef: { contains: kw } },
           ],
         },
         select: {

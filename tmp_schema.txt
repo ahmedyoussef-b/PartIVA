@@ -1,0 +1,526 @@
+﻿generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  name          String?
+  role          UserRole   @default(USER)
+  image         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  emailVerified Boolean    @default(false)
+  accounts      Account[]
+  auditLogs     AuditLog[]
+  requests      Request[]  @relation("UserRequests")
+  sessions      Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  token     String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  scope                 String?
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([identifier, value])
+  @@map("verifications")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+enum RequestType {
+  /// DÃ©prÃ©ciÃ© : lecture des demandes historiques uniquement, plus aucune crÃ©ation.
+  PIECE
+  PCB
+}
+
+model Request {
+  id                String        @id @default(cuid())
+  clientId          String?
+  machineRef        String?
+  partDescription   String
+  type              RequestType   @default(PCB)
+  partFunction      String?
+  suspectedMaterial String?
+  quantity          Int           @default(1)
+  urgency           UrgencyLevel  @default(MEDIUM)
+  status            RequestStatus @default(PENDING)
+  photos            Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  client            User?         @relation("UserRequests", fields: [clientId], references: [id])
+  syncedAt          DateTime?
+
+  @@index([status])
+  @@index([clientId])
+  @@index([urgency])
+  @@index([syncedAt])
+  @@map("requests")
+}
+
+model DesktopBuild {
+  id          String   @id @default(cuid())
+  version     String
+  os          String
+  arch        String   @default("x86_64")
+  format      String
+  filename    String
+  sizeBytes   Int      @map("size_bytes")
+  downloadUrl String   @map("download_url")
+  checksum    String?
+  notes       String?
+  publishedAt DateTime @default(now()) @map("published_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([version])
+  @@index([publishedAt])
+  @@map("desktop_builds")
+}
+
+model DesktopInstaller {
+  id        String   @id @default(cuid())
+  version   String
+  os        String
+  fileType  String
+  fileUrl   String
+  fileSize  Int
+  createdAt DateTime @default(now())
+  isLatest  Boolean  @default(false)
+
+  @@map("desktop_installers")
+}
+
+// ============================================
+// V7-F â€” Capitalisation BDD (PartTemplate + Solution)
+// ============================================
+
+enum UserRole {
+  ADMIN
+  USER
+  VIEWER
+}
+
+enum UrgencyLevel {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum RequestStatus {
+  PENDING
+  REVIEW
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+// ============================================================
+// PCB DESIGN STUDIO â€” Tables isolÃ©es (namespace pcb/)
+// Aucune dÃ©pendance avec les tables existantes.
+// ============================================================
+
+model PcbProject {
+  id                 String   @id @default(cuid())
+  name               String
+  description        String?
+  // PremiÃ¨re description technique gÃ©nÃ©rÃ©e par l'IA (Â« Compiler Â»), figÃ©e :
+  // `description` reste le dernier texte validÃ©, utilisÃ© par l'analyse CDC.
+  initialDescription String?
+  status             String   @default("draft") // draft | requirements_validated | design_validated | manufacturing_ready
+  cadFileUrl         String?
+  cadFileName        String?
+  kicadFilePath      String?
+  sourcingCache      Json?
+  cdcHash            String?
+  requestId          String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  requirements    PcbRequirement[]
+  components      PcbComponent[]
+  nets            PcbNet[]
+  proposals       PcbProposal[]
+  validations     PcbValidation[]
+  checkpoints     PcbCheckpoint[]
+  versions        PcbVersion[]
+  routingAttempts PcbRoutingAttempt[]
+  cdcDocuments    CdcDocument[]
+  syncedAt        DateTime?
+
+  @@index([requestId])
+  @@index([syncedAt])
+  @@map("pcb_projects")
+}
+
+model PcbRequirement {
+  id        String     @id @default(cuid())
+  projectId String
+  project   PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  category  String // usage | function | processing | mechanical | manufacturing | quality
+  key       String
+  value     String
+  status    String     @default("proposed") // confirmed | proposed | to_verify | missing
+  source    String? // provenance : phrase du CDC client ou id de modÃ¨le du corpus
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  syncedAt  DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_requirements")
+}
+
+model PcbComponent {
+  id         String     @id @default(cuid())
+  projectId  String
+  project    PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  reference  String // R1, C1, U1...
+  name       String
+  catalogId  String? // rÃ©fÃ©rence vers ComponentCatalog
+  symbol     String?
+  footprint  String?
+  model3d    String?
+  properties Json?
+  positionX  Float?
+  positionY  Float?
+  rotation   Float?
+  status     String     @default("proposed") // proposed | validated | rejected
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  pins     PcbPin[]
+  syncedAt DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_components")
+}
+
+model PcbPin {
+  id          String       @id @default(cuid())
+  componentId String
+  component   PcbComponent @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  number      String // "1", "2", "A3"...
+  name        String
+  type        String? // input | output | power | ground | bidirectional
+  createdAt   DateTime     @default(now())
+  syncedAt    DateTime?
+
+  @@index([componentId])
+  @@index([syncedAt])
+  @@map("pcb_pins")
+}
+
+model PcbNet {
+  id        String     @id @default(cuid())
+  projectId String
+  project   PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String // VCC, GND, SDA, SCL...
+  pins      Json? // [{componentId, pinNumber}]
+  source    String     @default("llm") // llm | heuristic | manual
+  status    String     @default("proposed")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  syncedAt  DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_nets")
+}
+
+model PcbProposal {
+  id                 String     @id @default(cuid())
+  projectId          String
+  project            PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  action             String // add_component | add_net | modify_component | remove_component
+  target             String // pcb_project | component:id | net:id
+  payload            Json
+  reason             String?
+  status             String     @default("pending") // pending | accepted | rejected
+  requiresValidation Boolean    @default(true)
+  createdAt          DateTime   @default(now())
+  resolvedAt         DateTime?
+  syncedAt           DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_proposals")
+}
+
+model PcbValidation {
+  id        String     @id @default(cuid())
+  projectId String
+  project   PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type      String // erc | drc | design_review | simulation
+  status    String // pass | fail | warning
+  report    Json?
+  createdAt DateTime   @default(now())
+  syncedAt  DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_validations")
+}
+
+model PcbCheckpoint {
+  id        String     @id @default(cuid())
+  projectId String
+  project   PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label     String
+  snapshot  Json // Ã©tat complet du PCB Core
+  cdcVersion        Int        @default(1)         // Version du CDC2 associÃ©e
+  criteresValides   Json?      // Tableau [{criterionId, verdict, detail}] @default([])
+  commentaires      String?    // Commentaires libres de l'utilisateur
+  createdAt DateTime   @default(now())
+  syncedAt          DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_checkpoints")
+}
+
+model CdcDocument {
+  id                String     @id @default(uuid())
+  projectId         String
+  project           PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  cdcDocumentId     String // Pour lier les sÃ©lections CdcSelection
+  version           Int        @default(1) // Version incrÃ©mentale (v1, v2, ...)
+  statut            String @default("EN_REVISION") // EN_REVISION, VALIDE, ARCHIVE
+  texte             String // Le CDC2 texte structurÃ© en 7 sections
+  dateCreation      DateTime @default(now())
+  dateValidation    DateTime? // Null tant que verdict VERT non rendu
+  utilisateurValidation String? // Qui a validÃ©
+  sourceCitations Json // Tableau {ruleId, documentType, function, component, path, ragSource}
+  selections        CdcSelection[] // SÃ©lections de l'utilisateur (Passe 2)
+  projectContextJson Json? // Contexte PartagÃ© entre Module 1 et Module 2 (alternatives refusÃ©es, critÃ¨res avec rÃ©serves, optimisations refusÃ©es, points d'attention)
+}
+
+model CdcSelection {
+  id                String     @id @default(uuid())
+  cdcDocumentId     String
+  criterionId       String // ex: "critere_1", "critere_2", ..., "critere_8"
+  optionSelectionnee String // ex: "220Î©", "5V", "CMS", "non applicable"
+  justification     String? // Justeification optionnelle de l'utilisateur
+  dateSelection     DateTime @default(now())
+  document          CdcDocument @relation(fields: [cdcDocumentId], references: [id], onDelete: Cascade)
+}
+
+model PcbVersion {
+  id        String     @id @default(cuid())
+  projectId String
+  project   PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version   Int
+  snapshot  Json
+  createdAt DateTime   @default(now())
+  syncedAt  DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_versions")
+}
+
+model PcbRoutingAttempt {
+  id         String     @id @default(cuid())
+  projectId  String
+  project    PcbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  score      Int?
+  tracks     Int
+  violations Int
+  placement  Int
+  routing    Int
+  createdAt  DateTime   @default(now())
+  syncedAt   DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_routing_attempts")
+}
+
+model ComponentCatalog {
+  id            String   @id @default(cuid())
+  name          String
+  componentType String? // ex. condensateur, resistance, connecteur...
+  category      String // resistor | capacitor | ic | connector | sensor | power
+  symbol        String
+  footprint     String
+  model3d       String?
+  supplier      String?
+  supplierRef   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  prices   ComponentPrice[]
+  syncedAt DateTime?
+
+  @@index([syncedAt])
+  @@map("pcb_component_catalog")
+}
+
+model ComponentPrice {
+  id          String           @id @default(cuid())
+  catalogId   String
+  catalog     ComponentCatalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  price       Float
+  currency    String           @default("EUR")
+  supplier    String?
+  stockStatus String? // in_stock | low_stock | out_of_stock
+  stock       Int              @default(0)
+  updatedAt   DateTime         @updatedAt
+  syncedAt    DateTime?
+
+  @@index([catalogId])
+  @@index([syncedAt])
+  @@map("pcb_component_prices")
+}
+
+model RequirementForm {
+  id        String    @id @default(cuid())
+  projectId String
+  blocks    Json // structure des 7 blocs
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  syncedAt  DateTime?
+
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_requirement_forms")
+}
+
+model RequirementAnswer {
+  id         String    @id @default(cuid())
+  formId     String
+  blockId    String
+  questionId String
+  answer     String
+  status     String    @default("proposed") // confirmed | proposed | to_verify | missing
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  syncedAt   DateTime?
+
+  @@index([formId])
+  @@index([syncedAt])
+  @@map("pcb_requirement_answers")
+}
+
+// Ã‰tat persistant des fournisseurs LLM (cooldown partagÃ© entre instances).
+model LlmProviderCooldown {
+  provider  String   @id
+  until     DateTime
+  reason    String?
+  updatedAt DateTime @updatedAt
+
+  @@index([until])
+  @@map("llm_provider_cooldowns")
+}
+
+// Cache LLM persistant (L2) partagÃ© entre instances serverless.
+model LlmCacheEntry {
+  key       String   @id
+  value     Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+  @@map("llm_cache_entries")
+}
+
+// Compteur de tokens LLM par jour UTC et par fournisseur (coupe-circuit).
+model LlmDailyUsage {
+  day       String // YYYY-MM-DD (UTC)
+  provider  String   @default("global") // groq | google | cerebras | ...
+  tokens    Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([day, provider])
+  @@map("llm_daily_usage")
+}
+
+// Configuration de la BDD vectorielle locale (SQLite + extension, LanceDB, etc.)
+model VectorConfig {
+  id          String @id @default(uuid())
+  createdAt   DateTime @default(now())
+  provider    String // "sqlite-vss", "sqlite-vec", ou "LanceDB"
+  path        String // Chemin du fichier DB (relatif au poste Tauri, pas de cloud)
+  embeddingModel String // "text-embedding-3-small", "all-MiniLM-L6-v2", etc.
+  dimension   Int // Dimension des embeddings (ex: 1536 pour OpenAI)
+  chunksCount Int @default(0) // Nombre total de chunks vectorisÃ©s
+  lastSync    DateTime? // DerniÃ¨re synchronisation avec la BDD relationnelle
+}
+
+// Validations explicites des Ã©tapes du wizard par un administrateur.
+model PcbWizardValidation {
+  id          String    @id @default(cuid())
+  projectId   String
+  step        String
+  validatedBy String?
+  createdAt   DateTime  @default(now())
+  syncedAt    DateTime?
+
+  @@unique([projectId, step])
+  @@index([projectId])
+  @@index([syncedAt])
+  @@map("pcb_wizard_validations")
+}
+

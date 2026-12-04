@@ -241,7 +241,9 @@ pub fn run() {
       get_audit_logs,
       get_demandes_file,
       search_components,
-      find_similar_projects
+      find_similar_projects,
+      read_rag_tree,
+      read_vector_tree
     ])
     .build(tauri::generate_context!())
     .expect("error while building tauri application");
@@ -341,4 +343,52 @@ async fn find_similar_projects(
   pcb_search::find_similar(&state.pool, &query, limit)
     .await
     .map_err(|e| e.to_string())
+}
+
+/// BDD page — lit l'arborescence rag_data/ et la retourne en JSON.
+#[tauri::command]
+fn read_rag_tree() -> Result<serde_json::Value, String> {
+  let base = std::env::current_dir()
+    .map_err(|e| e.to_string())?
+    .join("rag_data");
+  let tree = build_rag_tree(&base, &base)?;
+  Ok(serde_json::json!({ "success": true, "tree": tree }))
+}
+
+fn build_rag_tree(base: &std::path::Path, dir: &std::path::Path) -> Result<Vec<serde_json::Value>, String> {
+  let mut entries = Vec::new();
+  if !dir.exists() {
+    return Ok(entries);
+  }
+  let mut items: Vec<_> = std::fs::read_dir(dir)
+    .map_err(|e| e.to_string())?
+    .filter_map(|e| e.ok())
+    .collect();
+  items.sort_by_key(|e| e.file_name());
+  for item in items {
+    let path = item.path();
+    let name = item.file_name().to_string_lossy().to_string();
+    let rel = path.strip_prefix(base).unwrap_or(&path).to_string_lossy().replace('\\', "/");
+    if path.is_dir() {
+      let children = build_rag_tree(base, &path)?;
+      entries.push(serde_json::json!({
+        "name": name, "type": "folder", "path": rel, "children": children
+      }));
+    } else {
+      entries.push(serde_json::json!({
+        "name": name, "type": "file", "path": rel
+      }));
+    }
+  }
+  Ok(entries)
+}
+
+/// BDD page — lit l'arborescence vector/ et la retourne en JSON.
+#[tauri::command]
+fn read_vector_tree() -> Result<serde_json::Value, String> {
+  let base = std::env::current_dir()
+    .map_err(|e| e.to_string())?
+    .join("vector");
+  let tree = build_rag_tree(&base, &base)?;
+  Ok(serde_json::json!({ "success": true, "tree": tree }))
 }

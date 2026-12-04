@@ -104,15 +104,16 @@ export default async function CahierDesChargesPage({
   const requirementsByCategory = project.requirements.reduce(
     (acc, requirement) => {
       const key = requirement.category || 'autre';
-      acc[key] = acc[key] ?? [];
-      acc[key].push(requirement);
+      const list = acc[key] ?? [];
+      list.push(requirement);
+      acc[key] = list;
       return acc;
     },
     {} as Record<string, typeof project.requirements>,
   );
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
+    <div className="flex w-full flex-col bg-background">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
         <div className="flex items-center gap-3">
           <Link

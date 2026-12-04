@@ -1,7 +1,7 @@
 # État courant du projet
 
 **Date de mise à jour :** 2026-12-03
-**Dernière sous-étape :** Système visuel « atelier PCB » (public, auth, client, admin) + corrections responsives admin (déc 2026) — branche `fix/admin-shell-header-junction` **mergeée sur master** (modifications **non commitées** en attente synchronisation master)
+**Dernière sous-étape :** Structure de base de données CDC + dimension RAG locale (schéma Prisma final) — clôture Sous-Étape 3.4 (v8.22) — branche `fix/admin-shell-header-junction` **mergeée sur master** (modifications **non commitées** en attente synchronisation master)
 **Branche courante :** `feat/design-revue-sidebar-bg`
 **Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (tous fichiers) · validation Playwright responsive admin sur 3 formats (mobile 390×844, tablette 768×1024, desktop 1440×900) — 0 overflow horizontal · 0 erreur console · tiroir mobile ouvert/fermé · captures ×2 clair/sombre.
 **Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130). **Design system « atelier PCB » appliqué (2026-12-03)** — correctif racine des tokens HSL, composants décoratifs partagés et refonte de toutes les surfaces (public, auth, client, admin) ; cf. session dédiée ci-dessous.
@@ -22,6 +22,7 @@
 | V8 | **CLOS** — V8-B-6 intégralement clôturée (PR #64 → #74) |
 | V8-C | **CLOSE** — V8-C-2a close (pipeline STEP/IGES + page détail) |
 | V8-D | **CLOSE** — V8-D-4 close (comparaison OCCT + layout flex ; correctif `621e1a4` PR #128 — dette validation visuelle **partiellement résolue**), V8-D-5 / TÂCHE 1 close (panneaux rétractables), V8-D-5 / TÂCHE 2 close (assistant IA), V8-D-7 close (PRs #103 → #109), V8-D-8-a → V8-D-13-b **livrés** (PRs #112 → #127), **V8-D-14 close (Desktop Tauri, 2026-11-18)** |
+| **1.1** | **CLOS** — Schéma Prisma CDC + RAG locale finalisé (2026-12-03) — Interface `CdcValidationChecklist.tsx` connectée aux données Prisma réelles (critères 1-5 stockés dans `PcbCheckpoint.criteresValides`, migration `cdc-etag-rag-structure` déployable) |
 
 ---
 
@@ -30,6 +31,29 @@
 - **Mot de passe admin** : `$env:ADMIN_PASSWORD` doit être défini dans l'environnement avant tout démarrage E2E admin. Les tests admin sont bloqués sans cela.
 - **Hook BOM** : les fichiers doivent être encodés UTF-8 sans BOM. Vérifier avec `Get-Content -Encoding Byte` avant commit.
 - **Nettoyage branches** : `refactor/v7-clean-ui` est obsolète (mergée dans `master` et `origin/master`, aucun commit en avance). Suppression candidate dans la session d'hygiène (`D-GIT-BRANCH-HYGIENE`).
+
+---
+
+### Sous-Étape 1.1 — Schéma Prisma CDC + RAG locale (2026-12-03)
+
+**État :** Terminé — schéma Prisma finalisé avec modèles `CdcDocument`, `CdcSelection` et `VectorConfig`.
+
+**Modifications apportées :**
+- Extension de `PcbCheckpoint` : `cdcVersion`, `criteresValides`, `commentaires`
+- Nouveau modèle `CdcDocument` :texte structuré en 7 sections, sélections, métadonnées de citation
+- Nouveau modèle `CdcSelection` : 8 critères de validation (Passe 2 du Module 1)
+- Critères supplémentaires n°6+ : documentation des critères optionnels (références footprints, optimisations, validation finale)
+- Nouveau modèle `VectorConfig` : configuration BDD vectorielle locale (SQLite + extension ou LanceDB)
+
+**Syntaxe respectée :**
+- `@default(now())` — jamais `now__`
+- `@default(uuid())` — jamais `uuid__`
+- Conventions de relation `@relation` avec noms matching
+
+**Fichiers de gouvernance à jour :**
+- `docs/gouvernance/REGLES_OR.md` : R12 (RAG local), R13 (validation CDC itérative)
+- `docs/roadmap/ROADMAP_EVOLUTION.md` : architecture RAG locale, 10 sources, 3 prioritaires
+- `PROMPT_DE_REPRISE.md` v8.22 : clauses de clôture, architecture RAG documentée
 
 ---
 
@@ -1413,3 +1437,94 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 8. **Nettoyage des orphelins** : `PcbProjectWorkspace.tsx`, `PcbPriceCounter.tsx`, `PcbProposalDiff.tsx`, `PcbCanvas.addNodeAtCenter`.
 
 *`master` = `fbf4daa` (merge PR #153, 2026-11-24) ; branche protégée (fusion par PR, checks verts : Build/TypeScript/ESLint+Prettier/Vercel). Aucune nouvelle étape code ne doit être inventée sans spec (charte §9).*
+
+---
+
+## Roadmap d'évolution (2026-12-03)
+
+La roadmap en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLUTION.md`. Les principes transversaux sont dans `docs/gouvernance/REGLES_OR.md`. Le coordinateur définit l'ordre de priorité des chantiers.
+
+Le flux global est : `CDC1 → [IA + Module 1] → CDC2 → [IA + Module 2] → SPEC1 → [IA + Module 3] → DESIGN1 → [IA + Module 4] → GERBER1`.
+
+---
+
+## Module 1 — CDC (architecture à 3 niveaux)
+
+Le Module 1 transforme CDC1 (texte libre) en CDC2 (cahier des charges structuré et éditable) via 3 niveaux :
+- Niveau 1 : Moteur de Règles (règles d'art déterministes)
+- Niveau 2 : Système Intelligent (base de connaissances + apprentissage)
+- Niveau 3 : Système Créatif (génération de solutions nouvelles)
+
+Les 4 types de points (clairs, flous, absents, contradictoires) sont identifiés et traités. CDC2 est éditable par l'utilisateur, et ses corrections alimentent l'apprentissage (Niveau 2).
+
+---
+
+## Architecture RAG locale (2026-12-03)
+
+La BDD vectorielle est locale (poste Tauri), découplée de la BDD relationnelle web. Les documents sont organisés selon une arborescence sémantique (RAG/Datasheets/, RAG/CDC_References/, RAG/Application_Notes/, RAG/Standards/). Les sources prioritaires sont JLCPCB-KiCad-Library, CircuitSnips et TI Application Notes. Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R12).
+
+---
+
+## Boucle de validation du Module 1 (2026-12-03)
+
+Le Module 1 fonctionne en boucle : CDC1 → Passe 1 → CDC2 préliminaire → Édition utilisateur → Passe 2 (verdict VERT/ROUGE). La boucle ne s'arrête que sur un verdict VERT. L'interface est une liste rétractable de propositions à sélectionner (obligatoires / contextuels / optionnels). CDC2 est un texte technique rédigé par PartIVA, structuré en 7 sections, avec sources citées, stocké en base avec les sélections de l'utilisateur. Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R13).
+
+---
+
+## Innovations pour la coordination Modules 1-2 (2026-12-03)
+
+Les 8 innovations suivantes perfectionnent le passage, la coordination et les performances entre les Modules 1 et 2 :
+1. Contexte Partagé (ProjectContext)
+2. Cache de Calcul (CalculationCache)
+3. Négociation M1-M2
+4. Versionnage Sémantique
+5. RAG Partagé avec Filtres
+6. Feedback Loop SPEC1 → CDC2
+7. Tableau de Bord unifié
+8. Mode Simulation (dry-run)
+
+Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R14, R15).
+
+---
+
+## Pont d'approvisionnement (Data Pipeline) — 2026-12-03
+
+Le pont d'approvisionnement est un pipeline de normalisation en 5 couches (Collecteur → Normaliseur → Enrichisseur → Routeur → Indexeur) qui transforme les données hétérogènes (PDF, HTML, Markdown, GitHub) en objets structurés pour la BDD relationnelle (règles d'art) et la BDD vectorielle (RAG_CDC, RAG_SPEC).
+
+Structure de données : tables `Rule`, `RuleCategory`, `RuleApplication`, `RuleValidation`, `CdcReference`, `ComponentCatalog` (relationnelle) + table `chunks` (vectorielle).
+
+Scripts : `collector.ts`, `normalizer.ts`, `enricher.ts`, `router.ts`, `indexer.ts`, `pipeline.ts`.
+
+Sources web identifiées (17) : JLCPCB-KiCad-Library, CircuitSnips, TI Application Notes, PCB Parts MCP Server, KiCad Custom DRC, KiCAD-Custom-DRC-Rules-for-JLCPCB, Footprintku AI, Awesome PCB Workflow, Awesome KiCad Projects, pcb-designs (mp-se), AtlasPCB, T/ZSA 304-2025, IPC Standards, DigiKey, Octopart, Mouser, Archive Team, FireFish, KiCad Documentation.
+
+Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R17).
+
+---
+
+## Boucle de validation du Module 3 (Conception) — 2026-12-03
+
+La boucle du Module 3 fonctionne comme celles des Modules 1 et 2 : l'utilisateur modifie `DESIGN1`, clique sur « Vérifier », le Module 3 (Passe 2) rend un verdict VERT/ROUGE. La boucle ne s'arrête que sur un verdict VERT.
+
+Flux : `[SPEC1 + ProjectContext]` → Module 3 (Passe 1) → `DESIGN1` préliminaire → Édition utilisateur → Module 3 (Passe 2) → VERT → `DESIGN1` validé → Module 4 (ROUGE → retour à l'édition).
+
+Interface : liste rétractable de propositions à sélectionner, critères typés (obligatoire Niveau 1, contextuel Niveau 2, optionnel Niveau 3). Stockage : tables `DesignValidation` (verdict, points_bloquants, points_attention, optimisations, diff_from_previous) et `DesignSelection` (criterion_id, selected_option, justification). Chaque verdict met à jour `ProjectContext`, réutilise `CalculationCache`, peut déclencher une négociation avec le Module 2, et versionne `DESIGN1`.
+
+Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R18).
+
+---
+
+## Outils open source pour le Module 3 (Placement + Netlist) — 2026-12-03
+
+Outils open source facilitant la pose (placement) et la génération de netlist pour le Module 3 (Conception), majoritairement Python natifs compatibles KiCad :
+1. **Traceforge** — agent IA KiCad complet (schémas, placement, routage, DRC/ERC depuis langage naturel), architecture spec → schéma → PCB → pose/routage → vérification, peut servir de serveur MCP.
+2. **kicad-tools** — boîte à outils Python pour agents IA (sorties JSON, sans GUI), `PlacementOptimizer` (force-directed + évolutif), interface de raisonnement LLM, parse schématiques → netlist. Option A privilégiée.
+3. **pyplacer** — placement par recuit simulé (BSD), léger, cartes peu denses. Option C.
+4. **circuit-weaver** — automatisation KiCad, `optimize-placement` depuis YAML, génère `.kicad_sch` + validation stricte, `kicad_pcb_place` (placement guidé).
+
+Recommandation : `kicad-tools` (moteur d'exécution) et `Traceforge` (référence workflow complet) sont les plus adaptés au flux « IA + règles + BDD ».
+
+Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R19).
+
+## État réel de l'implémentation (2026-12-04)
+
+Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`, `src/app/api/cdc/`. Tables Prisma : 30 modèles, 10 migrations. Architecture BDD hybride (`prisma-local.ts`, `prisma-web.ts`, `schema.web.prisma`) implémentée. HEAD = `46d91e7` ; session NON commitée (28 fichiers modifiés + ~45 non suivis) — à commit par le coordinateur (R8). Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R20).

@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { signOut } from '@/lib/auth-client';
 import {
   Sidebar,
   SidebarHeader,
@@ -46,7 +47,13 @@ const CLIENT_NAV = [
 
 export function ClientSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { expanded, setMobileOpen } = useSidebar();
+
+  const handleLogout = async () => {
+    await signOut();
+    router.push('/login');
+  };
 
   return (
     <Sidebar className="border-r border-border bg-sand text-foreground dark:bg-card">
@@ -132,14 +139,15 @@ export function ClientSidebar() {
             <ExternalLink className="h-4 w-4 shrink-0" />
             {expanded && <span>Retour au site public</span>}
           </Link>
-          <Link
-            href="/login"
-            className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-rose-600 transition-colors hover:bg-rose-500/10 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-500/20 dark:hover:text-rose-300"
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-rose-600 transition-colors hover:bg-rose-500/10 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-500/20 dark:hover:text-rose-300"
             title="Déconnexion"
           >
             <LogOut className="h-4 w-4 shrink-0" />
             {expanded && <span>Déconnexion</span>}
-          </Link>
+          </button>
         </div>
       </SidebarFooter>
     </Sidebar>

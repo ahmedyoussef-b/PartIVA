@@ -103,8 +103,8 @@ export const config = {
   matcher: [
     '/admin/:path*',
     '/client/:path*',
-    '/api/search/:path*',
-    '/api/parts/:path*',
+    '/api/pcb/:path*',
+    '/api/cdc/:path*',
     '/api/requests/:path*',
     '/api/upload/:path*',
   ],
