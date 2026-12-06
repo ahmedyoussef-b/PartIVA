@@ -1,6 +1,6 @@
 # DETTES ACTIVES — PartIVA
 
-**Dernière mise à jour :** 2026-11-22
+**Derniere mise a jour :** 2026-12-06
 **Source :** `PROMPT DE PASSATION — Superviseur IA Externe — v12` §3 (2026-11-10)
 **Statut :** Registre actif — dettes non résolues uniquement (charte §10).
 
@@ -598,3 +598,17 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 | `D-FT-P7-HEAD-DIVERGENCE` | SYNC-4 : merge fast-forward de `fast-track/p7-dashboard-pcb` sur `master` (PR #141) + prompt v8.13 | SYNC-4, PR #141 |
 
 > **Note Charte section 10** : "Une dette ne peut etre retiree du registre actif qu'apres verification effective de sa resolution." Les quatre dettes ci-dessus sont verifiees soldees (preuve : commits et migration respectifs). Elles sont listees ici pour tracabilite, puis retirees du registre actif.
+
+---
+
+## Moyenne (ajout 2026-12-06)
+
+### `D-RAG-PDF-EXTRACTION` - Extraction PDF non supportee par le pipeline RAG
+
+- **Statut :** Active
+- **Cause :** `/api/rag/pipeline/url` (etape 2_prepare_clean) detecte les PDF mais ne les extrait pas. Message: "PDF detecte : extraction PDF automatique non activee. Copie/colle le texte extrait (ou fournis une version Markdown/HTML/texte)."
+- **Perimetre :** `src/app/api/rag/pipeline/url/route.ts`, `src/lib/rag/ingest.ts` (fetch/clean), UI admin `/admin/rag`.
+- **Impact :** Les sources datasheets PDF (ex. Dripito `hardware/datasheets/*.pdf`) ne peuvent pas etre ingerees automatiquement via URL.
+- **Effort estime :** Moyen (ajout extraction PDF -> texte/markdown, gestion taille/qualite, tests).
+- **Bloquant :** Non (contournement: copier/coller texte extrait ou fournir version Markdown/HTML).
+- **Condition de resolution :** le pipeline URL accepte un PDF et produit des chunks texte exploitables (avec smoke test OK sur au moins 1 datasheet PDF).
