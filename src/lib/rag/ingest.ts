@@ -172,20 +172,171 @@ function normalizeFetchUrl(url: string): string {
   return u.toString();
 }
 
+async function extractPdfText(buffer: Buffer): Promise<string> {
+  // pdf-parse v2 expects DOMMatrix in some environments; provide a minimal polyfill for Node.
+  const g = globalThis as any;
+  if (typeof g.DOMMatrix === 'undefined') {
+    g.DOMMatrix = class DOMMatrix {
+      a = 1; b = 0; c = 0; d = 1; e = 0; f = 0;
+      m11 = 1; m12 = 0; m13 = 0; m14 = 0;
+      m21 = 0; m22 = 1; m23 = 0; m24 = 0;
+      m31 = 0; m32 = 0; m33 = 1; m34 = 0;
+      m41 = 0; m42 = 0; m43 = 0; m44 = 1;
+      is2D = true; isIdentity = true;
+      constructor() {}
+    };
+  }
+
+  // Prefer pdfjs-dist directly. In Node/Next, disable worker to avoid Turbopack worker bundling issues.
+  try {
+    const pdfjs: any = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    if (pdfjs?.GlobalWorkerOptions) {
+      pdfjs.GlobalWorkerOptions.workerSrc = '';
+      try { pdfjs.GlobalWorkerOptions.workerPort = null; } catch { /* ignore */ }
+    }
+    const loadingTask = pdfjs.getDocument({
+      data: new Uint8Array(buffer),
+      disableWorker: true,
+      isEvalSupported: false,
+      useSystemFonts: true,
+      disableFontFace: true,
+      verbosity: 0,
+    } as any);
+    const doc = await loadingTask.promise;
+    try {
+      const parts: string[] = [];
+      for (let i = 1; i <= doc.numPages; i++) {
+        const page = await doc.getPage(i);
+        const content = await page.getTextContent();
+        const strings = (content.items || []).map((it: any) => (it?.str || '')).filter(Boolean);
+        if (strings.length) parts.push(strings.join(' '));
+      }
+      const txt = parts.join('\n\n').replace(/\r\n/g, '\n').trim();
+      if (txt) {
+        console.info(`[RAG][PREP] PDF extracted (no worker): ${txt.length} chars`);
+        return txt;
+      }
+    } finally {
+      try { await doc.destroy?.(); } catch { /* ignore */ }
+    }
+  } catch (e2) {
+    console.warn('[RAG][PREP] pdfjs-dist failed:', e2 instanceof Error ? e2.message : e2);
+  }
+
+  // Fallback to pdf-parse (works in plain Node/tsx; may fail in Next bundler).
+  try {
+    const mod: any = await import('pdf-parse');
+    const PDFParse = mod.PDFParse || mod.default?.PDFParse || mod.default;
+    if (!PDFParse) throw new Error('pdf-parse: API PDFParse introuvable');
+    const parser = new PDFParse({ data: buffer, disableWorker: true, isEvalSupported: false });
+    try {
+      const result = await parser.getText();
+      const text = String(result?.text || '').replace(/\r\n/g, '\n').trim();
+      if (text.length > 0) {
+        console.info(`[RAG][PREP] PDF extracted (pdf-parse): ${text.length} chars`);
+        return text;
+      }
+    } finally {
+      try { await parser.destroy?.(); } catch { /* ignore */ }
+    }
+  } catch (e) {
+    console.warn('[RAG][PREP] pdf-parse fallback failed:', e instanceof Error ? e.message : e);
+  }
+
+  // Last resort: extract via a subprocess (Node) to avoid Next/Turbopack bundler worker issues.
+  try {
+    const { execFileSync } = await import('node:child_process');
+    const { writeFileSync, unlinkSync, readFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const tmpIn = join(tmpdir(), `rag_pdf_${Date.now()}_${Math.random().toString(16).slice(2)}.pdf`);
+    const tmpOut = tmpIn + '.txt';
+    const script = `
+      import fs from 'node:fs';
+      (async()=>{
+        const g = globalThis;
+        if (typeof g.DOMMatrix === 'undefined') {
+          g.DOMMatrix = class DOMMatrix { constructor(){ this.a=1;this.b=0;this.c=0;this.d=1;this.e=0;this.f=0; this.m11=1;this.m12=0;this.m13=0;this.m14=0; this.m21=0;this.m22=1;this.m23=0;this.m24=0; this.m31=0;this.m32=0;this.m33=1;this.m34=0; this.m41=0;this.m42=0;this.m43=0;this.m44=1; this.is2D=true; this.isIdentity=true; } };
+        }
+        const buf=fs.readFileSync(process.argv[1]);
+        // Try pdf-parse first (known to work in this repo's Node env)
+        try {
+          const mod = await import('pdf-parse');
+          const PDFParse = mod.PDFParse || mod.default?.PDFParse || mod.default;
+          if (PDFParse) {
+            const parser = new PDFParse({ data: buf, disableWorker: true, isEvalSupported: false });
+            try {
+              const r = await parser.getText();
+              const t = String((r && r.text) || '').replace(/\\r\\n/g,'\\n').trim();
+              if (t) { fs.writeFileSync(process.argv[2], t, 'utf8'); return; }
+            } finally { try { await parser.destroy?.(); } catch {} }
+          }
+        } catch {}
+        // Fallback pdfjs-dist
+        const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');
+        if(pdfjs.GlobalWorkerOptions) { pdfjs.GlobalWorkerOptions.workerSrc=''; try{pdfjs.GlobalWorkerOptions.workerPort=null;}catch{} }
+        const task=pdfjs.getDocument({data:new Uint8Array(buf),disableWorker:true,isEvalSupported:false,useSystemFonts:true,disableFontFace:true,verbosity:0});
+        const doc=await task.promise;
+        const parts=[];
+        for(let i=1;i<=doc.numPages;i++){ const p=await doc.getPage(i); const c=await p.getTextContent(); const s=(c.items||[]).map(it=> (it && it.str) || '').filter(Boolean); if(s.length) parts.push(s.join(' ')); }
+        const txt=parts.join('\\n\\n').replace(/\\r\\n/g,'\\n').trim();
+        fs.writeFileSync(process.argv[2], txt, 'utf8');
+        try{await doc.destroy();}catch{}
+      })().catch(e=>{ console.error(e && (e.stack||e.message) || e); process.exit(1); });
+    `;
+    writeFileSync(tmpIn, buffer);
+    try {
+      execFileSync(process.execPath, ['--input-type=module', '-e', script, tmpIn, tmpOut], {
+        cwd: process.cwd(),
+        timeout: 120000,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env },
+      });
+      const txt = readFileSync(tmpOut, 'utf8').replace(/\r\n/g, '\n').trim();
+      if (txt) {
+        console.info(`[RAG][PREP] PDF extracted (subprocess/no worker): ${txt.length} chars`);
+        return txt;
+      }
+    } finally {
+      try { unlinkSync(tmpIn); } catch { /* ignore */ }
+      try { unlinkSync(tmpOut); } catch { /* ignore */ }
+    }
+  } catch (e3) {
+    console.warn('[RAG][PREP] subprocess PDF extraction failed:', e3 instanceof Error ? e3.message : e3);
+  }
+
+  throw new Error('PDF détecté mais extraction texte impossible (pdf-parse/pdfjs-dist indisponibles dans cet environnement).');
+}
+
 export async function fetchUrlAsText(url: string): Promise<{ title: string; content: string; source_url: string; prep?: any }> {
   const normalized = normalizeFetchUrl(url);
   const u = new URL(normalized);
   if (!['http:', 'https:'].includes(u.protocol)) throw new Error('URL http/https requise');
   const res = await fetch(u.toString(), {
     headers: { 'User-Agent': 'PartIVA-RAG-Ingest/1.0 (+local)' },
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(30000),
   });
   if (!res.ok) throw new Error(`Fetch URL échoué: ${res.status}`);
   const contentType = (res.headers.get('content-type') || '').toLowerCase();
   const isPdf = contentType.includes('application/pdf') || /\.pdf($|\?)/i.test(u.pathname);
+
   if (isPdf) {
-    throw new Error('PDF détecté : extraction PDF automatique non activée. Copie/colle le texte extrait (ou fournis une version Markdown/HTML/texte).');
+    const ab = await res.arrayBuffer();
+    const buffer = Buffer.from(ab);
+    const text = await extractPdfText(buffer);
+    console.info(`[RAG][PREP] PDF extracted: ${buffer.length} bytes -> ${text.length} chars (${u.toString()})`);
+    if (!text || text.length < 40) {
+      throw new Error(`PDF détecté mais extraction texte vide/insuffisante (${text?.length || 0} chars).`);
+    }
+    const prepared = prepareRagDocumentContent({ content: text, source_url: u.toString(), contentTypeHint: 'application/pdf', titleHint: decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-1)[0] || '') || undefined });
+    const finalText = prepared.content;
+    const title = prepared.titleHint || decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-1)[0] || '') || u.hostname;
+    if (finalText.length > 80000) {
+      console.info(`[RAG][PREP] PDF large content: ${finalText.length} chars (no truncation, chunking downstream) (${u.toString()})`);
+    }
+    return { title: title.slice(0, 140), content: finalText, source_url: u.toString(), prep: prepared.report };
   }
+
   const raw = await res.text();
   const isCode = /\.(kicad_dru|dru|toml|md|mdx|txt|rst|json|ya?ml|py|sch|kicad_pcb|kicad_sch)$/i.test(u.pathname) || contentType.includes('text/plain') || contentType.includes('text/markdown') || contentType.includes('text/x-rst');
   let text = isCode ? raw : htmlToText(raw, contentType);
@@ -194,8 +345,11 @@ export async function fetchUrlAsText(url: string): Promise<{ title: string; cont
   }
   const prepared = prepareRagDocumentContent({ content: text, source_url: u.toString(), contentTypeHint: contentType, titleHint: (!isCode ? extractTitle(raw) : null) || undefined });
   text = prepared.content;
-  const title = prepared.titleHint || (!isCode ? extractTitle(raw) : null) || u.pathname.split('/').filter(Boolean).slice(-1)[0] || u.hostname;
-  return { title: title.slice(0, 140), content: text.slice(0, 80000), source_url: u.toString(), prep: prepared.report };
+  const title = prepared.titleHint || (!isCode ? extractTitle(raw) : null) || decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-1)[0] || '') || u.hostname;
+  if (text.length > 80000) {
+    console.info(`[RAG][PREP] Large content: ${text.length} chars (no truncation, chunking downstream) (${u.toString()})`);
+  }
+  return { title: title.slice(0, 140), content: text, source_url: u.toString(), prep: prepared.report };
 }
 
 function extractTitle(html: string): string | null {
