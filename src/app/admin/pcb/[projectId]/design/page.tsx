@@ -1,0 +1,161 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
+
+type Design1 = any;
+
+export default function PcbDesignPage() {
+  const params = useParams<{ projectId: string }>();
+  const projectId = String(params?.projectId || '');
+  const [design, setDesign] = useState<Design1 | null>(null);
+  const [specText, setSpecText] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+  const [validating, setValidating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function loadAll() {
+    if (!projectId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [dRes, pRes] = await Promise.all([
+        fetch(`/api/pcb/design/${encodeURIComponent(projectId)}`, { cache: 'no-store' }),
+        fetch(`/api/pcb/projects/${encodeURIComponent(projectId)}`, { cache: 'no-store' }),
+      ]);
+      if (dRes.ok) {
+        const j = await dRes.json();
+        setDesign(j.design || null);
+      } else {
+        setDesign(null);
+      }
+      if (pRes.ok) {
+        const p = await pRes.json();
+        const desc = p?.project?.description || p?.project?.initialDescription || '';
+        setSpecText(desc);
+      }
+      // also try CDC text
+      const cdcRes = await fetch(`/api/pcb/requirements/compile?projectId=${encodeURIComponent(projectId)}`, { cache: 'no-store' }).catch(() => null);
+      if (cdcRes && cdcRes.ok) {
+        const c = await cdcRes.json().catch(() => null);
+        if (c?.compiled) setSpecText(String(c.compiled));
+      }
+    } catch (e: any) {
+      setError(e?.message || 'Erreur chargement');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { loadAll(); }, [projectId]);
+
+  async function generate() {
+    setLoading(true); setError(null); setMsg(null);
+    try {
+      const res = await fetch('/api/pcb/design', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId }) });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j?.error || 'Erreur génération');
+      setDesign(j.design);
+      setMsg('DESIGN1 généré.');
+    } catch (e: any) {
+      setError(e?.message || 'Erreur génération');
+    } finally { setLoading(false); }
+  }
+
+  async function validate() {
+    setValidating(true); setError(null); setMsg(null);
+    try {
+      const res = await fetch(`/api/pcb/design/${encodeURIComponent(projectId)}/validate`, { method: 'POST' });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j?.error || 'Erreur validation');
+      setMsg(`Verdict: ${j.verdict} (${(j.blockers || []).length} bloqueur(s))`);
+      await loadAll();
+    } catch (e: any) {
+      setError(e?.message || 'Erreur validation');
+    } finally { setValidating(false); }
+  }
+
+  const checklist = design?.validation?.checklist || [];
+
+  return (
+    <div style={{ padding: 24, maxWidth: 1400, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
+      <h1 style={{ fontSize: 24, fontWeight: 700 }}>Étape 3 — Conception (DESIGN1)</h1>
+      <p style={{ color: '#555' }}>Projet: <code>{projectId}</code></p>
+      <div style={{ display: 'flex', gap: 8, margin: '12px 0' }}>
+        <button onClick={generate} disabled={loading} style={{ padding: '8px 14px' }}>{loading ? '...' : 'Générer DESIGN1'}</button>
+        <button onClick={validate} disabled={validating || !design} style={{ padding: '8px 14px' }}>{validating ? '...' : 'Vérifier (VERT/ROUGE)'}</button>
+        <button onClick={loadAll} disabled={loading} style={{ padding: '8px 14px' }}>Rafraîchir</button>
+      </div>
+      {error && <div style={{ background: '#fee', border: '1px solid #f99', padding: 10, marginBottom: 10 }}>{error}</div>}
+      {msg && <div style={{ background: '#eef', border: '1px solid #99f', padding: 10, marginBottom: 10 }}>{msg}</div>}
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <section style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
+          <h2 style={{ fontWeight: 700 }}>SPEC1 (contexte / CDC)</h2>
+          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 320, overflow: 'auto' }}>{specText || '(Aucune description chargée)'}</pre>
+        </section>
+
+        <section style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12 }}>
+          <h2 style={{ fontWeight: 700 }}>Verdict validation</h2>
+          {!design?.validation ? <p>Aucune validation encore.</p> : (
+            <div>
+              <p style={{ fontSize: 18, fontWeight: 700, color: design.validation.verdict === 'VERT' ? '#0a7a2f' : '#b00020' }}>
+                {design.validation.verdict}
+              </p>
+              <p style={{ fontSize: 12, color: '#666' }}>Vérifié le {design.validation.checkedAt}</p>
+              <ul style={{ marginTop: 8 }}>
+                {checklist.map((c: any) => (
+                  <li key={c.id} style={{ marginBottom: 6 }}>
+                    <strong style={{ color: c.ok ? '#0a7a2f' : '#b00020' }}>{c.ok ? 'OK' : 'KO'}</strong>{' '}
+                    <span>[{c.level}] {c.label}</span>
+                    <div style={{ fontSize: 12, color: '#555' }}>{c.detail}</div>
+                  </li>
+                ))}
+              </ul>
+              {design.validation.blockers?.length > 0 && (
+                <div style={{ marginTop: 8, background: '#fff5f5', padding: 8 }}>
+                  <strong>Bloqueurs:</strong>
+                  <ul>{design.validation.blockers.map((b: string, i: number) => <li key={i}>{b}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12, marginTop: 16 }}>
+        <h2 style={{ fontWeight: 700 }}>DESIGN1 — Netlist</h2>
+        {!design ? <p>Aucun DESIGN1. Cliquez “Générer DESIGN1”.</p> : (
+          <>
+            <p style={{ fontSize: 12, color: '#666' }}>Généré le {design.generatedAt} — statut {design.status}</p>
+            <h3 style={{ fontWeight: 600, marginTop: 8 }}>Composants ({design.netlist?.components?.length || 0})</h3>
+            <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 220, overflow: 'auto' }}>{JSON.stringify(design.netlist?.components || [], null, 2)}</pre>
+            <h3 style={{ fontWeight: 600, marginTop: 8 }}>Nets ({design.netlist?.nets?.length || 0})</h3>
+            <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 220, overflow: 'auto' }}>{JSON.stringify(design.netlist?.nets || [], null, 2)}</pre>
+          </>
+        )}
+      </section>
+
+      <section style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12, marginTop: 16 }}>
+        <h2 style={{ fontWeight: 700 }}>Placement</h2>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 260, overflow: 'auto' }}>{JSON.stringify(design?.placement || {}, null, 2)}</pre>
+      </section>
+
+      <section style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12, marginTop: 16 }}>
+        <h2 style={{ fontWeight: 700 }}>DRC/ERC</h2>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 260, overflow: 'auto' }}>{JSON.stringify(design?.drcErc || {}, null, 2)}</pre>
+      </section>
+
+      <section style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12, marginTop: 16 }}>
+        <h2 style={{ fontWeight: 700 }}>Simulations</h2>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 260, overflow: 'auto' }}>{JSON.stringify(design?.simulations || [], null, 2)}</pre>
+      </section>
+
+      <section style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12, marginTop: 16 }}>
+        <h2 style={{ fontWeight: 700 }}>Citations RAG</h2>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, maxHeight: 260, overflow: 'auto' }}>{JSON.stringify(design?.ragCitations || [], null, 2)}</pre>
+      </section>
+    </div>
+  );
+}
