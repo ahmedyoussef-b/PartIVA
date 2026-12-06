@@ -36,16 +36,25 @@ function guessBoard(reqs: PcbProjectWithRelations['requirements']) {
 
 function buildFallbackNetlist(project: PcbProjectWithRelations, specText: string) {
   const text = `${project.name} ${project.description || ''} ${specText}`.toLowerCase();
-  const components = project.components.map((c) => ({ ref: c.reference, name: c.name, footprint: c.footprint || undefined, role: undefined as string | undefined }));
+  const components: Array<{ ref: string; name: string; value?: string; footprint?: string; role?: string }> = project.components.map((c) => ({
+    ref: c.reference,
+    name: c.name,
+    footprint: c.footprint || undefined,
+    role: undefined,
+  }));
   const nets: DesignNetDef[] = project.nets.map((n) => {
     const pins = Array.isArray(n.pins) ? (n.pins as any[]).map((p) => `${p?.componentId || p?.ref || '?'}.${p?.pinNumber || p?.pin || '?'}`) : [];
     const name = n.name || 'NET';
-    const type = /gnd/.test(name.toLowerCase()) ? 'ground' : /vcc|vdd|5v|3v3|vin/.test(name.toLowerCase()) ? 'power' : 'signal';
+    const type: DesignNetDef['type'] = /gnd/.test(name.toLowerCase()) ? 'ground' : /vcc|vdd|5v|3v3|vin/.test(name.toLowerCase()) ? 'power' : 'signal';
     return { name, pins, type };
   });
   const connections = nets.flatMap((n) => {
     const out: Array<{ from: string; to: string; net: string }> = [];
-    for (let i = 0; i < n.pins.length - 1; i++) out.push({ from: n.pins[i], to: n.pins[i + 1], net: n.name });
+    for (let i = 0; i < n.pins.length - 1; i++) {
+      const from = n.pins[i];
+      const to = n.pins[i + 1];
+      if (from && to) out.push({ from, to, net: n.name });
+    }
     return out;
   });
 
@@ -75,7 +84,11 @@ function buildFallbackNetlist(project: PcbProjectWithRelations, specText: string
   }
   const finalConnections = (connections.length > 0 ? connections : nets.flatMap((n) => {
     const out: Array<{ from: string; to: string; net: string }> = [];
-    for (let i = 0; i < n.pins.length - 1; i++) out.push({ from: n.pins[i], to: n.pins[i + 1], net: n.name });
+    for (let i = 0; i < n.pins.length - 1; i++) {
+      const from = n.pins[i];
+      const to = n.pins[i + 1];
+      if (from && to) out.push({ from, to, net: n.name });
+    }
     return out;
   }));
 
@@ -127,7 +140,7 @@ function buildDrcErc(netlist: Design1['netlist'], placement: Design1['placement'
   const refs = new Set(netlist.components.map((c) => c.ref.toUpperCase()));
   const hasGnd = netlist.nets.some((n) => n.type === 'ground' || n.name.toUpperCase().includes('GND'));
   const hasPower = netlist.nets.some((n) => n.type === 'power' || /VCC|VDD|5V|3V3|VIN/.test(n.name.toUpperCase()));
-  const orphanPins = netlist.nets.flatMap((n) => n.pins.filter((p) => !refs.has(String(p).split('.')[0].toUpperCase())).map((p) => `${n.name}:${p}`));
+  const orphanPins = netlist.nets.flatMap((n) => n.pins.filter((p) => !refs.has(String(String(p).split('.')[0] || '').toUpperCase())).map((p) => `${n.name}:${p}`));
   const dupRef = netlist.components.map((c) => c.ref.toUpperCase()).filter((r, i, a) => a.indexOf(r) !== i);
 
   checks.push({ id: 'ERC-001', label: 'Références uniques', category: 'netlist', status: dupRef.length ? 'fail' : 'pass', detail: dupRef.length ? `Doublons: ${uniq(dupRef).join(', ')}` : 'Aucun doublon de référence.' });
@@ -139,9 +152,11 @@ function buildDrcErc(netlist: Design1['netlist'], placement: Design1['placement'
   const overlaps: string[] = [];
   for (let i = 0; i < placement.components.length; i++) {
     for (let j = i + 1; j < placement.components.length; j++) {
-      const a = placement.components[i], b = placement.components[j];
+      const a = placement.components[i];
+      const b = placement.components[j];
+      if (!a || !b) continue;
       const dx = Math.abs(a.xMm - b.xMm), dy = Math.abs(a.yMm - b.yMm);
-      if (dx < 2 && dy < 2) overlaps.push(`${a.ref}↔${b.ref}`);
+      if (dx < 2 && dy < 2) overlaps.push(`${a.ref}<->${b.ref}`);
     }
   }
   checks.push({ id: 'DRC-001', label: 'Chevauchement placement (approx.)', category: 'placement', status: overlaps.length ? 'warning' : 'pass', detail: overlaps.length ? `Chevauchements possibles: ${overlaps.slice(0, 8).join(', ')}` : 'Pas de chevauchement évident (contrôle grossier).' });

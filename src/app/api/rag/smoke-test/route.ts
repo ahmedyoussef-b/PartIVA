@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { requireAdmin } from '@/lib/auth-admin';
@@ -25,13 +25,14 @@ export async function POST(req: Request) {
   const meta = found.meta;
 
   const queries = (Array.isArray(body.queries) && body.queries.length > 0)
-    ? body.queries.map(String).map((s) => s.trim()).filter(Boolean).slice(0, 8)
+    ? body.queries.map(String).map((s) => s.trim()).filter(Boolean).slice(0, 8).map((q) => ({ query: q, discriminant: true }))
     : makeSmokeQueries({ title: meta.title, component: meta.component, function: meta.function, tags: meta.tags });
 
   const results = [] as Array<{ query: string; ok: boolean; top_score?: number; top_title?: string; top_chunk_id?: string }>;
   for (const q of queries) {
-    const qQuery = q.query || q;
+    const qQuery = q.query;
     const hits = await searchRag(meta.collection, qQuery, 3);
+    const top = hits[0];
     const ok = !!top && top.document.id === meta.id;
     results.push({ query: qQuery, ok, top_score: top?.score, top_title: top?.document.title, top_chunk_id: top?.chunk.id });
   }

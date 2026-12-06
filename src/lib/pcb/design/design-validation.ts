@@ -24,7 +24,7 @@ export async function validateDesign(projectId: string): Promise<DesignValidatio
   const refs = new Set(comps.map((c) => c.ref.toUpperCase()));
   const hasGnd = nets.some((n) => n.type === 'ground' || /gnd/i.test(n.name));
   const hasPower = nets.some((n) => n.type === 'power' || /vcc|vdd|5v|3v3|vin/i.test(n.name));
-  const orphanPins = nets.flatMap((n) => n.pins.filter((p) => !refs.has(String(p).split('.')[0].toUpperCase())));
+  const orphanPins = nets.flatMap((n) => n.pins.filter((p) => !refs.has(String(String(p).split('.')[0] || '').toUpperCase())));
   const dupRefs = comps.map((c) => c.ref.toUpperCase()).filter((r, i, a) => a.indexOf(r) !== i);
   const placedRefs = new Set(design.placement.components.map((p) => p.ref.toUpperCase()));
   const unplaced = comps.filter((c) => !placedRefs.has(c.ref.toUpperCase()));
