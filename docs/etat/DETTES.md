@@ -612,3 +612,43 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Effort estime :** Moyen (ajout extraction PDF -> texte/markdown, gestion taille/qualite, tests).
 - **Bloquant :** Non (contournement: copier/coller texte extrait ou fournir version Markdown/HTML).
 - **Condition de resolution :** le pipeline URL accepte un PDF et produit des chunks texte exploitables (avec smoke test OK sur au moins 1 datasheet PDF).
+
+### `D-FAB-ROUTING-ABSENT` - Routage automatique non exécuté (Étape 4 MVP)
+
+- **Statut :** Active
+- **Cause :** `generateGerber()` (Module 4) ne lance pas Freerouting/KiCad pour router la carte. Le statut routage est `not_run/skipped` (FAB-V-006 KO contextuel).
+- **Perimetre :** `src/lib/pcb/fab/fab-engine.ts`, `src/lib/pcb/fab/fab-validation.ts`, API/UI fab.
+- **Impact :** Pas de pistes routées réelles; le package de fabrication n'est pas prêt pour production.
+- **Effort estime :** Élevé (intégration Freerouting DSN/SES ou KiCad CLI/IPC + vérification DRC post-routage).
+- **Bloquant :** Non pour MVP; Oui pour fabrication réelle.
+- **Condition de resolution :** un routage réel est exécuté sur un cas test (LED flasher) et FAB-V-006 passe.
+
+### `D-FAB-GERBER-PLACEHOLDER` - Export Gerber simulé (non fabricable)
+
+- **Statut :** Active
+- **Cause :** l'archive Gerber est produite par `generateGerberZip()` (placeholder texte) et non par export KiCad réel (`kicad-cli pcb export gerbers/drill`) sur une carte routée.
+- **Perimetre :** `src/lib/pcb/gerber-exporter.ts`, `src/lib/pcb/fab/fab-engine.ts`.
+- **Impact :** Les fichiers ZIP ne sont pas fabricables en l'état.
+- **Effort estime :** Moyen (brancher export KiCad réel + board `.kicad_pcb` routé).
+- **Bloquant :** Oui pour fabrication réelle.
+- **Condition de resolution :** ZIP contient des Gerbers/drill réels exportés depuis KiCad pour un PCB routé.
+
+### `D-FAB-TEST-DYNAMIQUE` - Test Étape 4 limité au cas LED flasher
+
+- **Statut :** Active
+- **Cause :** validation réalisée sur un projet réel spécifique (clignotant LED 5V). Aucun test dynamique CDC générique / non-régression.
+- **Perimetre :** `src/lib/pcb/fab/`, tests Vitest/Playwright.
+- **Impact :** Risque de régression sur autres types de projets.
+- **Effort estime :** Moyen.
+- **Bloquant :** Non.
+- **Condition de resolution :** au moins 1 test automatisé (Vitest ou Playwright) couvre un CDC générique et le pipeline Étape 4.
+
+### `D-DESIGN-LLM-FLAKY` - generateDesign() peut produire un DESIGN1 invalide (0 nets)
+
+- **Statut :** Active
+- **Cause :** `generateDesign()` accepte la sortie LLM si composants/nets existent partiellement; une réponse LLM dégradée peut écraser un DESIGN1 valide avec un design incomplet (observé: 0 nets après rerun LLM).
+- **Perimetre :** `src/lib/pcb/design/design-engine.ts`, `design-validation.ts`.
+- **Impact :** Régression silencieuse du design, impacte Étape 4 (DRC fail GND/VCC).
+- **Effort estime :** Moyen.
+- **Bloquant :** Non (régénération possible), mais risque élevé.
+- **Condition de resolution :** garde-fou/fallback déterministe si LLM renvoie netlist invalide (nets vides, pins orphelines) + test de non-régression.
