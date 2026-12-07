@@ -101,13 +101,15 @@ RÈGLES STRICTES (F1 + hybride) :
 - Exprime TOUS les prix, budgets et coûts en dinars tunisiens (DT / TND). N'utilise JAMAIS d'euros (€) ni de dollars ($).
 - Si info ambiguë/contradictoire : la signaler dans "Extrait client" et ne pas trancher.
 
-Règles pour "answers" :
-- Ne remplis que les champs explicitement présents dans le texte client.
+Règles pour "answers" (pré-remplissage des champs du formulaire) :
+- Remplis un MAXIMUM de champs pour que le formulaire soit utilisable.
+- Si la valeur est explicitement donnée par le client : utilise-la (status "proposed").
+- Si la valeur n'est pas donnée mais peut être proposée raisonnablement (ingénierie) : propose une valeur par défaut plausible et marque status "proposed" (la proposition doit aussi apparaître dans "Propositions ingénieur (à valider)" dans "compiled").
+- N'invente pas de contrainte client ; les propositions doivent rester cohérentes avec le texte client et les interdictions.
 - Les multiselect (inputs, outputs, communications, standards) : liste de valeurs séparées par des virgules, parmi les options données.
 - Les select (usage_type, complexity, manufacturer) : une seule valeur parmi les options.
 - Les checkbox (realtime) : "oui" ou "non".
 - Les number (quantity) : un nombre.
-- status = "proposed" pour les champs extraits.
 
 Réponds UNIQUEMENT en JSON valide, sans markdown autour du JSON :
 {
@@ -153,7 +155,7 @@ export async function POST(req: Request) {
   const prompt = buildPrompt(projectName, description, buildQuestionList(), constraints);
 
   // v4 : prompt d'extraction + contraintes négatives + champs « À préciser ».
-  const cacheKey = `pcb:compile:v5:${hashKey(`${projectName}|${description}`)}`;
+  const cacheKey = `pcb:compile:v6:${hashKey(`${projectName}|${description}`)}`;
   const cached = await getLlmCacheAsync<CompileResult>(cacheKey);
   if (cached) {
     console.info('[PCB:COMPILE] Cache hit');
