@@ -613,26 +613,46 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Bloquant :** Non (contournement: copier/coller texte extrait ou fournir version Markdown/HTML).
 - **Condition de resolution :** le pipeline URL accepte un PDF et produit des chunks texte exploitables (avec smoke test OK sur au moins 1 datasheet PDF).
 
-### `D-FAB-ROUTING-ABSENT` - Routage automatique non exécuté (Étape 4 MVP)
+### D-FAB-ROUTING-ABSENT - Routage automatique non exécuté (Étape 4 MVP)
 
-- **Statut :** Active
-- **Cause :** `generateGerber()` (Module 4) ne lance pas Freerouting/KiCad pour router la carte. Le statut routage est `not_run/skipped` (FAB-V-006 KO contextuel).
-- **Perimetre :** `src/lib/pcb/fab/fab-engine.ts`, `src/lib/pcb/fab/fab-validation.ts`, API/UI fab.
+- **Statut :** Active (reste ouverte)
+- **Cause :** generateGerber() ne lance pas Freerouting/KiCad pour router la carte. Le statut routage est 
+ot_run/skipped (FAB-V-006 KO contextuel).
+- **Progrès (2026-12-07) :** kicad-cli détecté (KiCad 10.0) et intégré dans ab-engine.ts (export gerbers/drill réel si .kicad_pcb présent). Freerouting jar absent. Aucun routage réel exécuté.
+- **Perimetre :** src/lib/pcb/fab/fab-engine.ts, src/lib/pcb/fab/fab-validation.ts, API/UI fab.
 - **Impact :** Pas de pistes routées réelles; le package de fabrication n'est pas prêt pour production.
-- **Effort estime :** Élevé (intégration Freerouting DSN/SES ou KiCad CLI/IPC + vérification DRC post-routage).
+- **Effort estime :** Élevé (intégration Freerouting DSN/SES + génération/entrée .kicad_pcb routé).
 - **Bloquant :** Non pour MVP; Oui pour fabrication réelle.
 - **Condition de resolution :** un routage réel est exécuté sur un cas test (LED flasher) et FAB-V-006 passe.
 
-### `D-FAB-GERBER-PLACEHOLDER` - Export Gerber simulé (non fabricable)
+### D-FAB-GERBER-PLACEHOLDER - Export Gerber simulé (partiellement résolu)
+
+- **Statut :** Partiellement résolue
+- **Cause initiale :** l'archive Gerber était produite par generateGerberZip() (placeholder texte).
+- **Progrès (2026-12-07) :** export Gerber/drill réel via kicad-cli intégré dans ab-engine.ts quand un .kicad_pcb est disponible. Test réel: export réel OK (ZIP ~51KB, gerbers+drill KiCad) depuis le board généré.
+- **Limite restante :** le board exporté est basé sur footprints simplifiés et n'est pas routé automatiquement; pas encore fabricable en l'état.
+- **Perimetre :** src/lib/pcb/gerber-exporter.ts, src/lib/pcb/fab/fab-engine.ts, src/lib/pcb/design/kicad-pcb.ts.
+- **Condition de resolution complète :** ZIP Gerber/drill réel depuis un PCB routé avec empreintes KiCad réelles.
+
+### D-FAB-FOOTPRINTS-SIMPLIFIED - Footprints simplifiés (non fabricable)
 
 - **Statut :** Active
-- **Cause :** l'archive Gerber est produite par `generateGerberZip()` (placeholder texte) et non par export KiCad réel (`kicad-cli pcb export gerbers/drill`) sur une carte routée.
-- **Perimetre :** `src/lib/pcb/gerber-exporter.ts`, `src/lib/pcb/fab/fab-engine.ts`.
-- **Impact :** Les fichiers ZIP ne sont pas fabricables en l'état.
-- **Effort estime :** Moyen (brancher export KiCad réel + board `.kicad_pcb` routé).
+- **Cause :** generateKicadPcb() génère des footprints génériques (2 pads) sans empreintes KiCad librairie réelles.
+- **Perimetre :** src/lib/pcb/design/kicad-pcb.ts, design-engine.ts.
+- **Impact :** Board exportable (Gerber réel) mais non fabricable / non assemblable de façon fiable.
+- **Effort estime :** Élevé (mapping composants -> footprints KiCad réels, librairies).
 - **Bloquant :** Oui pour fabrication réelle.
-- **Condition de resolution :** ZIP contient des Gerbers/drill réels exportés depuis KiCad pour un PCB routé.
+- **Condition de resolution :** footprints KiCad réels assignés et vérifiés sur un cas test.
 
+### D-FAB-ROUTING-STATUS-OPTIMISTIC - Statut routage optimiste
+
+- **Statut :** Active
+- **Cause :** ab-engine.ts marque le routage comme ok/external_freerouting dès qu'un export KiCad réel réussit, même si Freerouting n'a pas routé les pistes.
+- **Perimetre :** src/lib/pcb/fab/fab-engine.ts.
+- **Impact :** Statut trompeur dans GERBER1/UI.
+- **Effort estime :** Faible.
+- **Bloquant :** Non.
+- **Condition de resolution :** distinguer export_real et outing_real (Freerouting/autorouteur exécuté).
 ### `D-FAB-TEST-DYNAMIQUE` - Test Étape 4 limité au cas LED flasher
 
 - **Statut :** Active

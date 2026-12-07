@@ -4,6 +4,7 @@ import { buildRagContext, searchRag } from '@/lib/rag/store';
 import type { RagSearchHit } from '@/lib/rag/types';
 import type { Design1, DesignComponentPlacement, DesignNetDef, DesignRuleCheck, DesignSimulation, DesignSourceCitation } from './types';
 import { storeDesign } from './design-store';
+import { generateKicadPcb } from './kicad-pcb';
 
 type PcbProjectWithRelations = {
   id: string;
@@ -297,6 +298,12 @@ Réponds UNIQUEMENT en JSON valide:
     simulations,
     ragCitations,
   };
+
+  try {
+    design.kicadPcbPath = await generateKicadPcb(design);
+  } catch (e) {
+    console.warn('[PCB][DESIGN] generateKicadPcb failed:', e instanceof Error ? e.message : e);
+  }
 
   return storeDesign(design);
 }

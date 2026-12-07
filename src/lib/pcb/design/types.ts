@@ -56,6 +56,7 @@ export interface Design1 {
   status: 'draft' | 'validated' | 'rejected';
   generatedAt: string;
   updatedAt: string;
+  kicadPcbPath?: string;
   specSummary: {
     projectName: string;
     description: string;
