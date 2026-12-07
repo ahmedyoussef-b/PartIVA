@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { concevoirDepuisDemande, supprimerProjetBrouillon } from './actions';
 import { PageHeader } from '@/components/layout/page-shell';
+import { SyncPcbButtons } from '@/components/pcb/SyncPcbButtons';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +55,11 @@ export default async function PcbProjetsPage() {
           </Link>
         }
       />
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">Synchronisation BDD</h2>
+        <SyncPcbButtons />
+      </section>
 
       {/* Section 1 — Projets reçus */}
       <section className="mb-10">
