@@ -7,18 +7,58 @@ function esc(s: string): string {
 }
 
 function uid(seed: string): string {
-  // deterministic-ish short uid for stable output
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = ((h << 5) - h) + seed.charCodeAt(i) | 0;
   const hex = (n: number) => Math.abs(n).toString(16).padStart(8, '0').slice(0, 8);
   return `${hex(h)}-${hex(h * 31)}-${hex(h * 17)}-${hex(h * 13)}-${hex(h * 7)}${hex(h * 11)}`.slice(0, 36);
 }
 
-function padSizeForRef(ref: string): { w: number; h: number; drill: number } {
-  if (/^U/i.test(ref)) return { w: 1.6, h: 0.6, drill: 0 }; // SMD-ish
-  if (/^D/i.test(ref)) return { w: 1.6, h: 1.0, drill: 0 };
-  if (/^J/i.test(ref)) return { w: 1.7, h: 1.7, drill: 1.0 };
-  return { w: 1.5, h: 1.0, drill: 0 };
+type FootprintDef = { lib: string; name: string; pads: Array<{ num: string; x: number; y: number; w: number; h: number; drill?: number; shape?: 'rect' | 'oval' | 'circle' }> };
+
+function resolveFootprint(ref: string, name: string, footprint?: string): FootprintDef {
+  const f = `${ref} ${name} ${footprint || ''}`.toLowerCase();
+  if (/ne555|555/.test(f) || /^u/i.test(ref)) {
+    // DIP-8
+    const pads = [
+      { num: '1', x: -3.81, y: -3.81 }, { num: '2', x: -3.81, y: -1.27 }, { num: '3', x: -3.81, y: 1.27 }, { num: '4', x: -3.81, y: 3.81 },
+      { num: '5', x: 3.81, y: 3.81 }, { num: '6', x: 3.81, y: 1.27 }, { num: '7', x: 3.81, y: -1.27 }, { num: '8', x: 3.81, y: -3.81 },
+    ].map(p => ({ ...p, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' as const }));
+    return { lib: 'Package_DIP', name: 'DIP-8_W7.62mm', pads };
+  }
+  if (/led/.test(f) || /^d/i.test(ref)) {
+    return { lib: 'LED_THT', name: 'LED_D5.0mm', pads: [
+      { num: '1', x: -1.27, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'rect' },
+      { num: '2', x: 1.27, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'circle' },
+    ] };
+  }
+  if (/conn|header|terminal|pinheader|^j/i.test(ref)) {
+    return { lib: 'Connector_PinHeader_2.54mm', name: 'PinHeader_1x02_P2.54mm_Vertical', pads: [
+      { num: '1', x: 0, y: 0, w: 1.7, h: 1.7, drill: 1.0, shape: 'rect' },
+      { num: '2', x: 0, y: 2.54, w: 1.7, h: 1.7, drill: 1.0, shape: 'oval' },
+    ] };
+  }
+  if (/cap|cond|^c/i.test(ref)) {
+    const smd = /0603|0402|1206/.test(f);
+    if (smd) return { lib: 'Capacitor_SMD', name: 'C_0805_2012Metric', pads: [{ num: '1', x: -0.95, y: 0, w: 1.0, h: 1.4, shape: 'rect' }, { num: '2', x: 0.95, y: 0, w: 1.0, h: 1.4, shape: 'rect' }] };
+    return { lib: 'Capacitor_THT', name: 'C_Disc_D5.0mm_W2.5mm_P2.50mm', pads: [
+      { num: '1', x: -1.25, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+      { num: '2', x: 1.25, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    ] };
+  }
+  // resistor default
+  if (/res|^r/i.test(ref)) {
+    const smd = /0603|0402|1206/.test(f);
+    if (smd) return { lib: 'Resistor_SMD', name: 'R_0805_2012Metric', pads: [{ num: '1', x: -0.95, y: 0, w: 1.0, h: 1.4, shape: 'rect' }, { num: '2', x: 0.95, y: 0, w: 1.0, h: 1.4, shape: 'rect' }] };
+    return { lib: 'Resistor_THT', name: 'R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal', pads: [
+      { num: '1', x: -3.81, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+      { num: '2', x: 3.81, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    ] };
+  }
+  // generic 2-pin
+  return { lib: 'Connector_PinHeader_2.54mm', name: 'PinHeader_1x02_P2.54mm_Vertical', pads: [
+    { num: '1', x: 0, y: 0, w: 1.7, h: 1.7, drill: 1.0, shape: 'rect' },
+    { num: '2', x: 0, y: 2.54, w: 1.7, h: 1.7, drill: 1.0, shape: 'oval' },
+  ] };
 }
 
 export async function generateKicadPcb(design: Design1): Promise<string> {
@@ -29,51 +69,48 @@ export async function generateKicadPcb(design: Design1): Promise<string> {
   const board = design.placement.board;
   const w = board.widthMm || 50;
   const h = board.heightMm || 50;
-  const margin = 2;
-  const x0 = 20, y0 = 20; // origin offset
+  const x0 = 20, y0 = 20;
   const x1 = x0 + w;
   const y1 = y0 + h;
 
-  // Collect nets
   const netNames = Array.from(new Set(['', ...design.netlist.nets.map((n) => n.name || 'NET')]));
   const netIndex = new Map<string, number>();
   netNames.forEach((n, i) => netIndex.set(n, i));
 
-  // Build pin->net mapping
   const pinNet = new Map<string, string>();
   for (const n of design.netlist.nets) {
     for (const p of n.pins) pinNet.set(String(p).toUpperCase(), n.name);
   }
 
-  // Components footprints
   const fps: string[] = [];
   for (const comp of design.placement.components) {
     const ref = comp.ref;
-    const netForPad = (padNum: string) => {
-      const key1 = `${ref}.${padNum}`.toUpperCase();
-      const key2 = `${ref}.${padNum === '1' ? 'A' : padNum === '2' ? 'K' : padNum}`.toUpperCase();
-      return pinNet.get(key1) || pinNet.get(key2) || '';
-    };
-    const p1Net = netForPad('1');
-    const p2Net = netForPad('2');
-    const n1 = netIndex.get(p1Net) ?? 0;
-    const n2 = netIndex.get(p2Net) ?? 0;
-    const sz = padSizeForRef(ref);
+    const fp = resolveFootprint(ref, comp.name, comp.name);
     const x = x0 + (comp.xMm ?? 10);
     const y = y0 + (comp.yMm ?? 10);
     const rot = comp.rotationDeg ?? 0;
     const layer = comp.side === 'bottom' ? 'B.Cu' : 'F.Cu';
     const fpId = uid(`fp-${design.projectId}-${ref}`);
 
-    fps.push(`  (footprint "PartIVA:${esc(ref)}" (layer "${layer}")
+    const pads = fp.pads.map((p) => {
+      const key = `${ref}.${p.num}`.toUpperCase();
+      const netName = pinNet.get(key) || '';
+      const netNum = netIndex.get(netName) ?? 0;
+      const padType = p.drill ? 'thru_hole' : 'smd';
+      const layers = p.drill ? '"*.Cu" "*.Mask"' : `"F.Cu" "F.Paste" "F.Mask"`;
+      const drill = p.drill ? ` (drill ${p.drill})` : '';
+      const shape = p.shape || 'rect';
+      return `    (pad "${p.num}" ${padType} ${shape} (at ${p.x.toFixed(3)} ${p.y.toFixed(3)} ${rot}) (size ${p.w} ${p.h})${drill} (layers ${layers}) (net ${netNum} "${esc(netName)}"))`;
+    }).join('\n');
+
+    fps.push(`  (footprint "${esc(fp.lib)}:${esc(fp.name)}" (layer "${layer}")
     (uuid "${fpId}")
     (at ${x.toFixed(3)} ${y.toFixed(3)} ${rot})
     (property "Reference" "${esc(ref)}" (at 0 -2 ${rot}) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
     (property "Value" "${esc(comp.name)}" (at 0 2 ${rot}) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
     (fp_text reference "${esc(ref)}" (at 0 -2 ${rot}) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
     (fp_text value "${esc(comp.name)}" (at 0 2 ${rot}) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
-    (pad "1" smd rect (at -1.0 0 ${rot}) (size ${sz.w} ${sz.h}) (layers "F.Cu" "F.Paste" "F.Mask") (net ${n1} "${esc(p1Net)}"))
-    (pad "2" smd rect (at 1.0 0 ${rot}) (size ${sz.w} ${sz.h}) (layers "F.Cu" "F.Paste" "F.Mask") (net ${n2} "${esc(p2Net)}"))
+${pads}
   )`);
   }
 
