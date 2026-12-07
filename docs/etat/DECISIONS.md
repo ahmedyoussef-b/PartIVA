@@ -599,3 +599,4 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 | RPO-3 | Donnees pieces historiques archivees (dump date) avant suppression par migration additive | Risque d'irreversibilite en production |
 | RPO-4 | `RequestType.PIECE` conserve marque deprecated, aucune nouvelle creation, ecrans filtres sur `PCB` | Compatibilite des anciennes lignes, zero migration de conversion |
 | RPO-5 | Execution par phases P0 a P7 avec revue utilisateur et PR verifiable par phase | Risques R1 (flux PCB) et R3 (drop BDD) |
+| (ar) | Web = CDC uniquement (Étapes 1-2), Desktop = Conception/Pose-Routage/Gerber (Étapes 3-4). Le web ne doit pas embarquer les bibliothèques KiCad (415 MB, incompatible Vercel). Synchronisation via `/api/pcb/projects/[id]/sync` (GET CDC/SPEC/DESIGN/GERBER, POST DESIGN1/GERBER1). Réf. : limitation web 2026-12-07. |
