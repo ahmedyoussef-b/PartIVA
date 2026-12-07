@@ -157,3 +157,8 @@ filepos.txt
 schema_original.txt
 partiva-dev.log
 tmp-*.mts
+
+# Artefacts locaux RAG/boards/gerbers
+data/
+rag_data/
+vector/
