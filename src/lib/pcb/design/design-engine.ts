@@ -62,14 +62,14 @@ function buildFallbackNetlist(project: PcbProjectWithRelations, specText: string
   // Minimal deterministic enrichment for simple LED flasher case when DB has no nets/components
   if (components.length === 0 && /led|clignot|555|astable/.test(text)) {
     components.push(
-      { ref: 'U1', name: 'NE555', footprint: 'SOIC-8 / DIP-8', role: 'timer astable' },
-      { ref: 'R1', name: 'Resistor 1k', value: '1k', footprint: '0603/0805', role: 'timing' },
-      { ref: 'R2', name: 'Resistor 100k', value: '100k', footprint: '0603/0805', role: 'timing' },
-      { ref: 'R3', name: 'Resistor 330', value: '330', footprint: '0603/0805', role: 'LED current limit' },
-      { ref: 'C1', name: 'Capacitor 10uF', value: '10uF', footprint: '0805', role: 'timing' },
-      { ref: 'C2', name: 'Capacitor 100nF', value: '100nF', footprint: '0603', role: 'decoupling' },
-      { ref: 'D1', name: 'LED', footprint: 'LED_0603/0805', role: 'indicator' },
-      { ref: 'J1', name: 'Connector 2-pin', footprint: 'PinHeader/Terminal', role: '5V input' },
+      { ref: 'U1', name: 'NE555', footprint: 'Package_DIP:DIP-8_W7.62mm', role: 'timer astable' },
+      { ref: 'R1', name: 'Resistor 1k', value: '1k', footprint: 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal', role: 'timing' },
+      { ref: 'R2', name: 'Resistor 100k', value: '100k', footprint: 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal', role: 'timing' },
+      { ref: 'R3', name: 'Resistor 330', value: '330', footprint: 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal', role: 'LED current limit' },
+      { ref: 'C1', name: 'Capacitor 10uF', value: '10uF', footprint: 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', role: 'timing' },
+      { ref: 'C2', name: 'Capacitor 100nF', value: '100nF', footprint: 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', role: 'decoupling' },
+      { ref: 'D1', name: 'LED', footprint: 'LED_THT:LED_D5.0mm', role: 'indicator' },
+      { ref: 'J1', name: 'Connector 2-pin', footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical', role: '5V input' },
     );
   }
   if (nets.length === 0 && /led|clignot|555|astable/.test(text)) {
@@ -121,17 +121,23 @@ function buildPlacement(netlist: Design1['netlist'], board: Design1['placement']
       note: c.role,
     };
   });
-  // nudge known critical parts
+  // nudge known critical parts (deterministic). Spaced for THT footprints to reduce clearance violations.
   for (const p of placed) {
-    if (p.ref === 'U1') { p.xMm = 25; p.yMm = 25; }
-    if (p.ref === 'C2') { p.xMm = 29; p.yMm = 22; p.note = (p.note || '') + ' (découplage près U1)'; }
-    if (p.ref === 'D1') { p.xMm = 40; p.yMm = 25; }
-    if (p.ref === 'J1') { p.xMm = 5; p.yMm = 25; }
+    const ref = p.ref.toUpperCase();
+    const name = (p.name || '').toLowerCase();
+    if (ref === 'U1' || /ne555|\b555\b/.test(name)) { p.xMm = 28; p.yMm = 25; }
+    if (ref === 'C2' || (/decoupl|100n/.test(name) && ref.startsWith('C'))) { p.xMm = 40; p.yMm = 12; p.note = ((p.note || '') + ' (decouplage pres U1, degage)').trim(); }
+    if (ref === 'C1') { p.xMm = 14; p.yMm = 38; }
+    if (ref === 'R1') { p.xMm = 12; p.yMm = 12; }
+    if (ref === 'R2') { p.xMm = 38; p.yMm = 40; }
+    if (ref === 'R3') { p.xMm = 40; p.yMm = 28; }
+    if (ref === 'D1' || /led/.test(name)) { p.xMm = 52; p.yMm = 28; }
+    if (ref === 'J1' || /conn|header|bornier|terminal/.test(name)) { p.xMm = 8; p.yMm = 25; }
   }
   // clamp to board
   for (const p of placed) {
-    p.xMm = Math.max(2, Math.min(board.widthMm - 2, p.xMm));
-    p.yMm = Math.max(2, Math.min(board.heightMm - 2, p.yMm));
+    p.xMm = Math.max(3, Math.min(board.widthMm - 3, p.xMm));
+    p.yMm = Math.max(3, Math.min(board.heightMm - 3, p.yMm));
   }
   return { components: placed, rules };
 }
@@ -211,6 +217,19 @@ function buildSimulations(project: PcbProjectWithRelations, netlist: Design1['ne
   return sims;
 }
 
+function validateLlmNetlist(netlist: Design1['netlist']): { ok: boolean; reason?: string } {
+  if (!netlist.components || netlist.components.length < 3) return { ok: false, reason: 'too_few_components' };
+  if (!netlist.nets || netlist.nets.length < 2) return { ok: false, reason: 'too_few_nets' };
+  const refs = new Set(netlist.components.map((c) => String(c.ref || '').toUpperCase()).filter(Boolean));
+  if (refs.size !== netlist.components.length) return { ok: false, reason: 'duplicate_refs' };
+  const hasPower = netlist.nets.some((n) => /vcc|vdd|5v|3v3|vin|power/i.test(`${n.name} ${n.type || ''}`));
+  const hasGnd = netlist.nets.some((n) => /gnd|ground/i.test(`${n.name} ${n.type || ''}`));
+  if (!hasPower || !hasGnd) return { ok: false, reason: 'missing_power_or_gnd' };
+  const unknown = netlist.nets.flatMap((n) => (n.pins || []).map((p) => String(p).split('.')[0]?.toUpperCase() || '')).filter((r) => r && !refs.has(r));
+  if (unknown.length > 0) return { ok: false, reason: 'unknown_pin_refs' };
+  return { ok: true };
+}
+
 export async function generateDesign(projectId: string): Promise<Design1> {
   const project = await prisma.pcbProject.findUnique({
     where: { id: projectId },
@@ -236,11 +255,11 @@ export async function generateDesign(projectId: string): Promise<Design1> {
   const ragCitations = [...specHits, ...cdcHits].map(toCitation);
   const ragContext = [buildRagContext(specHits, 1800), buildRagContext(cdcHits, 1200)].filter(Boolean).join('\n\n');
 
-  // LLM enrichment (optional)
+  // LLM enrichment (optional) with validation + deterministic fallback
   let llmNetlist: Design1['netlist'] | null = null;
   if (hasLlmProvider() && specText) {
     try {
-      const prompt = `Tu es un ingénieur électronique. Génère un DESIGN1 JSON minimal à partir de SPEC1.
+      const prompt = `Tu es un ingenieur electronique. Genere un DESIGN1 JSON minimal a partir de SPEC1.
 Projet: ${project.name}
 Description: ${project.description || ''}
 SPEC1/CDC:
@@ -249,11 +268,11 @@ ${specText.slice(0, 3500)}
 Contexte RAG:
 ${ragContext.slice(0, 2500)}
 
-Réponds UNIQUEMENT en JSON valide:
+Reponds UNIQUEMENT en JSON valide:
 {"components":[{"ref":"U1","name":"...","value":"...","footprint":"...","role":"..."}],"nets":[{"name":"VCC","type":"power","pins":["U1.8","C1.1"]}],"notes":["..."]}`;
       const res = await callGroq([{ role: 'user', content: prompt }], process.env.GROQ_API_KEY?.trim() || undefined, {
         model: process.env.GROQ_MODEL,
-        temperature: 0.1,
+        temperature: 0,
         maxTokens: 1600,
         timeout: 30000,
         responseFormat: 'json_object',
@@ -265,14 +284,20 @@ Réponds UNIQUEMENT en JSON valide:
         const components = comps.map((c: any) => ({ ref: String(c.ref || 'U?'), name: String(c.name || 'component'), value: c.value ? String(c.value) : undefined, footprint: c.footprint ? String(c.footprint) : undefined, role: c.role ? String(c.role) : undefined }));
         const nets: DesignNetDef[] = netsIn.map((n: any) => ({ name: String(n.name || 'NET'), type: n.type, pins: Array.isArray(n.pins) ? n.pins.map((p: any) => String(p)) : [] }));
         const connections = nets.flatMap((n) => { const out: any[] = []; for (let i=0;i<n.pins.length-1;i++) out.push({from:n.pins[i],to:n.pins[i+1],net:n.name}); return out; });
-        llmNetlist = { components, nets, connections, notes: Array.isArray(parsed?.notes) ? parsed.notes.map((x: any) => String(x)) : ['Netlist générée par LLM.'] };
+        const candidate = { components, nets, connections, notes: Array.isArray(parsed?.notes) ? parsed.notes.map((x: any) => String(x)) : ['Netlist generee par LLM.'] };
+        const v = validateLlmNetlist(candidate);
+        if (v.ok) llmNetlist = candidate;
+        else console.warn('[PCB][DESIGN] LLM netlist rejected, fallback deterministic:', v.reason);
       }
     } catch {
       // fallback below
     }
   }
 
-  const netlist = llmNetlist || buildFallbackNetlist(project, specText);
+  const deterministic = buildFallbackNetlist(project, specText);
+  // Prefer deterministic netlist when available for known patterns (stability). Use validated LLM only when no deterministic match.
+  const hasDeterministic = deterministic.components.length > 0 && deterministic.nets.length > 0 && project.components.length === 0;
+  const netlist = hasDeterministic ? { ...deterministic, notes: [...deterministic.notes, ...(llmNetlist ? ['LLM ignoré pour garantir un résultat déterministe.'] : [])] } : (llmNetlist || deterministic);
   const board = guessBoard(project.requirements);
   const placement = buildPlacement(netlist, board, project.components);
   const drcErc = buildDrcErc(netlist, { board, ...placement });

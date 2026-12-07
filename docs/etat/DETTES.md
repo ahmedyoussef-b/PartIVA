@@ -616,42 +616,41 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 ### `D-FAB-ROUTING-ABSENT` - Routage automatique non exécuté (Étape 4 MVP)
 
 - **Statut :** Résolue (MVP, pont DSN/SES)
-- **Cause initiale :** pas de routage réel; puis DSN invalide (`DSN structure parsing failed`).
-- **Preuve (2026-12-07) :** Freerouting v2.6.0 exécuté via `fab-engine.ts` (DSN généré, `-de/-do -mp 100 -mt 1`, SES appliqué). Test projet cmxcgfelq00002ofc4sty18if : `ROUTING status=ok`, `SES appliqué: 37 segments, 7 vias`, export KiCad réel depuis `.routed.kicad_pcb`, ZIP 127KB, verdict VERT. Avertissement Freerouting (run manuel): 4 violations clearance préexistantes (placement) — routage terminé (0 unrouted).
-- **Perimetre :** `src/lib/pcb/fab/fab-engine.ts`, `src/lib/pcb/fab/dsn.ts`, `src/lib/pcb/fab/ses-import.ts`.
-- **Limite :** pont DSN/SES minimal (heuristique), qualité routage/placement à améliorer.
+- **Preuve (2026-12-07) :** Freerouting v2.6.0 exécuté via `fab-engine.ts` (DSN généré, SES appliqué). Test cmxcgfelq00002ofc4sty18if : 34 segments, 3 vias, export KiCad réel depuis `.routed.kicad_pcb`, ZIP ~140KB, verdict VERT.
+- **Limite :** pont DSN/SES minimal; qualité routage non certifiée (KiCad DRC signale violations).
 
 ### `D-FAB-GERBER-PLACEHOLDER` - Export Gerber simulé (partiellement résolu)
 
 - **Statut :** Résolue (MVP réel, non certifié fabrication)
-- **Preuve (2026-12-07) :** export Gerber/drill réel via kicad-cli depuis board routé (`.routed.kicad_pcb`). ZIP réel 127KB, gerbers+drill KiCad, verdict VERT.
-- **Limite restante :** footprints heuristiques et placement non optimisé; non certifié fabricable sans revue.
-- **Perimetre :** `src/lib/pcb/gerber-exporter.ts`, `src/lib/pcb/fab/fab-engine.ts`, `src/lib/pcb/design/kicad-pcb.ts`.
+- **Preuve (2026-12-07) :** export Gerber/drill réel via kicad-cli depuis board routé. ZIP réel ~140KB.
+- **Limite restante :** KiCad DRC sur board routé rapporte 32 violations / 19 unconnected (track_dangling, lib_footprint_mismatch, clearance, etc.). Non certifié fabricable.
 
 ### `D-FAB-FOOTPRINTS-SIMPLIFIED` - Footprints simplifiés (non fabricable)
 
 - **Statut :** Active (partiellement traitée)
-- **Cause :** footprints génériques remplacés par empreintes KiCad heuristiques (DIP-8, LED_D5.0mm, R_Axial, C_Disc, PinHeader) + pads THT/SMD.
-- **Preuve (2026-12-07) :** board généré routé/exporté par kicad-cli (gerbers+drill OK). Mapping heuristique, non validé contre bibliothèques KiCad complètes/fabrication.
-- **Perimetre :** `src/lib/pcb/design/kicad-pcb.ts`, `design-engine.ts`.
-- **Impact :** exportable/routable, pas prouvé fabricable/assemblable.
-- **Bloquant :** Oui pour fabrication réelle certifiée.
-- **Condition de resolution :** footprints KiCad réels assignés et vérifiés sur cas test.
+- **Progrès (2026-12-07) :** `kicad-pcb.ts` utilise noms KiCad standard demandés (Package_DIP:DIP-8_W7.62mm, LED_THT:LED_D5.0mm, Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal, Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm, Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical) avec géométries pads THT cohérentes; DSN aligné.
+- **Preuve :** export/routage OK. KiCad DRC rapporte 8 `lib_footprint_mismatch` (empreintes non issues des libs KiCad installées) + autres violations.
+- **Bloquant :** Oui pour fabrication certifiée.
+- **Condition de resolution :** empreintes issues/validées contre bibliothèques KiCad réelles (lib_footprint_mismatch=0 sur cas test).
 
 ### `D-FAB-ROUTING-STATUS-OPTIMISTIC` - Statut routage optimiste
 
 - **Statut :** Résolue (code)
-- **Correction (2026-12-07) :** `fab-engine.ts` distingue échec routage (status=error, FAB-ROUTE-001 fail) vs export réel; message indique "sans routage auto confirmé" quand export OK mais routage KO.
-- **Perimetre :** `src/lib/pcb/fab/fab-engine.ts`.
+- **Correction (2026-12-07) :** `fab-engine.ts` distingue échec routage vs export réel; accepte SES existant avec routes.
 
 ### `D-FAB-CLEARANCE-VIOLATIONS` - Violations clearance placement/routage (cas test LED)
 
-- **Statut :** Active
-- **Cause :** placement généré place certains composants trop proches (ex. U1.8/C2).
-- **Preuve (2026-12-07) :** Freerouting (run manuel sur test_fix.dsn) a signalé `4 pre-existing clearance violation(s)` (4 pin-to-pin, ex. U1.8 [VCC] <-> C2.2 [GND], U1.8 [VCC] <-> C2.1 [NET_CTRL]). Routage terminé avec `0 unrouted and 4 violations`.
-- **Impact :** non bloquant pour l'export Gerber, mais à corriger avant fabrication.
-- **Perimetre :** `src/lib/pcb/design/design-engine.ts` (placement), `src/lib/pcb/fab/dsn.ts`.
-- **Condition de resolution :** ajuster placement (ex. décaler C2) et relancer routage sans violations.
+- **Statut :** Active (partiellement traitée)
+- **Progrès (2026-12-07) :** placement déterministe ajusté (C2 éloigné de U1, composants espacés pour THT P10.16/P5.00). Anciennes 4 violations C2/U1 non reproduites sur ce run.
+- **Preuve KiCad DRC (board routé final) :** 2 violations `clearance`, 1 `hole_to_hole`, 2 `solder_mask_bridge`, 19 `track_dangling`, 8 `lib_footprint_mismatch` (total 32 violations, 19 unconnected).
+- **Bloquant :** Oui pour fabrication certifiée.
+- **Condition de resolution :** KiCad DRC clearance=0 et unconnected=0 sur cas test.
+
+### `D-DESIGN-LLM-FLAKY` - Génération design non déterministe
+
+- **Statut :** Résolue (MVP)
+- **Correction (2026-12-07) :** `generateDesign()` valide la netlist LLM (`validateLlmNetlist`) et utilise un fallback déterministe; pour le cas flasher sans composants DB, le netlist déterministe est prioritaire (stable). Placement nudges déterministes.
+- **Preuve :** 3 exécutions successives => `same_1_2=true same_2_3=true`, 8 composants / 7 nets identiques, footprints KiCad standard.
 
 ### `D-FAB-TEST-DYNAMIQUE` - Test Étape 4 limité au cas LED flasher
 

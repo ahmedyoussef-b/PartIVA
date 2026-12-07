@@ -24,17 +24,23 @@ function padsFor(ref: string, name: string): Pad[] {
     { num: '1', x: -1.27, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'rect' },
     { num: '2', x: 1.27, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'circle' },
   ];
-  if (/conn|header|terminal|pinheader|^j/i.test(ref)) return [
+  if (/conn|header|terminal|pinheader|bornier|^j/i.test(ref)) return [
     { num: '1', x: 0, y: 0, w: 1.7, h: 1.7, drill: 1.0, shape: 'rect' },
     { num: '2', x: 0, y: 2.54, w: 1.7, h: 1.7, drill: 1.0, shape: 'oval' },
   ];
-  if (/cap|cond|^c/i.test(ref)) return [
-    { num: '1', x: -1.25, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
-    { num: '2', x: 1.25, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
-  ];
+  if (/cap|cond|^c/i.test(ref)) {
+    const smd = /0603|0402|1206|0805/.test(f);
+    if (smd) return [{ num: '1', x: -0.95, y: 0, w: 1.0, h: 1.4, drill: undefined, shape: 'rect' }, { num: '2', x: 0.95, y: 0, w: 1.0, h: 1.4, drill: undefined, shape: 'rect' }];
+    return [
+      { num: '1', x: -2.5, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+      { num: '2', x: 2.5, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    ];
+  }
+  const smd = /0603|0402|1206|0805/.test(f);
+  if (smd && /^r/i.test(ref)) return [{ num: '1', x: -0.95, y: 0, w: 1.0, h: 1.4, drill: undefined, shape: 'rect' }, { num: '2', x: 0.95, y: 0, w: 1.0, h: 1.4, drill: undefined, shape: 'rect' }];
   return [
-    { num: '1', x: -3.81, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
-    { num: '2', x: 3.81, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    { num: '1', x: -5.08, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    { num: '2', x: 5.08, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
   ];
 }
 

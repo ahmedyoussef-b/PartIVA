@@ -17,8 +17,17 @@ type FootprintDef = { lib: string; name: string; pads: Array<{ num: string; x: n
 
 function resolveFootprint(ref: string, name: string, footprint?: string): FootprintDef {
   const f = `${ref} ${name} ${footprint || ''}`.toLowerCase();
+
+  // If an explicit KiCad footprint lib:name is provided, keep name but still provide pads heuristically.
+  if (footprint && footprint.includes(':')) {
+    const [lib, fname] = footprint.split(':', 2);
+    if (lib && fname) {
+      // fall through to type-based pad geometry below but preserve lib/name when recognizable
+      // (handled by type branches returning matching lib/name where possible)
+    }
+  }
+
   if (/ne555|555/.test(f) || /^u/i.test(ref)) {
-    // DIP-8
     const pads = [
       { num: '1', x: -3.81, y: -3.81 }, { num: '2', x: -3.81, y: -1.27 }, { num: '3', x: -3.81, y: 1.27 }, { num: '4', x: -3.81, y: 3.81 },
       { num: '5', x: 3.81, y: 3.81 }, { num: '6', x: 3.81, y: 1.27 }, { num: '7', x: 3.81, y: -1.27 }, { num: '8', x: 3.81, y: -3.81 },
@@ -31,27 +40,27 @@ function resolveFootprint(ref: string, name: string, footprint?: string): Footpr
       { num: '2', x: 1.27, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'circle' },
     ] };
   }
-  if (/conn|header|terminal|pinheader|^j/i.test(ref)) {
+  if (/conn|header|terminal|pinheader|bornier|^j/i.test(ref)) {
     return { lib: 'Connector_PinHeader_2.54mm', name: 'PinHeader_1x02_P2.54mm_Vertical', pads: [
       { num: '1', x: 0, y: 0, w: 1.7, h: 1.7, drill: 1.0, shape: 'rect' },
       { num: '2', x: 0, y: 2.54, w: 1.7, h: 1.7, drill: 1.0, shape: 'oval' },
     ] };
   }
   if (/cap|cond|^c/i.test(ref)) {
-    const smd = /0603|0402|1206/.test(f);
+    const smd = /0603|0402|1206|0805/.test(f);
     if (smd) return { lib: 'Capacitor_SMD', name: 'C_0805_2012Metric', pads: [{ num: '1', x: -0.95, y: 0, w: 1.0, h: 1.4, shape: 'rect' }, { num: '2', x: 0.95, y: 0, w: 1.0, h: 1.4, shape: 'rect' }] };
-    return { lib: 'Capacitor_THT', name: 'C_Disc_D5.0mm_W2.5mm_P2.50mm', pads: [
-      { num: '1', x: -1.25, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
-      { num: '2', x: 1.25, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    return { lib: 'Capacitor_THT', name: 'C_Disc_D5.0mm_W2.5mm_P5.00mm', pads: [
+      { num: '1', x: -2.5, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+      { num: '2', x: 2.5, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
     ] };
   }
   // resistor default
   if (/res|^r/i.test(ref)) {
-    const smd = /0603|0402|1206/.test(f);
+    const smd = /0603|0402|1206|0805/.test(f);
     if (smd) return { lib: 'Resistor_SMD', name: 'R_0805_2012Metric', pads: [{ num: '1', x: -0.95, y: 0, w: 1.0, h: 1.4, shape: 'rect' }, { num: '2', x: 0.95, y: 0, w: 1.0, h: 1.4, shape: 'rect' }] };
-    return { lib: 'Resistor_THT', name: 'R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal', pads: [
-      { num: '1', x: -3.81, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
-      { num: '2', x: 3.81, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    return { lib: 'Resistor_THT', name: 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal', pads: [
+      { num: '1', x: -5.08, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+      { num: '2', x: 5.08, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
     ] };
   }
   // generic 2-pin

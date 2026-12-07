@@ -46,20 +46,25 @@ async function findFreeroutingJar(): Promise<string | null> {
 }
 
 async function runFreerouting(jarPath: string, dsnPath: string, sesPath: string): Promise<{ ok: boolean; detail: string }> {
+  const checkSes = () => {
+    const hasSes = existsSync(sesPath);
+    const content = hasSes ? readFileSync(sesPath, 'utf8') : '';
+    const hasRoutes = hasSes && (content.includes('(wire') || content.includes('(path'));
+    return { hasSes, hasRoutes, size: content.length };
+  };
   try {
     const cmd = `java -jar "${jarPath}" -de "${dsnPath}" -do "${sesPath}" -mp 100 -mt 1`;
-    const { stdout, stderr } = await execAsync(cmd, { timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
+    const { stdout, stderr } = await execAsync(cmd, { timeout: 180000, maxBuffer: 4 * 1024 * 1024 });
     const out = `${stdout}\n${stderr}`;
-    const hasSes = existsSync(sesPath);
-    const hasRoutes = hasSes ? readFileSync(sesPath, 'utf8').includes('(wire') : false;
-    if (hasSes && hasRoutes) return { ok: true, detail: `Freerouting OK (ses généré, pistes présentes).` };
-    if (hasSes) return { ok: false, detail: `Freerouting a produit un SES sans pistes. ${out.slice(-300)}` };
+    const s = checkSes();
+    if (s.hasSes && s.hasRoutes) return { ok: true, detail: `Freerouting OK (ses généré, pistes présentes, ${s.size} bytes).` };
+    if (s.hasSes) return { ok: false, detail: `Freerouting a produit un SES sans pistes. ${out.slice(-300)}` };
     return { ok: false, detail: `Freerouting n'a pas produit de SES. ${out.slice(-300)}` };
   } catch (e: any) {
     const msg = e?.stderr || e?.message || String(e);
-    const hasSes = existsSync(sesPath);
-    const hasRoutes = hasSes ? readFileSync(sesPath, 'utf8').includes('(wire') : false;
-    if (hasSes && hasRoutes) return { ok: true, detail: `Freerouting terminé avec warning (ses généré). ${String(msg).slice(-200)}` };
+    const s = checkSes();
+    if (s.hasSes && s.hasRoutes) return { ok: true, detail: `Freerouting terminé (ses généré malgré erreur process, ${s.size} bytes). ${String(msg).slice(-200)}` };
+    if (s.hasSes) return { ok: false, detail: `Freerouting a produit un SES sans pistes. ${String(msg).slice(-300)}` };
     return { ok: false, detail: `Freerouting échec: ${String(msg).slice(-400)}` };
   }
 }
