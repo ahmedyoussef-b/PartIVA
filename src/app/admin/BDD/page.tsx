@@ -179,8 +179,25 @@ export default function BDDPage() {
   const loadTrees = async () => {
     setState((prev) => ({ ...prev, loadingLocal: true, loadingVector: true, error: null }));
     try {
-      const isTauriDesktop = typeof window !== 'undefined' && !!(window as any).__TAURI_INTERNALS__;
-      if (isTauriDesktop) {
+      // Prefer real API (works in web and in Tauri dev because webview points to localhost Next server).
+      try {
+        const res = await fetch('/api/rag/tree', { cache: 'no-store' });
+        const json = await res.json();
+        if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
+        setState((prev) => ({
+          ...prev,
+          local: normalizeTree(json.local || []),
+          vector: normalizeTree(json.vector || []),
+          loadingLocal: false,
+          loadingVector: false,
+          stats: json.stats || null,
+          error: null,
+        }));
+        return;
+      } catch (apiErr) {
+        // Fallback for Tauri-only contexts where API is unavailable.
+        const isTauriDesktop = typeof window !== 'undefined' && !!(window as any).__TAURI_INTERNALS__;
+        if (!isTauriDesktop) throw apiErr;
         const [localResult, vectorResult] = await Promise.all([
           (window as any).__TAURI_INTERNALS__.invoke('read_rag_tree').catch(() => ({ tree: [] })),
           (window as any).__TAURI_INTERNALS__.invoke('read_vector_tree').catch(() => ({ tree: [] })),
@@ -192,19 +209,9 @@ export default function BDDPage() {
           loadingLocal: false,
           loadingVector: false,
           stats: null,
+          error: null,
         }));
-      } else {
-        const res = await fetch('/api/rag/tree', { cache: 'no-store' });
-        const json = await res.json();
-        if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
-        setState((prev) => ({
-          ...prev,
-          local: normalizeTree(json.local || []),
-          vector: normalizeTree(json.vector || []),
-          loadingLocal: false,
-          loadingVector: false,
-          stats: json.stats || null,
-        }));
+        return;
       }
     } catch (e: any) {
       setState((prev) => ({
