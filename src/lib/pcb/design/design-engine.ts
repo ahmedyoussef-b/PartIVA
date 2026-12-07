@@ -32,7 +32,7 @@ function uniq<T>(arr: T[]): T[] { return Array.from(new Set(arr)); }
 function guessBoard(reqs: PcbProjectWithRelations['requirements']) {
   const txt = reqs.map((r) => `${r.key} ${r.value}`).join(' ').toLowerCase();
   const layers = /4\s*layer|4 couches/.test(txt) ? 4 : 2;
-  return { widthMm: 50, heightMm: 50, layers, thicknessMm: 1.6 };
+  return { widthMm: 70, heightMm: 55, layers, thicknessMm: 1.6 };
 }
 
 function buildFallbackNetlist(project: PcbProjectWithRelations, specText: string) {
@@ -121,18 +121,19 @@ function buildPlacement(netlist: Design1['netlist'], board: Design1['placement']
       note: c.role,
     };
   });
-  // nudge known critical parts (deterministic). Spaced for THT footprints to reduce clearance violations.
+  // nudge known critical parts (deterministic). Spaced for real KiCad THT footprints (origin at pin 1).
+  // Min spacing target >=5mm between component bodies/courtyards on 70x70mm board.
   for (const p of placed) {
     const ref = p.ref.toUpperCase();
     const name = (p.name || '').toLowerCase();
-    if (ref === 'U1' || /ne555|\b555\b/.test(name)) { p.xMm = 28; p.yMm = 25; }
-    if (ref === 'C2' || (/decoupl|100n/.test(name) && ref.startsWith('C'))) { p.xMm = 40; p.yMm = 12; p.note = ((p.note || '') + ' (decouplage pres U1, degage)').trim(); }
-    if (ref === 'C1') { p.xMm = 14; p.yMm = 38; }
-    if (ref === 'R1') { p.xMm = 12; p.yMm = 12; }
-    if (ref === 'R2') { p.xMm = 38; p.yMm = 40; }
-    if (ref === 'R3') { p.xMm = 40; p.yMm = 28; }
-    if (ref === 'D1' || /led/.test(name)) { p.xMm = 52; p.yMm = 28; }
-    if (ref === 'J1' || /conn|header|bornier|terminal/.test(name)) { p.xMm = 8; p.yMm = 25; }
+    if (ref === 'U1' || /ne555|\b555\b/.test(name)) { p.xMm = 20; p.yMm = 20; }
+    if (ref === 'C2' || (/decoupl|100n/.test(name) && ref.startsWith('C'))) { p.xMm = 38; p.yMm = 8; p.note = ((p.note || '') + ' (decouplage pres U1, degage)').trim(); }
+    if (ref === 'C1') { p.xMm = 6; p.yMm = 42; }
+    if (ref === 'R1') { p.xMm = 6; p.yMm = 6; }
+    if (ref === 'R2') { p.xMm = 20; p.yMm = 42; }
+    if (ref === 'R3') { p.xMm = 45; p.yMm = 24; }
+    if (ref === 'D1' || /led/.test(name)) { p.xMm = 60; p.yMm = 22; }
+    if (ref === 'J1' || /conn|header|bornier|terminal/.test(name)) { p.xMm = 6; p.yMm = 24; }
   }
   // clamp to board
   for (const p of placed) {

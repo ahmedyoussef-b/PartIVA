@@ -1,14 +1,12 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.27
-**Date :** 2026-12-04
-**Commit HEAD :** `46d91e7` (fix(admin): responsive sidebar + instrumentation LLM + clôture P11 (seuil 200k) (#298))
+**Version :** 8.31
+**Date :** 2026-12-07
+**Commit HEAD :** <5e1b5 (feat(fab): routage natif via pcbnew + Freerouting (DSN exact, 0 violation bloquante, 1 warning silkscreen))
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Dernière étape close :** Sous-étape 3.9 (état des lieux Modules 1-3) + Sous-étape 3.10 (alignement documentaire sur le code).
-**Prochaine étape :** choix des outils de pose (kicad-tools, circuit-weaver, pyplacer, Traceforge) pour le Module 3, ou décision du coordinateur.
-
+**Dernière étape close :** Routage natif via pcbnew + Freerouting (DSN exact, empreintes KiCad réelles, DRC final 1 warning silkscreen / 0 unconnected).\n**Prochaine étape :** Option B (test dynamique) sur board routé, ou finalisation selon décision du coordinateur.\n
 ---
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION

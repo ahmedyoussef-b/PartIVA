@@ -615,42 +615,30 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 
 ### `D-FAB-ROUTING-ABSENT` - Routage automatique non exécuté (Étape 4 MVP)
 
-- **Statut :** Résolue (MVP, pont DSN/SES)
-- **Preuve (2026-12-07) :** Freerouting v2.6.0 exécuté via `fab-engine.ts` (DSN généré, SES appliqué). Test cmxcgfelq00002ofc4sty18if : 34 segments, 3 vias, export KiCad réel depuis `.routed.kicad_pcb`, ZIP ~140KB, verdict VERT.
-- **Limite :** pont DSN/SES minimal; qualité routage non certifiée (KiCad DRC signale violations).
+- **Statut :** Résolue (MVP)
+- **Preuve (2026-12-07) :** Freerouting v2.6.0 + pont pcbnew (DSN exporté via KiCad Python 10.0.8, SES importé via pcbnew). Test cmxcgfelq00002ofc4sty18if : routage OK, export KiCad réel, ZIP généré.
+- **Perimetre :** `src/lib/pcb/fab/fab-engine.ts`, `src/lib/pcb/fab/pcbnew-router.ts`, `src/lib/pcb/fab/kicad_dsn_ses.py`.
 
 ### `D-FAB-GERBER-PLACEHOLDER` - Export Gerber simulé (partiellement résolu)
 
-- **Statut :** Résolue (MVP réel, non certifié fabrication)
-- **Preuve (2026-12-07) :** export Gerber/drill réel via kicad-cli depuis board routé. ZIP réel ~140KB.
-- **Limite restante :** KiCad DRC sur board routé rapporte 32 violations / 19 unconnected (track_dangling, lib_footprint_mismatch, clearance, etc.). Non certifié fabricable.
+- **Statut :** Résolue (MVP réel)
+- **Preuve (2026-12-07) :** export Gerber/drill réel via kicad-cli depuis board routé (pont pcbnew+Freerouting). KiCad DRC final: 1 warning silkscreen, 0 unconnected.
 
 ### `D-FAB-FOOTPRINTS-SIMPLIFIED` - Footprints simplifiés (non fabricable)
 
-- **Statut :** Active (partiellement traitée)
-- **Progrès (2026-12-07) :** `kicad-pcb.ts` utilise noms KiCad standard demandés (Package_DIP:DIP-8_W7.62mm, LED_THT:LED_D5.0mm, Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal, Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm, Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical) avec géométries pads THT cohérentes; DSN aligné.
-- **Preuve :** export/routage OK. KiCad DRC rapporte 8 `lib_footprint_mismatch` (empreintes non issues des libs KiCad installées) + autres violations.
-- **Bloquant :** Oui pour fabrication certifiée.
-- **Condition de resolution :** empreintes issues/validées contre bibliothèques KiCad réelles (lib_footprint_mismatch=0 sur cas test).
+- **Statut :** Résolue (MVP)
+- **Preuve (2026-12-07) :** 5 empreintes réelles extraites des libs KiCad 10.0 (DIP-8, LED_D5.0mm, R_Axial DIN0207 P10.16, C_Disc P5.00, PinHeader 1x02 2.54) et intégrées dans `kicad-pcb.ts` (embedding .kicad_mod réel). `lib_footprint_mismatch=0` au DRC.
 
 ### `D-FAB-ROUTING-STATUS-OPTIMISTIC` - Statut routage optimiste
 
 - **Statut :** Résolue (code)
-- **Correction (2026-12-07) :** `fab-engine.ts` distingue échec routage vs export réel; accepte SES existant avec routes.
+- **Correction (2026-12-07) :** statut routage distingue échec/succès; pont pcbnew utilisé quand disponible.
 
 ### `D-FAB-CLEARANCE-VIOLATIONS` - Violations clearance placement/routage (cas test LED)
 
-- **Statut :** Active (partiellement traitée)
-- **Progrès (2026-12-07) :** placement déterministe ajusté (C2 éloigné de U1, composants espacés pour THT P10.16/P5.00). Anciennes 4 violations C2/U1 non reproduites sur ce run.
-- **Preuve KiCad DRC (board routé final) :** 2 violations `clearance`, 1 `hole_to_hole`, 2 `solder_mask_bridge`, 19 `track_dangling`, 8 `lib_footprint_mismatch` (total 32 violations, 19 unconnected).
-- **Bloquant :** Oui pour fabrication certifiée.
-- **Condition de resolution :** KiCad DRC clearance=0 et unconnected=0 sur cas test.
-
-### `D-DESIGN-LLM-FLAKY` - Génération design non déterministe
-
-- **Statut :** Résolue (MVP)
-- **Correction (2026-12-07) :** `generateDesign()` valide la netlist LLM (`validateLlmNetlist`) et utilise un fallback déterministe; pour le cas flasher sans composants DB, le netlist déterministe est prioritaire (stable). Placement nudges déterministes.
-- **Preuve :** 3 exécutions successives => `same_1_2=true same_2_3=true`, 8 composants / 7 nets identiques, footprints KiCad standard.
+- **Statut :** Résolue (cas test)
+- **Preuve (2026-12-07) :** après footprints réels + placement ré-espacé + pont pcbnew (DSN exact), KiCad DRC final = 1 violation warning `silk_over_copper` (D1 silkscreen), 0 unconnected, 0 shorting_items, 0 solder_mask_bridge, 0 clearance.
+- **Limite :** warning silkscreen restant (non bloquant électrique/fabrication). Validation générale sur autres projets non prouvée.
 
 ### `D-FAB-TEST-DYNAMIQUE` - Test Étape 4 limité au cas LED flasher
 

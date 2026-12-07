@@ -9,38 +9,33 @@ type Pad = { num: string; x: number; y: number; w: number; h: number; drill?: nu
 function padsFor(ref: string, name: string): Pad[] {
   const f = `${ref} ${name}`.toLowerCase();
   if (/ne555|555/.test(f) || /^u/i.test(ref)) {
+    // Real KiCad DIP-8_W7.62mm pad positions
     return [
-      { num: '1', x: -3.81, y: -3.81, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
-      { num: '2', x: -3.81, y: -1.27, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
-      { num: '3', x: -3.81, y: 1.27, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
-      { num: '4', x: -3.81, y: 3.81, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
-      { num: '5', x: 3.81, y: 3.81, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
-      { num: '6', x: 3.81, y: 1.27, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
-      { num: '7', x: 3.81, y: -1.27, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
-      { num: '8', x: 3.81, y: -3.81, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
+      { num: '1', x: 0, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'rect' },
+      { num: '2', x: 0, y: 2.54, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
+      { num: '3', x: 0, y: 5.08, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
+      { num: '4', x: 0, y: 7.62, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
+      { num: '5', x: 7.62, y: 7.62, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
+      { num: '6', x: 7.62, y: 5.08, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
+      { num: '7', x: 7.62, y: 2.54, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
+      { num: '8', x: 7.62, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
     ];
   }
   if (/led/.test(f) || /^d/i.test(ref)) return [
-    { num: '1', x: -1.27, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'rect' },
-    { num: '2', x: 1.27, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'circle' },
+    { num: '1', x: 0, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'rect' },
+    { num: '2', x: 2.54, y: 0, w: 1.8, h: 1.8, drill: 0.9, shape: 'circle' },
   ];
   if (/conn|header|terminal|pinheader|bornier|^j/i.test(ref)) return [
     { num: '1', x: 0, y: 0, w: 1.7, h: 1.7, drill: 1.0, shape: 'rect' },
     { num: '2', x: 0, y: 2.54, w: 1.7, h: 1.7, drill: 1.0, shape: 'oval' },
   ];
-  if (/cap|cond|^c/i.test(ref)) {
-    const smd = /0603|0402|1206|0805/.test(f);
-    if (smd) return [{ num: '1', x: -0.95, y: 0, w: 1.0, h: 1.4, drill: undefined, shape: 'rect' }, { num: '2', x: 0.95, y: 0, w: 1.0, h: 1.4, drill: undefined, shape: 'rect' }];
-    return [
-      { num: '1', x: -2.5, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
-      { num: '2', x: 2.5, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
-    ];
-  }
-  const smd = /0603|0402|1206|0805/.test(f);
-  if (smd && /^r/i.test(ref)) return [{ num: '1', x: -0.95, y: 0, w: 1.0, h: 1.4, drill: undefined, shape: 'rect' }, { num: '2', x: 0.95, y: 0, w: 1.0, h: 1.4, drill: undefined, shape: 'rect' }];
+  if (/cap|cond|^c/i.test(ref)) return [
+    { num: '1', x: 0, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    { num: '2', x: 5.0, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+  ];
   return [
-    { num: '1', x: -5.08, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
-    { num: '2', x: 5.08, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    { num: '1', x: 0, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'circle' },
+    { num: '2', x: 10.16, y: 0, w: 1.6, h: 1.6, drill: 0.8, shape: 'oval' },
   ];
 }
 
@@ -67,8 +62,8 @@ function normalizePinName(ref: string, pin: string): string {
 
 export function generateDsn(design: Design1): string {
   const board = design.placement.board;
-  // resolution um 10 => 1 unit = 0.1um, so 1mm = 10000 units
-  const scale = 10000;
+  // (unit um) + coordinates in microns. Freerouting will output SES in (resolution um 10) units.
+  const scale = 1000; // mm -> um
   const w = (board.widthMm || 50) * scale;
   const h = (board.heightMm || 50) * scale;
   const ox = 20 * scale;
@@ -142,7 +137,7 @@ export function generateDsn(design: Design1): string {
     return `    (net "${uid(n.name)}"\n      (pins ${uniqPins.join(' ')})\n    )`;
   }).join('\n');
 
-  const classDef = `    (class default ${nets.map(n => `"${uid(n.name)}"`).join(' ')}\n      (circuit\n        (use_via "Via_0")\n      )\n      (rule (width 250) (clearance 200))\n    )`;
+  const classDef = `    (class default ${nets.map(n => `"${uid(n.name)}"`).join(' ')}\n      (circuit\n        (use_via "Via_0")\n      )\n      (rule (width 300) (clearance 350))\n    )`;
 
   return `(pcb "partiva.dsn"
   (parser
@@ -160,7 +155,7 @@ export function generateDsn(design: Design1): string {
       (path pcb 0 ${ox} ${oy} ${ox + w} ${oy} ${ox + w} ${oy + h} ${ox} ${oy + h} ${ox} ${oy})
     )
     (via "Via_0")
-    (rule (width 250) (clearance 200) (clearance 200 (type default_smd)))
+    (rule (width 300) (clearance 350) (clearance 350 (type default_smd)))
   )
   (placement
 ${placements.join('\n')}
