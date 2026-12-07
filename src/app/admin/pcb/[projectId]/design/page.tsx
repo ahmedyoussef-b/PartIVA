@@ -1,9 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 
 type Design1 = any;
+
+function isTauriDesktop() {
+  if (typeof window === 'undefined') return false;
+  const w = window as any;
+  return !!(w.__TAURI_INTERNALS__ || w.__TAURI__ || w.isTauri);
+}
 
 export default function PcbDesignPage() {
   const params = useParams<{ projectId: string }>();
@@ -14,6 +20,9 @@ export default function PcbDesignPage() {
   const [validating, setValidating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => { setIsDesktop(isTauriDesktop()); }, []);
 
   async function loadAll() {
     if (!projectId) return;
@@ -76,16 +85,48 @@ export default function PcbDesignPage() {
     } finally { setValidating(false); }
   }
 
+  async function syncPull() {
+    setLoading(true); setError(null); setMsg(null);
+    try {
+      const res = await fetch(`/api/pcb/projects/${encodeURIComponent(projectId)}/sync`, { cache: 'no-store' });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j?.error || 'Erreur sync');
+      if (j.design1) setDesign(j.design1);
+      setMsg('Sync web récupérée (CDC/SPEC/DESIGN/GERBER disponibles).');
+    } catch (e: any) { setError(e?.message || 'Erreur sync'); }
+    finally { setLoading(false); }
+  }
+
+  async function syncPush() {
+    if (!design) { setError('Aucun DESIGN1 à synchroniser.'); return; }
+    setLoading(true); setError(null); setMsg(null);
+    try {
+      const res = await fetch(`/api/pcb/projects/${encodeURIComponent(projectId)}/sync`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ design1: design }) });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j?.error || 'Erreur sync');
+      setMsg('DESIGN1 synchronisé vers le web.');
+    } catch (e: any) { setError(e?.message || 'Erreur sync'); }
+    finally { setLoading(false); }
+  }
+
   const checklist = design?.validation?.checklist || [];
 
   return (
     <div style={{ padding: 24, maxWidth: 1400, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
       <h1 style={{ fontSize: 24, fontWeight: 700 }}>Étape 3 — Conception (DESIGN1)</h1>
       <p style={{ color: '#555' }}>Projet: <code>{projectId}</code></p>
-      <div style={{ display: 'flex', gap: 8, margin: '12px 0' }}>
-        <button onClick={generate} disabled={loading} style={{ padding: '8px 14px' }}>{loading ? '...' : 'Générer DESIGN1'}</button>
-        <button onClick={validate} disabled={validating || !design} style={{ padding: '8px 14px' }}>{validating ? '...' : 'Vérifier (VERT/ROUGE)'}</button>
+      {!isDesktop && (
+        <div style={{ background: '#fff8e1', border: '1px solid #f0c36d', padding: 12, margin: '12px 0', borderRadius: 8 }}>
+          <strong>Mode desktop requis.</strong> Cette étape (conception KiCad/Freerouting) nécessite l’application Tauri desktop.
+          Le mode web est limité aux étapes 1-2 (CDC / Compilation). Ouvrez ce projet dans le desktop pour générer DESIGN1.
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 8, margin: '12px 0', flexWrap: 'wrap' }}>
+        <button onClick={generate} disabled={loading || !isDesktop} style={{ padding: '8px 14px' }}>{loading ? '...' : 'Générer DESIGN1'}</button>
+        <button onClick={validate} disabled={validating || !design || !isDesktop} style={{ padding: '8px 14px' }}>{validating ? '...' : 'Vérifier (VERT/ROUGE)'}</button>
         <button onClick={loadAll} disabled={loading} style={{ padding: '8px 14px' }}>Rafraîchir</button>
+        <button onClick={syncPull} disabled={loading} style={{ padding: '8px 14px' }}>Synchroniser depuis web</button>
+        <button onClick={syncPush} disabled={loading || !design} style={{ padding: '8px 14px' }}>Pousser DESIGN1 vers web</button>
       </div>
       {error && <div style={{ background: '#fee', border: '1px solid #f99', padding: 10, marginBottom: 10 }}>{error}</div>}
       {msg && <div style={{ background: '#eef', border: '1px solid #99f', padding: 10, marginBottom: 10 }}>{msg}</div>}

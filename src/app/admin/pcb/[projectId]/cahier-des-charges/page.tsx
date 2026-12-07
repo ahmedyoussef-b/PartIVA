@@ -243,6 +243,28 @@ export default async function CahierDesChargesPage({
 
         <section className="overflow-hidden rounded-lg border border-border">
           <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
+            Synchronisation Web / Desktop
+          </div>
+          <div className="space-y-2 p-4 text-sm">
+            <p className="text-muted-foreground">
+              Le mode web est limité aux étapes 1-2 (CDC / Compilation). Les étapes 3-4 (Conception / Routage / Gerber) nécessitent le mode desktop (Tauri + KiCad/Freerouting).
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`/api/pcb/projects/${projectId}/sync`}
+                className="inline-flex items-center rounded border border-input px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+              >
+                Télécharger le package sync (JSON)
+              </a>
+              <span className="text-xs text-muted-foreground self-center">
+                Le desktop peut importer ce package via GET /api/pcb/projects/[id]/sync puis renvoyer DESIGN1/GERBER1 via POST.
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded-lg border border-border">
+          <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
             Qualité du CDC
           </div>
           <div className="space-y-2 p-4 text-xs">
