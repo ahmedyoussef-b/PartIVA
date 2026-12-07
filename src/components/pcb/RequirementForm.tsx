@@ -224,9 +224,9 @@ export function RequirementForm({
                 </label>
                 <textarea
                   data-testid="textarea-compiled"
-                  rows={6}
-                  className="mt-1 w-full rounded border p-2"
-                  placeholder="Cliquez sur « Compiler » pour générer la description technique structurée..."
+                  rows={18}
+                  className="mt-1 w-full rounded border p-2 font-mono text-xs leading-5 whitespace-pre-wrap"
+                  placeholder="Cliquez sur « Compiler » pour générer le CDC structuré en 7 blocs (Extrait client / Propositions ingénieur)..."
                   value={compiledText}
                   onChange={(e) => setCompiledText(e.target.value)}
                 />
@@ -373,8 +373,8 @@ export function RequirementForm({
             </label>
             <textarea
               data-testid="textarea-validated"
-              rows={6}
-              className="mt-1 w-full rounded border border-green-300 bg-green-50 p-2"
+              rows={18}
+              className="mt-1 w-full rounded border border-green-300 bg-green-50 p-2 font-mono text-xs leading-5 whitespace-pre-wrap"
               value={compiledText}
               onChange={(e) => {
                 setCompiledText(e.target.value);
