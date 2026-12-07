@@ -15,6 +15,7 @@ import type { Gerber1 } from './types';
 import { gerberDir, storeGerber } from './fab-store';
 import { generateDsn } from './dsn';
 import { applySesToKicadPcb } from './ses-import';
+import { exportDsnWithPcbnew, importSesWithPcbnew, hasKicadPython } from './pcbnew-router';
 
 const execAsync = promisify(exec);
 
@@ -115,20 +116,49 @@ export async function generateGerber(projectId: string, manufacturer: 'JLCPCB' |
     if (design.kicadPcbPath && existsSync(design.kicadPcbPath)) boardPath = design.kicadPcbPath;
   }
 
-  // Attempt autorouting if board + freerouting exist
+  // Attempt autorouting: prefer pcbnew DSN/SES bridge (exact geometry), fallback to manual DSN.
   let routedBoardPath: string | null = null;
   if (boardPath && freeroutingJar) {
     try {
       const dsnPath = path.join(outDir, `${projectId}.dsn`);
       const sesPath = path.join(outDir, `${projectId}.ses`);
-      await fs.writeFile(dsnPath, generateDsn(design), 'utf8');
+      let dsnExported = false;
+      if (hasKicadPython()) {
+        const ex = await exportDsnWithPcbnew(boardPath, dsnPath);
+        dsnExported = ex.ok;
+        if (!ex.ok) {
+          // fallback to manual DSN
+          await fs.writeFile(dsnPath, generateDsn(design), 'utf8');
+        }
+      } else {
+        await fs.writeFile(dsnPath, generateDsn(design), 'utf8');
+      }
       const rr = await runFreerouting(freeroutingJar, dsnPath, sesPath);
       if (rr.ok) {
-        const applied = await applySesToKicadPcb(boardPath, sesPath);
-        routedBoardPath = applied.outPath;
-        routingMode = 'external_freerouting';
-        routingStatus = 'ok';
-        routingDetail = `Freerouting exécuté. SES appliqué: ${applied.segments} segments, ${applied.vias} vias. ${rr.detail}`;
+        if (hasKicadPython()) {
+          const routedOut = boardPath.replace(/\.kicad_pcb$/i, '.routed.kicad_pcb');
+          const imp = await importSesWithPcbnew(boardPath, sesPath, routedOut);
+          if (imp.ok) {
+            routedBoardPath = routedOut;
+            routingMode = 'external_freerouting';
+            routingStatus = 'ok';
+            routingDetail = `Freerouting exécuté via pont pcbnew (DSN exact). ${imp.detail} ${rr.detail}`;
+          } else {
+            // fallback to manual SES apply
+            const applied = await applySesToKicadPcb(boardPath, sesPath);
+            routedBoardPath = applied.outPath;
+            routingMode = 'external_freerouting';
+            routingStatus = 'ok';
+            routingDetail = `Freerouting exécuté (import SES fallback manuel). ${imp.detail} ${rr.detail}`;
+          }
+        } else {
+          const applied = await applySesToKicadPcb(boardPath, sesPath);
+          routedBoardPath = applied.outPath;
+          routingMode = 'external_freerouting';
+          routingStatus = 'ok';
+          routingDetail = `Freerouting exécuté. SES appliqué: ${applied.segments} segments, ${applied.vias} vias. ${rr.detail}`;
+        }
+        routingDetail += dsnExported ? ' | DSN=pcbnew' : ' | DSN=manuel';
       } else {
         routingMode = 'external_freerouting';
         routingStatus = 'error';
@@ -140,9 +170,9 @@ export async function generateGerber(projectId: string, manufacturer: 'JLCPCB' |
       routingDetail = `Tentative Freerouting échouée: ${String(e?.message || e).slice(0, 400)}`;
     }
   } else if (!boardPath) {
-    routingDetail = `Aucun fichier .kicad_pcb. kicad-cli=${kicadCli ? 'oui' : 'non'}, freerouting=${freeroutingJar ? 'oui' : 'non'}.`;
+    routingDetail = `Aucun fichier .kicad_pcb. kicad-cli=${kicadCli ? 'oui' : 'non'}, freerouting=${freeroutingJar ? 'oui' : 'non'}, pcbnew=${hasKicadPython() ? 'oui' : 'non'}.`;
   } else if (!freeroutingJar) {
-    routingDetail = `Board présent mais Freerouting jar introuvable. Export réel possible sans routage auto.`;
+    routingDetail = `Board présent mais Freerouting jar introuvable. Export réel possible sans routage auto. pcbnew=${hasKicadPython() ? 'oui' : 'non'}.`;
   }
 
   const exportBoard = routedBoardPath || boardPath;
