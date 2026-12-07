@@ -26,7 +26,9 @@ function cols(row: AnyRow) {
 
 function upsertMany(db: any, table: string, rows: AnyRow[]) {
   if (!rows.length) return 0;
-  const keys = cols(rows[0]);
+  const first = rows[0];
+  if (!first) return 0;
+  const keys = cols(first);
   const placeholders = keys.map(() => '?').join(',');
   const updates = keys.filter((k) => k !== 'id').map((k) => `"${k}"=excluded."${k}"`).join(',');
   const sql = `INSERT INTO "${table}" (${keys.map((k) => `"${k}"`).join(',')}) VALUES (${placeholders}) ` +

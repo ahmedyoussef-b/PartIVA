@@ -26,6 +26,7 @@ import {
   X,
   Database,
   BookOpen,
+  Package,
 } from 'lucide-react';
 
 /** Navigation PCB-only : plus aucune entrée vers les parcours « pièces ». */
@@ -36,6 +37,7 @@ const ADMIN_NAV = [
   { href: '/admin/parametres', label: 'Paramètres', icon: Settings },
   { href: '/admin/desktop-downloads', label: 'Téléchargements', icon: Download },
   { href: '/admin/BDD', label: 'BDD', icon: Database },
+  { href: '/admin/magasin', label: 'Magasin', icon: Package },
   { href: '/admin/rag', label: 'RAG', icon: BookOpen },
 ];
 
