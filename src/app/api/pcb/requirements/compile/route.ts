@@ -48,15 +48,15 @@ function buildPrompt(
         .map((c) => `- ${c}`)
         .join(
           '\n',
-        )}\nCes éléments sont formellement exclus. Ne les réintroduis sous aucune forme, même pour satisfaire un autre besoin. Reproduisez-les telles quelles dans "compiled", mais n'écris jamais le terme interdit dans une affirmation positive. Si un besoin entre en conflit avec une interdiction, n'enfreins pas l'interdiction : ajoute le conflit dans "conflicts" (questionId, forbidden, need, explanation) et laisse le champ concerné non rempli.\n`
+        )}\nCes éléments sont formellement exclus. Ne les réintroduis sous aucune forme, même pour satisfaire un autre besoin. Reproduis-les telles quelles dans "Extrait client" si pertinent, mais n'écris jamais le terme interdit dans une affirmation positive. Si un besoin entre en conflit avec une interdiction, n'enfreins pas l'interdiction : ajoute le conflit dans "conflicts" (questionId, forbidden, need, explanation) et laisse le champ concerné non rempli.\n`
     : "Aucune interdiction explicite n'a été relevée dans le texte du client.";
 
-  return `Tu es un ingénieur électronique senior. Tu EXTRAIS et STRUCTURES le cahier des charges rédigé par le client. Ce texte est la SEULE source de vérité.
+  return `Tu es un ingénieur électronique expert. Tu reçois un cahier des charges (CDC1) rédigé par un client.
 
-NOM DU PROJET (contexte métier) :
+NOM DU PROJET :
 ${projectName || '(non renseigné)'}
 
-DESCRIPTION LIBRE DU CLIENT :
+DESCRIPTION LIBRE DU CLIENT (source de vérité) :
 ${description}
 
 CHAMPS DU FORMULAIRE (blockId / questionId : libellé) :
@@ -64,26 +64,54 @@ ${questionList}
 
 ${constraintBlock}
 
-RÈGLES D'EXTRACTION (impératives) :
-- N'ajoute aucune information qui n'est pas présente dans le texte du client : ni valeur, ni composant, ni interface, ni tension, ni norme, ni test.
-- N'infère aucune valeur « typique » ou « raisonnable ». Si une donnée manque, OMETS le champ : le serveur le marquera « À préciser ».
-- Pour chaque catégorie non évoquée par le client, écris simplement « Non renseigné par le client » dans "compiled" — n'invente pas de contenu pour la remplir.
-- Ne transforme pas une interdiction en spécification positive : « pas de Wi-Fi » reste une exclusion, jamais une fonctionnalité.
-- Si une information est ambiguë ou contradictoire, ne choisis pas à la place du client : mentionne l'ambiguïté dans "compiled" et omets le champ.
-- Exprime TOUS les prix, budgets et coûts présents dans le texte en dinars tunisiens (DT / TND). N'utilise JAMAIS d'euros (€) ni de dollars ($).
-- Rédige "compiled" en 6 paragraphes courts, un par catégorie (usage, fonction, traitement, mécanique, fabrication, qualité), en citant uniquement ce que le client a écrit.
+OBJECTIF : produire une description technique compilée (CDC2) structurée en 7 blocs, en séparant STRICTEMENT ce que le client a dit de ce que tu proposes.
 
-Règles pour les "answers" :
-- Ne remplis que les champs dont la valeur est explicitement présente dans le texte client.
+FORMAT "compiled" (markdown, 7 blocs obligatoires) :
+### Bloc 1 — Contexte d'usage
+**Extrait client :**
+- ... (uniquement ce que le client a écrit ; si rien : "Non renseigné par le client")
+**Propositions ingénieur (à valider) :**
+- ... (proposition/valeur typique/calcul possible) — marquer chaque item "proposition" ou "à valider"
+
+### Bloc 2 — Fonctionnel
+(même structure Extrait client / Propositions ingénieur (à valider))
+
+### Bloc 3 — Électronique
+(même structure)
+
+### Bloc 4 — Mécanique
+(même structure)
+
+### Bloc 5 — Fabrication
+(même structure)
+
+### Bloc 6 — Qualité
+(même structure)
+
+### Bloc 7 — Coût
+(même structure)
+
+RÈGLES STRICTES (F1 + hybride) :
+- "Extrait client" = fidèle au texte client, aucune invention, aucune valeur déduite.
+- "Propositions ingénieur (à valider)" = valeurs calculées/typiques/alternatives possibles. Chaque proposition doit être étiquetée "proposition" ou "à valider".
+- Ne JAMAIS présenter une proposition comme un fait client.
+- Pour les valeurs calculées (R, C, fréquence, courant, puissance...), donner la formule/justification courte.
+- Si une information manque côté client, ne pas l'inventer dans "Extrait client" ; la mettre en proposition ou "à préciser".
+- Ne transforme pas une interdiction en spécification positive.
+- Exprime TOUS les prix, budgets et coûts en dinars tunisiens (DT / TND). N'utilise JAMAIS d'euros (€) ni de dollars ($).
+- Si info ambiguë/contradictoire : la signaler dans "Extrait client" et ne pas trancher.
+
+Règles pour "answers" :
+- Ne remplis que les champs explicitement présents dans le texte client.
 - Les multiselect (inputs, outputs, communications, standards) : liste de valeurs séparées par des virgules, parmi les options données.
 - Les select (usage_type, complexity, manufacturer) : une seule valeur parmi les options.
 - Les checkbox (realtime) : "oui" ou "non".
 - Les number (quantity) : un nombre.
 - status = "proposed" pour les champs extraits.
 
-Réponds UNIQUEMENT en JSON valide, sans markdown :
+Réponds UNIQUEMENT en JSON valide, sans markdown autour du JSON :
 {
-  "compiled": "description structurée des seules informations fournies par le client",
+  "compiled": "### Bloc 1 — Contexte d'usage\\n...",
   "answers": [
     { "blockId": "...", "questionId": "...", "answer": "valeur", "status": "proposed" }
   ],
@@ -125,7 +153,7 @@ export async function POST(req: Request) {
   const prompt = buildPrompt(projectName, description, buildQuestionList(), constraints);
 
   // v4 : prompt d'extraction + contraintes négatives + champs « À préciser ».
-  const cacheKey = `pcb:compile:v4:${hashKey(`${projectName}|${description}`)}`;
+  const cacheKey = `pcb:compile:v5:${hashKey(`${projectName}|${description}`)}`;
   const cached = await getLlmCacheAsync<CompileResult>(cacheKey);
   if (cached) {
     console.info('[PCB:COMPILE] Cache hit');
