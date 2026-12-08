@@ -181,3 +181,85 @@ describe('POST /api/pcb/requirements/compile - M1 extraction structurée', () =>
     expect(body.answers.find((a) => a.questionId === 'budget')?.answer).toContain('DT');
   });
 });
+
+
+describe('C.1-C.6 answers injection', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireAdminMock.mockResolvedValue({ role: 'ADMIN' });
+    hasLlmProvider.mockReturnValue(true);
+    getCache.mockResolvedValue(null);
+    setCache.mockResolvedValue(undefined);
+    acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    releaseGuard.mockReturnValue(undefined);
+    // hashKey returns a deterministic string based on input to allow key comparison
+    hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
+    callGroq.mockResolvedValue({
+      content: JSON.stringify({
+        compiled: 'CDC compile test',
+        answers: [{ blockId: 'functions', questionId: 'main_functions', answer: 'Clignotant', status: 'proposed' }],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+  });
+
+  function reqWithAnswers(answers: unknown[]) {
+    return new Request('http://localhost/api/pcb/requirements/compile', {
+      method: 'POST',
+      body: JSON.stringify({ description: 'Carte clignotant 5V', projectName: 'Blink', answers }),
+    });
+  }
+
+  it('test A: answers diff?rents => prompt contient la valeur et cl?s cache diff?rent', async () => {
+    const a100 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
+    const a10 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }];
+
+    const res1 = await POST(reqWithAnswers(a100));
+    expect(res1.status).toBe(200);
+    const prompt1 = String(callGroq.mock.calls[0]?.[0]?.[0]?.content ?? '');
+    expect(prompt1).toContain("VALEURS MODIFI"); expect(prompt1).toContain("prioritaires sur propositions LLM");
+    expect(prompt1).toContain('[manufacturing/quantity] 100 (proposed)');
+    const cacheKey1 = String(getCache.mock.calls[0]?.[0] ?? '');
+
+    // reset call history but keep implementations
+    callGroq.mockClear(); getCache.mockClear(); setCache.mockClear(); acquireGuard.mockClear(); releaseGuard.mockClear();
+    getCache.mockResolvedValue(null);
+    setCache.mockResolvedValue(undefined);
+    acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    callGroq.mockResolvedValue({
+      content: JSON.stringify({ compiled: 'CDC compile test 2', answers: [], conflicts: [] }),
+      model: 'test-model',
+    });
+
+    const res2 = await POST(reqWithAnswers(a10));
+    expect(res2.status).toBe(200);
+    const prompt2 = String(callGroq.mock.calls[0]?.[0]?.[0]?.content ?? '');
+    expect(prompt2).toContain('[manufacturing/quantity] 10 (proposed)');
+    expect(prompt2).not.toContain('[manufacturing/quantity] 100 (proposed)');
+    const cacheKey2 = String(getCache.mock.calls[0]?.[0] ?? '');
+
+    expect(cacheKey1).toContain('pcb:compile:v7:');
+    expect(cacheKey2).toContain('pcb:compile:v7:');
+    expect(cacheKey1).not.toBe(cacheKey2);
+  });
+
+  it('test B: answers vide => cl? v7 stable', async () => {
+    const res1 = await POST(reqWithAnswers([]));
+    expect(res1.status).toBe(200);
+    const key1 = String(getCache.mock.calls[0]?.[0] ?? '');
+
+    callGroq.mockClear(); getCache.mockClear(); setCache.mockClear(); acquireGuard.mockClear();
+    getCache.mockResolvedValue(null);
+    setCache.mockResolvedValue(undefined);
+    acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    callGroq.mockResolvedValue({ content: JSON.stringify({ compiled: 'CDC compile test', answers: [], conflicts: [] }), model: 'test-model' });
+
+    const res2 = await POST(reqWithAnswers([]));
+    expect(res2.status).toBe(200);
+    const key2 = String(getCache.mock.calls[0]?.[0] ?? '');
+
+    expect(key1).toContain('pcb:compile:v7:');
+    expect(key1).toBe(key2);
+  });
+});

@@ -478,6 +478,7 @@ export function RequirementForm({
                           body: JSON.stringify({
                             description: generalIdea.trim(),
                             projectName: projectName.trim(),
+                            answers,
                           }),
                         });
                         const data = await res.json();
@@ -517,10 +518,20 @@ export function RequirementForm({
                         if (Array.isArray(data.answers)) {
                           const normalized = normalizeCompiledAnswers(data.answers);
                           setAnswers((prev) => {
-                            const next = prev.filter(
-                              (a) => !normalized.some((na) => na.questionId === a.questionId),
-                            );
-                            next.push(...normalized);
+                            const next = [...prev];
+                            for (const na of normalized) {
+                              const idx = next.findIndex((a) => a.questionId === na.questionId);
+                              if (idx === -1) {
+                                next.push(na);
+                                continue;
+                              }
+                              const local = next[idx]!;
+                              const keepLocal =
+                                (local.status === 'proposed' || local.status === 'to_verify') &&
+                                local.answer.trim() !== '' &&
+                                local.answer.trim() !== na.answer.trim();
+                              if (!keepLocal) next[idx] = na;
+                            }
                             setIncoherences(detectIncoherences(next));
                             return next;
                           });

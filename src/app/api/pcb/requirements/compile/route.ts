@@ -37,11 +37,30 @@ function buildQuestionList(): string {
   return lines.join('\n');
 }
 
+function canonicalizeAnswers(answers: RequirementAnswer[]): RequirementAnswer[] {
+  return (Array.isArray(answers) ? answers : [])
+    .filter((a) => a && typeof a.questionId === 'string' && typeof a.answer === 'string')
+    .filter((a) => a.answer.trim() !== '' && a.status !== 'missing')
+    .map((a) => ({
+      blockId: typeof a.blockId === 'string' ? a.blockId : '',
+      questionId: a.questionId,
+      answer: a.answer.trim().slice(0, 500),
+      status: a.status,
+    }))
+    .sort((a, b) => {
+      const k = `${a.blockId}|${a.questionId}`;
+      const kb = `${b.blockId}|${b.questionId}`;
+      return k.localeCompare(kb);
+    })
+    .slice(0, 200);
+}
+
 function buildPrompt(
   projectName: string,
   description: string,
   questionList: string,
   constraints: string[],
+  userAnswers: RequirementAnswer[],
 ): string {
   const constraintBlock = constraints.length
     ? `INTERDICTIONS ABSOLUES (extraites mot pour mot du texte du client) :\n${constraints
@@ -50,6 +69,13 @@ function buildPrompt(
           '\n',
         )}\nCes éléments sont formellement exclus. Ne les réintroduis sous aucune forme, même pour satisfaire un autre besoin. Reproduis-les telles quelles dans "Extrait client" si pertinent, mais n'écris jamais le terme interdit dans une affirmation positive. Si un besoin entre en conflit avec une interdiction, n'enfreins pas l'interdiction : ajoute le conflit dans "conflicts" (questionId, forbidden, need, explanation) et laisse le champ concerné non rempli.\n`
     : "Aucune interdiction explicite n'a été relevée dans le texte du client.";
+
+
+  const userAnswersBlock = userAnswers.length
+    ? `VALEURS MODIFIÉES/CONFIRMÉES PAR L'UTILISATEUR (prioritaires sur propositions LLM) :\n${userAnswers
+        .map((a) => `- [${a.blockId}/${a.questionId}] ${a.answer} (${a.status})`)
+        .join('\n')}\nCes valeurs utilisateur priment sur toute proposition automatique. Ne les écrase pas ; conserve-les dans "answers" avec leur valeur exacte.`
+    : "VALEURS MODIFIÉES/CONFIRMÉES PAR L'UTILISATEUR (prioritaires sur propositions LLM) :\n- (aucune)";
 
   return `Tu es un ingénieur électronique expert. Tu reçois un cahier des charges (CDC1) rédigé par un client.
 
@@ -63,6 +89,8 @@ CHAMPS DU FORMULAIRE (blockId / questionId : libellé) :
 ${questionList}
 
 ${constraintBlock}
+
+${userAnswersBlock}
 
 OBJECTIF : produire une description technique compilée (CDC2) structurée en 7 blocs, en séparant STRICTEMENT ce que le client a dit de ce que tu proposes.
 
@@ -142,6 +170,7 @@ export async function POST(req: Request) {
   const b = (body ?? {}) as Record<string, unknown>;
   const description = typeof b.description === 'string' ? b.description.trim() : '';
   const projectName = typeof b.projectName === 'string' ? b.projectName.trim() : '';
+  const userAnswers = canonicalizeAnswers(Array.isArray(b.answers) ? (b.answers as RequirementAnswer[]) : []);
   if (!description) {
     return NextResponse.json({ error: 'description requise' }, { status: 400 });
   }
@@ -152,10 +181,11 @@ export async function POST(req: Request) {
   }
 
   const constraints = extractNegativeConstraints(description);
-  const prompt = buildPrompt(projectName, description, buildQuestionList(), constraints);
+  const prompt = buildPrompt(projectName, description, buildQuestionList(), constraints, userAnswers);
 
-  // v4 : prompt d'extraction + contraintes négatives + champs « À préciser ».
-  const cacheKey = `pcb:compile:v6:${hashKey(`${projectName}|${description}`)}`;
+  // v7 : inclut les answers utilisateur (canonicalis?s) dans prompt + cl? de cache.
+  const answersHash = hashKey(JSON.stringify(userAnswers));
+  const cacheKey = `pcb:compile:v7:${hashKey(`${projectName}|${description}|${answersHash}`)}`;
   const cached = await getLlmCacheAsync<CompileResult>(cacheKey);
   if (cached) {
     console.info('[PCB:COMPILE] Cache hit');
