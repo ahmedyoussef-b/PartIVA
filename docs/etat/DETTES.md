@@ -545,6 +545,50 @@
 
 ---
 
+### `D-VALID-E2E-COMPILE` — Validation E2E UI Tauri S1/S2/S3 (compile C.1-C.6)
+
+- **Statut :** Active (en attente coordinateur)
+- **Description :** Validation E2E UI Tauri S1/S2/S3 (compilation avec answers modifiées, Conception SPEC1/DESIGN1, Pose/Routage GERBER1) — en attente coordinateur, projet `cmxcgfelq00002ofc4sty18if`. Non bloquant pour code (prouvé par test unitaire C.1-C.6).
+- **Périmètre :** `src/app/api/pcb/requirements/compile/route.ts`, `src/components/pcb/RequirementForm.tsx`, UI Tauri `/admin/pcb/*`.
+- **Effort estimé :** Faible (validation manuelle).
+- **Bloquant :** Non.
+- **Condition de résolution :** preuves S1/S2/S3 fournies (7 blocs avec contraste `10`/`100`, SPEC1/DESIGN1, GERBER1) ou échec requalifié.
+
+---
+
+### `D-TEST-OBSOLETE-V5V6` — Tests compile obsolètes v5/v6
+
+- **Statut :** Active
+- **Description :** 4 tests obsolètes dans `src/app/api/pcb/requirements/compile/route.test.ts` (v5/v6) — à réécrire ou supprimer. Non bloquant.
+- **Périmètre :** `src/app/api/pcb/requirements/compile/route.test.ts`.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** tests réécrits pour v7 ou supprimés ; suite compile verte.
+
+---
+
+### `D-TEST-ENCODING-PS` — Encodage PowerShell here-string dans test C.1-C.6
+
+- **Statut :** Active
+- **Description :** Encodage PowerShell here-string dans test C.1-C.6 (correction mineure avant rerun) — à normaliser si régression. Non bloquant.
+- **Périmètre :** `src/app/api/pcb/requirements/compile/route.test.ts`.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** test normalisé (encodage stable) sans dépendance au here-string PowerShell.
+
+---
+
+### `D-INDEX-LOCK-PARALLEL` — Course `.git/index.lock` sur commandes git parallèles
+
+- **Statut :** Active
+- **Description :** Course `.git/index.lock` observée lors de commandes git parallèles (retry manuel OK). Process : séquencer les commandes git. Non bloquant.
+- **Périmètre :** process agent / exécution git.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** séquencement git respecté sur les sessions suivantes (pas de récurrence).
+
+---
+
 ## Notes
 
 - **Registre actif uniquement** (charte §10). Les dettes résolues ne figurent pas ici.
