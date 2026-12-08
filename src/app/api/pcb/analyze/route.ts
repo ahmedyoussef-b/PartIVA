@@ -325,7 +325,7 @@ Règles :
         })),
       });
     }
-    await prisma.pcbProject.update({ where: { id: projectId }, data: { cdcHash } });
+    await prisma.pcbProject.update({ where: { id: projectId }, data: { cdcHash, status: 'requirements_review' } });
 
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,

@@ -20,9 +20,12 @@ export function CdcCompletionActions({
 }: Props) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const [category, setCategory] = useState(missingCategories[0] ?? categories[0] ?? '');
+  // Priorité aux catégories manquantes ; si aucune manquante, on garde toutes les catégories.
+  const availableCategories = missingCategories.length > 0 ? missingCategories : [...categories];
+  const [category, setCategory] = useState(availableCategories[0] ?? '');
   const [key, setKey] = useState('');
   const [value, setValue] = useState('');
+  const effectiveCategory = category || availableCategories[0] || '';
 
   const post = async (url: string, payload: Record<string, unknown>) => {
     const res = await fetch(url, {
@@ -59,14 +62,16 @@ export function CdcCompletionActions({
   };
 
   const addField = async () => {
-    if (saving || !key.trim() || !value.trim()) return;
+    if (saving || !key.trim() || !value.trim() || !effectiveCategory) return;
     setSaving(true);
     try {
-      await post('/api/pcb/requirements/add', { category, key, value });
+      await post('/api/pcb/requirements/add', { category: effectiveCategory, key, value });
       toast.success(`Champ « ${key.trim()} » ajouté et confirmé.`);
       setKey('');
       setValue('');
       router.refresh();
+      // Garantit l'affichage immédiat du nouveau champ (server component).
+      window.setTimeout(() => window.location.reload(), 250);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Ajout impossible');
     } finally {
@@ -87,26 +92,28 @@ export function CdcCompletionActions({
             : 'Valider définitivement le CDC (désactive le message d’erreur)'
         }
       >
-        {unconfirmed > 0 ? `Tout confirmer (${unconfirmed})` : 'Valider le CDC'}
+        {unconfirmed > 0 ? `Tout confirmer (${unconfirmed})` : 'Lancer validation M2'}
       </button>
       <div className="flex flex-wrap items-end gap-1">
         <label className="flex flex-col gap-0.5">
           <span className="text-[10px]">Catégorie</span>
           <select
-            value={category}
+            value={effectiveCategory}
             onChange={(e) => setCategory(e.target.value)}
             className="rounded border px-1 py-1 text-xs"
+            disabled={availableCategories.length === 0}
           >
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {cdcCategoryLabel(c)}
-                {missingCategories.includes(c)
-                  ? (CDC_OPTIONAL_CATEGORIES as readonly string[]).includes(c)
-                    ? ' (optionnelle)'
-                    : ' (manquante)'
-                  : ''}
-              </option>
-            ))}
+            {availableCategories.length === 0 ? (
+              <option value="">Aucune catégorie</option>
+            ) : (
+              availableCategories.map((c) => (
+                <option key={c} value={c}>
+                  {cdcCategoryLabel(c)}
+                  {missingCategories.includes(c) ? ' (manquante)' : ''}
+                  {(CDC_OPTIONAL_CATEGORIES as readonly string[]).includes(c) ? ' (optionnelle)' : ''}
+                </option>
+              ))
+            )}
           </select>
         </label>
         <label className="flex flex-col gap-0.5">
@@ -130,7 +137,7 @@ export function CdcCompletionActions({
         <button
           type="button"
           onClick={() => void addField()}
-          disabled={saving || !key.trim() || !value.trim()}
+          disabled={saving || !key.trim() || !value.trim() || !effectiveCategory}
           className="rounded bg-blue-600 px-2 py-1 font-medium text-white disabled:opacity-50"
         >
           + Ajouter un champ

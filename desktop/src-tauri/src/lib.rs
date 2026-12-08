@@ -242,6 +242,10 @@ pub fn run() {
       get_demandes_file,
       search_components,
       find_similar_projects,
+      upsert_pcb_project_index,
+      find_reusable_bricks,
+      save_brick_drafts,
+      list_brick_drafts,
       read_rag_tree,
       read_vector_tree
     ])
@@ -341,6 +345,56 @@ async fn find_similar_projects(
 ) -> Result<Vec<pcb_search::SimilarProject>, String> {
   let limit = limit.unwrap_or(5).clamp(1, 20);
   pcb_search::find_similar(&state.pool, &query, limit)
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// S3.0 — indexe/met à jour un projet PCB local + reconstruit FTS (non bloquant côté UI).
+#[tauri::command]
+async fn upsert_pcb_project_index(
+  state: tauri::State<'_, AppState>,
+  project: pcb_search::ProjectIndexInput,
+) -> Result<serde_json::Value, String> {
+  pcb_search::upsert_project_index(&state.pool, project)
+    .await
+    .map(|id| serde_json::json!({ "ok": true, "projectId": id }))
+    .map_err(|e| e.to_string())
+}
+
+/// S3.2 — recherche candidats (similaires globaux / briques réutilisables) en local.
+#[tauri::command]
+async fn find_reusable_bricks(
+  state: tauri::State<'_, AppState>,
+  query: String,
+  exclude_project_id: Option<String>,
+  limit: Option<i64>,
+) -> Result<Vec<pcb_search::BrickCandidate>, String> {
+  let limit = limit.unwrap_or(10).clamp(1, 20);
+  pcb_search::find_reusable_bricks(&state.pool, &query, exclude_project_id.as_deref(), limit)
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// S3.1 — sauvegarde des brouillons de briques (local).
+#[tauri::command]
+async fn save_brick_drafts(
+  state: tauri::State<'_, AppState>,
+  project_id: String,
+  drafts: Vec<pcb_search::BrickDraft>,
+) -> Result<serde_json::Value, String> {
+  pcb_search::save_brick_drafts(&state.pool, &project_id, drafts)
+    .await
+    .map(|count| serde_json::json!({ "ok": true, "count": count }))
+    .map_err(|e| e.to_string())
+}
+
+/// S3.1 — liste des brouillons de briques (local).
+#[tauri::command]
+async fn list_brick_drafts(
+  state: tauri::State<'_, AppState>,
+  project_id: String,
+) -> Result<Vec<pcb_search::BrickDraft>, String> {
+  pcb_search::list_brick_drafts(&state.pool, &project_id)
     .await
     .map_err(|e| e.to_string())
 }

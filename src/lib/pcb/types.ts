@@ -2,12 +2,16 @@
 // Isolé du reste de l'application (namespace pcb/)
 
 export type RequirementStatus = 'confirmed' | 'proposed' | 'to_verify' | 'missing';
+export type RequirementSource = 'extracted' | 'proposed' | 'default' | 'user';
 
 export interface RequirementAnswer {
   blockId: string;
   questionId: string;
   answer: string;
   status: RequirementStatus;
+  source?: RequirementSource;
+  confidence?: number;
+  evidence?: string;
 }
 
 export interface RequirementBlock {

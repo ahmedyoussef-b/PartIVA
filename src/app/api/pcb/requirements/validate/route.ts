@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { pcbLog } from '@/lib/pcb/log';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 import { cdcCategoryLabel, evaluateCdcCompleteness } from '@/lib/pcb/cdc-gate';
@@ -30,6 +31,8 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
   if (!projectId) return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
+  const t0 = Date.now();
+  pcbLog('M2','VALIDATE',{event:'validation.start',projectId,status:'start'});
 
   const project = await prisma.pcbProject.findUnique({
     where: { id: projectId },
@@ -186,6 +189,7 @@ export async function POST(req: Request) {
     manqueDeSources,
   });
 
+  pcbLog('M2','VALIDATE',{event:'validation.result',projectId,status:'ok',durationMs:Date.now()-t0,details:{cacheUsed:cacheIsValid,spec1Complete,manqueDeSources}});
   return NextResponse.json({
     ok: true,
     status: 'requirements_validated',

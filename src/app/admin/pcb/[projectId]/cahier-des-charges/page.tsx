@@ -100,6 +100,7 @@ export default async function CahierDesChargesPage({
     project.status !== 'requirements_validated' &&
     project.requirements.length > 0 &&
     completeness.ready;
+  const brickRequirements = project.requirements.filter((r) => (r.source || '').startsWith('brick:') || r.key.startsWith('brick::'));
 
   const requirementsByCategory = project.requirements.reduce(
     (acc, requirement) => {
@@ -114,35 +115,40 @@ export default async function CahierDesChargesPage({
 
   return (
     <div className="flex w-full flex-col bg-background">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
-        <div className="flex items-center gap-3">
-          <Link
-            href={`/admin/pcb/${projectId}`}
-            className="inline-flex items-center gap-1.5 rounded border border-input px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Retour à l&apos;atelier
-          </Link>
-          <div>
-            <h1 className="text-lg leading-tight font-bold text-foreground">Cahier des charges</h1>
-            <p className="text-xs text-muted-foreground">
-              {project.name} · ID: {projectId}
-              {project.status === 'requirements_validated' && (
-                <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold text-green-700">
-                  Phase pré-implantation validée
-                </span>
-              )}
-            </p>
+      <div className="border-b border-border px-4 py-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <Link
+              href={`/admin/pcb/nouveau?projectId=${projectId}`}
+              className="inline-flex items-center gap-1.5 rounded border border-input px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Retour au CDC (édition)
+            </Link>
+            <div>
+              <h1 className="text-lg leading-tight font-bold text-foreground">Cahier des charges</h1>
+              <p className="text-xs text-muted-foreground">
+                {project.name} · ID: {projectId}
+                {project.status === 'requirements_validated' && (
+                  <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold text-green-700">
+                    CDC validé
+                  </span>
+                )}
+              </p>
+            </div>
           </div>
+          <Link href={`/admin/pcb/${projectId}/atelier-assemblage`} className="rounded border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+            Atelier d&apos;assemblage (briques)
+          </Link>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          {analysisDone && project.status === 'requirements_validated' ? (
+
+        <div className="mt-4 rounded-lg border bg-muted/20 p-3 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mr-1">1. Analyse CDC</span>
             <span className="rounded border border-green-200 bg-green-50 px-2 py-1 text-xs font-semibold text-green-700">
-              ✓ Analyse effectuée · {project.requirements.length} exigence(s)
+              {project.requirements.length > 0 ? `Analyse effectuée (${project.requirements.length} exigence(s))` : 'Aucune analyse'}
             </span>
-          ) : (
-            <AnalyzeButton projectId={projectId} hasExisting={project.requirements.length > 0} />
-          )}
+          </div>
           <CdcGateActions
             projectId={projectId}
             ready={gate.ready}
@@ -150,20 +156,54 @@ export default async function CahierDesChargesPage({
             missing={gate.missing}
             canFinalize={canFinalize}
             redirected={cdcRedirect === 'incomplete'}
+            validated={project.status === 'requirements_validated'}
           />
         </div>
-      </div>
+        <details className="mt-2 text-xs text-muted-foreground">
+          <summary className="cursor-pointer select-none">Action avancée (risquée) : réanalyser le CDC</summary>
+          <div className="mt-2 rounded border border-amber-200 bg-amber-50 p-2">
+            <p className="mb-2 text-[11px] text-amber-800">La réanalyse remplace les exigences générées. À utiliser seulement si le texte CDC source a changé.</p>
+            <AnalyzeButton projectId={projectId} hasExisting={project.requirements.length > 0} />
+          </div>
+        </details>      </div>
 
-      <div className="border-b p-3">
-        <CdcCompletionActions
-          projectId={projectId}
-          unconfirmed={unconfirmed}
-          categories={CDC_CATEGORIES}
-          missingCategories={missingCategories}
-        />
-      </div>
+      {(project.status !== 'requirements_validated' || (project.status === 'requirements_validated' && !gate.ready)) ? (
+        <div className="border-b p-3 space-y-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">1b. Compléter / confirmer les exigences</div>
+          <CdcCompletionActions
+            projectId={projectId}
+            unconfirmed={unconfirmed}
+            categories={CDC_CATEGORIES}
+            missingCategories={missingCategories}
+          />
+        </div>
+      ) : (
+        <div className="border-b p-3">
+          <div className="rounded border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-800">
+            CDC validé (gate M2 VERT). Toute modification des exigences nécessitera une nouvelle validation.
+            {unconfirmed > 0 ? ` (${unconfirmed} exigence(s) non confirmée(s) — à confirmer avant une prochaine validation)` : ''}
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
+        {brickRequirements.length > 0 && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-amber-900">Briques intégrées (brouillon CDC)</p>
+              <Link href={`/admin/pcb/${projectId}/atelier-assemblage`} className="text-xs font-medium text-blue-700 hover:underline">Ouvrir l&apos;atelier</Link>
+            </div>
+            <ul className="mt-2 space-y-1 text-xs text-amber-900">
+              {brickRequirements.slice(0, 12).map((r) => (
+                <li key={r.id} className="flex items-start justify-between gap-2">
+                  <span>{r.value}</span>
+                  <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px]">{r.status}</span>
+                </li>
+              ))}
+            </ul>
+            {brickRequirements.length > 12 && <p className="mt-1 text-[10px] text-amber-800">… {brickRequirements.length - 12} autres</p>}
+          </div>
+        )}
         {!request && !generalIdeaText && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
             Aucune demande client n&apos;est rattachée à ce projet. Le cahier des charges est vide.
@@ -310,11 +350,23 @@ export default async function CahierDesChargesPage({
             <p className="text-muted-foreground">
               {quality.unsourced} exigence(s) sans source · {quality.toVerify} à vérifier
             </p>
-            {quality.toVerify === 0 && quality.unsourced === 0 && (
-              <p className="rounded border border-green-200 bg-green-50 p-2 text-xs font-semibold text-green-700">
-                ✓ 100 % des exigences validées manuellement
-              </p>
-            )}
+            {(() => {
+              const total = project.requirements.length;
+              const confirmed = project.requirements.filter((r) => r.status === 'confirmed').length;
+              const isValidated = project.status === 'requirements_validated';
+              if (isValidated) {
+                return (
+                  <p className="rounded border border-green-200 bg-green-50 p-2 text-xs font-semibold text-green-700">
+                    CDC validé ({confirmed}/{total} exigence(s) confirmée(s))
+                  </p>
+                );
+              }
+              return (
+                <p className="rounded border border-amber-200 bg-amber-50 p-2 text-xs font-semibold text-amber-800">
+                  En attente de validation : {confirmed}/{total} exigence(s) confirmée(s)
+                </p>
+              );
+            })()}
           </div>
         </section>
 

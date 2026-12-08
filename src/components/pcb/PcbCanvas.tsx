@@ -166,8 +166,10 @@ function Btn({
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded px-2 py-1 hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50 ${
-        active ? 'bg-primary/20 font-medium text-primary-foreground' : ''
+      className={`rounded px-2 py-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+        active
+          ? 'bg-blue-600 text-white font-semibold shadow-sm ring-1 ring-blue-400'
+          : 'bg-transparent text-gray-300 hover:bg-white/10 hover:text-white'
       }`}
     >
       {children}
@@ -655,7 +657,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   return (
     <div className="flex h-full w-full flex-col">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-        <div className="flex flex-wrap items-center gap-1 rounded border bg-white p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded border border-gray-700 bg-[#1a1d21] p-1 text-gray-200">
           <Btn onClick={() => setZoom((z) => Math.min(20, z * 1.2))} title="Zoom +">
             +
           </Btn>

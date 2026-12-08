@@ -362,8 +362,9 @@ export async function callGroq(
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => 'Unknown error');
+        const safeBody = errorText.replace(/(sk-[a-zA-Z0-9_-]+)/g, '[REDACTED]').slice(0, 800);
         const err = new Error(
-          `LLM ${provider.name}: ${response.status} ${response.statusText} - ${errorText}`,
+          `LLM ${provider.name}: ${response.status} ${response.statusText} - ${safeBody}`,
         );
         (err as { status?: number }).status = response.status;
         const cd = cooldownMsFor(response.status, errorText);
@@ -371,11 +372,11 @@ export async function callGroq(
           await setCooldown(
             provider.name,
             Date.now() + cd,
-            `${response.status} ${errorText}`.slice(0, 200),
+            `${response.status} ${safeBody}`.slice(0, 200),
           );
           console.warn(`[LLM] ${provider.name} en cooldown ${Math.round(cd / 60000)} min`);
         }
-        console.warn(`[LLM] ${provider.name} failed (${response.status}), trying next provider`);
+        console.warn(`[LLM] ${provider.name} failed (${response.status}), trying next provider`, { status: response.status, body: safeBody });
         lastError = err;
         continue;
       }

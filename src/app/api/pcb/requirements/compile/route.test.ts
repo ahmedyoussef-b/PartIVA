@@ -6,6 +6,7 @@ const hasLlmProvider = vi.fn();
 const getCache = vi.fn();
 const setCache = vi.fn();
 const acquireGuard = vi.fn();
+const releaseGuard = vi.fn();
 const hashKey = vi.fn();
 
 vi.mock('@/lib/auth-admin', () => ({
@@ -29,7 +30,7 @@ import { POST } from './route';
 const DESCRIPTION = 'Je ne veux pas de Wi-Fi. Carte de commande 5V pour capteur, quantité 100.';
 
 function llm(payload: unknown) {
-  return { content: JSON.stringify(payload) };
+  return { content: JSON.stringify(payload), model: 'test-model' };
 }
 
 function request(description = DESCRIPTION) {
@@ -39,84 +40,71 @@ function request(description = DESCRIPTION) {
   });
 }
 
-describe('POST /api/pcb/requirements/compile — extraction fidèle au CDC', () => {
+describe('POST /api/pcb/requirements/compile - M1 extraction structurée', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     requireAdminMock.mockResolvedValue({ role: 'ADMIN' });
     hasLlmProvider.mockReturnValue(true);
     getCache.mockResolvedValue(null);
     setCache.mockResolvedValue(undefined);
-    acquireGuard.mockReturnValue({ ok: true, release: vi.fn() });
+    acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    releaseGuard.mockReturnValue(undefined);
     hashKey.mockReturnValue('hash');
     callGroq.mockResolvedValue(
       llm({
         compiled: 'Wi-Fi exclu. Alimentation 5 V. Quantité 100.',
         answers: [
-          {
-            blockId: 'mauvais-bloc',
-            questionId: 'main_functions',
-            answer: 'Commande de capteur',
-            status: 'to_verify',
-          },
-          {
-            blockId: 'functions',
-            questionId: 'power',
-            answer: '5 V',
-            status: 'proposed',
-          },
+          { blockId: 'mauvais-bloc', questionId: 'main_functions', answer: 'Commande de capteur', status: 'to_verify', source: 'extracted', confidence: 0.9 },
+          { blockId: 'functions', questionId: 'power', answer: '5 V', status: 'proposed', source: 'extracted', confidence: 1 },
         ],
         conflicts: [],
+        questions_to_ask: [],
       }),
     );
   });
 
-  it('envoie un prompt d’extraction avec les interdictions et sans injonction à inventer', async () => {
+  it('envoie un prompt basé sur le schéma canonique avec contraintes, sans invention', async () => {
     const res = await POST(request());
     expect(res.status).toBe(200);
     const prompt = String(callGroq.mock.calls[0]?.[0]?.[0]?.content ?? '');
-    expect(prompt).toContain('INTERDICTIONS ABSOLUES');
-    expect(prompt).toContain('- Wi-Fi');
-    expect(prompt).toContain('À préciser');
-    expect(prompt.toLowerCase()).not.toContain('déduis');
-    expect(prompt.toLowerCase()).not.toContain('maximum');
+    expect(prompt).toContain("CONTRAINTES D'EXCLUSION FORMELLES");
+    expect(prompt).toContain('- INTERDIT : Wi-Fi');
+    expect(prompt).toContain('Propose une valeur techniquement cadrée');
+    expect(prompt).toContain('CHAMPS DU FORMULAIRE');
+    expect(prompt).toContain('blockId="functions"');
+    expect(prompt).toContain('questionId="main_functions"');
+    expect(prompt).toContain('JSON COMPACT');
+    expect(prompt.toLowerCase()).not.toContain('déduis le maximum');
     expect(prompt.toLowerCase()).not.toContain('sois exhaustif');
-    expect(callGroq.mock.calls[0]?.[2]).toMatchObject({ temperature: 0 });
-    const body = (await res.json()) as { constraints: string[] };
+    expect(callGroq.mock.calls[0]?.[2]).toMatchObject({ temperature: 0, responseFormat: 'json_object' });
+    const body = (await res.json()) as { constraints: string[]; meta: { promptVersion: string; schemaVersion: string } };
     expect(body.constraints).toEqual(['Wi-Fi']);
+    expect(body.meta.promptVersion).toBeTruthy();
+    expect(body.meta.schemaVersion).toBeTruthy();
   });
 
-  it('marque les champs requis non cités « À préciser » et reprend le blockId serveur', async () => {
+  it('normalise les réponses (blockId serveur), complète les requis manquants', async () => {
     const res = await POST(request());
     const body = (await res.json()) as {
-      answers: Array<{ questionId: string; blockId: string; answer: string; status: string }>;
+      answers: Array<{ questionId: string; blockId: string; answer: string; status: string; source?: string }>;
       needsReview: boolean;
+      questions_to_ask: Array<{ questionId: string; reason: string }>;
     };
     expect(body.needsReview).toBe(false);
     const mainFunctions = body.answers.find((a) => a.questionId === 'main_functions');
-    expect(mainFunctions).toMatchObject({ blockId: 'functions', status: 'proposed' });
-    expect(body.answers).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          questionId: 'usage_type',
-          blockId: 'usage',
-          answer: 'À préciser',
-          status: 'missing',
-        }),
-      ]),
-    );
+    // blockId normalisé par le schéma canonique ; status conservé (M1 ne confirme jamais)
+    expect(mainFunctions).toMatchObject({ blockId: 'functions', status: 'to_verify' });
+    const usage = body.answers.find((a) => a.questionId === 'usage_type');
+    expect(usage).toMatchObject({ blockId: 'usage', status: 'missing' });
+    expect(String(usage?.answer ?? '').toLowerCase()).toContain('à préciser');
   });
 
-  it('signale une interdiction réintroduite sans mettre la compilation en cache', async () => {
+  it('signale une interdiction réintroduite sans mise en cache', async () => {
     callGroq.mockResolvedValue(
       llm({
         compiled: 'La carte utilise le WiFi pour les notifications.',
         answers: [
-          {
-            blockId: 'functions',
-            questionId: 'communications',
-            answer: 'WiFi',
-            status: 'proposed',
-          },
+          { blockId: 'functions', questionId: 'communications', answer: 'WiFi', status: 'proposed' },
         ],
         conflicts: [],
       }),
@@ -125,26 +113,23 @@ describe('POST /api/pcb/requirements/compile — extraction fidèle au CDC', () 
     const body = (await res.json()) as {
       needsReview: boolean;
       violations: Array<{ where: string; term: string }>;
-      answers: Array<{ questionId: string; status: string }>;
+      answers: Array<{ questionId: string; status: string; answer: string }>;
     };
     expect(body.needsReview).toBe(true);
     expect(body.violations.length).toBeGreaterThan(0);
-    expect(body.answers.find((a) => a.questionId === 'communications')?.status).toBe('to_verify');
+    const comm = body.answers.find((a) => a.questionId === 'communications');
+    expect(comm?.status).toBe('to_verify');
+    expect(comm?.answer).toContain('À préciser');
     expect(setCache).not.toHaveBeenCalled();
   });
 
-  it('conserve les conflits Liés à une interdiction et marque le champ à vérifier', async () => {
+  it('conserve les conflits liés à une interdiction et marque le champ à vérifier', async () => {
     callGroq.mockResolvedValue(
       llm({
         compiled: 'Notifications smartphone souhaitées, WiFi exclu.',
         answers: [],
         conflicts: [
-          {
-            questionId: 'communications',
-            forbidden: 'WiFi',
-            need: 'notifications smartphone',
-            explanation: 'Le client exclut le WiFi.',
-          },
+          { questionId: 'communications', forbidden: 'WiFi', need: 'notifications smartphone', explanation: 'Le client exclut le WiFi.' },
         ],
       }),
     );
@@ -160,7 +145,7 @@ describe('POST /api/pcb/requirements/compile — extraction fidèle au CDC', () 
     expect(setCache).not.toHaveBeenCalled();
   });
 
-  it('utilise un cache v4 et ne rappelle pas le LLM sur cache hit', async () => {
+  it('utilise un cache v5 et ne rappelle pas le LLM sur cache hit', async () => {
     getCache.mockResolvedValue({
       compiled: 'Wi-Fi exclu.',
       answers: [],
@@ -169,11 +154,13 @@ describe('POST /api/pcb/requirements/compile — extraction fidèle au CDC', () 
       violations: [],
       needsReview: false,
       count: 0,
+      questions_to_ask: [],
+      meta: { promptVersion: 'v5', schemaVersion: 'cdc-schema-v1', inputHash: 'hash' },
     });
     const res = await POST(request());
     const body = (await res.json()) as { cached: boolean };
     expect(body.cached).toBe(true);
-    expect(String(getCache.mock.calls[0]?.[0])).toContain('pcb:compile:v4:');
+    expect(String(getCache.mock.calls[0]?.[0])).toContain('pcb:compile:v5:');
     expect(callGroq).not.toHaveBeenCalled();
   });
 
@@ -188,12 +175,9 @@ describe('POST /api/pcb/requirements/compile — extraction fidèle au CDC', () 
       }),
     );
     const res = await POST(request('Budget 10 €.'));
-    const body = (await res.json()) as {
-      compiled: string;
-      answers: Array<{ answer: string }>;
-    };
+    const body = (await res.json()) as { compiled: string; answers: Array<{ questionId: string; answer: string }> };
     expect(body.compiled).toContain('DT');
     expect(body.compiled).not.toContain('€');
-    expect(body.answers.find((a) => a.answer.includes('DT'))).toBeDefined();
+    expect(body.answers.find((a) => a.questionId === 'budget')?.answer).toContain('DT');
   });
 });

@@ -34,6 +34,21 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       },
     });
 
+    const latestForm = project
+      ? await prisma.requirementForm.findFirst({
+          where: { projectId: id },
+          orderBy: { createdAt: 'desc' },
+          select: { id: true, createdAt: true },
+        })
+      : null;
+    const requirementAnswers = latestForm
+      ? await prisma.requirementAnswer.findMany({
+          where: { formId: latestForm.id },
+          orderBy: { createdAt: 'asc' },
+          select: { blockId: true, questionId: true, answer: true, status: true, updatedAt: true },
+        })
+      : [];
+
     if (!project) {
       return NextResponse.json({ error: 'Projet introuvable' }, { status: 404 });
     }
@@ -43,6 +58,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       project: {
         ...project,
         boardFileExists: project.kicadFilePath ? existsSync(project.kicadFilePath) : false,
+        latestRequirementFormId: latestForm?.id ?? null,
+        requirementAnswers,
       },
     });
   } catch (e) {

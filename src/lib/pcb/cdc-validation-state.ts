@@ -172,11 +172,9 @@ export async function verifyM1M2Compatibility(
     },
   });
 
-  if (!cdcDocument) {
-    return null;
-  }
-
-  const projectContext = cdcDocument.projectContextJson || {};
+  // Pas de CDCDocument: on vérifie quand même avec contexte vide (CDC1/M2 legacy).
+  const projectContext = (cdcDocument?.projectContextJson || {}) as any;
+  const cdcDocumentVersion = cdcDocument?.version ?? null;
   const conflicts = identifyConflicts(projectContext, spec1Requirements, options);
   const suggestions = generateSuggestions(conflicts);
   const negotiationRequired = conflicts.length > 0;
@@ -189,7 +187,7 @@ export async function verifyM1M2Compatibility(
     negotiationStatus: (negotiationRequired ? 'pending' : 'resolved') as 'pending' | 'resolved',
     conflicts,
     suggestions,
-    cdcDocumentVersion: cdcDocument.version,
+    cdcDocumentVersion,
     projectContextSummary: summarizeProjectContext(projectContext),
   };
 }

@@ -84,7 +84,7 @@ export function ActionProgressBar() {
       : progress.status === 'done'
         ? 'bg-green-500'
         : 'bg-blue-500';
-  const width = progress.status === 'running' ? '72%' : '100%';
+  const width = '100%';
 
   return (
     <div className="mt-2" role="status" aria-live="polite">

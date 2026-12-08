@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { pcbLog } from '@/lib/pcb/log';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 import { CDC_CATEGORIES } from '@/lib/pcb/cdc-gate';
@@ -7,6 +8,7 @@ export const runtime = 'nodejs';
 
 /** Ajoute un champ technique manquant saisi par l'utilisateur (jamais inventé). */
 export async function POST(req: Request) {
+  const t0 = Date.now();
   try {
     await requireAdmin();
   } catch (error) {
@@ -37,5 +39,6 @@ export async function POST(req: Request) {
     data: { projectId, category, key, value, status: 'confirmed', source: 'manual' },
   });
   console.info('[PCB:CDC] Champ ajouté', { projectId, category, key });
-  return NextResponse.json({ ok: true, requirement });
+  pcbLog('M2','ADD',{event:'add.done',projectId: projectId || '-',status:'ok',durationMs:Date.now()-t0});
+    return NextResponse.json({ ok: true, requirement });
 }

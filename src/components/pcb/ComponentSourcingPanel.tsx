@@ -95,6 +95,13 @@ function assertJsonResponse(res: Response): void {
   );
 }
 
+function drcViolationCount(drc?: { violations?: number; categories?: Partial<Record<string, number>> | null } | null): number {
+  const cat = drc?.categories;
+  const sum = cat ? Object.values(cat).reduce<number>((acc, v) => acc + (typeof v === 'number' ? v : 0), 0) : null;
+  if (typeof drc?.violations === 'number') return Math.max(drc.violations, sum ?? 0);
+  return sum ?? 0;
+}
+
 /** Résumé lisible des violations DRC catégorisées. */
 function formatDrcCategories(drc: {
   categories?: Record<string, number>;
@@ -418,7 +425,7 @@ export function ComponentSourcingPanel({
       }
 
       const summary = freeroute
-        ? `Routage complet : ${freeroute.tracks ?? 0} pistes · ${freeroute.wires ?? 0} connexions · ${freeroute.drc?.violations ?? 0} violation(s) DRC`
+        ? `Routage complet : ${freeroute.tracks ?? 0} pistes · ${freeroute.wires ?? 0} connexions · ${drcViolationCount(freeroute.drc)} violation(s) DRC`
         : `Routage assisté : ${routeData.routed ?? 0} pistes · ${routeData.zones ?? 0} zone(s) GND${freerouteError ? ' · Freerouting indisponible' : ''}`;
       setFlowSummary(summary);
       setFullFlowDone(true);
@@ -723,7 +730,7 @@ export function ComponentSourcingPanel({
       router.refresh();
       toast.success(
         `Routage complet : ${data.tracks} pistes · ${data.wires ?? 0} connexions routées · ${
-          data.drc?.violations ?? 0
+          drcViolationCount(data.drc)
         } violations DRC${
           typeof data.score === 'number'
             ? ` · Score de complétion du routage : ${data.score}/1000`
@@ -1032,7 +1039,7 @@ export function ComponentSourcingPanel({
     setResultShown(false);
     setNetlistError(null);
     setPowerFixRefs([]);
-    startProgress('Processus complet : composants (LLM)');
+    startProgress('Pipeline complet — composants (LLM)');
     try {
       await ensureBoard();
       const sourced = await fetchComponents(false, true);
@@ -1067,11 +1074,11 @@ export function ComponentSourcingPanel({
       }
       setValidationIssues([]);
 
-      startProgress('Processus complet : placement sur le layout');
+      startProgress('Pipeline complet — placement sur le layout');
       const items = sourced.components.map((comp, idx) => optionFor(comp, idx, {}));
       await placeComponents(items, { display: false, markPlaced: false });
 
-      startProgress('Processus complet : connexions (GND/VCC)');
+      startProgress('Pipeline complet — connexions (GND/VCC)');
       const netsRes = await fetch('/api/pcb/requirements/nets-only', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1084,7 +1091,7 @@ export function ComponentSourcingPanel({
       setNetsMissing(false);
       setHeuristicNets(netsData.heuristicCount ?? 0);
 
-      startProgress('Processus complet : routage assisté');
+      startProgress('Pipeline complet — routage assisté');
       const routeRes = await fetch('/api/pcb/route', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1108,7 +1115,7 @@ export function ComponentSourcingPanel({
       } | null = null;
       let freerouteError: string | null = null;
       try {
-        startProgress('Processus complet : routage avancé (Freerouting)');
+        startProgress('Pipeline complet — routage avancé (Freerouting)');
         const freeRes = await fetch('/api/pcb/autoroute/freerouting', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1126,7 +1133,7 @@ export function ComponentSourcingPanel({
       }
 
       const summary = freeroute
-        ? `Routage complet : ${freeroute.tracks ?? 0} pistes · ${freeroute.wires ?? 0} connexions · ${freeroute.drc?.violations ?? 0} violation(s) DRC`
+        ? `Routage complet : ${freeroute.tracks ?? 0} pistes · ${freeroute.wires ?? 0} connexions · ${drcViolationCount(freeroute.drc)} violation(s) DRC`
         : `${assistedSummary}${freerouteError ? ' · Freerouting indisponible' : ''}`;
       setFlowSummary(summary);
       finishProgress('done');
@@ -1553,7 +1560,7 @@ export function ComponentSourcingPanel({
                 <div>Complétion du routage : {lastScore}/1000</div>
                 <div>Pistes : {lastTracks}</div>
                 <div>
-                  Violations : {Object.values(lastDrc?.categories ?? {}).reduce((a, b) => a + b, 0)}
+                  Violations : {drcViolationCount(lastDrc)}
                   {lastDrc?.categories
                     ? ` (${lastDrc.categories.placement ?? 0} placement, ${lastDrc.categories.routage ?? 0} routage)`
                     : ''}
