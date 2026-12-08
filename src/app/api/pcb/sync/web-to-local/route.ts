@@ -6,7 +6,9 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 function getDesktopDbPath() {
-  return process.env.DESKTOP_DB_PATH || path.join(process.cwd(), 'desktop.db');
+  // P2-B (décision as/B): cible alignée sur le sidecar Tauri (prisma/dev.db).
+  // DESKTOP_DB_PATH reste prioritaire si défini (override explicite).
+  return process.env.DESKTOP_DB_PATH || path.join(process.cwd(), 'prisma', 'dev.db');
 }
 
 function openDesktopDb() {

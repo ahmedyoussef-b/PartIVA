@@ -171,7 +171,7 @@ export async function POST(req: Request) {
     const llmRes = await callGroq([{ role: 'user', content: prompt }], apiKey, {
       model: process.env.GROQ_MODEL,
       temperature: 0,
-      maxTokens: 2048,
+      maxTokens: 4096,
       timeout: 30000,
       responseFormat: 'json_object',
     });

@@ -1,10 +1,13 @@
-# P12 — Feuille de route PCB Studio : du prototype à l'outil d'ingénierie
+# P12 - Feuille de route PCB Studio : du prototype à l'outil d'ingénierie
 
-**Version :** 2.0
+**Version :** 2.2 (précédente : 2.1)
 **Date :** 2026-11-26
-**Commit de référence :** `f1dac1a` (merge PR #218 — source unique de vérité pour l'affichage)
+**Dernière mise à jour :** 2026-12-08
+**Commit de référence :** `f1dac1a` (merge PR #218 - source unique de vérité pour l'affichage)
 **Statut :** Roadmap mise à jour suite à l'audit croisé IA interne / IA externe. Phase 1 (topologie) complète. Phase 2-3 en cours. Phases 4-8 à venir.
 
+> Note : cette roadmap intègre les résultats de l'audit BDD (P0-P6) et les innovations M1/M2 validées.
+> Mise à jour v2.2 : analyse des outils externes (benchmark) pour inspirer les évolutions de M1, M2 et M3. Descriptions à confirmer avant décision produit.
 ---
 
 ## 1. Contexte et périmètre
@@ -40,6 +43,43 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 | 10 | DFM JLCPCB | Absent | Moyen | Basse (différer) |
 
 ---
+
+
+## 2b. Mise à jour 2026-12-08 — Audit BDD & Innovations M1/M2
+
+### Corrections immédiates (P0-P6)
+
+| ID | Correction | Statut |
+|---|---|---|
+| P0 | Restauration des modules WIP (`log.ts`, `netlist-repair.ts`, `PurgeProjectsButton.tsx`) + complétion de `markdown.ts` (build débloqué). | Validé |
+| P2-B | Alignement de la sync et de la config Prisma sur `prisma/dev.db`. | Validé |
+| P3 | Migration du projet `cmxcgfelq...` de `desktop.db` vers `prisma/dev.db`. | Validé |
+| P4 | Validation du sidecar release avec SQLite (`file:`). | Validé |
+| P5 | Validation du runtime et de l'UI Tauri (projet visible, 6 exigences). | Validé |
+| P6 | Correction de `maxTokens: 2048 → 4096` dans `compile/route.ts`. | Validé |
+
+**Correction en attente (haute priorité) :**
+- **C.1-C.5 — Prise en compte des modifications manuelles (answers) dans la compilation** : le compile envoie uniquement `projectName + description` (texte libre) et la clé cache v6 ignore les `answers` ; les modifications manuelles de champs (ex. quantité 100→10) ne sont pas vues par le LLM ni prises en compte par le cache. Correctifs requis : inclure `answers` dans le prompt/requête compile, inclure hash des answers dans la clé cache, définir la priorité “valeur utilisateur > proposition LLM”, aligner la projection structurée. *Statut : Priorité haute (bloquant qualité CDC).*
+
+### Innovations M1 (CDC)
+
+| ID | Innovation | Description | Statut |
+|---|---|---|---|
+| M1.1 | Bouclier Sémantique | Filtre actif des contraintes négatives (rejet des propositions LLM qui violent les interdictions client). | Priorité haute |
+| M1.2 | Arbre de Décision | Extraction interactive par questions ciblées pour combler les champs "Non renseigné". | À planifier |
+| M1.3 | Mémoire Client (RAG local) | Pré-remplissage automatique basé sur les projets similaires du client. | À planifier |
+| M1.4 | Questions de Conformité | Gatekeeper avant validation des 7 blocs (score de conformité). | Priorité moyenne |
+| M1.5 | Split-View (Texte vs Propositions) | Vue côte à côte avec surlignage des modifications manuelles (User Override). | Priorité haute (lié à C.1-C.5) |
+
+### Innovations M2 (Compilation)
+
+| ID | Innovation | Description | Statut |
+|---|---|---|---|
+| M2.1 | Digital Twin (Simulation Physique) | Moteur de simulation (SPICE-like) pour valider les valeurs calculées (ex. fréquence réelle). | À planifier |
+| M2.2 | Cache Delta (Compilation Incrémentale) | Recompilation des blocs impactés uniquement (ex. Bloc 7 si quantité change). | Priorité haute |
+| M2.3 | What-If (Analyse de Sensibilité) | Graphiques interactifs montrant l'impact d'une modification de valeur. | À planifier |
+| M2.4 | Contradictions Croisées | Validation croisée entre blocs (ex. consommation vs alimentation). | Priorité moyenne |
+| M2.5 | Design Rationale | Justification textuelle de chaque valeur (export PDF). | À planifier |
 
 ## 3. Roadmap détaillée
 
@@ -139,3 +179,58 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 ---
 
 *Roadmap mise à jour le 2026-11-26. Basée sur l'audit croisé IA interne (exploration complète de `src/lib/pcb/`, `src/app/api/pcb/`, 386 tests verts) et IA externe (10 nouveautés proposées).*
+
+
+## 7. Outils Web & Inspirations (Benchmark)
+
+**Objectif :** analyser les outils existants (concurrents ou open-source) pour s'inspirer de leurs fonctionnalités et accélérer l'évolution de PartIVA. Descriptions basées sur un benchmark rapide ; à confirmer avant décision produit.
+
+### 7.1 Altium Requirements Portal / ValiAssistant (M1)
+- **Description (à confirmer) :** gestion des exigences avec assistant IA et notion de "valis" (paramètres techniques).
+- **Module :** M1.
+- **Innovation à intégrer dans PartIVA :** créer des "valis" dans M1. Lier les exigences du CDC aux valeurs calculées en M2 (ex. quantité, tension) pour une traçabilité totale.
+
+### 7.2 Requira / Tuleap (M1/M3)
+- **Description (à confirmer) :** traçabilité complète avec "Suspect Links" (liens de suspicion).
+- **Module :** M1/M3.
+- **Innovation à intégrer dans PartIVA :** **Suspect Links**. Si l'utilisateur modifie la quantité (100 -> 10) dans le CDC, le système marque automatiquement les blocs impactés (Coût, Fabrication) comme "à revérifier", au lieu de laisser passer la modification sans contrôle.
+
+### 7.3 smart-req (M1)
+- **Description (à confirmer) :** extraction des exigences d'un PDF avec "Quality Gates" (norme IEEE 29148).
+- **Module :** M1.
+- **Innovation à intégrer dans PartIVA :** **Quality Gates**. Avant de valider les 7 blocs, le CDC passe des portes de qualité strictes (ex. "La quantité est-elle renseignée ?", "La contrainte <MCU> est-elle respectée ?").
+
+### 7.4 CircuitAgent (M2)
+- **Description (à confirmer) :** approche où le LLM sélectionne des "blocs de circuit" pré-audités et unit-testés, au lieu de générer des valeurs libres.
+- **Module :** M2.
+- **Innovation à intégrer dans PartIVA :** **Bibliothèque de blocs pré-audités**. Contraindre le LLM à choisir des sous-circuits validés (ex. "NE555 astable 1Hz") au lieu de générer des valeurs libres. Le calcul devient déterministe et fiable.
+
+### 7.5 Flux.ai / Celus / CircuitMind (M2)
+- **Description (à confirmer) :** transformation des exigences en schéma avec sélection de composants en temps réel (stock, prix).
+- **Module :** M2.
+- **Innovation à intégrer dans PartIVA :** **Sourcing temps réel**. Vérifier le stock et le prix du composant proposé (via LCSC, Mouser) avant de l'afficher. Rendre les propositions de M2 "commandables" immédiatement.
+
+### 7.6 Quilter / Cadence Allegro X AI (M3)
+- **Description (à confirmer) :** autorouteurs basés sur la physique et l'IA, générant plusieurs candidats de placement/routage.
+- **Module :** M3.
+- **Innovation à intégrer dans PartIVA :** **Génération de candidats multiples**. Générer 3 variantes de routage (ex. optimisé coût, optimisé encombrement, optimisé signal) et laisser l'utilisateur choisir.
+
+### 7.7 kicad-evaltor (M3)
+- **Description (à confirmer) :** bibliothèque de validation de designs KiCad (tests unitaires du design).
+- **Module :** M3.
+- **Innovation à intégrer dans PartIVA :** **Tests unitaires du design**. Valider automatiquement que le design généré respecte les contraintes (tension de régulateur, paires différentielles).
+
+### 7.8 Tableau de synthèse — Pistes à explorer
+
+| Outil | Module | Innovation à intégrer | Priorité (Haute/Moyenne/Basse) | Effort estimé |
+|---|---|---|---|---|
+| Requira / Tuleap | M1/M3 | Suspect Links : marquer les blocs impactés "à revérifier" après modification CDC (ex. quantité 100->10) | Haute | Moyen |
+| CircuitAgent | M2 | Bibliothèque de blocs pré-audités (sous-circuits validés, calcul déterministe) | Haute | Élevé |
+| Altium Requirements Portal / ValiAssistant | M1 | "Valis" : lier exigences CDC aux valeurs calculées M2 (traçabilité) | Moyenne | Moyen |
+| smart-req | M1 | Quality Gates avant validation des 7 blocs (règles/IEEE 29148 à confirmer) | Moyenne | Moyen |
+| Flux.ai / Celus / CircuitMind | M2 | Sourcing temps réel (stock/prix LCSC/Mouser avant affichage) | Moyenne | Moyen |
+| Quilter / Cadence Allegro X AI | M3 | Génération de 3 candidats de routage (coût/encombrement/signal) | Basse | Élevé |
+| kicad-evaltor | M3 | Tests unitaires du design KiCad (contraintes électriques/physiques) | Moyenne | Moyen |
+
+*Descriptions basées sur un benchmark rapide ; à confirmer avant décision produit.*
+
