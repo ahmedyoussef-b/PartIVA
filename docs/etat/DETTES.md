@@ -589,16 +589,69 @@
 
 ---
 
-### `D-SUSPECT-LINKS-MISS-NOFLAG` — Suspect Links (M1 Option A) : pas de badge au premier compile
+### `D-SUSPECT-LINKS-MISS-NOFLAG` - Suspect Links (M1 Option A) : pas de badge au premier compile
 
 - **Statut :** Active
-- **Description :** Suspect Links (M1 Option A) : pas de badge "À revérifier" au premier compile (cache miss → `prevSnapshot=[]`). Comportement assumé Option A.
+- **Description :** Suspect Links (M1 Option A) : pas de badge "à revérifier" au premier compile (cache miss => `prevSnapshot=[]`). Comportement assumé Option A.
 - **Périmètre :** `src/lib/pcb/suspect-links.ts`, `src/app/api/pcb/requirements/compile/route.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** persistance du snapshot (Option B) si UX insuffisante, ou décision produit de conserver.
 
 ---
+
+### `D-NEUTRALIZE-GUARD-DISTANCE` - Garde anti-double neutralisation sensible à la distance
+
+- **Statut :** Active
+- **Description :** La garde anti-double de `neutralizeForbiddenTerms` (M1.1) repose sur une distance fixe (40 chars) autour du marqueur `[terme interdit : ...]` ; fragile si le format du marqueur change ou si le contexte autour varie.
+- **Périmètre :** `src/lib/pcb/negative-constraints.ts`.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** garde robuste (parsing/reconnaissance du marqueur, pas par distance fixe) si régression observée.
+
+---
+
+### `D-DELTA-PARTIAL-ANSWERS` - M2.2 delta : réponses des blocs non impactés non rafraîchies
+
+- **Statut :** Active
+- **Description :** M2.2 A-MVP : en branche delta, les réponses des blocs non impactés (1-4, 6) ne sont pas rafraîchies ; le résultat réutilise la base `deltaState.answers` + answers des blocs impactés (5/7) + merge C6 user answers. Conforme à l'esprit A-MVP (delta restreint `quantity -> [5,7]`).
+- **Périmètre :** `src/lib/pcb/compile-delta.ts`, `src/app/api/pcb/requirements/compile/route.ts`.
+- **Effort estimé :** Moyen.
+- **Bloquant :** Non.
+- **Condition de résolution :** revoir si le delta s'étend à d'autres blocs, ou si la `description` change sans changement `quantity` avec impact attendu sur blocs non couverts.
+
+---
+
+### `D-DELTA-FALLBACK-WARN` - M2.2 delta : fallback non exposé au client
+
+- **Statut :** Active
+- **Description :** M2.2 : en cas de `deltaFailed` (bloc manquant/malformed), la route logge `console.warn` et bascule en compile global, mais ne remonte pas la raison dans `CompileResult`.
+- **Périmètre :** `src/app/api/pcb/requirements/compile/route.ts`.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** exposer `deltaFallback?: boolean` (ou raison) dans la réponse si l'UX/observabilité le demande.
+
+---
+
+### `D-DELTA-SPLICE-NOOP` - M2.2 delta : condition sans corps (code mort)
+
+- **Statut :** Active
+- **Description :** M2.2 : dans `route.ts` (branche delta), le bloc `if (nextCompiled === compiled && !compiled.includes(blockRaw)) { // ... }` est sans corps (commentaire seul), code mort.
+- **Périmètre :** `src/app/api/pcb/requirements/compile/route.ts`.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** nettoyage au prochain passage (supprimer la condition morte ou la rendre explicite).
+
+---
+
+### `D-DELTA-SNAPSHOT-EMPTY-ANSWERS` - M2.2 delta : snapshots v8 globaux sans answers
+
+- **Statut :** Active
+- **Description :** M2.2 : les snapshots `v8` écrits en branche globale stockent `{ block, answers: [], conflicts: [] }` (pas les answers du bloc) ; asymétrie avec la branche delta qui stocke les answers/conflicts retournés par le LLM ciblé. Le delta hit peut donc réutiliser un block raw avec `answers/conflicts` vides, compensé partiellement par `base` (`deltaState.answers`).
+- **Périmètre :** `src/lib/pcb/compile-delta.ts`, `src/app/api/pcb/requirements/compile/route.ts`.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** aligner le contenu des snapshots v8 (answers/conflicts par bloc) si le cache bloc doit servir de source d'answers au prochain delta hit.
 
 ## Notes
 
