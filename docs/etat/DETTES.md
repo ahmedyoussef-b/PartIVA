@@ -589,6 +589,17 @@
 
 ---
 
+### `D-SUSPECT-LINKS-MISS-NOFLAG` — Suspect Links (M1 Option A) : pas de badge au premier compile
+
+- **Statut :** Active
+- **Description :** Suspect Links (M1 Option A) : pas de badge "À revérifier" au premier compile (cache miss → `prevSnapshot=[]`). Comportement assumé Option A.
+- **Périmètre :** `src/lib/pcb/suspect-links.ts`, `src/app/api/pcb/requirements/compile/route.ts`.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** persistance du snapshot (Option B) si UX insuffisante, ou décision produit de conserver.
+
+---
+
 ## Notes
 
 - **Registre actif uniquement** (charte §10). Les dettes résolues ne figurent pas ici.
