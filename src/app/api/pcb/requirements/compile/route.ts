@@ -429,6 +429,14 @@ export async function POST(req: Request) {
           ? toDt(obj.compiled).trim()
           : description;
       answers = buildAnswers(obj.answers);
+      // C6 global path: réinjecte les réponses utilisateur (même logique que le delta).
+      for (const ua of userAnswers) {
+        const idx = answers.findIndex((a) => a.questionId === ua.questionId);
+        if (idx === -1) answers.push(ua);
+        else if ((answers[idx]!.status === 'proposed' || answers[idx]!.status === 'to_verify') && ua.answer.trim() && ua.answer.trim() !== answers[idx]!.answer.trim()) {
+          answers[idx] = { ...answers[idx]!, answer: ua.answer, status: ua.status, blockId: ua.blockId || answers[idx]!.blockId };
+        }
+      }
       rawConflicts = obj.conflicts;
 
       // write v8 snapshots for 5/7 on global compile

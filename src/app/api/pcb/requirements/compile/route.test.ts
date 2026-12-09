@@ -522,3 +522,62 @@ describe('M2.4 cross-block contradictions integration', () => {
     }
   });
 });
+
+describe('C6 global path reinjection', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireAdminMock.mockResolvedValue({ role: 'ADMIN' });
+    hasLlmProvider.mockReturnValue(true);
+    getCache.mockResolvedValue(null);
+    setCache.mockResolvedValue(undefined);
+    acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    releaseGuard.mockReturnValue(undefined);
+    hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
+  });
+
+  it('cache miss global: réinjecte quantity proposé modifié (10) et confirmed utilisateur, laisse les autres propositions LLM', async () => {
+    callGroq.mockResolvedValueOnce({
+      content: JSON.stringify({
+        compiled: "### Bloc 1 - Contexte d'usage\n**Extrait client :**\n- test",
+        answers: [
+          { blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' },
+          { blockId: 'manufacturing', questionId: 'fab_constraints', answer: 'JLCPCB', status: 'proposed' },
+          { blockId: 'functions', questionId: 'power', answer: '5V', status: 'proposed' },
+        ],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+
+    const req = new Request('http://localhost/api/pcb/requirements/compile', {
+      method: 'POST',
+      body: JSON.stringify({
+        description: 'Carte clignotant 5V',
+        projectName: 'Blink',
+        answers: [
+          { blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' },
+          { blockId: 'manufacturing', questionId: 'fab_constraints', answer: 'JLCPCB custom', status: 'confirmed' },
+        ],
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const body = await res.json() as any;
+
+    const qty = body.answers.find((a: any) => a.questionId === 'quantity');
+    const fab = body.answers.find((a: any) => a.questionId === 'fab_constraints');
+    const power = body.answers.find((a: any) => a.questionId === 'power');
+
+    // (a) proposition utilisateur modifiée (10) prime sur la proposition LLM (100)
+    // Assertion discriminante : sans réinjection, qty.answer vaudrait '100'.
+    expect(qty?.answer).toBe('10');
+    // (b) réponse confirmed utilisateur prime sur la proposition LLM
+    // Assertion discriminante : sans réinjection, fab serait 'JLCPCB' (ou absent) et non 'JLCPCB custom'.
+    expect(fab?.answer).toBe('JLCPCB custom');
+    expect(fab?.status).toBe('confirmed');
+    // (c) les autres propositions LLM non touchées par userAnswers restent proposed
+    expect(power?.answer).toBe('5V');
+    expect(power?.status).toBe('proposed');
+  });
+});
