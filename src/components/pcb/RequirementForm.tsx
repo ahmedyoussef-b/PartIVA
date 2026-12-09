@@ -21,6 +21,15 @@ function normalizeSelectAnswer(answer: string, options: string[]): string {
   return contains ?? answer;
 }
 
+function isOverridden(answer: RequirementAnswer, snapshot: RequirementAnswer[]): boolean {
+  if (!Array.isArray(snapshot) || snapshot.length === 0) return false;
+  const value = (answer.answer ?? '').trim();
+  if (!value) return false;
+  const snap = snapshot.find((s) => s.questionId === answer.questionId);
+  if (!snap) return false;
+  return value !== (snap.answer ?? '').trim();
+}
+
 function normalizeCompiledAnswers(
   incoming: Array<{ blockId?: string; questionId?: string; answer?: string; status?: string }>,
 ): RequirementAnswer[] {
@@ -71,6 +80,8 @@ export function RequirementForm({
   const [projectName, setProjectName] = useState(initialProjectName);
   const [generalIdea, setGeneralIdea] = useState('');
   const [compiledText, setCompiledText] = useState('');
+  // M1.5 : snapshot des answers au dernier compile (surlignage des overrides).
+  const [lastCompileSnapshot, setLastCompileSnapshot] = useState<RequirementAnswer[]>([]);
   // CDC2 : le Markdown compilé est rendu (HTML) ; le textarea sert uniquement
   // à l'édition brute avant validation.
   const [editingCompiled, setEditingCompiled] = useState(false);
@@ -457,11 +468,65 @@ export function RequirementForm({
                     onChange={(e) => setCompiledText(e.target.value)}
                   />
                 ) : (
-                  <div
-                    data-testid="markdown-compiled"
-                    className="mt-1 max-h-[400px] w-full flex-1 overflow-y-auto rounded-md border p-4 text-sm text-foreground [&_h1]:mt-2 [&_h1]:text-xl [&_h1]:font-bold [&_h2]:mt-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mt-1.5 [&_h3]:text-base [&_h3]:font-bold [&_h4]:text-sm [&_h4]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
-                    dangerouslySetInnerHTML={{ __html: markdownToHtml(compiledText) }}
-                  />
+                  <div data-testid="split-view" className="mt-1 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div
+                      data-testid="markdown-compiled"
+                      className="mt-1 max-h-[400px] w-full flex-1 overflow-y-auto rounded-md border p-4 text-sm text-foreground [&_h1]:mt-2 [&_h1]:text-xl [&_h1]:font-bold [&_h2]:mt-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mt-1.5 [&_h3]:text-base [&_h3]:font-bold [&_h4]:text-sm [&_h4]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                      dangerouslySetInnerHTML={{ __html: markdownToHtml(compiledText) }}
+                    />
+                    <div data-testid="split-answers" className="max-h-[400px] overflow-y-auto rounded-md border p-4 text-sm">
+                      <p className="mb-2 text-sm font-medium">Propositions ingénieur (lecture)</p>
+                      {(() => {
+                        const blockAnswers = answers.filter((a) => a.blockId === block.id);
+                        if (blockAnswers.length === 0) {
+                          return <p className="text-xs text-gray-500">Aucune proposition pour ce bloc.</p>;
+                        }
+                        return (
+                          <ul className="space-y-2">
+                            {blockAnswers.map((a, i) => {
+                              const label =
+                                block.questions.find((q) => q.id === a.questionId)?.label ?? a.questionId;
+                              const overridden = isOverridden(a, lastCompileSnapshot);
+                              return (
+                                <li
+                                  key={`${a.blockId}-${a.questionId}-${i}`}
+                                  className={`rounded border p-2 text-sm ${overridden ? 'border-l-2 border-amber-400 pl-2' : ''}`}
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="font-medium">{label}</span>
+                                    {a.status === 'missing' && (
+                                      <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-medium text-red-700">
+                                        À préciser
+                                      </span>
+                                    )}
+                                    {a.status === 'to_verify' && (
+                                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                                        À vérifier
+                                      </span>
+                                    )}
+                                    {a.status === 'confirmed' && (
+                                      <span className="rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-700">
+                                        Confirmé
+                                      </span>
+                                    )}
+                                    {a.status !== 'missing' && a.status !== 'to_verify' && a.status !== 'confirmed' && (
+                                      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-700">
+                                        Proposition
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="mt-1 whitespace-pre-wrap text-gray-800">{a.answer}</p>
+                                  {overridden && (
+                                    <span className="mt-1 block text-[10px] text-amber-700">Modifié manuellement</span>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        );
+                      })()}
+                    </div>
+                  </div>
                 )}
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -506,6 +571,11 @@ export function RequirementForm({
                           nextConflicts.length === 0 &&
                           serverViolations.length === 0;
                         setCompiledText(compiled);
+                        setLastCompileSnapshot(
+                          Array.isArray(data.answersSnapshot)
+                            ? (data.answersSnapshot as RequirementAnswer[])
+                            : [],
+                        );
                         setSimilarQuery(compiled);
                         const existingPid = savedProjectId ?? projectId ?? null;
                         if (existingPid && compiled) {
