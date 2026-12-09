@@ -16,9 +16,15 @@ function workRoot(): string {
   return path.join(process.cwd(), 'data');
 }
 
-function design1BoardCandidate(projectId: string): string {
+function design1BoardCandidates(projectId: string): string[] {
   const safeId = projectId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  return path.join(workRoot(), 'pcb-boards', safeId, `${safeId}.kicad_pcb`);
+  const roots = Array.from(new Set([workRoot(), path.join(process.cwd(), 'data')]));
+  const candidates: string[] = [];
+  for (const root of roots) {
+    const candidate = path.join(root, 'pcb-boards', safeId, `${safeId}.kicad_pcb`);
+    if (!candidates.includes(candidate)) candidates.push(candidate);
+  }
+  return candidates;
 }
 
 export async function GET(req: Request) {
@@ -53,10 +59,12 @@ export async function GET(req: Request) {
   // kicadFilePath est null alors qu'un board DESIGN1 a été généré en conception),
   // retomber sur le plateau généré (`data/pcb-boards/{projectId}/{projectId}.kicad_pcb`).
   if (!abs) {
-    const fallbackAbs = design1BoardCandidate(projectId);
-    if (fallbackAbs && existsSync(fallbackAbs)) {
-      console.info('[PCB:BOARD] fallback design1 board', { projectId });
-      abs = fallbackAbs;
+    for (const fallbackAbs of design1BoardCandidates(projectId)) {
+      if (existsSync(fallbackAbs)) {
+        console.info('[PCB:BOARD] fallback design1 board', { projectId });
+        abs = fallbackAbs;
+        break;
+      }
     }
   }
   if (!abs) {
