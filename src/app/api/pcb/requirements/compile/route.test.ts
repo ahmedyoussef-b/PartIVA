@@ -470,3 +470,55 @@ describe('M2.2 cache-delta route integration', () => {
     expect(body2.compiled).toContain('### Bloc 6 - Qualité');
   });
 });
+
+describe('M2.4 cross-block contradictions integration', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireAdminMock.mockResolvedValue({ role: 'ADMIN' });
+    hasLlmProvider.mockReturnValue(true);
+    getCache.mockResolvedValue(null);
+    setCache.mockResolvedValue(undefined);
+    acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    releaseGuard.mockReturnValue(undefined);
+    hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
+  });
+
+  it('power 3.3V + inputs capteur (proposed) => contradictions power-level-sensor, les deux forcés to_verify, needsReview=true, cache sans contradictions', async () => {
+    callGroq.mockResolvedValueOnce({
+      content: JSON.stringify({
+        compiled: '### Bloc 1 - Contexte d\'usage\n**Extrait client :**\n- test',
+        answers: [
+          { blockId: 'functions', questionId: 'power', answer: '3.3V', status: 'proposed' },
+          { blockId: 'functions', questionId: 'inputs', answer: 'capteur', status: 'proposed' },
+        ],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+
+    const req = new Request('http://localhost/api/pcb/requirements/compile', {
+      method: 'POST',
+      body: JSON.stringify({ description: 'Carte capteur 3.3V', projectName: 'Capteur', answers: [] }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const body = await res.json() as any;
+
+    expect(Array.isArray(body.contradictions)).toBe(true);
+    expect(body.contradictions.length).toBeGreaterThan(0);
+    expect(body.contradictions.some((c: any) => c.ruleId === 'power-level-sensor')).toBe(true);
+
+    const power = body.answers.find((a: any) => a.questionId === 'power');
+    const inputs = body.answers.find((a: any) => a.questionId === 'inputs');
+    expect(power?.status).toBe('to_verify');
+    expect(inputs?.status).toBe('to_verify');
+    expect(body.needsReview).toBe(true);
+
+    // (b) éphémère: aucun objet écrit en cache ne doit contenir "contradictions"
+    expect(setCache).toHaveBeenCalled();
+    for (const call of setCache.mock.calls as any[]) {
+      const cachedValue = call?.[1];
+      expect(cachedValue).not.toHaveProperty('contradictions');
+    }
+  });
+});

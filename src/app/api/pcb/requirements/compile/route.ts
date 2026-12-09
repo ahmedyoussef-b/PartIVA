@@ -11,6 +11,7 @@ import {
 import type { CompileConflict, CompileViolation, RequirementAnswer } from '@/lib/pcb/types';
 import { COMPILED_BLOC_CATEGORY } from '@/lib/pcb/markdown';
 import { detectSuspectLinks, type SuspectLink } from '@/lib/pcb/suspect-links';
+import { detectCrossBlockContradictions, type CrossBlockContradiction } from '@/lib/pcb/cross-block-contradictions';
 import { impactedBlocksForChangedAnswers } from '@/lib/pcb/answer-block-impact';
 import { buildBlockPrompt, blockCacheKey, extractBlocks, globalDeltaKey, initDeltaKey, spliceBlock } from '@/lib/pcb/compile-delta';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -25,6 +26,7 @@ interface CompileResult {
   constraints: string[];
   conflicts: CompileConflict[];
   violations: CompileViolation[];
+  contradictions: CrossBlockContradiction[];
   needsReview: boolean;
   count: number;
   answersSnapshot?: RequirementAnswer[];
@@ -230,9 +232,19 @@ export async function POST(req: Request) {
     const prevSnapshot = Array.isArray(cached.answersSnapshot) ? cached.answersSnapshot : [];
     const suspectLinks = detectSuspectLinks(prevSnapshot, userAnswers);
     const answers = applySuspectLinks(cached.answers ?? [], suspectLinks);
+    const contradictions = detectCrossBlockContradictions(answers);
+    for (const contradiction of contradictions) {
+      for (const qid of contradiction.questionIds) {
+        const target = answers.find((a) => a.questionId === qid);
+        if (target && target.status !== 'confirmed' && target.status !== 'missing') target.status = 'to_verify';
+      }
+    }
+    const needsReview = (cached.needsReview ?? false) || contradictions.length > 0;
     const result: CompileResultWithSuspects & { cached: true } = {
       ...cached,
       answers,
+      contradictions,
+      needsReview,
       suspectLinks,
       cached: true,
     };
@@ -305,8 +317,15 @@ export async function POST(req: Request) {
         if (target && target.status !== 'missing') target.status = 'to_verify';
       }
       const compiledNeutralized = neutralizeForbiddenTerms(compiledIn, constraints);
-      const needsReview = violations.length > 0 || conflicts.length > 0;
-      return { compiledNeutralized, answers: answersIn, conflicts, violations, needsReview };
+      const contradictions = detectCrossBlockContradictions(answersIn);
+      for (const contradiction of contradictions) {
+        for (const qid of contradiction.questionIds) {
+          const target = answersIn.find((a) => a.questionId === qid);
+          if (target && target.status !== 'confirmed' && target.status !== 'missing') target.status = 'to_verify';
+        }
+      }
+      const needsReview = violations.length > 0 || conflicts.length > 0 || contradictions.length > 0;
+      return { compiledNeutralized, answers: answersIn, conflicts, violations, contradictions, needsReview };
     };
 
     const deltaGlobalKey = globalDeltaKey(projectName, description);
@@ -436,7 +455,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const { compiledNeutralized, answers: finalAnswers, conflicts, violations, needsReview } = applyConflictsAndViolations(compiled, answers, rawConflicts);
+    const { compiledNeutralized, answers: finalAnswers, conflicts, violations, contradictions, needsReview } = applyConflictsAndViolations(compiled, answers, rawConflicts);
 
     const result: CompileResult = {
       compiled: compiledNeutralized,
@@ -444,6 +463,7 @@ export async function POST(req: Request) {
       constraints,
       conflicts,
       violations,
+      contradictions,
       needsReview,
       count: finalAnswers.length,
       answersSnapshot: userAnswers,
@@ -451,7 +471,9 @@ export async function POST(req: Request) {
 
     // Une compilation à revoir n'est pas mise en cache : l'utilisateur va la
     // corriger et la prochaine tentative doit repartir du texte client.
-    if (!needsReview) await setLlmCacheAsync(cacheKey, result);
+    // contradictions = éphemère (recalculé à chaque compile), non persisté en cache v7.
+    const { contradictions: _contradictions, ...cacheable } = result;
+    if (!needsReview) await setLlmCacheAsync(cacheKey, cacheable as CompileResult);
     if (!needsReview) {
       await setLlmCacheAsync(deltaGlobalKey, { answersSnapshot: userAnswers, compiled: compiledNeutralized, answers: finalAnswers } satisfies DeltaState);
     }
