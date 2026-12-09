@@ -545,17 +545,6 @@
 
 ---
 
-### `D-VALID-E2E-COMPILE` — Validation E2E UI Tauri S1/S2/S3 (compile C.1-C.6)
-
-- **Statut :** Active (en attente coordinateur)
-- **Description :** Validation E2E UI Tauri S1/S2/S3 (compilation avec answers modifiées, Conception SPEC1/DESIGN1, Pose/Routage GERBER1) — en attente coordinateur, projet `cmxcgfelq00002ofc4sty18if`. Non bloquant pour code (prouvé par test unitaire C.1-C.6).
-- **Périmètre :** `src/app/api/pcb/requirements/compile/route.ts`, `src/components/pcb/RequirementForm.tsx`, UI Tauri `/admin/pcb/*`.
-- **Effort estimé :** Faible (validation manuelle).
-- **Bloquant :** Non.
-- **Condition de résolution :** preuves S1/S2/S3 fournies (7 blocs avec contraste `10`/`100`, SPEC1/DESIGN1, GERBER1) ou échec requalifié.
-
----
-
 ### `D-TEST-OBSOLETE-V5V6` — Tests compile obsolètes v5/v6
 
 - **Statut :** Active
