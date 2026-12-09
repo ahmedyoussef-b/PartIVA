@@ -5,6 +5,7 @@ import { requirementBlocks } from '@/lib/pcb/requirement-blocks';
 import {
   checkConstraintViolations,
   extractNegativeConstraints,
+  neutralizeForbiddenTerms,
   reconcileConflicts,
 } from '@/lib/pcb/negative-constraints';
 import type { CompileConflict, CompileViolation, RequirementAnswer } from '@/lib/pcb/types';
@@ -323,10 +324,11 @@ export async function POST(req: Request) {
       const target = answers.find((a) => a.questionId === violation.questionId);
       if (target && target.status !== 'missing') target.status = 'to_verify';
     }
+    const compiledNeutralized = neutralizeForbiddenTerms(compiled, constraints);
 
     const needsReview = violations.length > 0 || conflicts.length > 0;
     const result: CompileResult = {
-      compiled,
+      compiled: compiledNeutralized,
       answers,
       constraints,
       conflicts,

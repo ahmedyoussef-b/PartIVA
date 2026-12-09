@@ -203,6 +203,48 @@ function matchesConstraint(constraint: string, term: string): boolean {
   return [...keywordSet(term)].some((k) => ka.has(k));
 }
 
+/**
+ * Neutralise les occurrences NON niées des termes interdits dans le texte compilé.
+ * Remplace le terme par `[terme interdit : <constraint>]` sans toucher aux négations.
+ * Ne modifie pas checkConstraintViolations (détection/audit séparé).
+ */
+export function neutralizeForbiddenTerms(compiled: string, constraints: string[]): string {
+  if (!constraints.length || !compiled) return compiled;
+  let out = compiled;
+  for (const constraint of constraints) {
+    const alias = aliasFor(constraint);
+    const keywords = alias?.keywords ?? [constraint];
+    const replacements: Array<{ start: number; end: number }> = [];
+    for (const keyword of keywords) {
+      for (const match of out.matchAll(keywordRegex(keyword))) {
+        if (match.index === undefined) continue;
+        if (negatedAround(out, match.index)) continue;
+        const m0 = match[0];
+        const lower = m0.toLowerCase();
+        const kwLower = keyword.toLowerCase();
+        const offset = lower.indexOf(kwLower);
+        if (offset < 0) continue;
+        const start = match.index + offset;
+        const end = start + keyword.length;
+        // avoid double-neutralizing if already inside a marker
+        const before = out.slice(Math.max(0, start - 40), start);
+        const after = out.slice(end, Math.min(out.length, end + 5));
+        if (before.includes('[terme interdit :') && after.includes(']')) continue;
+        replacements.push({ start, end });
+      }
+    }
+    // apply from end to start to keep indices stable
+    replacements.sort((a, b) => b.start - a.start);
+    const seen = new Set<number>();
+    for (const r of replacements) {
+      if (seen.has(r.start)) continue;
+      seen.add(r.start);
+      out = `${out.slice(0, r.start)}[terme interdit : ${constraint}]${out.slice(r.end)}`;
+    }
+  }
+  return out;
+}
+
 /** Ne conserve que les conflits adossés à une interdiction réellement extraite. */
 export function reconcileConflicts(raw: unknown, constraints: string[]): CompileConflict[] {
   const list = Array.isArray(raw) ? raw : [];
