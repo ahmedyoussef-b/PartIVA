@@ -655,14 +655,25 @@
 
 ---
 
-### `D-C6-GLOBAL-PATH-CONFIRMED` - C6 : `confirmed` non réinjecté sur le chemin global
+### `D-C6-TEST-CONFIRMED-OVERWRITE` - C6 : test sans écrasement `confirmed` utilisateur sur `questionId` canonique
 
 - **Statut :** Active
-- **Description :** Sur le chemin global de compile (cache miss, branche globale), `buildAnswers` normalise toutes les réponses LLM en `status: 'proposed'` ; les `userAnswers` `confirmed` de la requête ne sont pas réinjectées dans `answers` après `buildAnswers`, contrairement au chemin delta qui merge C6. Risque de perte de statut `confirmed` utilisateur sur le chemin global.
-- **Périmètre :** `src/app/api/pcb/requirements/compile/route.ts`.
-- **Effort estimé :** Moyen.
+- **Description :** C6 : le test d'intégration `C6 global path reinjection` couvre (a) `proposed` modifié réinjecté, (b) `confirmed` utilisateur ajouté (via `fab_constraints`, non canonique → absent de `buildAnswers`), (c) `proposed` LLM non touché. Il ne couvre pas l'**écrasement d'une proposition LLM par un `confirmed` utilisateur sur un `questionId` canonique** (ex. `power`).
+- **Périmètre :** `src/app/api/pcb/requirements/compile/route.test.ts`.
+- **Effort estimé :** Faible.
 - **Bloquant :** Non.
-- **Condition de résolution :** merge C6 symétrique sur le chemin global (réinjection `userAnswers` dans `answers` après `buildAnswers`), avec test discriminant dédié.
+- **Condition de résolution :** ajouter un cas `power: '5V' proposed` (LLM) vs `power: '3.3V' confirmed` (user) → `power` reste `3.3V confirmed`.
+
+---
+
+### `D-SPLIT-FLEX1-DEAD` - M1.5 : `flex-1` sans effet dans le conteneur `grid`
+
+- **Statut :** Active
+- **Description :** M1.5 : la classe `flex-1` conservée sur `div[data-testid="markdown-compiled"]` à l'intérieur du conteneur `grid` est sans effet (flex-1 ne s'applique qu'en flex). Code mort sémantique, pas de bug visuel.
+- **Périmètre :** `src/components/pcb/RequirementForm.tsx`.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** retirer `flex-1` du `div` lors d'un prochain passage sur M1.5 (Split-View global, Option B, ou nettoyage).
 
 ## Notes
 
