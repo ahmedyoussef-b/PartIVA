@@ -8,6 +8,19 @@ import { parseKicadPcb } from '@/lib/pcb/kicad-file-reader';
 
 export const runtime = 'nodejs';
 
+function workRoot(): string {
+  const override = process.env.PARTIVA_DATA_DIR?.trim();
+  if (override) return override;
+  const appdata = process.env.APPDATA;
+  if (appdata) return path.join(appdata, 'PartIVA');
+  return path.join(process.cwd(), 'data');
+}
+
+function design1BoardCandidate(projectId: string): string {
+  const safeId = projectId.replace(/[^a-zA-Z0-9_-]/g, '_');
+  return path.join(workRoot(), 'pcb-boards', safeId, `${safeId}.kicad_pcb`);
+}
+
 export async function GET(req: Request) {
   try {
     await requireAdmin();
@@ -31,13 +44,25 @@ export async function GET(req: Request) {
   }
 
   const boardPath = process.env.PARTIVA_KICAD_BOARD?.trim() || project.kicadFilePath;
-  if (!boardPath) {
+  let abs: string | null = null;
+  if (boardPath) {
+    const normalized = normalizeBoardPath(boardPath);
+    abs = path.isAbsolute(normalized) ? normalized : path.join(process.cwd(), normalized);
+  }
+  // Fallback board DESIGN1 : si aucun fichier KiCad n'est résolu (ex. projet dont
+  // kicadFilePath est null alors qu'un board DESIGN1 a été généré en conception),
+  // retomber sur le plateau généré (`data/pcb-boards/{projectId}/{projectId}.kicad_pcb`).
+  if (!abs) {
+    const fallbackAbs = design1BoardCandidate(projectId);
+    if (fallbackAbs && existsSync(fallbackAbs)) {
+      console.info('[PCB:BOARD] fallback design1 board', { projectId });
+      abs = fallbackAbs;
+    }
+  }
+  if (!abs) {
     return NextResponse.json({ error: 'Projet sans fichier KiCad' }, { status: 400 });
   }
 
-  const abs = path.isAbsolute(normalizeBoardPath(boardPath))
-    ? normalizeBoardPath(boardPath)
-    : path.join(process.cwd(), normalizeBoardPath(boardPath));
   if (!existsSync(abs)) {
     return NextResponse.json({ error: `Fichier KiCad introuvable : ${abs}` }, { status: 400 });
   }
