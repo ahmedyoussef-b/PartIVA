@@ -7,6 +7,7 @@ import { detectIncoherences } from '@/lib/pcb/incoherence-detector';
 import { checkConstraintViolations } from '@/lib/pcb/negative-constraints';
 import { markdownToHtml } from '@/lib/pcb/markdown';
 import type { CompileConflict, CompileViolation, RequirementAnswer } from '@/lib/pcb/types';
+import type { SuspectLink } from '@/lib/pcb/suspect-links';
 import { SimilarProjectsPanel } from '@/components/pcb/SimilarProjectsPanel';
 
 function normalizeSelectAnswer(answer: string, options: string[]): string {
@@ -86,6 +87,7 @@ export function RequirementForm({
   const [questionsToAsk, setQuestionsToAsk] = useState<Array<{ blockId: string; questionId: string; question: string; reason: string }>>([]);
   const [verdict, setVerdict] = useState<'VERT' | 'ROUGE' | null>(null);
   const [blockingPoints, setBlockingPoints] = useState<string[]>([]);
+  const [suspectLinks, setSuspectLinks] = useState<SuspectLink[]>([]);
   const [savedProjectId, setSavedProjectId] = useState<string | null>(projectId ?? null);
 
   // Reprise d'un projet existant : recharger le CDC sans perdre le travail.
@@ -512,6 +514,7 @@ export function RequirementForm({
                         setConstraints(nextConstraints);
                         setConflicts(nextConflicts);
                         setQuestionsToAsk(nextQuestions);
+                        setSuspectLinks(Array.isArray(data.suspectLinks) ? (data.suspectLinks as SuspectLink[]) : []);
                         // Piège F1 : la première compilation sert d'initialDescription.
                         // Ne la figer que si elle est fidèle au texte client.
                         if (clean) setFirstCompiledText((prev) => prev || compiled);
@@ -734,6 +737,37 @@ export function RequirementForm({
         {block.title}
       </h2>
       <p className="mb-6 text-gray-600">{block.description}</p>
+
+      {(() => {
+        const blockSuspects = suspectLinks.filter((s) => s.blockCategory === block.id);
+        if (blockSuspects.length === 0) return null;
+        return (
+          <div className="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <div className="font-semibold">À revérifier (Suspect Links)</div>
+            <ul className="mt-1 list-disc pl-5">
+              {blockSuspects.map((s, i) => (
+                <li key={`${s.blockCategory}-${s.questionId}-${i}`}>{s.reason}</li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="mt-2 rounded border border-amber-400 bg-white px-2 py-1 text-xs text-amber-800"
+              onClick={() => {
+                setAnswers((prev) => {
+                  const next = prev.map((a) =>
+                    a.blockId === block.id && a.status === 'to_verify' ? { ...a, status: 'confirmed' as const } : a,
+                  );
+                  setIncoherences(detectIncoherences(next));
+                  return next;
+                });
+                setSuspectLinks((prev) => prev.filter((s) => s.blockCategory !== block.id));
+              }}
+            >
+              Marquer revu
+            </button>
+          </div>
+        );
+      })()}
 
       <div className="space-y-4">
         {block.questions.map((q) => {

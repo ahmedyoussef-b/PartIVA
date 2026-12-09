@@ -8,6 +8,8 @@ import {
   reconcileConflicts,
 } from '@/lib/pcb/negative-constraints';
 import type { CompileConflict, CompileViolation, RequirementAnswer } from '@/lib/pcb/types';
+import { COMPILED_BLOC_CATEGORY } from '@/lib/pcb/markdown';
+import { detectSuspectLinks, type SuspectLink } from '@/lib/pcb/suspect-links';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
 import { getLlmCacheAsync, setLlmCacheAsync } from '@/lib/utils/llm-cache';
 
@@ -22,6 +24,33 @@ interface CompileResult {
   violations: CompileViolation[];
   needsReview: boolean;
   count: number;
+  answersSnapshot?: RequirementAnswer[];
+}
+
+type CompileResultWithSuspects = CompileResult & { suspectLinks: SuspectLink[] };
+
+function mapBlockIdToCategory(blockId: string): string | null {
+  if (/^\d+$/.test(blockId)) {
+    return COMPILED_BLOC_CATEGORY[Number(blockId)] ?? null;
+  }
+  const categories = new Set(Object.values(COMPILED_BLOC_CATEGORY));
+  return categories.has(blockId) ? blockId : null;
+}
+
+function applySuspectLinks(
+  answers: RequirementAnswer[],
+  suspectLinks: SuspectLink[],
+): RequirementAnswer[] {
+  if (suspectLinks.length === 0) return answers;
+  const impacted = new Set(suspectLinks.map((s) => s.blockCategory));
+  return answers.map((a) => {
+    if (a.status === 'confirmed') return a; // C6: never downgrade confirmed
+    const cat = mapBlockIdToCategory(a.blockId);
+    if (cat && impacted.has(cat)) {
+      return { ...a, status: 'to_verify' as const };
+    }
+    return a;
+  });
 }
 
 function buildQuestionList(): string {
@@ -189,7 +218,16 @@ export async function POST(req: Request) {
   const cached = await getLlmCacheAsync<CompileResult>(cacheKey);
   if (cached) {
     console.info('[PCB:COMPILE] Cache hit');
-    return NextResponse.json({ ...cached, cached: true });
+    const prevSnapshot = Array.isArray(cached.answersSnapshot) ? cached.answersSnapshot : [];
+    const suspectLinks = detectSuspectLinks(prevSnapshot, userAnswers);
+    const answers = applySuspectLinks(cached.answers ?? [], suspectLinks);
+    const result: CompileResultWithSuspects & { cached: true } = {
+      ...cached,
+      answers,
+      suspectLinks,
+      cached: true,
+    };
+    return NextResponse.json(result);
   }
 
   const guard = acquireLlmGuard(cacheKey);
@@ -295,12 +333,14 @@ export async function POST(req: Request) {
       violations,
       needsReview,
       count: answers.length,
+      answersSnapshot: userAnswers,
     };
 
     // Une compilation à revoir n'est pas mise en cache : l'utilisateur va la
     // corriger et la prochaine tentative doit repartir du texte client.
     if (!needsReview) await setLlmCacheAsync(cacheKey, result);
-    return NextResponse.json(result);
+    const suspectLinks = detectSuspectLinks([], userAnswers); // cache miss => prevSnapshot=[]
+    return NextResponse.json({ ...result, suspectLinks });
   } catch (e) {
     console.error('[PCB:COMPILE] Erreur LLM', e);
     const message =

@@ -26,6 +26,7 @@ vi.mock('@/lib/utils/llm-guard', () => ({
 }));
 
 import { POST } from './route';
+import { detectSuspectLinks } from '@/lib/pcb/suspect-links';
 
 const DESCRIPTION = 'Je ne veux pas de Wi-Fi. Carte de commande 5V pour capteur, quantité 100.';
 
@@ -261,5 +262,90 @@ describe('C.1-C.6 answers injection', () => {
 
     expect(key1).toContain('pcb:compile:v7:');
     expect(key1).toBe(key2);
+  });
+});
+
+
+describe("M1 suspect-links", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireAdminMock.mockResolvedValue({ role: 'ADMIN' });
+    hasLlmProvider.mockReturnValue(true);
+    getCache.mockResolvedValue(null);
+    setCache.mockResolvedValue(undefined);
+    acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    releaseGuard.mockReturnValue(undefined);
+    hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
+    callGroq.mockResolvedValue({
+      content: JSON.stringify({
+        compiled: 'CDC compile test',
+        answers: [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+  });
+
+  function reqWithAnswers(answers: unknown[]) {
+    return new Request('http://localhost/api/pcb/requirements/compile', {
+      method: 'POST',
+      body: JSON.stringify({ description: 'Carte clignotant 5V', projectName: 'Blink', answers }),
+    });
+  }
+
+  it('test 1: quantité modifiée 100->10 => 2 suspect links (manufacturing,cost), tri stable', () => {
+    const prev = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' as const }];
+    const next = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
+    const links = detectSuspectLinks(prev as any, next as any);
+    expect(links).toHaveLength(2);
+    expect(links.map((l) => l.blockCategory)).toEqual(['cost', 'manufacturing']);
+    expect(links.every((l) => l.questionId === 'quantity')).toBe(true);
+    expect(links.every((l) => typeof l.reason === 'string' && l.reason.length > 0)).toBe(true);
+  });
+
+  it('test 2: prevSnapshot vide => []', () => {
+    const next = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
+    expect(detectSuspectLinks([], next as any)).toEqual([]);
+  });
+
+  it('test 3: quantité inchangée 10->10 => []', () => {
+    const prev = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
+    const next = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
+    expect(detectSuspectLinks(prev as any, next as any)).toEqual([]);
+  });
+
+  it('test 4: route cache miss => suspectLinks [] ; cache hit snapshot différent => suspectLinks non vide + to_verify sauf confirmed', async () => {
+    // cache miss
+    const res1 = await POST(reqWithAnswers([{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }]));
+    expect(res1.status).toBe(200);
+    const body1 = await res1.json() as any;
+    expect(body1.suspectLinks).toEqual([]);
+
+    // cache hit with different snapshot
+    callGroq.mockClear();
+    getCache.mockResolvedValueOnce({
+      compiled: 'CDC compile test',
+      answers: [
+        { blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' },
+        { blockId: 'manufacturing', questionId: 'fab_constraints', answer: 'JLCPCB', status: 'confirmed' },
+      ],
+      constraints: [],
+      conflicts: [],
+      violations: [],
+      needsReview: false,
+      count: 2,
+      answersSnapshot: [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }],
+    });
+    const res2 = await POST(reqWithAnswers([{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }]));
+    expect(res2.status).toBe(200);
+    const body2 = await res2.json() as any;
+    expect(Array.isArray(body2.suspectLinks)).toBe(true);
+    expect(body2.suspectLinks.length).toBeGreaterThan(0);
+    expect(body2.suspectLinks.map((l: any) => l.blockCategory)).toEqual(['cost', 'manufacturing']);
+    const qty = body2.answers.find((a: any) => a.questionId === 'quantity');
+    const fab = body2.answers.find((a: any) => a.questionId === 'fab_constraints');
+    expect(qty?.status).toBe('to_verify');
+    expect(fab?.status).toBe('confirmed'); // preserved
+    expect(callGroq).not.toHaveBeenCalled();
   });
 });
