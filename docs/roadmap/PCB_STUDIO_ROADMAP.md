@@ -59,7 +59,7 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 | P6 | Correction de `maxTokens: 2048 → 4096` dans `compile/route.ts`. | Validé |
 
 **Correction en attente (haute priorité) :**
-- **C.1-C.5 — Prise en compte des modifications manuelles (answers) dans la compilation** : le compile envoie uniquement `projectName + description` (texte libre) et la clé cache v6 ignore les `answers` ; les modifications manuelles de champs (ex. quantité 100→10) ne sont pas vues par le LLM ni prises en compte par le cache. Correctifs requis : inclure `answers` dans le prompt/requête compile, inclure hash des answers dans la clé cache, définir la priorité “valeur utilisateur > proposition LLM”, aligner la projection structurée. *Statut : Priorité haute (bloquant qualité CDC).*
+- **C.1-C.5 — Prise en compte des modifications manuelles (answers) dans la compilation** : le compile envoie uniquement `projectName + description` (texte libre) et la clé cache v6 ignore les `answers` ; les modifications manuelles de champs (ex. quantité 100→10) ne sont pas vues par le LLM ni prises en compte par le cache. Correctifs requis : inclure `answers` dans le prompt/requête compile, inclure hash des answers dans la clé cache, définir la priorité “valeur utilisateur > proposition LLM”, aligner la projection structurée. *Statut : **implémenté (commit `9fee6ac`), E2E S1/S2/S3 en attente**.*
 
 ### Innovations M1 (CDC)
 
@@ -69,7 +69,7 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 | M1.2 | Arbre de Décision | Extraction interactive par questions ciblées pour combler les champs "Non renseigné". | À planifier |
 | M1.3 | Mémoire Client (RAG local) | Pré-remplissage automatique basé sur les projets similaires du client. | À planifier |
 | M1.4 | Questions de Conformité | Gatekeeper avant validation des 7 blocs (score de conformité). | Priorité moyenne |
-| M1.5 | Split-View (Texte vs Propositions) | Vue côte à côte avec surlignage des modifications manuelles (User Override). | Priorité haute (lié à C.1-C.5) |
+| M1.5 | Split-View (Texte vs Propositions) | Vue côte à côte avec surlignage des modifications manuelles (User Override). | En cours (partiel : merge C.1-C.6 livré, Split-View UI restant) |
 
 ### Innovations M2 (Compilation)
 
