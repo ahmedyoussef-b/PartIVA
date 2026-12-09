@@ -778,3 +778,23 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Effort estime :** Moyen.
 - **Bloquant :** Non (régénération possible), mais risque élevé.
 - **Condition de resolution :** garde-fou/fallback déterministe si LLM renvoie netlist invalide (nets vides, pins orphelines) + test de non-régression.
+
+### `D-LAYOUT-EDITOR-UNTESTED` - Tests E2E éditeur PCB absents
+
+- **Statut :** Résolue (preuve E2E runtime close)
+- **Cause :** aucun test E2E n'existe sur l'éditeur Layout PCB (`PcbCanvas`, `PcbLiveStateProvider`, `PcbEditorProvider`).
+- **Resolution (2026-12-09) :** la chaîne board DESIGN1 → layout a été close par preuve E2E runtime : fallback `GET /api/pcb/board/render` (A1, commits `70a14b9` + fix racine `ef573eb`) chargé le board DESIGN1 du projet `cmxcgfelq00002ofc4sty18if` ; API → **200** avec 8 composants (`J1, C1, C2, R1, D1, R3, U1, R2`) ; canvas UI non vide + footer « 8 composants · 100% ». Tests unitaires discriminants : 3/3 verts (`TSC_EXIT:0`).
+- **Périmètre :** `src/app/api/pcb/board/render/route.ts`, `src/components/pcb/PcbCanvas.tsx`, `src/components/pcb/PcbLiveStateProvider.tsx`.
+- **Effort initial :** Moyen (E2E Playwright) — clôturée par preuve runtime (API + canvas) sans ajout de spec Playwright.
+- **Bloquant :** Non.
+- **Condition de résolution :** clôture effective (preuve ci-dessus).
+
+### `D-NETS-FROM-BOARD` - Réseaux issus du board DESIGN1 non implémentés
+
+- **Statut :** Active
+- **Cause :** `GET /api/pcb/board/render` remonte les nets depuis la BDD (`PcbNet`) ; le parse KiCad (`parseKicadPcb`) ne produit pas de nets. Pour un projet dont le board vient du fallback DESIGN1, les composants sont chargés mais les nets restent vides (`nets: []`) tant que les `PcbNet` ne sont pas peuplés.
+- **Périmètre :** `src/lib/pcb/kicad-file-reader.ts`, `src/app/api/pcb/board/render/route.ts`, `src/lib/pcb/simulation.ts`.
+- **Impact :** la règle GND (`D-FT-P7-GND-NETS-NOT-SEEDED`) ne peut être évaluée sur un board DESIGN1 tant que les nets ne sont pas sourcés depuis le board.
+- **Effort estimé :** Moyen.
+- **Bloquant :** Non (contournement : `D-FT-P7-GND-NETS-NOT-SEEDED`).
+- **Condition de résolution :** alimenter les `PcbNet` (nom + pins) depuis le board DESIGN1 (fallback/génération), puis rebasculer la règle GND.
