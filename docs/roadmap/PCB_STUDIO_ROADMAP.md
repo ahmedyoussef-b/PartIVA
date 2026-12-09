@@ -234,3 +234,50 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 
 *Descriptions basées sur un benchmark rapide ; à confirmer avant décision produit.*
 
+## 2c. Mise à jour 2026-12-09 — PCB Layout : état des lieux + 10 innovations
+
+### État des lieux (factuel)
+
+- **Fonctionnel** : éditeur 2D (`PcbCanvas`), vue 3D (`Pcb3DViewer`), toolbar branchée, providers (`PcbEditorProvider`, `PcbLiveStateProvider`, `ActionProgressProvider`), wizard 5 étapes (CDC → Sourcing → Placement → Routage → Vérifications), panneaux (Sourcing, Placement, Revue, Compliance, Export, Proposals, Capitalisation).
+- **Chaîne amont** : CDC1 → M1 (compile) → CDC2 (7 blocs) → S2 (DESIGN1) → S3 (GERBER1), avec gate CDC, split-view, override, contradictions, suspect links, cache delta.
+- **Artefacts générés** : `DESIGN1.json`, `GERBER1.json`, `data/pcb-boards/{pid}/{pid}.kicad_pcb`, BOM, ZIP Gerber.
+- **Maillon manquant (confirmé)** : `project.kicadFilePath = null` pour le projet test ; board DESIGN1 existant mais **non propagé** ; route `board/render/route.ts` sans fallback → layout vide (0 composants).
+- **Dettes structurelles** : pas de boucle de retour layout → CDC, pas de versioning board, pas de validation croisée board ↔ DESIGN1, aucun test E2E sur l’éditeur.
+
+### Bloc A — Brancher et fiabiliser le flux board (priorité immédiate)
+
+| ID | Innovation | Effort | Impact | Statut |
+|---|---|---|---|---|
+| A1 | **Fallback board DESIGN1 dans `board/render/route.ts`** : si `kicadFilePath` null/absent, résoudre `data/pcb-boards/{pid}/{pid}.kicad_pcb` et l’afficher. | Faible | Élevé | **Implémenté (Prompt 1)** |
+| A2 | **Propagation `design.kicadPcbPath` → `project.kicadFilePath`** à la génération DESIGN1 (cohérence de données, futurs projets). | Faible | Élevé | À planifier |
+| A3 | **Diagnostic explicite du board vide** : afficher la cause (chemin null / fichier absent / parse error) + bouton « Régénérer le board depuis DESIGN1 ». | Faible | Moyen-élevé | À planifier |
+
+### Bloc B — Boucle de retour layout → CDC (fiabilisation)
+
+| ID | Innovation | Effort | Impact | Statut |
+|---|---|---|---|---|
+| B4 | **Layout Snapshot** : capturer l’état du board (composants, nets, placement) à chaque sauvegarde, horodaté, pour tracer/comparer/revenir. | Moyen | Élevé | À planifier |
+| B5 | **Validation croisée board ↔ DESIGN1** : comparer composants/nets du board avec `DESIGN1.json`, signaler les écarts (`composant manquant`, `net différent`). | Moyen | Élevé | À planifier |
+| B6 | **What-If layout** (lien M2.3) : simuler l’impact d’une modification de valeur (ex. quantité 100→10) sur coût, surface, nombre de couches. | Moyen-élevé | Élevé | À planifier |
+
+### Bloc C — Fiabiliser l’éditeur (dette technique)
+
+| ID | Innovation | Effort | Impact | Statut |
+|---|---|---|---|---|
+| C7 | **Versioning board** : stocker versions successives (hash + timestamp + auteur), diff simple (composants/nets). | Moyen-élevé | Moyen-élevé | À planifier |
+| C8 | **Tests E2E éditeur (smoke)** : charger board (mock), afficher composants/nets, boutons principaux (Pan, Nets, 3D) réagissent. | Moyen | Moyen | À planifier |
+| C9 | **Indicateurs de santé board** : badges (`Board chargé` / `vide` / `DESIGN1 désynchronisé` / `DRC : X erreurs` / `Routage : ok/pending`). | Faible-moyen | Moyen | À planifier |
+
+### Bloc D — Expérience utilisateur (friction)
+
+| ID | Innovation | Effort | Impact | Statut |
+|---|---|---|---|---|
+| D10 | **Assistant guidé « du CDC au Gerber »** : barre de progression unifiée (CDC → Compilation → Conception → Pose/Routage → Gerber) avec état et bouton « Continuer ». | Moyen | Élevé | À planifier |
+
+### Priorisation recommandée
+
+1. **Immédiat** : A1 + A2 + A3 (débloque le flux).
+2. **Ensuite** : B5 + D10 (fiabilise + réduit la friction).
+3. **Puis** : B4 + B6 (valeur métier).
+4. **Plus tard** : C7 + C8 + C9 (dette technique).
+Aucune autre modification du fichier. Pas de reformatage des sections existantes.
