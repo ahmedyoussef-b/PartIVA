@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { prisma } from '@/lib/prisma';
 import CompliancePanel from '@/components/pcb/CompliancePanel';
 import DesignReviewPanel from '@/components/pcb/DesignReviewPanel';
+import BoardDesignComparisonPanel from '@/components/pcb/BoardDesignComparisonPanel';
 import ExportButtons from '@/components/pcb/ExportButtons';
 import VisualComparisonOverlay from '@/components/pcb/VisualComparisonOverlay';
 import { WorkspaceBackButton } from './back-button';
@@ -260,6 +261,15 @@ export default async function PcbProjectPage({
                 {/* Étape 5 — Revue de conception */}
                 <div id="card-review">
                   <DesignReviewPanel projectId={projectId} />
+                </div>
+
+                <div id="card-board-comparison" className="overflow-hidden rounded-lg border bg-card">
+                  <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
+                    Comparaison board ↔ DESIGN1
+                  </div>
+                  <div className="p-4">
+                    <BoardDesignComparisonPanel projectId={projectId} />
+                  </div>
                 </div>
 
                 <CapitalizeButton projectId={projectId} />
