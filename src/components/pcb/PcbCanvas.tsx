@@ -212,6 +212,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   } | null>(null);
   const [busyRef, setBusyRef] = React.useState<string | null>(null);
   const [cursorMm, setCursorMm] = React.useState<{ x: number; y: number } | null>(null);
+  const [regenerating, setRegenerating] = React.useState(false);
   const dragRef = React.useRef<{ sx: number; sy: number; px: number; py: number } | null>(null);
   const dragPosRef = React.useRef<{ x: number; y: number } | null>(null);
 
@@ -731,6 +732,51 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           {busyRef && <span className="text-blue-500">Déplacement {busyRef}…</span>}
           {error && <span className="text-red-500">{error}</span>}
+        </div>
+      )}
+      {Boolean(error || (data && data.components.length === 0)) && (
+        <div
+          className="mb-2 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          data-testid="pcb-board-diagnostic"
+        >
+          <div className="font-semibold">{error ? 'Board non chargé' : 'Board vide'}</div>
+          <div>
+            {error
+              ? error.includes('Projet sans fichier KiCad')
+                ? "Aucun board chargé : le projet n'a pas de fichier KiCad associé."
+                : error.includes('Fichier KiCad introuvable')
+                  ? 'Board introuvable sur le disque : le chemin KiCad pointe vers un fichier absent.'
+                  : `Erreur de chargement du board : ${error}`
+              : 'Le board est chargé mais ne contient aucun composant.'}
+          </div>
+          {error &&
+            (error.includes('Projet sans fichier KiCad') || error.includes('Fichier KiCad introuvable')) && (
+            <button
+              type="button"
+              disabled={regenerating}
+              onClick={async () => {
+                if (!projectId) return;
+                setRegenerating(true);
+                try {
+                  const res = await fetch('/api/pcb/design', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ projectId }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+                  window.dispatchEvent(new Event('pcb:board-refresh'));
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : 'Erreur régénération board');
+                } finally {
+                  setRegenerating(false);
+                }
+              }}
+              className="mt-2 rounded-full bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            >
+              {regenerating ? 'Régénération…' : 'Régénérer le board depuis DESIGN1'}
+            </button>
+          )}
         </div>
       )}
       {view3d ? (
