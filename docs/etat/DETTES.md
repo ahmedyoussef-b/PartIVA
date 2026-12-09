@@ -653,6 +653,17 @@
 - **Bloquant :** Non.
 - **Condition de résolution :** aligner le contenu des snapshots v8 (answers/conflicts par bloc) si le cache bloc doit servir de source d'answers au prochain delta hit.
 
+---
+
+### `D-C6-GLOBAL-PATH-CONFIRMED` - C6 : `confirmed` non réinjecté sur le chemin global
+
+- **Statut :** Active
+- **Description :** Sur le chemin global de compile (cache miss, branche globale), `buildAnswers` normalise toutes les réponses LLM en `status: 'proposed'` ; les `userAnswers` `confirmed` de la requête ne sont pas réinjectées dans `answers` après `buildAnswers`, contrairement au chemin delta qui merge C6. Risque de perte de statut `confirmed` utilisateur sur le chemin global.
+- **Périmètre :** `src/app/api/pcb/requirements/compile/route.ts`.
+- **Effort estimé :** Moyen.
+- **Bloquant :** Non.
+- **Condition de résolution :** merge C6 symétrique sur le chemin global (réinjection `userAnswers` dans `answers` après `buildAnswers`), avec test discriminant dédié.
+
 ## Notes
 
 - **Registre actif uniquement** (charte §10). Les dettes résolues ne figurent pas ici.
