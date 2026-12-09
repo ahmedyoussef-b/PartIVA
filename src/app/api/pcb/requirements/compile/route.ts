@@ -11,6 +11,8 @@ import {
 import type { CompileConflict, CompileViolation, RequirementAnswer } from '@/lib/pcb/types';
 import { COMPILED_BLOC_CATEGORY } from '@/lib/pcb/markdown';
 import { detectSuspectLinks, type SuspectLink } from '@/lib/pcb/suspect-links';
+import { impactedBlocksForChangedAnswers } from '@/lib/pcb/answer-block-impact';
+import { buildBlockPrompt, blockCacheKey, extractBlocks, globalDeltaKey, initDeltaKey, spliceBlock } from '@/lib/pcb/compile-delta';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
 import { getLlmCacheAsync, setLlmCacheAsync } from '@/lib/utils/llm-cache';
 
@@ -29,6 +31,12 @@ interface CompileResult {
 }
 
 type CompileResultWithSuspects = CompileResult & { suspectLinks: SuspectLink[] };
+
+interface DeltaState {
+  answersSnapshot: RequirementAnswer[];
+  compiled: string;
+  answers?: RequirementAnswer[];
+}
 
 function mapBlockIdToCategory(blockId: string): string | null {
   if (/^\d+$/.test(blockId)) {
@@ -237,32 +245,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    const llmRes = await callGroq([{ role: 'user', content: prompt }], apiKey, {
-      model: process.env.GROQ_MODEL,
-      temperature: 0,
-      maxTokens: 4096,
-      timeout: 30000,
-      responseFormat: 'json_object',
-    });
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(llmRes.content);
-    } catch {
-      return NextResponse.json({ error: 'Réponse LLM non-JSON' }, { status: 502 });
-    }
-
-    const obj = (parsed ?? {}) as Record<string, unknown>;
-    // Filet de sécurité : le LLM peut ignorer la règle DT -> convertir € en DT.
     const toDt = (text: string): string =>
       text
         .replace(/€/g, ' DT')
         .replace(/\bEUR\b/gi, 'DT')
         .replace(/\bUSD\b/gi, 'DT');
-    const compiled =
-      typeof obj.compiled === 'string' && obj.compiled.trim()
-        ? toDt(obj.compiled).trim()
-        : description;
 
     const questionToBlock = new Map<string, string>();
     const required: Array<{ blockId: string; questionId: string }> = [];
@@ -274,73 +261,200 @@ export async function POST(req: Request) {
       }
     }
 
-    const answers: RequirementAnswer[] = [];
-    const seen = new Set<string>();
-    const rawAnswers = Array.isArray(obj.answers) ? obj.answers : [];
-    for (const a of rawAnswers) {
-      if (!a || typeof a !== 'object') continue;
-      const item = a as Record<string, unknown>;
-      const questionId = typeof item.questionId === 'string' ? item.questionId.trim() : '';
-      const answer = typeof item.answer === 'string' ? toDt(item.answer).trim() : '';
-      const blockId = questionToBlock.get(questionId);
-      // Le blockId vient du référentiel serveur, pas du LLM.
-      if (!blockId || !answer || seen.has(questionId)) continue;
-      seen.add(questionId);
-      answers.push({ blockId, questionId, answer, status: 'proposed' });
-    }
-
-    // Les champs requis non cités par le client ne sont pas devinés.
-    for (const q of required) {
-      if (seen.has(q.questionId)) continue;
-      seen.add(q.questionId);
-      answers.push({
-        blockId: q.blockId,
-        questionId: q.questionId,
-        answer: 'À préciser',
-        status: 'missing',
-      });
-    }
-
-    const conflicts = reconcileConflicts(obj.conflicts, constraints).filter((c) =>
-      questionToBlock.has(c.questionId),
-    );
-    for (const conflict of conflicts) {
-      const existing = answers.find((a) => a.questionId === conflict.questionId);
-      if (existing) existing.status = 'to_verify';
-      else {
-        const blockId = questionToBlock.get(conflict.questionId)!;
-        answers.push({
-          blockId,
-          questionId: conflict.questionId,
-          answer: 'À préciser',
-          status: 'to_verify',
-        });
+    const buildAnswers = (rawAnswersIn: unknown): RequirementAnswer[] => {
+      const out: RequirementAnswer[] = [];
+      const seen = new Set<string>();
+      const rawAnswers = Array.isArray(rawAnswersIn) ? rawAnswersIn : [];
+      for (const a of rawAnswers) {
+        if (!a || typeof a !== 'object') continue;
+        const item = a as Record<string, unknown>;
+        const questionId = typeof item.questionId === 'string' ? item.questionId.trim() : '';
+        const answer = typeof item.answer === 'string' ? toDt(item.answer).trim() : '';
+        const blockId = questionToBlock.get(questionId);
+        if (!blockId || !answer || seen.has(questionId)) continue;
+        seen.add(questionId);
+        out.push({ blockId, questionId, answer, status: 'proposed' });
       }
-      seen.add(conflict.questionId);
+      for (const q of required) {
+        if (seen.has(q.questionId)) continue;
+        seen.add(q.questionId);
+        out.push({ blockId: q.blockId, questionId: q.questionId, answer: 'À préciser', status: 'missing' });
+      }
+      return out;
+    };
+
+    const applyConflictsAndViolations = (
+      compiledIn: string,
+      answersIn: RequirementAnswer[],
+      rawConflicts: unknown,
+    ) => {
+      const conflicts = reconcileConflicts(rawConflicts, constraints).filter((c) => questionToBlock.has(c.questionId));
+      const seen = new Set(answersIn.map((a) => a.questionId));
+      for (const conflict of conflicts) {
+        const existing = answersIn.find((a) => a.questionId === conflict.questionId);
+        if (existing) existing.status = 'to_verify';
+        else {
+          const blockId = questionToBlock.get(conflict.questionId)!;
+          answersIn.push({ blockId, questionId: conflict.questionId, answer: 'À préciser', status: 'to_verify' });
+        }
+        seen.add(conflict.questionId);
+      }
+      const violations = checkConstraintViolations({ compiled: compiledIn, answers: answersIn, constraints });
+      for (const violation of violations) {
+        const target = answersIn.find((a) => a.questionId === violation.questionId);
+        if (target && target.status !== 'missing') target.status = 'to_verify';
+      }
+      const compiledNeutralized = neutralizeForbiddenTerms(compiledIn, constraints);
+      const needsReview = violations.length > 0 || conflicts.length > 0;
+      return { compiledNeutralized, answers: answersIn, conflicts, violations, needsReview };
+    };
+
+    const deltaGlobalKey = globalDeltaKey(projectName, description);
+    const deltaInitKey = initDeltaKey(projectName, description);
+    const deltaState = await getLlmCacheAsync<DeltaState>(deltaGlobalKey);
+    const deltaInit = await getLlmCacheAsync<boolean>(deltaInitKey);
+    const prevSnapshot = Array.isArray(deltaState?.answersSnapshot) ? deltaState!.answersSnapshot : [];
+    const impactedBlocks = impactedBlocksForChangedAnswers(prevSnapshot, userAnswers);
+
+    let compiled = '';
+    let answers: RequirementAnswer[] = [];
+    let rawConflicts: unknown = [];
+
+    const canDelta = !!deltaInit && impactedBlocks.length > 0 && typeof deltaState?.compiled === 'string' && deltaState.compiled.trim();
+    if (canDelta) {
+      console.info('[PCB:COMPILE] Delta path blocks=', impactedBlocks.join(','));
+      compiled = deltaState!.compiled;
+      // start from previous answers snapshot shape? keep existing compiled and replace impacted blocks
+      // collect answers/conflicts from per-block results
+      const mergedAnswers: RequirementAnswer[] = [];
+      const mergedConflicts: unknown[] = [];
+      let deltaFailed = false;
+      for (const n of impactedBlocks) {
+        const bAnswers = userAnswers.filter((a) => {
+          // include answers that impact this block or belong to same category
+          const cat = COMPILED_BLOC_CATEGORY[n];
+          return a.blockId === cat || (n === 5 || n === 7 ? a.questionId === 'quantity' : false);
+        });
+        const bKey = blockCacheKey(projectName, description, n, bAnswers);
+        const bCached = await getLlmCacheAsync<{ block: string; answers: RequirementAnswer[]; conflicts: CompileConflict[] }>(bKey);
+        let blockRaw = bCached?.block;
+        let blockAnswersOut = bCached?.answers ?? [];
+        let blockConflicts = bCached?.conflicts ?? [];
+        if (!blockRaw) {
+          const promptBlock = buildBlockPrompt(n, projectName, description, buildQuestionList(), constraints, userAnswers);
+          const llmResB = await callGroq([{ role: 'user', content: promptBlock }], apiKey, {
+            model: process.env.GROQ_MODEL,
+            temperature: 0,
+            maxTokens: 4096,
+            timeout: 30000,
+            responseFormat: 'json_object',
+          });
+          let parsedB: unknown;
+          try { parsedB = JSON.parse(llmResB.content); } catch { parsedB = null; }
+          const objB = (parsedB ?? {}) as Record<string, unknown>;
+          blockRaw = typeof objB.block === 'string' ? toDt(objB.block).trim() : '';
+          blockAnswersOut = Array.isArray(objB.answers) ? (objB.answers as RequirementAnswer[]) : [];
+          blockConflicts = Array.isArray(objB.conflicts) ? (objB.conflicts as CompileConflict[]) : [];
+          if (blockRaw) await setLlmCacheAsync(bKey, { block: blockRaw, answers: blockAnswersOut, conflicts: blockConflicts });
+        }
+        if (!blockRaw) { deltaFailed = true; break; }
+        const nextCompiled = spliceBlock(compiled, n, blockRaw);
+        if (nextCompiled === compiled && !compiled.includes(blockRaw)) {
+          // spliceBlock returned unchanged but blockRaw not present => malformed target
+          // allow if absent-block append case already handled by spliceBlock
+        }
+        compiled = nextCompiled;
+        mergedAnswers.push(...blockAnswersOut);
+        mergedConflicts.push(...blockConflicts);
+      }
+      if (deltaFailed) {
+        // fallback to global
+        console.warn('[PCB:COMPILE] Delta failed, fallback global');
+        compiled = '';
+      } else {
+        // merge: base = previous delta/global answers, override with block answers
+        const base = Array.isArray(deltaState?.answers) ? deltaState!.answers! : [];
+        answers = buildAnswers([...base, ...mergedAnswers]);
+        // ensure user answers are preserved (C6-like): merge in userAnswers
+        for (const ua of userAnswers) {
+          const idx = answers.findIndex((a) => a.questionId === ua.questionId);
+          if (idx === -1) answers.push(ua);
+          else if ((answers[idx]!.status === 'proposed' || answers[idx]!.status === 'to_verify') && ua.answer.trim() && ua.answer.trim() !== answers[idx]!.answer.trim()) {
+            answers[idx] = { ...answers[idx]!, answer: ua.answer, status: ua.status, blockId: ua.blockId || answers[idx]!.blockId };
+          }
+        }
+        rawConflicts = mergedConflicts;
+      }
     }
 
-    const violations = checkConstraintViolations({ compiled, answers, constraints });
-    for (const violation of violations) {
-      const target = answers.find((a) => a.questionId === violation.questionId);
-      if (target && target.status !== 'missing') target.status = 'to_verify';
-    }
-    const compiledNeutralized = neutralizeForbiddenTerms(compiled, constraints);
+    if (!compiled) {
+      // Global path (first compile, or no-delta, or delta fallback)
+      const llmRes = await callGroq([{ role: 'user', content: prompt }], apiKey, {
+        model: process.env.GROQ_MODEL,
+        temperature: 0,
+        maxTokens: 4096,
+        timeout: 30000,
+        responseFormat: 'json_object',
+      });
 
-    const needsReview = violations.length > 0 || conflicts.length > 0;
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(llmRes.content);
+      } catch {
+        return NextResponse.json({ error: 'Réponse LLM non-JSON' }, { status: 502 });
+      }
+
+      const obj = (parsed ?? {}) as Record<string, unknown>;
+      compiled =
+        typeof obj.compiled === 'string' && obj.compiled.trim()
+          ? toDt(obj.compiled).trim()
+          : description;
+      answers = buildAnswers(obj.answers);
+      rawConflicts = obj.conflicts;
+
+      // write v8 snapshots for 5/7 on global compile
+      const blocks = extractBlocks(compiled);
+      for (const n of [5, 7]) {
+        const raw = blocks.get(n);
+        if (!raw) continue;
+        const bAnswers = userAnswers.filter((a) => a.blockId === COMPILED_BLOC_CATEGORY[n] || a.questionId === 'quantity');
+        await setLlmCacheAsync(blockCacheKey(projectName, description, n, bAnswers), { block: raw, answers: [], conflicts: [] });
+      }
+      await setLlmCacheAsync(deltaGlobalKey, { answersSnapshot: userAnswers, compiled, answers } satisfies DeltaState);
+      await setLlmCacheAsync(deltaInitKey, true);
+    } else {
+      // delta path succeeded: update global delta state
+      await setLlmCacheAsync(deltaGlobalKey, { answersSnapshot: userAnswers, compiled, answers } satisfies DeltaState);
+      await setLlmCacheAsync(deltaInitKey, true);
+      // also refresh v8 snapshots for impacted blocks from final compiled
+      const blocks = extractBlocks(compiled);
+      for (const n of impactedBlocks) {
+        const raw = blocks.get(n);
+        if (!raw) continue;
+        const bAnswers = userAnswers.filter((a) => a.blockId === COMPILED_BLOC_CATEGORY[n] || (n === 5 || n === 7 ? a.questionId === 'quantity' : false));
+        await setLlmCacheAsync(blockCacheKey(projectName, description, n, bAnswers), { block: raw, answers: [], conflicts: [] });
+      }
+    }
+
+    const { compiledNeutralized, answers: finalAnswers, conflicts, violations, needsReview } = applyConflictsAndViolations(compiled, answers, rawConflicts);
+
     const result: CompileResult = {
       compiled: compiledNeutralized,
-      answers,
+      answers: finalAnswers,
       constraints,
       conflicts,
       violations,
       needsReview,
-      count: answers.length,
+      count: finalAnswers.length,
       answersSnapshot: userAnswers,
     };
 
     // Une compilation à revoir n'est pas mise en cache : l'utilisateur va la
     // corriger et la prochaine tentative doit repartir du texte client.
     if (!needsReview) await setLlmCacheAsync(cacheKey, result);
+    if (!needsReview) {
+      await setLlmCacheAsync(deltaGlobalKey, { answersSnapshot: userAnswers, compiled: compiledNeutralized, answers: finalAnswers } satisfies DeltaState);
+    }
     const suspectLinks = detectSuspectLinks([], userAnswers); // cache miss => prevSnapshot=[]
     return NextResponse.json({ ...result, suspectLinks });
   } catch (e) {

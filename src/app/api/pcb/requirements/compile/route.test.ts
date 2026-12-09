@@ -349,3 +349,124 @@ describe("M1 suspect-links", () => {
     expect(callGroq).not.toHaveBeenCalled();
   });
 });
+
+
+describe('M2.2 cache-delta route integration', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireAdminMock.mockResolvedValue({ role: 'ADMIN' });
+    hasLlmProvider.mockReturnValue(true);
+    getCache.mockResolvedValue(null);
+    setCache.mockResolvedValue(undefined);
+    acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    releaseGuard.mockReturnValue(undefined);
+    hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
+  });
+
+  function reqWithAnswers(answers: unknown[]) {
+    return new Request('http://localhost/api/pcb/requirements/compile', {
+      method: 'POST',
+      body: JSON.stringify({ description: 'Carte clignotant 5V', projectName: 'Blink', answers }),
+    });
+  }
+
+  it('premier compile => snapshots v8 écrits pour 5/7 ; second compile quantity changée => 2 appels LLM ciblés (blocs 5/7)', async () => {
+    const store = new Map<string, any>();
+    getCache.mockImplementation(async (key: string) => store.get(key) ?? null);
+    setCache.mockImplementation(async (key: string, value: any) => { store.set(key, value); });
+
+    const globalCompiled = `### Bloc 1 - Contexte d'usage
+**Extrait client :**
+- Usage: clignotant
+**Propositions ingénieur (à valider) :**
+- proposition
+
+### Bloc 2 - Fonctionnel
+**Extrait client :**
+- Fonction: LED
+**Propositions ingénieur (à valider) :**
+- proposition
+
+### Bloc 3 - Électronique
+**Extrait client :**
+- 5V
+**Propositions ingénieur (à valider) :**
+- proposition
+
+### Bloc 4 - Mécanique
+**Extrait client :**
+- Non renseigné par le client
+**Propositions ingénieur (à valider) :**
+- proposition
+
+### Bloc 5 - Fabrication
+**Extrait client :**
+- Quantité: 100
+**Propositions ingénieur (à valider) :**
+- proposition
+
+### Bloc 6 - Qualité
+**Extrait client :**
+- Non renseigné par le client
+**Propositions ingénieur (à valider) :**
+- proposition
+
+### Bloc 7 - Coût
+**Extrait client :**
+- Budget: 100 DT
+**Propositions ingénieur (à valider) :**
+- proposition`;
+
+    callGroq.mockResolvedValueOnce({
+      content: JSON.stringify({
+        compiled: globalCompiled,
+        answers: [
+          { blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' },
+          { blockId: 'manufacturing', questionId: 'budget', answer: '100 DT', status: 'proposed' },
+        ],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+
+    const answers100 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
+    const res1 = await POST(reqWithAnswers(answers100));
+    expect(res1.status).toBe(200);
+    // v8 snapshots for 5/7 written
+    const keys = [...store.keys()];
+    expect(keys.some((k) => k.includes('pcb:compile:v8:block:5:'))).toBe(true);
+    expect(keys.some((k) => k.includes('pcb:compile:v8:block:7:'))).toBe(true);
+    expect(keys.some((k) => k.includes('pcb:compile:v8:init:'))).toBe(true);
+
+    // second compile with quantity changed -> delta (2 block calls)
+    callGroq.mockReset();
+    callGroq
+      .mockResolvedValueOnce({
+        content: JSON.stringify({
+          block: '### Bloc 5 - Fabrication\n**Extrait client :**\n- Quantité: 10\n**Propositions ingénieur (à valider) :**\n- proposition',
+          answers: [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }],
+          conflicts: [],
+        }),
+        model: 'test-model',
+      })
+      .mockResolvedValueOnce({
+        content: JSON.stringify({
+          block: '### Bloc 7 - Coût\n**Extrait client :**\n- Budget: 10 DT\n**Propositions ingénieur (à valider) :**\n- proposition',
+          answers: [{ blockId: 'manufacturing', questionId: 'budget', answer: '10 DT', status: 'proposed' }],
+          conflicts: [],
+        }),
+        model: 'test-model',
+      });
+
+    // make v7 miss for new answersHash but keep v8 global/init
+    const answers10 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }];
+    const res2 = await POST(reqWithAnswers(answers10));
+    expect(res2.status).toBe(200);
+    const body2 = await res2.json() as any;
+    expect(callGroq).toHaveBeenCalledTimes(2);
+    expect(body2.compiled).toContain('Quantité: 10');
+    expect(body2.compiled).toContain('Budget: 10 DT');
+    expect(body2.compiled).toContain('### Bloc 1 - Contexte d\'usage');
+    expect(body2.compiled).toContain('### Bloc 6 - Qualité');
+  });
+});
