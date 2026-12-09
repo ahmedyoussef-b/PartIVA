@@ -181,6 +181,23 @@ export default async function PcbProjectPage({
         </span>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
+        <Link
+          href={`/admin/pcb/${projectId}/design`}
+          title="Étape 3 — Conception (DESIGN1)"
+          className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
+        >
+          Étape 3 — Conception (DESIGN1)
+        </Link>
+        <Link
+          href={`/admin/pcb/${projectId}/fab`}
+          title="Étape 4 — Pose / Routage (GERBER1)"
+          className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
+        >
+          Étape 4 — Pose / Routage (GERBER1)
+        </Link>
+      </div>
+
       <PcbEditorProvider>
         <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
           <ActionProgressProvider>
