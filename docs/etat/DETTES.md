@@ -804,12 +804,15 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Date :** 2026-12-10
 - **Statut :** Active
 - **Description :** Le chemin `design1.status='synced'` de `/api/pcb/projects/[id]/health` est couvert unitairement (cas 5, mock de `diffBoardVsDesign`) mais pas E2E sur données réelles. Le mapping `footprint: component.name` / `libName: component.library` (`health/route.ts` L.54-55) reste à valider sur un projet avec DESIGN1 réel. Si `component.name` ≠ `designComponent.footprint`, le vrai diff retournera `desynced` à tort. **Ne pas corriger à l'aveugle** : rejouer l'E2E dès qu'un projet avec DESIGN1 est disponible.
+- **Déblocage :** la preuve E2E du chemin `synced` est bloquée par **A2** (propagation `design.kicadPcbPath` → `project.kicadFilePath`, reportée). Sur `cmxcgfelq00002ofc4sty18if` (le projet B5, avec board + DESIGN1 réels sur disque), `project.kicadFilePath` est `null` en BDD → `computeWizardState` retourne `inDb: false` → `design1.status = 'absent'` dans `/health`, **même si le board et le DESIGN1 existent sur disque**. A2 est donc le prérequis de cette preuve E2E. **A2 remonte en priorité 1** de la session suivante.
 
 ### `D-B5-11-VS-8-FOOTPRINTS` — 11 footprints comptés contre 8 composants annoncés en B5
 
 - **Date :** 2026-12-10
-- **Statut :** Active
-- **Description :** Le board `cmx9ieclu002oucfcdsa8p74r` (« Carte clignotant LED 5V ») contient **11 footprints** (comptés par `Select-String -Pattern '\(footprint '`), alors que B5 session 2026-12-10 annonçait « 8 composants ». Hypothèses non tranchées : (a) board modifié depuis B5, (b) B5 faux positif masqué par `valuesCompatible`, (c) autre projet. **À investiguer avant de considérer B5 comme définitivement validé.**
+- **Statut :** **Résolue** (2026-12-10)
+- **Description initiale :** Le board `cmx9ieclu002oucfcdsa8p74r` (« Carte clignotant LED 5V ») contient **11 footprints**, alors que B5 session 2026-12-10 annonçait « 8 composants ».
+- **Résolution :** Erreur de projet dans le prompt de passation C9. Les 11 footprints de `cmx9ieclu002oucfcdsa8p74r` et les 8 composants de B5 (`J1, C1, C2, R1, D1, R3, U1, R2`) sont **deux projets différents**. Preuve : `docs/etat/DETTES.md:786` — B5 a validé le projet **`cmxcgfelq00002ofc4sty18if`**, pas `cmx9ieclu002oucfcdsa8p74r`. B5 n'est **pas** remis en cause.
+- **Leçon :** toujours nommer le projet cible dans les prompts de passation et d'E2E. Un ID non nommé est une source d'erreur silencieuse.
 
 ### `D-C9-AMBER-TOKEN` — Tokens amber introduits pour l'état warning
 
