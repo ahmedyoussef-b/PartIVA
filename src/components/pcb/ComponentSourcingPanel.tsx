@@ -648,7 +648,10 @@ export function ComponentSourcingPanel({
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || `Erreur ${res.status}`);
       window.dispatchEvent(new Event('pcb:board-refresh'));
-      await refreshLiveState();
+      // D-SOURCING-TRIPLE-REFRESH : l'événement `pcb:board-refresh` déclenche déjà
+      // `refresh()` via le listener du provider (PcbLiveStateProvider L.74-76) et
+      // `fetchBoard()` via le listener de PcbCanvas (L.244-246). L'appel direct au
+      // refresh du contexte était redondant (2e refresh + rendu serveur).
       router.refresh();
       toast.success(
         `Plateau rechargé : ${data.footprints ?? 0} empreinte(s), ${data.tracks ?? 0} pistes, ${data.zones ?? 0} zone(s).`,
