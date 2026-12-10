@@ -20,6 +20,10 @@ import { computePriceTotal } from '@/lib/pcb/price-total';
 import { analyzeRealState } from '@/lib/pcb/simulation';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
 import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
+import { getDesign } from '@/lib/pcb/design/design-store';
+import { getGerber } from '@/lib/pcb/fab/fab-store';
+import { computePipelineSteps } from './pipeline-steps';
+import { PcbPipelineStepper } from '@/components/pcb/PcbPipelineStepper';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 
@@ -67,6 +71,18 @@ export default async function PcbProjectPage({
     return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
   }
   const { boardWidthMm, boardHeightMm } = wizardState;
+
+  // D10 — états DESIGN1 / GERBER1 lus côté serveur (pas de fetch client).
+  const [design, gerber] = await Promise.all([getDesign(projectId), getGerber(projectId)]);
+  const pipelineSteps = computePipelineSteps({
+    cdcReady: cdcGate.ready,
+    cdcMissing: cdcGate.missing,
+    requirementsValidated: project.status === 'requirements_validated',
+    requirementsCount: project.requirements.length,
+    design,
+    gerber,
+    projectId,
+  });
 
   // V39.1 — coût estimé (PcbComponent sans `quantity` → quantité = 1)
   const priceLines = await prisma.pcbComponent.findMany({
@@ -180,6 +196,10 @@ export default async function PcbProjectPage({
               ? 'CONFORME'
               : `${criticalCount} CRITIQUE(S)`}
         </span>
+      </div>
+
+      <div className="border-b border-border px-3 py-2 sm:px-4">
+        <PcbPipelineStepper steps={pipelineSteps} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
