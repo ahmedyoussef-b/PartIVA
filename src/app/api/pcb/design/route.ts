@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth-admin';
+import { prisma } from '@/lib/prisma';
 import { generateDesign } from '@/lib/pcb/design/design-engine';
 import { getDesign } from '@/lib/pcb/design/design-store';
 
@@ -18,6 +19,30 @@ export async function POST(req: Request) {
     const projectId = String(body.projectId || '').trim();
     if (!projectId) return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
     const design = await generateDesign(projectId);
+
+    // A2 — Propager le board DESIGN1 vers le projet, uniquement si le projet
+    // n'a pas déjà un board référencé (préserver un upload manuel).
+    if (design.kicadPcbPath && design.kicadPcbPath.trim()) {
+      try {
+        const current = await prisma.pcbProject.findUnique({
+          where: { id: projectId },
+          select: { kicadFilePath: true },
+        });
+        if (!current?.kicadFilePath?.trim()) {
+          await prisma.pcbProject.update({
+            where: { id: projectId },
+            data: { kicadFilePath: design.kicadPcbPath },
+          });
+          console.info('[PCB:DESIGN] kicadFilePath propagé depuis DESIGN1', {
+            projectId,
+            kicadFilePath: design.kicadPcbPath,
+          });
+        }
+      } catch (e) {
+        console.warn('[PCB:DESIGN] Propagation kicadFilePath échouée', e);
+      }
+    }
+
     return NextResponse.json({ ok: true, design });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'Erreur génération design' }, { status: 500 });
