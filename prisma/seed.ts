@@ -1,6 +1,5 @@
 import 'dotenv/config';
-import { PrismaClient } from '@/generated/prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { prisma } from '@/lib/prisma';
 import { hashPassword } from 'better-auth/crypto';
 import seedRules from './seed.rules';
 
@@ -9,18 +8,6 @@ const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
   throw new Error('DATABASE_URL is not set in environment variables');
 }
-
-const adapter = new PrismaPg(
-  {
-    connectionString,
-    connectionTimeoutMillis: 30000,
-  },
-  {
-    schema: 'public',
-  },
-);
-
-const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log('🌱 Starting seed...');
