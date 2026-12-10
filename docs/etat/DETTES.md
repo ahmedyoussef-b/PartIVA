@@ -860,13 +860,25 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Résolution :** **Faux positif.** Mesure instrumentée (10 s, `browser.evaluate`) : **3 appels**, intervalles **3010 ms** et **2988 ms** — exactement le `setInterval(3000)` de `PcbLiveStateProvider` L.70. Une seule source identifiée (stack trace) : le `setInterval` du provider. Aucun appel en rafale depuis les composants. **Le polling est normal (1 appel / 3 s).** Les logs sans horodatage donnaient une fausse impression de densité.
 - **Dette dérivée (réelle) :** `D-SOURCING-TRIPLE-REFRESH` — voir ci-dessous.
 
-### `D-C8-E2E-NOT-PROVEN` — Spec Playwright C8 non exécuté (environnement sans PostgreSQL de test)
+### `D-C8-SEED-SQLITE-CLIENT-VS-PG` — Spec Playwright C8 non exécuté : seed inutilisable contre PG (client sqlite-generated)
 
 - **Date :** 2026-12-10
 - **Statut :** Active
-- **Description :** C8 (tests E2E éditeur smoke) est implémenté : 4 `data-testid` ajoutés (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur, `playwright.config.ts` `webServer.timeout` relevé à 20 min. Les 6 comportements sont **prouvés manuellement** dans l'UI sur `cmxcgfelq00002ofc4sty18if` (board chargé, Pan/Nets/3D réactifs, stepper D10, badges C9). **Le spec Playwright n'a pas tourné** : `e2e/global-setup.ts` échoue sur `prisma migrate deploy` car `.env.test` pointe vers PostgreSQL (`partiva_test`) et l'environnement local n'a pas de PostgreSQL de test. SQLite de test est **incompatible** (`migration_lock.toml provider = "postgresql"`, 40 migrations `JSONB`, `global-setup.ts` L.8 exige `localhost`).
-- **Condition de résolution :** exécuter `npx playwright test e2e/pcb/editor-smoke.spec.ts --project=pcb` dans un environnement avec PostgreSQL de test (CI, ou local après installation). Attendu : 6/6 verts.
-- **Note :** dette **environnementale**, pas un échec de code. C8 est fonctionnel (prouvé UI).
+- **Description :** C8 (tests E2E éditeur smoke) est implémenté : 4 `data-testid` ajoutés (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur, `playwright.config.ts` `webServer.timeout` relevé à 20 min. Les 6 comportements sont **prouvés manuellement** dans l'UI sur `cmxcgfelq00002ofc4sty18if`. **Le spec Playwright n'a pas tourné** : contre PostgreSQL Docker (40/40 migrations OK, webServer OK), `global-setup.ts` échoue au seed — `prisma/seed.ts` L.2 importe `@/generated/prisma/client` (généré depuis `schema.prisma`, provider `sqlite`) et L.23 instancie `new PrismaClient({ adapter: PrismaPg })` → `PrismaClientInitializationError: The Driver Adapter @prisma/adapter-pg ... is not compatible with the provider sqlite` (`getPrismaClient.ts:445`).
+- **Condition de résolution :** arbitrer entre (a) faire pointer `seed.ts` sur le client web quand `DATABASE_URL` est PG (modification métier), (b) neutraliser le seed pour le run E2E (modification de `global-setup.ts`), (c) exécuter en CI (nécessite push), (d) régénérer le client au bon provider selon `PRISMA_SCHEMA` (modification de config). Puis rejouer `npx playwright test e2e/pcb/editor-smoke.spec.ts --project=pcb` → attendu 6/6 verts.
+- **Note :** dette **environnementale** (incompatibilité client/adaptateur), pas un échec de code. C8 est fonctionnel (prouvé UI).
+
+### `D-C8-E2E-PGVECTOR-REQUIRED` — Image Docker de test E2E : pgvector requis
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** La migration `20261010133855_add_part_image_embedding` exige l'extension `vector` (pgvector). `postgres:16` échoue (`ERROR: extension "vector" is not available`). L'image de test doit être `pgvector/pgvector:pg16` (même PostgreSQL 16 + extension). Tracé pour que le prochain run E2E n'utilise pas `postgres:16`.
+
+### `D-PRISMA-MIGRATE-DOTENV-NEON` — `migrate deploy` manuel hors `global-setup` charge `.env` (Neon)
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** `prisma7.config.ts` L.3 importe `dotenv/config`, qui charge `.env` (DATABASE_URL Neon) quand aucune variable n'est déjà définie dans le shell. `global-setup.ts` L.2 (_`config({ path: '.env.test', override: true })_) protège le setup Playwright, **mais pas** une invocation manuelle de `npx prisma migrate deploy` : sans forçage explicite de `DATABASE_URL` (et `DATABASE_URL_UNPOOLED`/`DIRECT_URL`) vers la base locale, les migrations partiraient sur la base distante. Règle : toute invocation manuelle hors `global-setup` doit forcer `DATABASE_URL` locale.
 
 ### `D-SOURCING-TRIPLE-REFRESH` — Triple refresh après un sync board dans `ComponentSourcingPanel`
 

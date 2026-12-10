@@ -621,9 +621,17 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 ### `(ba)` — C8 — Tests E2E éditeur (smoke) : implémenté, E2E non prouvé
 
 - **Date :** 2026-12-10
-- **Décision :** C8 est **implémenté** : 4 `data-testid` (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur. Les 6 comportements sont **prouvés manuellement** dans l'UI (board chargé, Pan/Nets/3D réactifs, stepper D10, badges C9). **Le spec Playwright n'a pas tourné** — environnement local sans PostgreSQL de test. Dette `D-C8-E2E-NOT-PROVEN` tracée. Périmètre : A (littéral roadmap), board réel, `data-testid` ajoutés.
+- **Décision :** C8 est **implémenté** : 4 `data-testid` (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur. Les 6 comportements sont **prouvés manuellement** dans l'UI (board chargé, Pan/Nets/3D réactifs, stepper D10, badges C9). **Le spec Playwright n'a pas tourné** — dette `D-C8-SEED-SQLITE-CLIENT-VS-PG` tracée (ex-`D-C8-E2E-NOT-PROVEN`, requalifiée le 2026-12-10). Périmètre : A (littéral roadmap), board réel, `data-testid` ajoutés.
 
 ### `(bb)` — `playwright.config.ts` `webServer.timeout` : 10 min → 20 min
 
 - **Date :** 2026-12-10
 - **Décision :** `webServer.timeout` passe de `600_000` à `1_200_000`. Motif : ce disque dépasse systématiquement 10 min de build (mesuré 2 fois le 2026-12-10). Aucun impact sémantique sur les tests, aucun changement de `reuseExistingServer`/`baseURL`/port. **Ne pas confondre avec un contournement** : c'est un déblocage d'infrastructure, pas un ajustement de test.
+
+### `(bc)` — E2E C8 vs PostgreSQL Docker : requalification (seed sqlite ↔ adapter PG)
+
+- **Date :** 2026-12-10
+- **Contexte :** exécution du spec C8 contre une base PostgreSQL jetable (Docker), après P2-bis (`PRISMA_SCHEMA`).
+- **Constat :** 40/40 migrations appliquées (`MIGRATE_EXIT:0`, image `pgvector/pgvector:pg16` requise), `webServer` buildé et démarré (`Ready in 1227ms`), puis `global-setup` échoue au seed : `PrismaClientInitializationError: The Driver Adapter @prisma/adapter-pg ... is not compatible with the provider sqlite` (`getPrismaClient.ts:445`, `seed.ts:23`). Aucun des 6 tests n'a été exécuté.
+- **Décision :** **ne pas patcher le code** (ni `seed.ts`, ni `global-setup.ts`). Requalifier la dette `D-C8-E2E-NOT-PROVEN` → `D-C8-SEED-SQLITE-CLIENT-VS-PG`, tracer les 2 écarts d'environnement (`D-C8-E2E-PGVECTOR-REQUIRED`, `D-PRISMA-MIGRATE-DOTENV-NEON`), et laisser les 4 pistes (a)-(d) à arbitrer en session ultérieure.
+- **Leçon :** « un échec d'environnement n'est pas un échec de code » — confirmée une 2e fois. Ne pas requalifier un échec d'infrastructure en échec de code, et ne pas corriger à l'aveugle un seed dont le client/adaptateur sont incohérents par construction.
