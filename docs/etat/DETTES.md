@@ -798,3 +798,21 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Effort estimé :** Moyen.
 - **Bloquant :** Non (contournement : `D-FT-P7-GND-NETS-NOT-SEEDED`).
 - **Condition de résolution :** alimenter les `PcbNet` (nom + pins) depuis le board DESIGN1 (fallback/génération), puis rebasculer la règle GND.
+
+### `D-C9-SYNCED-NOT-PROVEN-E2E` — Chemin design1 synced non prouvé en E2E
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** Le chemin `design1.status='synced'` de `/api/pcb/projects/[id]/health` est couvert unitairement (cas 5, mock de `diffBoardVsDesign`) mais pas E2E sur données réelles. Le mapping `footprint: component.name` / `libName: component.library` (`health/route.ts` L.54-55) reste à valider sur un projet avec DESIGN1 réel. Si `component.name` ≠ `designComponent.footprint`, le vrai diff retournera `desynced` à tort. **Ne pas corriger à l'aveugle** : rejouer l'E2E dès qu'un projet avec DESIGN1 est disponible.
+
+### `D-B5-11-VS-8-FOOTPRINTS` — 11 footprints comptés contre 8 composants annoncés en B5
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** Le board `cmx9ieclu002oucfcdsa8p74r` (« Carte clignotant LED 5V ») contient **11 footprints** (comptés par `Select-String -Pattern '\(footprint '`), alors que B5 session 2026-12-10 annonçait « 8 composants ». Hypothèses non tranchées : (a) board modifié depuis B5, (b) B5 faux positif masqué par `valuesCompatible`, (c) autre projet. **À investiguer avant de considérer B5 comme définitivement validé.**
+
+### `D-C9-AMBER-TOKEN` — Tokens amber introduits pour l'état warning
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** `BoardHealthBadges.tsx` introduit les tokens `text-amber-700` / `border-amber-500/30` / `bg-amber-500/15` pour l'état `warning`, alors qu'aucun composant PCB existant n'utilisait `amber` (`PcbPipelineStepper.tsx` : `emerald` + `red` uniquement). Décision de style assumée (aucun token existant ne couvre `warning`), à aligner si une charte couleur PCB est formalisée.

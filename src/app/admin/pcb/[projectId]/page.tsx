@@ -24,6 +24,7 @@ import { getDesign } from '@/lib/pcb/design/design-store';
 import { getGerber } from '@/lib/pcb/fab/fab-store';
 import { computePipelineSteps } from './pipeline-steps';
 import { PcbPipelineStepper } from '@/components/pcb/PcbPipelineStepper';
+import { BoardHealthBadges } from '@/components/pcb/BoardHealthBadges';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 
@@ -198,8 +199,9 @@ export default async function PcbProjectPage({
         </span>
       </div>
 
-      <div className="border-b border-border px-3 py-2 sm:px-4">
+      <div className="border-b border-border px-3 py-2 sm:px-4 space-y-2">
         <PcbPipelineStepper steps={pipelineSteps} />
+        <BoardHealthBadges projectId={projectId} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
