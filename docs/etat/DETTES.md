@@ -832,8 +832,31 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 ### `D-PCB-PAGE-LONG-LOADING` — Composant page admin PCB en chargement > 30 s
 
 - **Date :** 2026-12-10
+- **Statut :** **Résolue** (2026-12-10)
+- **Description initiale :** Lors de l'E2E C8, l'attente `textGone "Chargement…"` a expiré après 30 s. Un composant de la page admin PCB semblait rester en chargement.
+- **Résolution :** **Faux positif.** Investigation (cadrage 2026-12-10) : la page charge en **299 ms**, les 5 endpoints répondent en 122-330 ms (sauf `requirements/nets` = 3.4 s), et après 30 s il n'y a **aucun** `Chargement…` dans le DOM (`loadingEls: []`, `allTextHits: 0`). Le timeout E2E était un artefact de mesure (le `Chargement…` de `PcbCanvas` L.730 disparaît en < 122 ms, trop vite pour `textGone`). **Pas un bug de performance.**
+- **Dettes dérivées (réelles) :**
+  - `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` : le spec C8 doit retirer l'attente `textGone "Chargement…"` (le test 1 vérifie déjà `footerText` et `diagnosticVisible`).
+  - `D-SOURCING-NETS-SLOW` : `requirements/nets` = 3.4 s, à optimiser si pertinent.
+  - `D-WIZARD-POLLING-LOOP` : `wizard-state` appelé plusieurs fois en rafale (cause non déterminée, logs sans horodatage), à investiguer par instrumentation de `PcbLiveStateProvider`. Voir la dette dédiée pour le détail (l'hypothèse `setInterval` mal configuré est infirmée).
+
+### `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` — Attente `textGone "Chargement…"` inutile dans C8
+
+- **Date :** 2026-12-10
 - **Statut :** Active
-- **Description :** Lors de l'E2E C9 sur `cmxcgfelq00002ofc4sty18if`, l'attente `textGone "Chargement…"` a expiré après 30 s. Les badges C9 (`BoardHealthBadges`) se chargent correctement (retry réussi), mais un autre composant de la page admin PCB reste en état de chargement prolongé. Non bloquant pour C9. **À investiguer** : identifier le composant (probablement `PcbWizard` ou `ComponentSourcingPanel`) et la cause (fetch bloquant, boucle, timeout).
+- **Description :** Le spec `e2e/pcb/editor-smoke.spec.ts` (C8) contient une attente `textGone "Chargement…"` qui timeout après 30 s alors que la page charge en 299 ms. **Le `Chargement…` de `PcbCanvas` L.730 disparaît trop vite pour `textGone`.** Fix : retirer cette attente (le test 1 vérifie déjà `footerText: "8 composants · 100%"` et `diagnosticVisible: false`). **Effort : faible.** À faire quand PostgreSQL de test sera disponible pour rejouer C8.
+
+### `D-SOURCING-NETS-SLOW` — `requirements/nets` lent (3.4 s)
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** `GET /api/pcb/requirements/nets?projectId=...` répond en **3.4 s** (contre 122-330 ms pour les autres endpoints). Appelé par `ComponentSourcingPanel` L.232-258 (`fetchComponents`). Non bloquant (la page charge en 299 ms car l'appel est asynchrone), mais à optimiser si pertinent (index manquant ? requête lourde ?).
+
+### `D-WIZARD-POLLING-LOOP` — `wizard-state` appelé plusieurs fois en rafale (cause non déterminée)
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** Les logs serveur montrent 7 appels `GET /api/pcb/projects/[id]/wizard-state` en 25 lignes de log. **Les logs n'ont pas d'horodatage**, donc la densité de lignes ne prouve pas un intervalle court. **Ce n'est pas un `setInterval` mal configuré** : `PcbLiveStateProvider` utilise `window.setInterval(() => void refresh(), 3000)` (3 s, vérifié dans le code). L'hypothèse la plus probable est **plusieurs composants qui appellent `refresh()` en parallèle** (ou un re-render qui redéclenche le fetch), pas une boucle à 100 ms. **À investiguer** : instrumenter `PcbLiveStateProvider` pour compter les appels par source (composant, event, interval), avec horodatage. **Effort : faible.** **Ne pas corriger à l'aveugle** — l'hypothèse initiale (`setInterval` mal configuré) est infirmée.
 
 ### `D-C8-E2E-NOT-PROVEN` — Spec Playwright C8 non exécuté (environnement sans PostgreSQL de test)
 
