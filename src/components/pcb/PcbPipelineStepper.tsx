@@ -22,7 +22,7 @@ export function PcbPipelineStepper({ steps }: { steps: PipelineStep[] }) {
   const target = activeStep ?? firstBlocked;
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded border border-border bg-card p-3">
+    <div data-testid="pcb-pipeline-stepper" className="flex flex-wrap items-center gap-3 rounded border border-border bg-card p-3">
       <div className="flex flex-1 flex-wrap items-center gap-1.5 overflow-x-auto">
         {steps.map((step, index) => (
           <div key={step.id} className="flex shrink-0 items-center gap-1.5" title={step.reason}>

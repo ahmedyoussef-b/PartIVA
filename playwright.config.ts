@@ -105,9 +105,9 @@ export default defineConfig({
     reuseExistingServer: false,
     stdout: 'pipe',
     stderr: 'pipe',
-    // 600_000 : décision mesurée (P6.1a-i, 2026-11-17) — cache froid > 300 s
-    // (mesure #2 : compile 3,2 min + TypeScript) ; 300_000 insuffisant.
-    timeout: 600_000,
+    // 1_200_000 : ce disque dépasse systématiquement 10 min de build (mesuré 2 fois
+    // le 2026-12-10). 600_000 insuffisant. Aucun impact sémantique sur les tests.
+    timeout: 1_200_000,
     env: {
       E2E_DISABLE_RATE_LIMIT: 'true',
       BETTER_AUTH_URL: 'http://localhost:3000',

@@ -153,12 +153,14 @@ function Btn({
   children,
   title,
   disabled,
+  testId,
 }: {
   active?: boolean;
   onClick: () => void;
   children: React.ReactNode;
   title?: string;
   disabled?: boolean;
+  testId?: string;
 }) {
   return (
     <button
@@ -166,6 +168,7 @@ function Btn({
       title={title}
       onClick={onClick}
       disabled={disabled}
+      data-testid={testId}
       className={`rounded px-2 py-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
         active
           ? 'bg-blue-600 text-white font-semibold shadow-sm ring-1 ring-blue-400'
@@ -674,7 +677,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           <Btn onClick={fit} title="Recentrer">
             Reset vue
           </Btn>
-          <Btn active={mode === 'pan'} onClick={() => setMode('pan')} title="Panoramique">
+          <Btn active={mode === 'pan'} onClick={() => setMode('pan')} title="Panoramique" testId="pcb-btn-pan">
             Pan
           </Btn>
           <Btn
@@ -699,7 +702,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           <Btn active={showFab} onClick={() => setShowFab((v) => !v)} title="Fab">
             Fab
           </Btn>
-          <Btn active={showNets} onClick={() => setShowNets((v) => !v)} title="Ratsnest (nets)">
+          <Btn active={showNets} onClick={() => setShowNets((v) => !v)} title="Ratsnest (nets)" testId="pcb-btn-nets">
             Nets
           </Btn>
           <Btn active={showCopper} onClick={() => setShowCopper((v) => !v)} title="Pistes et zones">
@@ -708,7 +711,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           <Btn onClick={fetchBoard} title="Rafraîchir">
             Rafraîchir
           </Btn>
-          <Btn active={view3d} onClick={() => setView3d((v) => !v)} title="Vue 3D du PCB">
+          <Btn active={view3d} onClick={() => setView3d((v) => !v)} title="Vue 3D du PCB" testId="pcb-btn-3d">
             Vue 3D
           </Btn>
           <Btn
