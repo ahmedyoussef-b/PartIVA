@@ -51,7 +51,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           components: parsed.components.map((component) => ({
             reference: component.reference,
             value: component.value,
-            footprint: component.name,
+            // DESIGN1 stocke le footprint au format "Library:Name" (ex. "Resistor_THT:R_Axial_...").
+            // On reconstruit le même format pour que diffBoardVsDesign compare des valeurs comparables.
+            footprint: component.library ? `${component.library}:${component.name}` : component.name,
             libName: component.library,
           })),
         });

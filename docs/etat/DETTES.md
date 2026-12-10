@@ -802,9 +802,10 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 ### `D-C9-SYNCED-NOT-PROVEN-E2E` — Chemin design1 synced non prouvé en E2E
 
 - **Date :** 2026-12-10
-- **Statut :** Active
+- **Statut :** **Résolue** (2026-12-10)
 - **Description :** Le chemin `design1.status='synced'` de `/api/pcb/projects/[id]/health` est couvert unitairement (cas 5, mock de `diffBoardVsDesign`) mais pas E2E sur données réelles. Le mapping `footprint: component.name` / `libName: component.library` (`health/route.ts` L.54-55) reste à valider sur un projet avec DESIGN1 réel. Si `component.name` ≠ `designComponent.footprint`, le vrai diff retournera `desynced` à tort. **Ne pas corriger à l'aveugle** : rejouer l'E2E dès qu'un projet avec DESIGN1 est disponible.
 - **Déblocage :** la preuve E2E du chemin `synced` est bloquée par **A2** (propagation `design.kicadPcbPath` → `project.kicadFilePath`, reportée). Sur `cmxcgfelq00002ofc4sty18if` (le projet B5, avec board + DESIGN1 réels sur disque), `project.kicadFilePath` est `null` en BDD → `computeWizardState` retourne `inDb: false` → `design1.status = 'absent'` dans `/health`, **même si le board et le DESIGN1 existent sur disque**. A2 est donc le prérequis de cette preuve E2E. **A2 remonte en priorité 1** de la session suivante.
+- **Résolution :** E2E sur `cmxcgfelq00002ofc4sty18if` après A2 : `GET /health` retourne `design1.status='synced'` (8 footprints, board chargé). Le mapping `footprint` a été corrigé en 2.B-ter (`Library:Name` au lieu de `name` seul) — voir `D-C9-MAPPING-FOOTPRINT` ci-dessous. Preuve : diff vide avec le mapping corrigé, identique à B5 (`board/render` L.124).
 
 ### `D-B5-11-VS-8-FOOTPRINTS` — 11 footprints comptés contre 8 composants annoncés en B5
 
@@ -819,3 +820,17 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Date :** 2026-12-10
 - **Statut :** Active
 - **Description :** `BoardHealthBadges.tsx` introduit les tokens `text-amber-700` / `border-amber-500/30` / `bg-amber-500/15` pour l'état `warning`, alors qu'aucun composant PCB existant n'utilisait `amber` (`PcbPipelineStepper.tsx` : `emerald` + `red` uniquement). Décision de style assumée (aucun token existant ne couvre `warning`), à aligner si une charte couleur PCB est formalisée.
+
+### `D-C9-MAPPING-FOOTPRINT` — Mapping footprint erroné dans `/health`
+
+- **Date :** 2026-12-10
+- **Statut :** **Résolue** (2026-12-10)
+- **Description initiale :** `health/route.ts` mappait `footprint: component.name` (nom seul, ex. `R_Axial_...`) au lieu de `Library:Name` (ex. `Resistor_THT:R_Axial_...`). Résultat : 8 `mismatches` sur `field: 'footprint'`, `design1.status='desynced'` à tort.
+- **Résolution :** mapping corrigé en `footprint: component.library ? \`${component.library}:${component.name}\` : component.name`, aligné sur `board/render/route.ts` L.124 (B5). Tests 5/5, E2E `synced`.
+- **Leçon :** `diffBoardVsDesign` compare `designComponent.footprint` avec `boardComponent.footprint` **en `Library:Name`**. Ne jamais mapper `name` seul. Toujours vérifier le format attendu en lisant `board-design-diff.ts` L.89-97 avant d'écrire un mapping.
+
+### `D-PCB-PAGE-LONG-LOADING` — Composant page admin PCB en chargement > 30 s
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** Lors de l'E2E C9 sur `cmxcgfelq00002ofc4sty18if`, l'attente `textGone "Chargement…"` a expiré après 30 s. Les badges C9 (`BoardHealthBadges`) se chargent correctement (retry réussi), mais un autre composant de la page admin PCB reste en état de chargement prolongé. Non bloquant pour C9. **À investiguer** : identifier le composant (probablement `PcbWizard` ou `ComponentSourcingPanel`) et la cause (fetch bloquant, boucle, timeout).

@@ -607,3 +607,13 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 
 - **Date :** 2026-12-10
 - **Décision :** Endpoint `GET /api/pcb/projects/[id]/health` (contrat figé : `board`, `drc`, `routing`, `design1`), composant `BoardHealthBadges` (4 badges, `data-testid` + `data-state`), intégration sous le stepper D10 (`page.tsx` +`space-y-2` +1 ligne). 5/5 tests unitaires, `tsc --noEmit` 0 erreur, E2E DOM validé sur projet vide. **Périmètre disjoint** avec `PcbWizard.tsx` L.332 (D3=iii) : C9 n'affiche pas DRC/composants, il ajoute Board + Routage + DESIGN1. **Dette ouverte** : `D-C9-SYNCED-NOT-PROVEN-E2E` (mapping `footprint`/`libName` non prouvé sur DESIGN1 réel). Décisions D1-D5 : β (endpoint dédié), b (badge DESIGN1 dans C9), iii (périmètre disjoint), sous stepper D10, 3 états board.
+
+### `(ay)` — A2 — Propagation `design.kicadPcbPath` → `project.kicadFilePath`
+
+- **Date :** 2026-12-10
+- **Décision :** propagation dans `POST /api/pcb/design/route.ts` après `generateDesign`, **uniquement si `project.kicadFilePath` est null ou vide** (préserver un upload manuel). Best-effort (`try/catch` + `console.warn`). Aucune modification de `design-engine.ts` (la lib reste pure). Test 4/4, E2E : `null` → `F:\PartIVA\data\pcb-boards\cmxcgfelq00002ofc4sty18if\cmxcgfelq00002ofc4sty18if.kicad_pcb`. **Débloque la preuve E2E de C9.**
+
+### `(az)` — C9 — Badges santé board (validé E2E complet)
+
+- **Date :** 2026-12-10
+- **Décision :** C9 passe de « validé partiellement » à **« validé E2E complet »**. `GET /api/pcb/projects/[id]/health` retourne `design1.status='synced'` sur `cmxcgfelq00002ofc4sty18if` (8 footprints, board chargé). Les 4 badges DOM sont corrects (`board=done`, `drc=done`, `routing=neutral`, `design1=done`). Mapping `footprint` corrigé en 2.B-ter (`Library:Name`). `D-C9-SYNCED-NOT-PROVEN-E2E` résolue.

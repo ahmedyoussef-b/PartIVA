@@ -124,7 +124,7 @@ describe('GET /api/pcb/projects/[id]/health', () => {
       { netlist: { components: [] } },
       {
         components: [
-          { reference: 'R1', value: '1k', footprint: 'R_0805', libName: 'Device' },
+          { reference: 'R1', value: '1k', footprint: 'Device:R_0805', libName: 'Device' },
         ],
       },
     );
