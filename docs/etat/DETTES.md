@@ -855,8 +855,10 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 ### `D-WIZARD-POLLING-LOOP` — `wizard-state` appelé plusieurs fois en rafale (cause non déterminée)
 
 - **Date :** 2026-12-10
-- **Statut :** Active
-- **Description :** Les logs serveur montrent 7 appels `GET /api/pcb/projects/[id]/wizard-state` en 25 lignes de log. **Les logs n'ont pas d'horodatage**, donc la densité de lignes ne prouve pas un intervalle court. **Ce n'est pas un `setInterval` mal configuré** : `PcbLiveStateProvider` utilise `window.setInterval(() => void refresh(), 3000)` (3 s, vérifié dans le code). L'hypothèse la plus probable est **plusieurs composants qui appellent `refresh()` en parallèle** (ou un re-render qui redéclenche le fetch), pas une boucle à 100 ms. **À investiguer** : instrumenter `PcbLiveStateProvider` pour compter les appels par source (composant, event, interval), avec horodatage. **Effort : faible.** **Ne pas corriger à l'aveugle** — l'hypothèse initiale (`setInterval` mal configuré) est infirmée.
+- **Statut :** **Résolue** (2026-12-10)
+- **Description initiale :** Les logs serveur montraient 7 appels `GET /api/pcb/projects/[id]/wizard-state` en 25 lignes. Hypothèse d'une boucle à ~100 ms.
+- **Résolution :** **Faux positif.** Mesure instrumentée (10 s, `browser.evaluate`) : **3 appels**, intervalles **3010 ms** et **2988 ms** — exactement le `setInterval(3000)` de `PcbLiveStateProvider` L.70. Une seule source identifiée (stack trace) : le `setInterval` du provider. Aucun appel en rafale depuis les composants. **Le polling est normal (1 appel / 3 s).** Les logs sans horodatage donnaient une fausse impression de densité.
+- **Dette dérivée (réelle) :** `D-SOURCING-TRIPLE-REFRESH` — voir ci-dessous.
 
 ### `D-C8-E2E-NOT-PROVEN` — Spec Playwright C8 non exécuté (environnement sans PostgreSQL de test)
 
@@ -865,3 +867,9 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Description :** C8 (tests E2E éditeur smoke) est implémenté : 4 `data-testid` ajoutés (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur, `playwright.config.ts` `webServer.timeout` relevé à 20 min. Les 6 comportements sont **prouvés manuellement** dans l'UI sur `cmxcgfelq00002ofc4sty18if` (board chargé, Pan/Nets/3D réactifs, stepper D10, badges C9). **Le spec Playwright n'a pas tourné** : `e2e/global-setup.ts` échoue sur `prisma migrate deploy` car `.env.test` pointe vers PostgreSQL (`partiva_test`) et l'environnement local n'a pas de PostgreSQL de test. SQLite de test est **incompatible** (`migration_lock.toml provider = "postgresql"`, 40 migrations `JSONB`, `global-setup.ts` L.8 exige `localhost`).
 - **Condition de résolution :** exécuter `npx playwright test e2e/pcb/editor-smoke.spec.ts --project=pcb` dans un environnement avec PostgreSQL de test (CI, ou local après installation). Attendu : 6/6 verts.
 - **Note :** dette **environnementale**, pas un échec de code. C8 est fonctionnel (prouvé UI).
+
+### `D-SOURCING-TRIPLE-REFRESH` — Triple refresh après un sync board dans `ComponentSourcingPanel`
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** Après un sync board (`ComponentSourcingPanel.tsx` L.650-652), trois mécanismes de refresh se déclenchent en cascade : (1) `window.dispatchEvent(new Event('pcb:board-refresh'))` qui déclenche `PcbLiveStateProvider.refresh()` (via listener L.74-76) **et** `PcbCanvas.fetchBoard()` (via listener L.245-246) ; (2) `await refreshLiveState()` (L.651) qui appelle `refresh()` une seconde fois ; (3) `router.refresh()` (L.652) qui recharge la page entière. **Ce n'est pas une boucle** (le polling de fond est à 3 s, normal), mais c'est redondant : l'événement L.650 suffit à rafraîchir l'état live. **Fix :** supprimer `refreshLiveState()` L.651 (l'événement L.650 déclenche déjà `refresh()` via le listener). **Effort : faible.** À vérifier : ne pas casser le rafraîchissement de `PcbCanvas` (l'événement L.650 le déclenche aussi).
