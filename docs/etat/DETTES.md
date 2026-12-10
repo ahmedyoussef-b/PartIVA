@@ -834,3 +834,11 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Date :** 2026-12-10
 - **Statut :** Active
 - **Description :** Lors de l'E2E C9 sur `cmxcgfelq00002ofc4sty18if`, l'attente `textGone "Chargement…"` a expiré après 30 s. Les badges C9 (`BoardHealthBadges`) se chargent correctement (retry réussi), mais un autre composant de la page admin PCB reste en état de chargement prolongé. Non bloquant pour C9. **À investiguer** : identifier le composant (probablement `PcbWizard` ou `ComponentSourcingPanel`) et la cause (fetch bloquant, boucle, timeout).
+
+### `D-C8-E2E-NOT-PROVEN` — Spec Playwright C8 non exécuté (environnement sans PostgreSQL de test)
+
+- **Date :** 2026-12-10
+- **Statut :** Active
+- **Description :** C8 (tests E2E éditeur smoke) est implémenté : 4 `data-testid` ajoutés (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur, `playwright.config.ts` `webServer.timeout` relevé à 20 min. Les 6 comportements sont **prouvés manuellement** dans l'UI sur `cmxcgfelq00002ofc4sty18if` (board chargé, Pan/Nets/3D réactifs, stepper D10, badges C9). **Le spec Playwright n'a pas tourné** : `e2e/global-setup.ts` échoue sur `prisma migrate deploy` car `.env.test` pointe vers PostgreSQL (`partiva_test`) et l'environnement local n'a pas de PostgreSQL de test. SQLite de test est **incompatible** (`migration_lock.toml provider = "postgresql"`, 40 migrations `JSONB`, `global-setup.ts` L.8 exige `localhost`).
+- **Condition de résolution :** exécuter `npx playwright test e2e/pcb/editor-smoke.spec.ts --project=pcb` dans un environnement avec PostgreSQL de test (CI, ou local après installation). Attendu : 6/6 verts.
+- **Note :** dette **environnementale**, pas un échec de code. C8 est fonctionnel (prouvé UI).

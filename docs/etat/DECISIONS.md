@@ -617,3 +617,13 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 
 - **Date :** 2026-12-10
 - **Décision :** C9 passe de « validé partiellement » à **« validé E2E complet »**. `GET /api/pcb/projects/[id]/health` retourne `design1.status='synced'` sur `cmxcgfelq00002ofc4sty18if` (8 footprints, board chargé). Les 4 badges DOM sont corrects (`board=done`, `drc=done`, `routing=neutral`, `design1=done`). Mapping `footprint` corrigé en 2.B-ter (`Library:Name`). `D-C9-SYNCED-NOT-PROVEN-E2E` résolue.
+
+### `(ba)` — C8 — Tests E2E éditeur (smoke) : implémenté, E2E non prouvé
+
+- **Date :** 2026-12-10
+- **Décision :** C8 est **implémenté** : 4 `data-testid` (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur. Les 6 comportements sont **prouvés manuellement** dans l'UI (board chargé, Pan/Nets/3D réactifs, stepper D10, badges C9). **Le spec Playwright n'a pas tourné** — environnement local sans PostgreSQL de test. Dette `D-C8-E2E-NOT-PROVEN` tracée. Périmètre : A (littéral roadmap), board réel, `data-testid` ajoutés.
+
+### `(bb)` — `playwright.config.ts` `webServer.timeout` : 10 min → 20 min
+
+- **Date :** 2026-12-10
+- **Décision :** `webServer.timeout` passe de `600_000` à `1_200_000`. Motif : ce disque dépasse systématiquement 10 min de build (mesuré 2 fois le 2026-12-10). Aucun impact sémantique sur les tests, aucun changement de `reuseExistingServer`/`baseURL`/port. **Ne pas confondre avec un contournement** : c'est un déblocage d'infrastructure, pas un ajustement de test.
