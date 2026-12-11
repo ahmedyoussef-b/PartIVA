@@ -837,6 +837,14 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** **E4.1 (canvas seul)** — enrichir `board/render` avec `stock` (via `catalogId` → `ComponentPrice` ou `sourcingCache`), colorer `PcbCanvas`. **E4.2 (panneau) reporté** → `D-E4.2-STOCK-PANEL` (condition : besoin métier ou E5). Le STOP avant écriture est conforme à la contrainte du prompt.
 - **Leçon :** « un badge qui dépend d'une donnée non transmise par le contrat API est un chantier de contrat, pas un chantier UI — le STOP avant écriture évite de coder à l'aveugle. »
 
+### `(cd)` — E2 décomposé : E2.1 toggle Guidé/Expert, E2.2 panneau contextuel
+
+- **Date :** 2026-12-12
+- **Contexte :** cadrage lecture seule E2 (panneau contextuel « Next Action »).
+- **Constat :** `nextActionId` existe (6 valeurs, `wizard-state.ts` L.109-119), `PcbWorkflowBar` (E1) l'utilise déjà (L.32-36, monté `page.tsx` L.227-229). **Manque :** panneau contextuel (aucun panneau filtré), toggle « Tout afficher » (aucun toggle), colonne de droite conditionnelle (empilement simple L.256-259). E2 est une **création structurelle**, pas une connexion.
+- **Décision :** décomposer E2 en 2 lots — **E2.1** toggle « Guidé / Expert » (état persisté, débloque E2.2 et E8) ; **E2.2** filtrage de la colonne de droite par `nextActionId`, réutilisation de `PcbWorkflowBar`. Ordre : E2.1 → E2.2.
+- **Leçon :** « un panneau contextuel sans toggle casse l'accès aux panneaux existants — le toggle est le prérequis structurel, pas une option. »
+
 ### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
 
 - **Date :** 2026-12-11
