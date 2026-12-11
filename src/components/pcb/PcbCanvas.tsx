@@ -469,6 +469,26 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         ctx.fillStyle = '#ffffff';
         ctx.fillText(text, px, py);
       }
+      // E3.3 : statut du composant (vert=validated, rouge=rejected, jaune=proposed/absent).
+      const statusColor =
+        comp.status === 'validated'
+          ? '#22c55e'
+          : comp.status === 'rejected'
+            ? '#ef4444'
+            : '#eab308';
+      ctx.save();
+      ctx.strokeStyle = statusColor;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sx(comp.x), sy(comp.y), Math.max(6, 1.8 * scale), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = statusColor;
+      ctx.beginPath();
+      ctx.arc(sx(comp.x) + 8, sy(comp.y) - 8, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
       if (dragComp?.ref === comp.reference || busyRef === comp.reference) {
         ctx.strokeStyle =
           dragComp?.ref === comp.reference
