@@ -81,7 +81,7 @@ export async function GET(req: Request) {
   const [dbComponents, dbNets] = await Promise.all([
     prisma.pcbComponent.findMany({
       where: { projectId },
-      select: { reference: true, footprint: true, status: true },
+      select: { reference: true, footprint: true, status: true, catalogId: true },
     }),
     prisma.pcbNet.findMany({
       where: { projectId },
@@ -98,6 +98,28 @@ export async function GET(req: Request) {
   // E3.2 : statut par composant réexposé au canvas (E3.3 le colorera).
   const statusByReference = new Map<string, string>();
   for (const c of dbComponents) statusByReference.set(c.reference, c.status);
+  // E4.1 : stock par catalogue (dernier ComponentPrice par catalogId).
+  const catalogIds = dbComponents
+    .map((c) => c.catalogId)
+    .filter((v): v is string => Boolean(v));
+  const priceRows =
+    catalogIds.length > 0
+      ? await prisma.componentPrice.findMany({
+          where: { catalogId: { in: catalogIds } },
+          orderBy: { updatedAt: 'desc' },
+          select: { catalogId: true, stock: true },
+        })
+      : [];
+  const stockByCatalogId = new Map<string, number>();
+  for (const p of priceRows) {
+    if (!stockByCatalogId.has(p.catalogId)) stockByCatalogId.set(p.catalogId, p.stock);
+  }
+  const catalogByReference = new Map<string, string | null>();
+  for (const c of dbComponents) catalogByReference.set(c.reference, c.catalogId);
+  const stockFor = (reference: string): number | null => {
+    const catalogId = catalogByReference.get(reference);
+    return catalogId ? (stockByCatalogId.get(catalogId) ?? null) : null;
+  };
 
   try {
     const parsed = parseKicadPcb(readFileSync(abs, 'utf8'));
@@ -127,6 +149,7 @@ export async function GET(req: Request) {
           footprint: c.library ? `${c.library}:${c.name}` : c.name,
           libName: libByReference.get(c.reference) ?? c.library ?? '',
           status: statusByReference.get(c.reference) ?? 'proposed',
+          stock: stockFor(c.reference),
           pads: c.pads ?? [],
           graphics: c.graphics ?? [],
         })),

@@ -38,6 +38,7 @@ type BoardComponent = {
   footprint: string;
   libName?: string;
   status?: string;
+  stock?: number | null;
   pads: Pad[];
   graphics: Graphic[];
 };
@@ -489,6 +490,19 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       ctx.arc(sx(comp.x) + 8, sy(comp.y) - 8, 2.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      // E4.1 : indicateur de stock (vert>0, rouge=0/null, gris=non transmis).
+      if (comp.stock !== undefined) {
+        const stockColor =
+          comp.stock !== null && comp.stock > 0
+            ? '#22c55e'
+            : comp.stock === null || comp.stock === 0
+              ? '#ef4444'
+              : '#9ca3af';
+        ctx.save();
+        ctx.fillStyle = stockColor;
+        ctx.fillRect(sx(comp.x) + 12, sy(comp.y) - 10, 4, 4);
+        ctx.restore();
+      }
       if (dragComp?.ref === comp.reference || busyRef === comp.reference) {
         ctx.strokeStyle =
           dragComp?.ref === comp.reference
