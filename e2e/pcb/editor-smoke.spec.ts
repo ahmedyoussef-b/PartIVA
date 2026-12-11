@@ -119,7 +119,7 @@ test.describe('PCB Editor Smoke (C8)', () => {
     await expect(stepper.getByText(/Compilation/i)).toBeVisible();
     await expect(stepper.getByText(/Conception/i)).toBeVisible();
     await expect(stepper.getByText(/Pose|Routage/i)).toBeVisible();
-    await expect(stepper.getByText(/Gerber/i)).toBeVisible();
+    await expect(stepper.getByText('Gerber prêt', { exact: true })).toBeVisible();
   });
 
   test('6. badges C9 rendus (non-régression)', async ({ page, request }) => {
