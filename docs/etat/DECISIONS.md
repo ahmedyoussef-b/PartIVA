@@ -667,3 +667,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** auth OK, projet créé, board généré, mais page `/cahier-des-charges` chargée → 6 sélecteurs introuvables. Hypothèse : gate CDC M2 redirige (`parse` ne valide plus).
 - **Décision :** créer `D-C8-SPEC-OBSOLETE-GATE-M2` (nouvelle dette, cause distincte de `D-C8-SEED-SQLITE-CLIENT-VS-PG` qui reste Résolue) ; cadrage lecture seule avant toute correction ; ne pas patcher à l'aveugle.
 - **Leçon :** « un spec qui suppose un parcours utilisateur doit être aligné sur le parcours réel — le gate M2 a changé le parcours, le spec ne l'a pas suivi ».
+
+### `(bh)` — C8 prouvé E2E (6/6) : `D-C8-SPEC-OBSOLETE-GATE-M2` résolue
+
+- **Date :** 2026-12-11
+- **Contexte :** re-run E2E C8 sous `--project=pcb` après correction du sélecteur test 5 (`8a18d35`).
+- **Constat :** **10 passed, 0 failed** (`PLAYWRIGHT_EXIT:0`, 13.8m) ; les 6 tests C8 sont verts (board, Pan, Nets, 3D, stepper, badges). Migrations 41/41 (`MIGRATE_EXIT:0`), seed OK (`users: 4 · rules: 27`), aucun conteneur orphelin, HEAD `8a18d35`.
+- **Décision :** `D-C8-SPEC-OBSOLETE-GATE-M2` → **Résolue**. Ouvrir `D-CDC-GATE-VS-VALIDATE-INCONSISTENCY` (`validate` refuse 0 requirement, `evaluateCdcGate` l'accepte avec statut validé).
+- **Leçon :** la preuve E2E a demandé 5 couches successives (schéma, seed, ids-setup, gate, sélecteur) ; chaque couche corrigée révélait la suivante. Ne pas conclure avant la mesure finale.

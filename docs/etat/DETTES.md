@@ -923,8 +923,16 @@ CREATE TABLE "rules" ( ... );
 ### `D-C8-SPEC-OBSOLETE-GATE-M2` — Spec C8 obsolète : le parcours `parse` ne mène plus à la page layout (gate CDC M2)
 
 - **Date :** 2026-12-11
-- **Statut :** Active
-- **Description :** Les 6 tests du spec `e2e/pcb/editor-smoke.spec.ts` échouent sur sélecteurs introuvables (`element(s) not found`). L'auth admin est valide (`session=OK(ADMIN)`), le projet est créé (`parse.done status=ok`), le board est généré (`kicadFilePath propagé`), mais la page chargée est `/cahier-des-charges`, pas la page layout attendue. Cause probable (à confirmer par lecture) : `parse` ne pose plus `status='requirements_validated'` (`parse/route.ts:55` « seul /api/pcb/requirements/validate peut valider »), donc le gate CDC redirige vers `/cahier-des-charges`, où la toolbar, le stepper et les badges n'existent pas.
+- **Statut :** **Résolue** (2026-12-11)
+- **Description :** Les 6 tests du spec `e2e/pcb/editor-smoke.spec.ts` échouaient sur sélecteurs introuvables (`element(s) not found`). L'auth admin était valide, le projet créé (`parse.done status=ok`), le board généré (`kicadFilePath propagé`), mais la page chargée était `/cahier-des-charges`, pas la page layout attendue. Cause confirmée par lecture : `parse` ne pose plus `status='requirements_validated'` (`parse/route.ts` L.53-60), et `validate` refuse 0 requirement (`validate/route.ts` L.169-179) → aucun parcours API ne produit l'état requis ; le gate redirigeait (`page.tsx` L.53-60).
 - **Causes d'environnement LEVÉES :** seed sqlite↔PG (résolue, `41a6529`), schéma drift (résolue, `197724f`), ids-setup inutile (retiré, `377917c`).
-- **Condition de résolution :** confirmer le redirect par lecture (`parse/route.ts`, gate CDC, `validate/route.ts`), puis ajuster le spec C8 pour suivre le vrai parcours (`validate` avant `parse` si requis) → re-run 6/6.
+- **Résolution :** contournement documenté par helper Prisma inline (`setProjectStatus`, commit `dd5b401`) — le gate `evaluateCdcGate` autorise 0 requirement + statut validé (`cdc-gate.ts` L.96-98, « projets historiques ») ; puis sélecteur ambigu du test 5 corrigé (`getByText('Gerber prêt', { exact: true })`, commit `8a18d35`). **E2E final : 10 passed, 0 failed (`PLAYWRIGHT_EXIT:0`, 13.8m)**, 6/6 tests C8 verts sous `--project=pcb`, migrations 41/41 (`MIGRATE_EXIT:0`), seed OK (`users: 4 · rules: 27`).
 - **Note :** échec de **CODE DE TEST**, pas d'environnement.
+
+### `D-CDC-GATE-VS-VALIDATE-INCONSISTENCY` — `validate` refuse 0 requirement, `evaluateCdcGate` l'accepte
+
+- **Date :** 2026-12-11
+- **Statut :** Active
+- **Description :** Deux fonctions qui décident du même gate ne sont pas d'accord : `validate/route.ts` L.169-179 retourne **422 `CDC_INCOMPLETE`** si `evaluateCdcCompleteness(project.requirements)` n'est pas `ready` (donc refuse un projet à 0 requirement), tandis que `cdc-gate.ts` L.96-98 (`evaluateCdcGate`) **accepte** `requirements.length === 0` quand `status === 'requirements_validated'` (« projets historiques »). Conséquence : aucun parcours API ne produit `requirements_validated` avec 0 requirement, alors que le gate l'autorise une fois le statut posé (contournement utilisé en E2E par `dd5b401`).
+- **À investiguer :** le comportement « projets historiques » est-il volontaire ? Qui crée ces projets ? Faut-il aligner `validate` sur le gate (ou l'inverse) ?
+- **Effort :** faible-moyen. **Bloquant :** Non.
