@@ -37,6 +37,7 @@ type BoardComponent = {
   layer: string;
   footprint: string;
   libName?: string;
+  status?: string;
   pads: Pad[];
   graphics: Graphic[];
 };

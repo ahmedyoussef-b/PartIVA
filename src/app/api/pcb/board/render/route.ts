@@ -81,7 +81,7 @@ export async function GET(req: Request) {
   const [dbComponents, dbNets] = await Promise.all([
     prisma.pcbComponent.findMany({
       where: { projectId },
-      select: { reference: true, footprint: true },
+      select: { reference: true, footprint: true, status: true },
     }),
     prisma.pcbNet.findMany({
       where: { projectId },
@@ -95,6 +95,9 @@ export async function GET(req: Request) {
     const [lib] = fp.split(':', 2);
     if (lib) libByReference.set(c.reference, lib.replace(/\.pretty$/i, ''));
   }
+  // E3.2 : statut par composant réexposé au canvas (E3.3 le colorera).
+  const statusByReference = new Map<string, string>();
+  for (const c of dbComponents) statusByReference.set(c.reference, c.status);
 
   try {
     const parsed = parseKicadPcb(readFileSync(abs, 'utf8'));
@@ -123,6 +126,7 @@ export async function GET(req: Request) {
           layer: c.layer,
           footprint: c.library ? `${c.library}:${c.name}` : c.name,
           libName: libByReference.get(c.reference) ?? c.library ?? '',
+          status: statusByReference.get(c.reference) ?? 'proposed',
           pads: c.pads ?? [],
           graphics: c.graphics ?? [],
         })),
