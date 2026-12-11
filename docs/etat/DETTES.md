@@ -850,11 +850,19 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Décision :** requalifier « Non applicable » par preuve. Aucun code à corriger. Même classe que `D-PCB-PAGE-LONG-LOADING` et `D-WIZARD-POLLING-LOOP` (prémisse non vérifiée → requalification par preuve).
 - **Leçon :** « une dette qui n'a pas été relue contre le code ne prouve rien — vérifier la prémisse avant d'ouvrir un chantier de correction. »
 
-### `D-SOURCING-NETS-SLOW` — `requirements/nets` lent (3.4 s)
+### `D-SOURCING-NETS-SLOW` — **Non reproduit à chaud** (artefact de compilation dev, 2026-12-11)
 
-- **Date :** 2026-12-10
-- **Statut :** Active
-- **Description :** `GET /api/pcb/requirements/nets?projectId=...` répond en **3.4 s** (contre 122-330 ms pour les autres endpoints). Appelé par `ComponentSourcingPanel` L.232-258 (`fetchComponents`). Non bloquant (la page charge en 299 ms car l'appel est asynchrone), mais à optimiser si pertinent (index manquant ? requête lourde ?).
+- **Date :** 2026-12-10 (requalifiée 2026-12-11)
+- **Statut :** **Non reproduit à chaud** (2026-12-11) — requalifiée, aucun correctif.
+- **Description initiale :** `requirements/nets` mesuré à **3,4 s** (premier appel en dev), à optimiser si pertinent.
+- **Profilage (2026-12-11, lecture + mesure, aucun code modifié) :**
+  - BDD isolée (SQLite local, 5 mesures) : `pcbNet.findMany` 4,43 ms + `pcbComponent.findMany` 2,33 ms + `pcbProject.findUnique` 0,27 ms → **~7 ms au total**. La BDD n'est pas la cause.
+  - Endpoint réel (serveur dev 3100, session ADMIN, 3 appels) : **appel 1 froid = 1732 ms**, **appel 2 = 185 ms**, **appel 3 = 89 ms** (logs serveur : 1698/135/59 ms).
+  - Le chiffre historique de **3437 ms** correspond au **premier appel de la route en dev** (compilation à froid), pas au traitement.
+- **Conclusion :** aucun goulot de 3,4 s en régime établi. À chaud : 89-185 ms, dont ~7 ms de BDD ; le reste = auth + overhead Next + sérialisation JSON.
+- **Réserve tracée :** mesure sur **SQLite local (40 exigences) en mode dev**. La **base PG de production** avec un volume plus important **n'a pas été mesurée**. Si un vrai problème existe en prod, il n'est **pas reproduit ici** — rouvrir cette dette sur signal prod (pas de dette préventive).
+- **Décision :** requalifier « Non reproduit à chaud » par mesure. Aucune optimisation de code (optimiser une route à 89 ms serait du travail négatif).
+- **Leçon :** « mesurer en régime établi avant de conclure sur une performance — un premier appel en dev mesure la compilation, pas le traitement. »
 
 ### `D-WIZARD-POLLING-LOOP` — `wizard-state` appelé plusieurs fois en rafale (cause non déterminée)
 

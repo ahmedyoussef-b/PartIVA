@@ -699,3 +699,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** migration `20261010133855` exige `CREATE EXTENSION vector`, colonne `vector(768)`, index HNSW → dépendance réelle. Aucune référence à l'image dans `playwright.config.ts`, `e2e/`, CI, ni compose. CI : placeholders (`ci.yml` L.52-53), aucun service PG.
 - **Décision :** formaliser par `docker-compose.test.yml` versionné (port 5433, healthcheck) + note dans `playwright.config.ts`. **Ne pas** provisionner la CI dans ce prompt (décision d'infra séparée) → ouvrir `D-CI-PG-SERVICE-MISSING`.
 - **Leçon :** « un prérequis exécutable (lancer une image) se versionne dans un compose, pas dans une phrase de README — la doc dérive, le compose non. »
+
+### `(bl)` — `D-SOURCING-NETS-SLOW` requalifiée « Non reproduit à chaud » (artefact de compilation dev)
+
+- **Date :** 2026-12-11
+- **Contexte :** profilage lecture + mesure, avant toute optimisation (Charte : mesurer avant de conclure).
+- **Constat :** BDD ~7 ms (SQLite, 5 mesures) ; endpoint à chaud 89-185 ms (appels 2-3), appel 1 froid 1732 ms ; chiffre historique 3437 ms = premier appel dev (compilation à froid). Aucun goulot de 3,4 s en régime établi.
+- **Décision :** requalifier « Non reproduit à chaud » avec réserve prod tracée (mesure SQLite dev, PG prod non mesurée). **Pas d'optimisation de code** ; **pas de dette dérivée préventive** (rouvrir sur signal prod).
+- **Leçon :** « mesurer en régime établi avant de conclure sur une performance — un premier appel en dev mesure la compilation, pas le traitement. »
