@@ -14,6 +14,7 @@ import { requireAdmin } from '@/lib/auth-admin';
 import { isBoardOpenInKicad, openBoardInDesktop } from '@/lib/pcb/kicad-desktop';
 import { configureBoardLayers } from '@/lib/pcb/kicad-bridge';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
+import { AUTO_RESET_PREFIX, createCheckpoint, purgeAutoCheckpoints } from '@/lib/pcb/checkpoint';
 
 export const runtime = 'nodejs';
 
@@ -297,6 +298,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     try {
       await prisma.$transaction(async (tx) => {
         if (action === 'reset') {
+          // Snapshot AVANT toute suppression, atomique avec le reset (B4.2).
+          await createCheckpoint(id, `${AUTO_RESET_PREFIX}${new Date().toISOString()}`, tx);
+          await purgeAutoCheckpoints(id, tx);
           // On revient juste après la validation CDC : le cahier des charges
           // reste intact, tout ce qui en a été dérivé est effacé.
           await tx.pcbNet.deleteMany({ where: { projectId: id } });

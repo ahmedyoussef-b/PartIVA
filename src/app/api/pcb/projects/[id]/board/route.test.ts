@@ -17,12 +17,24 @@ const unlinkSync = vi.fn();
 const writeFileSync = vi.fn();
 const spawnSync = vi.fn();
 const findWizardValidations = vi.fn();
+const txFindUnique = vi.fn();
+const createCheckpointMock = vi.fn();
+const purgeFindMany = vi.fn();
+const purgeDeleteMany = vi.fn();
 
 const tx = {
   pcbNet: { deleteMany: (...args: unknown[]) => deleteNets(...args) },
   pcbComponent: { deleteMany: (...args: unknown[]) => deleteComponents(...args) },
   pcbWizardValidation: { deleteMany: (...args: unknown[]) => deleteValidations(...args) },
-  pcbProject: { update: (...args: unknown[]) => updateProject(...args) },
+  pcbProject: {
+    update: (...args: unknown[]) => updateProject(...args),
+    findUnique: (...args: unknown[]) => txFindUnique(...args),
+  },
+  pcbCheckpoint: {
+    create: (...args: unknown[]) => createCheckpointMock(...args),
+    findMany: (...args: unknown[]) => purgeFindMany(...args),
+    deleteMany: (...args: unknown[]) => purgeDeleteMany(...args),
+  },
 };
 
 vi.mock('@/lib/auth-admin', () => ({ requireAdmin: vi.fn() }));
@@ -89,6 +101,15 @@ describe('POST /api/pcb/projects/[id]/board — reset', () => {
     deleteValidations.mockResolvedValue({ count: 1 });
     updateProject.mockResolvedValue({ id: 'proj-1' });
     updateProjectDirect.mockResolvedValue({ id: 'proj-1' });
+    txFindUnique.mockResolvedValue({
+      id: 'proj-1',
+      requirements: [{ id: 'req1' }],
+      components: [{ id: 'comp1' }],
+      nets: [{ id: 'net1' }],
+    });
+    createCheckpointMock.mockResolvedValue({ id: 'cp1' });
+    purgeFindMany.mockResolvedValue([]);
+    purgeDeleteMany.mockResolvedValue({ count: 0 });
   });
 
   it('exige un administrateur', async () => {
@@ -195,5 +216,40 @@ describe('POST /api/pcb/projects/[id]/board — reset', () => {
     const body = (await res.json()) as { kicadFilePath: string; renamed: boolean };
     expect(body.renamed).toBe(true);
     expect(body.kicadFilePath).toContain('Carte Test.kicad_pcb');
+  });
+
+  it('(f) reset crée un snapshot auto-reset de l’état AVANT suppression', async () => {
+    const res = await post('reset');
+    expect(res.status).toBe(200);
+    expect(createCheckpointMock).toHaveBeenCalledTimes(1);
+    const arg = createCheckpointMock.mock.calls[0][0] as {
+      data: { label: string; snapshot: { components: unknown[]; nets: unknown[] } };
+    };
+    expect(arg.data.label).toMatch(/^auto-reset-/);
+    expect(arg.data.snapshot.components).toEqual([{ id: 'comp1' }]);
+    expect(arg.data.snapshot.nets).toEqual([{ id: 'net1' }]);
+    expect(createCheckpointMock.mock.invocationCallOrder[0]).toBeLessThan(
+      deleteNets.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it('(g) reset applique la rétention : purge après création, 10 auto conservés', async () => {
+    purgeFindMany.mockResolvedValue(Array.from({ length: 11 }, (_, i) => ({ id: `auto${i}` })));
+    purgeDeleteMany.mockResolvedValue({ count: 1 });
+
+    const res = await post('reset');
+
+    expect(res.status).toBe(200);
+    expect(purgeDeleteMany).toHaveBeenCalledWith({ where: { id: { in: ['auto10'] } } });
+    expect(createCheckpointMock.mock.invocationCallOrder[0]).toBeLessThan(
+      purgeFindMany.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it('(h) open ne crée aucun snapshot ni purge', async () => {
+    const res = await post('open');
+    expect(res.status).toBe(200);
+    expect(createCheckpointMock).not.toHaveBeenCalled();
+    expect(purgeFindMany).not.toHaveBeenCalled();
   });
 });
