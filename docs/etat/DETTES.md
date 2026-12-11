@@ -920,13 +920,24 @@ CREATE TABLE "rules" ( ... );
 - **Résolution :** `docker-compose.test.yml` versionné (image `pgvector/pgvector:pg16`, port 5433, healthcheck) + note dans `playwright.config.ts` (commentaires uniquement).
 - **Réserve tracée :** la **CI ne provisionne pas** PostgreSQL (`ci.yml` L.52-53, URL placeholder) → dette dérivée `D-CI-PG-SERVICE-MISSING`.
 
-### `D-CI-PG-SERVICE-MISSING` — La CI ne provisionne pas de PostgreSQL de test
+### `D-CI-PG-SERVICE-MISSING` — **Résolue — décision d'infra documentée** (2026-12-11)
+
+- **Date :** 2026-12-11
+- **Statut :** **Résolue — décision d'infra documentée** (2026-12-11)
+- **Description initiale :** `.github/workflows/ci.yml` L.52-53 utilise des `DATABASE_URL` placeholder ; aucun service PostgreSQL n'est provisionné → l'E2E n'est pas reproductible en CI.
+- **Constat factuel (cadrage 2026-12-11) :** le job `e2e` de `ci.yml` (L.63-112) existait mais n'était déclenché qu'en `workflow_dispatch` (L.67) — jamais sur `push`/`PR`. Aucun run E2E récent dans `gh run list --limit 5`. Le job utilisait les secrets DB distants (L.69-71) mais **`global-setup.ts` L.8-9 refuse** toute `DATABASE_URL` qui ne contient pas `localhost` **et** `partiva_test` → **le job `e2e` était inopérant en l'état** (incompatibilité garde locale ↔ secrets Neon). Le job n'avait pas non plus d'étape `migrate deploy` (seule `db seed` L.81).
+- **Décision :** G2 retenue. L'E2E est **local-only** via `docker-compose.test.yml` (`:5433`), non exécuté automatiquement en CI. Le job `e2e` (squelette mort) est **retiré** de `ci.yml`. Décision de le réparer ou de le supprimer définitivement reportée → `D-E2E-CI-JOB-DEAD`.
+- **Réserve tracée :** coût CI non mesuré (aucun run E2E récent) ; `ids-setup` non résolu (seed ne crée pas de `requests`) ; options G1/G3 non évaluées.
+- **Leçon :** « un job CI qui ne peut pas fonctionner est plus dangereux qu'un job absent — il donne l'illusion d'une couverture. Retirer le squelette mort avant de documenter la décision. »
+
+### `D-E2E-CI-JOB-DEAD` — Job `e2e` de `ci.yml` inopérant (garde locale ↔ secrets Neon)
 
 - **Date :** 2026-12-11
 - **Statut :** Active
-- **Description :** `.github/workflows/ci.yml` L.52-53 utilise des `DATABASE_URL`/`DIRECT_URL` placeholder ; aucun service PostgreSQL n'est provisionné → l'E2E n'est pas reproductible en CI.
-- **À investiguer :** provisionner un service `pgvector/pgvector:pg16` dans le workflow, ou documenter que l'E2E est volontairement hors CI.
+- **Description :** Le job `e2e` retiré de `ci.yml` (ancien L.63-112) était inopérant : `global-setup.ts` L.8-9 refuse une `DATABASE_URL` sans `localhost` + `partiva_test`, mais le job utilisait les secrets Neon (L.69-71). Il n'avait pas non plus d'étape `migrate deploy`. Il n'a jamais pu fonctionner depuis l'ajout de la garde.
+- **À trancher (session dédiée) :** (a) réparer — service PG local `pgvector/pgvector:pg16` + `migrate deploy` + résoudre `ids-setup` (seed sans `requests`) ; (b) supprimer définitivement — acter que l'E2E est local-only.
 - **Effort :** moyen. **Bloquant :** Non.
+- **Leçon :** « un job CI inopérant donne l'illusion d'une couverture — vérifier la compatibilité garde ↔ secrets avant d'ajouter un job. »
 
 ### Note de méthode (2026-12-11) — preuves d'absence avec `git grep`
 

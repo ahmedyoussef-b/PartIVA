@@ -145,6 +145,10 @@ npx prisma migrate deploy
 - **Distant (Neon, production/staging)** : `npm run db:migrate:web` → **bloqué par défaut** si l'URL n'est pas locale (`scripts/migrate-web-guard.mjs`) ; relancer avec `PARTIVA_ALLOW_REMOTE_MIGRATE=true` si c'est intentionnel.
 - Référence : `docker-compose.test.yml`, `.env.test.example`.
 
+### 5.4 E2E en CI
+
+**Décision (2026-12-11)** : l'E2E Playwright est **local-only**, exécuté via `docker-compose.test.yml` (`:5433`), **pas en CI**. Le job `e2e` précédemment présent dans `.github/workflows/ci.yml` a été retiré (inopérant : `global-setup.ts` exige `localhost/partiva_test`, incompatible avec les secrets distants). Voir `D-E2E-CI-JOB-DEAD` pour l'historique et les options (réparer vs supprimer définitivement).
+
 ---
 
 ## 6. Monitoring

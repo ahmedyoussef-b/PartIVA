@@ -723,3 +723,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** `global-setup.ts` protégé (`.env.test` `override: true`) ; chemin dangereux = `npm run db:migrate:web` (`.env` Neon, pas de forçage). Autres chemins échouent sur sqlite avec URL Neon (`P1013`).
 - **Décision :** (E1) script `db:migrate:test` (URL locale `:5433`) + (E3) doc + garde localisée `scripts/migrate-web-guard.mjs` (bloque si URL non locale et `PARTIVA_ALLOW_REMOTE_MIGRATE !== 'true'`). **(E2) garde globale refusée** (risque de faux positif CI/staging).
 - **Leçon :** « un chemin de migration dangereux se sécurise par un script dédié et une garde explicite, pas par une consigne dans un README — la doc dérive, le script bloque. »
+
+### `(bo)` — `D-CI-PG-SERVICE-MISSING` résolue (G2) + retrait du job `e2e` mort
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule (`ci.yml`, `gh run list`, `global-setup.ts`).
+- **Constat :** job `e2e` en `workflow_dispatch` uniquement (jamais sur push/PR) ; aucun run E2E récent ; **incompatibilité factuelle** `global-setup.ts` L.8-9 (exige `localhost/partiva_test`) ↔ secrets Neon (L.69-71) → job inopérant ; pas d'étape `migrate deploy`.
+- **Décision :** G2 — E2E local-only documenté ; job `e2e` **retiré** de `ci.yml` (squelette mort) ; `D-E2E-CI-JOB-DEAD` ouverte pour trancher réparer-vs-supprimer en session dédiée.
+- **Leçon :** « un job CI qui ne peut pas fonctionner est plus dangereux qu'un job absent — il donne l'illusion d'une couverture. Retirer le squelette mort avant de documenter la décision. »
