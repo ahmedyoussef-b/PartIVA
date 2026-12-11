@@ -928,10 +928,13 @@ CREATE TABLE "rules" ( ... );
 - **Résolution :** contournement documenté par helper Prisma inline (`setProjectStatus`, commit `dd5b401`) — le gate `evaluateCdcGate` autorise 0 requirement + statut validé (`cdc-gate.ts` L.96-98, « projets historiques ») ; puis sélecteur ambigu du test 5 corrigé (`getByText('Gerber prêt', { exact: true })`, commit `8a18d35`). **E2E final : 10 passed, 0 failed (`PLAYWRIGHT_EXIT:0`, 13.8m)**, 6/6 tests C8 verts sous `--project=pcb`, migrations 41/41 (`MIGRATE_EXIT:0`), seed OK (`users: 4 · rules: 27`).
 - **Note :** échec de **CODE DE TEST**, pas d'environnement.
 
-### `D-CDC-GATE-VS-VALIDATE-INCONSISTENCY` — `validate` refuse 0 requirement, `evaluateCdcGate` l'accepte
+### `D-CDC-GATE-VS-VALIDATE-INCONSISTENCY` — `validate` refuse 0 requirement, `evaluateCdcGate` l'accepte (asymétrie entrée/sortie volontaire)
 
 - **Date :** 2026-12-11
-- **Statut :** Active
-- **Description :** Deux fonctions qui décident du même gate ne sont pas d'accord : `validate/route.ts` L.169-179 retourne **422 `CDC_INCOMPLETE`** si `evaluateCdcCompleteness(project.requirements)` n'est pas `ready` (donc refuse un projet à 0 requirement), tandis que `cdc-gate.ts` L.96-98 (`evaluateCdcGate`) **accepte** `requirements.length === 0` quand `status === 'requirements_validated'` (« projets historiques »). Conséquence : aucun parcours API ne produit `requirements_validated` avec 0 requirement, alors que le gate l'autorise une fois le statut posé (contournement utilisé en E2E par `dd5b401`).
-- **À investiguer :** le comportement « projets historiques » est-il volontaire ? Qui crée ces projets ? Faut-il aligner `validate` sur le gate (ou l'inverse) ?
-- **Effort :** faible-moyen. **Bloquant :** Non.
+- **Statut :** **Résolue** (2026-12-11) — documentée, pas d'alignement de code.
+- **Description :** `validate/route.ts` L.169-179 refuse 0 requirement (`CDC_INCOMPLETE` 422) ; `cdc-gate.ts` L.96-98 (`evaluateCdcGate`) accepte 0 requirement + `status='requirements_validated'` (« projets historiques »). Les deux fonctions ne répondent pas à la même question.
+- **Diagnostic :** asymétrie **entrée/sortie volontaire**. `validate` est une porte d'entrée (`draft` → `requirements_validated`) et exige un CDC complet. `evaluateCdcGate` est une porte de sortie (projet déjà validé → layout) et tolère 0 requirement pour les projets historiques créés via le formulaire 7 blocs. Ce comportement est documenté (`cdc-gate.ts` L.84-86) et testé (`cdc-gate.test.ts` L.75).
+- **Producteurs du statut :** (a) `validate` (voie normale, exige CDC complet) ; (b) `board/route.ts` L.313 `action: 'reset'` (contournement destructif, utilisé en E2E par `dd5b401`) ; `parse` ignore volontairement `requirements_validated` (`parse/route.ts` L.53-58).
+- **Vérifications factuelles :** (a) `reset` est protégé par `requireAdmin` (`board/route.ts` L.131) sans confirmation supplémentaire, et c'est la **seule** branche du handler qui pose le statut (L.309-315, commentaire L.300-301) ; (b) **base web consultée en lecture seule** (via `pg`, `psql` absent localement) : 10 projets `requirements_validated`, **dont 1 à 0 exigence** (`cmwqv2v98003no0fcggt14nns`, « Nouveau projet PCB ») ; base locale : 3 projets validés avec 21/24/40 exigences ; (c) historique `cdc-gate.ts` : 4 commits, la branche « 0 requirement » a été introduite par `2c4d96a` (« gating séquentiel du cahier des charges (F6) »).
+- **Décision :** documenter la coexistence plutôt qu'aligner. Aligner `validate` sur le gate ouvrirait la validation de CDC vides ; aligner le gate sur `validate` casserait les projets historiques (le cas existe : 1 projet réel web à 0 exigence). L'asymétrie est intentionnelle et traçable.
+- **Effort :** nul (documentation seule). **Bloquant :** Non.

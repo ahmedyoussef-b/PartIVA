@@ -675,3 +675,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** **10 passed, 0 failed** (`PLAYWRIGHT_EXIT:0`, 13.8m) ; les 6 tests C8 sont verts (board, Pan, Nets, 3D, stepper, badges). Migrations 41/41 (`MIGRATE_EXIT:0`), seed OK (`users: 4 · rules: 27`), aucun conteneur orphelin, HEAD `8a18d35`.
 - **Décision :** `D-C8-SPEC-OBSOLETE-GATE-M2` → **Résolue**. Ouvrir `D-CDC-GATE-VS-VALIDATE-INCONSISTENCY` (`validate` refuse 0 requirement, `evaluateCdcGate` l'accepte avec statut validé).
 - **Leçon :** la preuve E2E a demandé 5 couches successives (schéma, seed, ids-setup, gate, sélecteur) ; chaque couche corrigée révélait la suivante. Ne pas conclure avant la mesure finale.
+
+### `(bi)` — `D-CDC-GATE-VS-VALIDATE-INCONSISTENCY` : asymétrie entrée/sortie documentée, pas d'alignement
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule après ouverture de la dette (`d318b5c`).
+- **Constat :** `validate` (porte d'entrée) exige un CDC complet ; `evaluateCdcGate` (porte de sortie) tolère 0 requirement + statut validé pour les projets historiques. Comportement documenté (`cdc-gate.ts` L.84-86), testé (`cdc-gate.test.ts` L.75), et **le cas existe en base web** : 1 projet réel à 0 exigence + statut validé (`cmwqv2v98003no0fcggt14nns`, requête lecture seule via `pg`). `board/route.ts` L.313 `reset` pose le statut hors `validate` (contournement E2E), seule branche du handler concernée, protégée par `requireAdmin`.
+- **Décision :** documenter la coexistence (option 3). Ne pas aligner `validate` sur le gate (ouvrirait la validation de CDC vides) ni le gate sur `validate` (casserait les projets historiques).
+- **Leçon :** « deux fonctions qui décident du même gate ne sont pas forcément en contradiction : elles peuvent répondre à deux questions différentes (entrée vs sortie) ».
