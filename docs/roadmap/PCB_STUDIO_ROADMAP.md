@@ -281,5 +281,5 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 3. **Puis** : B4 + B6 (valeur métier).
 4. **Plus tard** : C7 + C8 + C9 (dette technique).
 
-> **Cadrage 2026-12-11** : B4 découpé en 3 lots — **B4.1** (snapshot manuel DB-only) **déjà fait** ; **B4.2** (capture auto sur `board/reset`, libellé `auto-reset-<ISO>`, rétention 10) → `D-B4-AUTO-SNAPSHOT-IMPL` (cadrage `D-B4-AUTO-SNAPSHOT` tranché) ; **B4.3** (snapshot fichier KiCad + checksum, optionnel) → `D-B4-KICAD-SNAPSHOT`. Ne pas traiter B4 comme un chantier unique. Voir `DETTES.md`.
+> **Cadrage 2026-12-11** : B4 découpé en 3 lots — **B4.1** (snapshot manuel DB-only) **déjà fait** ; **B4.2** (capture auto sur `board/reset`, libellé `auto-reset-<ISO>`, rétention 10) **implémenté** (`c4d0c49`, 16/16 tests) ; **B4.3** (snapshot fichier KiCad + checksum) → `D-B4-KICAD-SNAPSHOT` (**optionnel, non planifié** — condition de déclenchement : besoin métier documenté). Ne pas traiter B4 comme un chantier unique. Voir `DETTES.md`.
 Aucune autre modification du fichier. Pas de reformatage des sections existantes.

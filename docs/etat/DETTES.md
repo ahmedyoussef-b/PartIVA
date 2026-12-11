@@ -1014,11 +1014,14 @@ CREATE TABLE "rules" ( ... );
 - **Réserve tracée :** friction de convention — `package.json` n'a pas de script `test` (seulement `test:unit` = `npx vitest run`) ; chaque prompt de code doit spécifier la commande exacte. À documenter dans un futur passage docs.
 - **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — le test qui vérifie l'ordre (`invocationCallOrder`) prouve l'atomicité, pas l'affirmation. »
 
-### `D-B4-KICAD-SNAPSHOT` — Snapshot du fichier KiCad avec checksum (B4.3, optionnel)
+### `D-B4-KICAD-SNAPSHOT` — **Active — optionnelle, non planifiée** (cadrage tranché 2026-12-11)
 
 - **Date :** 2026-12-11
-- **Statut :** Active (optionnel — non bloquant)
-- **Description :** Le snapshot actuel capture la DB seule (`checkpoint.ts` L.4-22). Le fichier KiCad (`kicadFilePath`) n'est jamais capturé, et le rollback ne le restaure pas (`checkpoint.ts` L.48-68). B4.3 = capturer le contenu du fichier + un checksum de cohérence DB ↔ fichier, et restaurer le fichier au rollback.
-- **À trancher avant code :** (1) où stocker le contenu du fichier (colonne `snapshot` existante vs nouvelle colonne `boardSnapshot` vs fichier de sauvegarde) ; (2) checksum DB ↔ fichier (quel algo, quel moment) ; (3) sémantique du rollback double (DB + fichier synchronisés, ou DB seule avec avertissement si le fichier diverge).
-- **Effort :** moyen-élevé. **Bloquant :** Non. **Priorité :** optionnelle, à planifier si la valeur métier le justifie.
-- **Référence :** `src/lib/pcb/checkpoint.ts` L.4-22 et L.48-68 ; `PcbProject.kicadFilePath` (schema.prisma L.193) ; `board/route.ts` L.285/321 (`writeFileSync`).
+- **Statut :** **Active — optionnelle, non planifiée** (cadrage tranché 2026-12-11)
+- **Description :** Le snapshot actuel capture la DB seule (`checkpoint.ts` L.26-31). Le fichier KiCad (`kicadFilePath`, `schema.prisma` L.193) n'est jamais capturé, et le rollback ne le restaure pas (`checkpoint.ts` L.80-100). B4.3 = capturer le contenu du fichier + checksum DB ↔ fichier, et restaurer le fichier au rollback.
+- **Cadrage (2026-12-11, lecture seule) :** (Q1) stockage = **Option A — extension du `snapshot` Json existant** (coût nul, pas de migration ; risque taille tracé). (Q2) checksum = **Option A — SHA-256 du contenu fichier, stocké dans `snapshot.kicadChecksum`** (détecte la divergence DB↔fichier). (Q3) rollback = **Option B — DB seule + avertissement si divergence** (geste minimal livrable ; Option A atomique seulement si valeur métier).
+- **Condition de déclenchement (pour rouvrir en implémentation) :** un besoin métier **documenté** — ex. perte de layout constatée par divergence DB↔fichier, ou exigence de traçabilité réglementaire. **Tant que ce besoin n'est pas documenté, B4.3 n'est pas planifié.**
+- **Faits de cadrage :** le plateau est reconstructible depuis DESIGN1 (`generateKicadPcb`, `kicad-pcb.ts` L.137-210) mais **aucun code** ne le reconstruit depuis `PcbComponent`+`PcbNet`. Aucun checksum du plateau n'existe (`AUCUN_CHECKSUM`). Taille du `snapshot` Json non mesurée. `PcbVersion` synchronisé/compté mais **aucun writer trouvé** — rôle indéterminé.
+- **Effort :** moyen-élevé. **Bloquant :** Non. **Priorité :** optionnelle, non planifiée.
+- **Référence :** `src/lib/pcb/checkpoint.ts` L.26-31 et L.80-100 ; `schema.prisma` L.193, L.325-354 ; `kicad-pcb.ts` L.137-210.
+- **Leçon :** « une option technique sans besoin métier documenté n'est pas une dette à planifier — c'est une réserve à tracer. Rouvrir la dette quand le besoin apparaît, pas avant. »

@@ -771,3 +771,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** `createCheckpoint` accepte `tx?` (comportement sans `tx` inchangé) ; `purgeAutoCheckpoints` garde 10 `auto-reset-*`, ne touche pas aux manuels ; `board/reset` crée le snapshot en **première** opération de la transaction (avant `deleteMany`), purge après. **16/16 tests passés**, `TSC_EXIT:0`.
 - **Décision :** `D-B4-AUTO-SNAPSHOT-IMPL` → **Résolue**. Friction de convention (`npm run test` absent) tracée, non bloquante.
 - **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — le test qui vérifie l'ordre prouve l'atomicité, pas l'affirmation. »
+
+### `(bu)` — B4.3 cadré et requalifié « optionnel, non planifié » (condition de déclenchement)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule `D-B4-KICAD-SNAPSHOT` (3 questions).
+- **Constat :** rien n'est stocké du fichier KiCad (plateau sur disque, `kicadFilePath`) ; `AUCUN_CHECKSUM` du plateau ; rollback DB seule (`checkpoint.ts` L.80-100). Plateau reconstructible depuis DESIGN1 mais **pas** depuis `PcbComponent`+`PcbNet`. Taille du `snapshot` Json non mesurée. `PcbVersion` sans writer trouvé.
+- **Décision :** (Q1) stockage = extension du `snapshot` Json existant (pas de migration) ; (Q2) checksum = SHA-256 du contenu fichier ; (Q3) rollback = DB seule + avertissement si divergence (atomique seulement si valeur métier). **B4.3 requalifié « optionnel, non planifié »** — condition de déclenchement : besoin métier documenté. Pas de dette préventive.
+- **Leçon :** « une option technique sans besoin métier documenté n'est pas une dette à planifier — c'est une réserve à tracer. Rouvrir quand le besoin apparaît, pas avant. »
