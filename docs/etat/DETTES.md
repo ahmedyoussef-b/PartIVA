@@ -991,15 +991,25 @@ CREATE TABLE "rules" ( ... );
 - **Décision :** B4 est découpé en 3 lots — **B4.1** (snapshot manuel DB-only) **déjà fait** ; **B4.2** (capture automatique sur un déclencheur unique) → `D-B4-AUTO-SNAPSHOT` ; **B4.3** (snapshot fichier KiCad avec checksum) → `D-B4-KICAD-SNAPSHOT` (optionnel). Ne pas traiter B4 comme un chantier unique.
 - **Leçon :** « un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées — découper en lots livrables plutôt que promettre un bloc irréaliste. »
 
-### `D-B4-AUTO-SNAPSHOT` — Capture automatique de checkpoint sur un déclencheur unique (B4.2)
+### `D-B4-AUTO-SNAPSHOT` — **Résolue — cadrage tranché** (2026-12-11)
+
+- **Date :** 2026-12-11
+- **Statut :** **Résolue — cadrage tranché** (2026-12-11)
+- **Description initiale :** B4.2 = brancher `createCheckpoint` sur un déclencheur unique, sans brancher les ≈ 7 points d'écriture `PcbComponent` ni les ≈ 10+ `PcbNet`.
+- **Cadrage (2026-12-11, lecture seule) :** (Q1) déclencheur = **`board/reset` seul** (seul point qui supprime composants + nets + réinitialise `kicadFilePath`) ; snapshot créé **avant** `writeFileSync` L.285. (Q2) libellé = **`auto-reset-<ISO>`** (identité utilisateur non exposée → option `userId` écartée). (Q3) rétention = **garder les 10 derniers `auto-reset-*`**, purge au moment de la création ; snapshots manuels non concernés.
+- **Contrainte technique :** `createCheckpoint` n'est **pas transactionnel** (`findUnique` puis `create` séparés, `checkpoint.ts` L.4-30) et n'accepte pas de client `tx`. **Prérequis d'implémentation :** ajouter un paramètre optionnel `tx` à `createCheckpoint` (ou variante `createCheckpointTx`) pour rendre le snapshot atomique avec `reset`.
+- **Décision :** cadrage tranché → ouvrir `D-B4-AUTO-SNAPSHOT-IMPL` pour le code. Ne pas implémenter dans ce prompt.
+- **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — sinon il peut capturer un état partiel. Trancher la transaction avant le déclencheur. »
+
+### `D-B4-AUTO-SNAPSHOT-IMPL` — Implémenter B4.2 (snapshot auto sur `board/reset`)
 
 - **Date :** 2026-12-11
 - **Statut :** Active
-- **Description :** Le snapshot existe en mode manuel (`POST /api/pcb/checkpoint`). B4.2 = brancher `createCheckpoint` sur **un déclencheur unique** choisi, sans brancher les ≈ 7 points d'écriture `PcbComponent` ni les ≈ 10+ `PcbNet` (aucun point commun, refactor massif exclu).
-- **Déclencheur candidat :** `board/route.ts` action `reset` (L.299-315) — seul point qui supprime composants/nets et pourrait bénéficier d'un snapshot préalable. **À confirmer par lecture** avant code.
-- **À trancher avant code :** (1) déclencheur exact (`reset` seul, ou `reset` + un autre point) ; (2) libellé du snapshot automatique (horodaté, préfixé `auto-`) ; (3) politique de rétention (garder N snapshots auto, ou tous).
+- **Description :** Implémenter le cadrage `D-B4-AUTO-SNAPSHOT` : (1) ajouter un paramètre optionnel `tx` à `createCheckpoint` (`src/lib/pcb/checkpoint.ts`) ou créer `createCheckpointTx` ; (2) dans `board/route.ts` action `reset` (L.297-317), envelopper snapshot + `deleteMany` + `update` dans une transaction ; (3) libellé `auto-reset-<ISO>` ; (4) rétention : purge des `auto-reset-*` au-delà de 10, au moment de la création.
+- **Fichiers à modifier :** `src/lib/pcb/checkpoint.ts` (signature `tx` optionnel), `src/app/api/pcb/projects/[id]/board/route.ts` (transaction + appel), éventuellement `src/lib/pcb/checkpoint.ts` (helper de purge).
+- **Tests à ajouter :** (a) un `reset` crée un checkpoint `auto-reset-*` ; (b) le snapshot capture l'état **avant** `deleteMany` ; (c) la rétention supprime le plus ancien au-delà de 10 ; (d) les snapshots manuels ne sont pas purgés.
 - **Effort :** faible-moyen. **Bloquant :** Non.
-- **Référence :** `src/lib/pcb/checkpoint.ts` L.3-31 (`createCheckpoint`) ; `board/route.ts` L.299-315.
+- **Référence :** `D-B4-AUTO-SNAPSHOT` (cadrage) ; `src/lib/pcb/checkpoint.ts` L.3-31 ; `board/route.ts` L.297-317.
 
 ### `D-B4-KICAD-SNAPSHOT` — Snapshot du fichier KiCad avec checksum (B4.3, optionnel)
 

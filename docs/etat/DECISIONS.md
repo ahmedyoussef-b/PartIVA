@@ -755,3 +755,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** snapshot actuel = DB seule (`checkpoint.ts` L.4-22), manuel (`POST /api/pcb/checkpoint`), rollback DB seule (L.48-68). Fichier KiCad jamais capturé ; restauration fichier **impossible** sans nouveau code. ≈ 7 points d'écriture `PcbComponent` + ≈ 10+ `PcbNet` sans point commun.
 - **Décision :** découper B4 en 3 lots — **B4.1** (manuel DB-only) **déjà fait** ; **B4.2** (auto sur déclencheur unique, candidat `board/reset`) → `D-B4-AUTO-SNAPSHOT` ; **B4.3** (fichier KiCad + checksum, optionnel) → `D-B4-KICAD-SNAPSHOT`. Fermer `D-B4-SNAPSHOT-SCOPE`. Ne pas lancer B4 comme chantier unique.
 - **Leçon :** « un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées — découper en lots livrables plutôt que promettre un bloc irréaliste. »
+
+### `(bs)` — B4.2 spécifié : déclencheur `board/reset`, libellé `auto-reset-<ISO>`, rétention 10, snapshot transactionnel
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule `D-B4-AUTO-SNAPSHOT` (3 questions).
+- **Constat :** `board/reset` est le seul point qui supprime composants + nets + réinitialise `kicadFilePath` ; `createCheckpoint` non transactionnel (`checkpoint.ts` L.4-30) et sans client `tx` ; identité utilisateur non exposée au handler ; aucune rétention générale.
+- **Décision :** (Q1) déclencheur = `board/reset` seul, snapshot avant `writeFileSync` L.285 ; (Q2) libellé = `auto-reset-<ISO>` ; (Q3) rétention = 10 derniers `auto-reset-*`, purge à la création, snapshots manuels non concernés. **Contrainte :** ajouter un paramètre `tx` à `createCheckpoint` pour rendre le snapshot atomique avec `reset`. Ouvrir `D-B4-AUTO-SNAPSHOT-IMPL`.
+- **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — sinon il peut capturer un état partiel. Trancher la transaction avant le déclencheur. »
