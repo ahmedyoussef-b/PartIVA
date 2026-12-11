@@ -707,3 +707,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** BDD ~7 ms (SQLite, 5 mesures) ; endpoint à chaud 89-185 ms (appels 2-3), appel 1 froid 1732 ms ; chiffre historique 3437 ms = premier appel dev (compilation à froid). Aucun goulot de 3,4 s en régime établi.
 - **Décision :** requalifier « Non reproduit à chaud » avec réserve prod tracée (mesure SQLite dev, PG prod non mesurée). **Pas d'optimisation de code** ; **pas de dette dérivée préventive** (rouvrir sur signal prod).
 - **Leçon :** « mesurer en régime établi avant de conclure sur une performance — un premier appel en dev mesure la compilation, pas le traitement. »
+
+### `(bm)` — Passage docs de consolidation après 9 requalifications
+
+- **Date :** 2026-12-11
+- **Contexte :** après une série de requalifications, vérifier la cohérence des renvois croisés dans `docs/etat/`.
+- **Constat (cartographie `rg`) :** une seule incohérence de renvoi — `DETTES.md` L.840 citait encore l'ancienne description de `D-SOURCING-NETS-SLOW` (3,4 s, à optimiser). Les autres mentions (`D-C8-E2E-FALSE-POSITIVE-TIMEOUT`, `D-C8-E2E-PGVECTOR-REQUIRED` → Résolue, `D-CDC-GATE…` → Résolue, décisions `(bj)`-`(bl)`) sont cohérentes. `.env.test.example` L.1 avait `DATABASE_URL=` vide alors que `docker-compose.test.yml` fixe `:5433`.
+- **Décision :** corrections ciblées uniquement — L.840 alignée sur le statut actuel ; `.env.test.example` renseigné avec l'URL de test du compose (`postgresql://partiva_test:partiva_test@localhost:5433/partiva_test`). Pas de réécriture de masse.
+- **Leçon :** « les listes agrégées et les renvois croisés dérivent plus vite que les entrées qu'ils citent — une passe de consolidation après une série de requalifications évite qu'une dette fantôme réapparaisse par copier-coller. »

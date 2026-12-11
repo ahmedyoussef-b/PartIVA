@@ -837,7 +837,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Résolution :** **Faux positif.** Investigation (cadrage 2026-12-10) : la page charge en **299 ms**, les 5 endpoints répondent en 122-330 ms (sauf `requirements/nets` = 3.4 s), et après 30 s il n'y a **aucun** `Chargement…` dans le DOM (`loadingEls: []`, `allTextHits: 0`). Le timeout E2E était un artefact de mesure (le `Chargement…` de `PcbCanvas` L.730 disparaît en < 122 ms, trop vite pour `textGone`). **Pas un bug de performance.**
 - **Dettes dérivées (réelles) :**
   - `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` : **requalifiée Non applicable** (2026-12-11) — le spec C8 ne contient ni `textGone` ni `Chargement` (`git grep` exit 1) ; aucune attente à retirer.
-  - `D-SOURCING-NETS-SLOW` : `requirements/nets` = 3.4 s, à optimiser si pertinent.
+  - `D-SOURCING-NETS-SLOW` : **requalifiée Non reproduit à chaud** (2026-12-11) — à chaud 89-185 ms (artefact de compilation dev), réserve prod tracée.
   - `D-WIZARD-POLLING-LOOP` : `wizard-state` appelé plusieurs fois en rafale (cause non déterminée, logs sans horodatage), à investiguer par instrumentation de `PcbLiveStateProvider`. Voir la dette dédiée pour le détail (l'hypothèse `setInterval` mal configuré est infirmée).
 
 ### `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` — **Non applicable** (prémisse fausse, 2026-12-11)
