@@ -1037,6 +1037,17 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `src/components/pcb/ComponentSourcingPanel.tsx` L.20-28, L.232-236 ; `src/lib/pcb/sourcing-engine.ts` L.78 ; `src/app/api/pcb/requirements/source-components/route.ts`.
 - **Leçon :** « un badge qui dépend d'une donnée non transmise par le contrat API est un chantier de contrat, pas un chantier UI — le STOP avant écriture évite de coder à l'aveugle. »
 
+### `D-E2.2-CONTEXT-REFACTOR` — **Active — non planifiée** (2026-12-12)
+
+- **Date :** 2026-12-12
+- **Statut :** **Active — non planifiée** (2026-12-12)
+- **Description :** E2.2 (panneau contextuel filtré par `nextActionId`) exige une **refonte structurelle** : (1) créer un contexte client `PcbWorkflowModeProvider` enveloppant header + colonne de droite ; (2) refactorer `PcbWorkflowBar` pour consommer ce contexte (au lieu de son état local E2.1) ; (3) conditionner **10 cartes** (`page.tsx` L.256-360) via un mapping `nextActionId` → cartes ; (4) trancher quelles cartes sont toujours visibles (Conformité, Visualisation, Export, Approvisionnement — support) vs filtrées (CDC, propositions, sourcing, placement, revue, comparaison — workflow). Ambiguïté : `nets`/`route` → Sourcing **ou** Placement **ou** NetlistEditorModal (mapping non tranché).
+- **À trancher (avant tout code) :** (1) mapping exact `nextActionId` → cartes ; (2) cartes de support toujours visibles vs filtrées ; (3) contexte client (`PcbWorkflowModeProvider`) — portée et emplacement.
+- **Condition de déclenchement :** session fraîche (le STOP est dû à une limite de contexte, pas à un manque de spécification).
+- **Effort :** moyen-élevé (refonte multi-fichiers). **Bloquant :** Non (E2.1 est livré, le toggle fonctionne). **Priorité :** non planifiée.
+- **Référence :** `page.tsx` L.225-360 ; `PcbWorkflowBar.tsx` L.30-55 ; `wizard-state.ts` L.109-119.
+- **Leçon :** « un conditionnement de 10 cartes dans un server component n'est pas un ajout local — c'est une refonte de contexte. Le STOP évite de casser la page layout sans vérification runtime. »
+
 ### `D-M2.3-WHATIF-SCOPE` — **Active — cadrage approfondi requis, non planifié** (cadrage tranché 2026-12-11)
 
 - **Date :** 2026-12-11

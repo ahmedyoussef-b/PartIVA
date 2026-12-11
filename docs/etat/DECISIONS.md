@@ -845,6 +845,14 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** décomposer E2 en 2 lots — **E2.1** toggle « Guidé / Expert » (état persisté, débloque E2.2 et E8) ; **E2.2** filtrage de la colonne de droite par `nextActionId`, réutilisation de `PcbWorkflowBar`. Ordre : E2.1 → E2.2.
 - **Leçon :** « un panneau contextuel sans toggle casse l'accès aux panneaux existants — le toggle est le prérequis structurel, pas une option. »
 
+### `(ce)` — E2.2 requalifié : refonte structurelle (contexte client + mapping), non planifié
+
+- **Date :** 2026-12-12
+- **Contexte :** implémentation E2.2 — STOP avant écriture.
+- **Constat :** `page.tsx` est un server component (pas de `useState`). `PcbWorkflowBar` (E2.1) est monté dans `ActionProgressProvider` (L.225-256), mais `onModeChange` n'est pas branché. Conditionner les 10 cartes (L.256-360) exige un contexte client, un wrapper, et un mapping `nextActionId` → cartes (ambiguïté `nets`/`route`). Le STOP est justifié par la limite de contexte et le risque de casser la page layout sans vérification runtime.
+- **Décision :** E2.1 est **livré** (toggle fonctionnel). E2.2 est **requalifié en refonte structurelle** → `D-E2.2-CONTEXT-REFACTOR` (Active, non planifiée, session fraîche). Aucune dette préventive — la dette est une conséquence directe du STOP.
+- **Leçon :** « un conditionnement de 10 cartes dans un server component n'est pas un ajout local — c'est une refonte de contexte. Le STOP évite de casser la page layout sans vérification runtime. »
+
 ### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
 
 - **Date :** 2026-12-11
