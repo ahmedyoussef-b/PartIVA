@@ -280,4 +280,6 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 2. **Ensuite** : B5 + D10 (fiabilise + réduit la friction).
 3. **Puis** : B4 + B6 (valeur métier).
 4. **Plus tard** : C7 + C8 + C9 (dette technique).
+
+> **Cadrage 2026-12-11** : B4 partiellement implémenté (`PcbCheckpoint`/`PcbVersion` + routes checkpoint/rollback). Périmètre réel = compléter, pas créer. 3 questions à trancher avant code → `D-B4-SNAPSHOT-SCOPE` (`DETTES.md`).
 Aucune autre modification du fichier. Pas de reformatage des sections existantes.

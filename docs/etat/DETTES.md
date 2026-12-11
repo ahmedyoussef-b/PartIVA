@@ -981,3 +981,13 @@ CREATE TABLE "rules" ( ... );
 - **Vérifications factuelles :** (a) `reset` est protégé par `requireAdmin` (`board/route.ts` L.131) sans confirmation supplémentaire, et c'est la **seule** branche du handler qui pose le statut (L.309-315, commentaire L.300-301) ; (b) **base web consultée en lecture seule** (via `pg`, `psql` absent localement) : 10 projets `requirements_validated`, **dont 1 à 0 exigence** (`cmwqv2v98003no0fcggt14nns`, « Nouveau projet PCB ») ; base locale : 3 projets validés avec 21/24/40 exigences ; (c) historique `cdc-gate.ts` : 4 commits, la branche « 0 requirement » a été introduite par `2c4d96a` (« gating séquentiel du cahier des charges (F6) »).
 - **Décision :** documenter la coexistence plutôt qu'aligner. Aligner `validate` sur le gate ouvrirait la validation de CDC vides ; aligner le gate sur `validate` casserait les projets historiques (le cas existe : 1 projet réel web à 0 exigence). L'asymétrie est intentionnelle et traçable.
 - **Effort :** nul (documentation seule). **Bloquant :** Non.
+
+### `D-B4-SNAPSHOT-SCOPE` — Cadrage fonctionnel B4 (Layout Snapshot) avant tout code
+
+- **Date :** 2026-12-11
+- **Statut :** Active
+- **Description :** Le cadrage lecture seule de B4 (`PCB_STUDIO_ROADMAP.md` L.259) révèle que le mécanisme existe déjà partiellement (`PcbCheckpoint.snapshot` L.330, `PcbVersion.snapshot` L.347, `POST /api/pcb/checkpoint`, `POST /api/pcb/rollback`, `CapitalizeButton` avec `checkpointId`) mais que **3 questions ne sont pas tranchées** : (1) quoi capturer — DB (`PcbComponent.positionX/Y/rotation`, `PcbNet.pins`) vs fichier KiCad (`kicadFilePath` L.193) vs les deux avec cohérence ; (2) quand capturer — « à chaque sauvegarde » mais plusieurs points d'écriture existent (`PcbComponent.update`, `board/route.ts`, checkpoint manuel) ; (3) que signifie « revenir » — `rollback/route.ts` restaure-t-il DB + fichier ou partiellement ?
+- **À trancher (avant tout code B4) :** (1) source de vérité du snapshot (DB, fichier, ou double avec checksum) ; (2) déclencheur de capture (write DB, write fichier, manuel, ou combinaison) ; (3) sémantique du rollback (layout complet vs partiel).
+- **Effort :** faible (cadrage). **Bloquant :** Oui pour B4, non pour le reste.
+- **Référence :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` L.259 (définition B4, sans critères d'acceptation) ; `prisma/schema.prisma` L.325-354 ; `src/lib/pcb/checkpoint.ts`.
+- **Leçon :** « cadrer avant de coder — un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées, pas dans le code à écrire. »
