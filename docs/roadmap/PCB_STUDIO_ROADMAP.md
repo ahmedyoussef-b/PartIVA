@@ -282,7 +282,7 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 
 | ID | Innovation | Effort | Impact | Statut | Dépend de |
 |---|---|---|---|---|---|
-| E1 | **Barre de progression unifiée** (réutilise `wizard-state.nextActionId`) : CDC → Compilation → Composants → Netlists → Pose/Routage → Gerber, étape courante mise en évidence, étapes validées cliquables. | Faible | Élevé | À planifier | — |
+| E1 | **Barre de progression unifiée** : unifier `PcbWizard` (5 étapes cliquables, utilise `wizard-state`) et `PcbPipelineStepper` (5 étapes D10, calculées serveur) en une **vue unique**. Mapping `nextActionId` (6 ids) ↔ étapes D10 (5) à trancher. **Ne pas dupliquer** la logique existante. | Moyen | Élevé | À planifier | — |
 | E2 | **Panneau contextuel « Next Action »** : la colonne de droite n'affiche que la prochaine action (`nextActionId`) ; les autres panneaux sont accessibles via l'onglet « Tout afficher ». | Moyen | Élevé | À planifier | E1 |
 | E3 | **Validation individuelle des composants + statut visuel canvas** : bouton « Valider » par composant (`PcbComponent.status`), couleur sur le canvas (vert/jaune/rouge), clic canvas → fiche composant. | Moyen | Élevé | À planifier | E1 |
 | E4 | **Badge stock par composant** (réutilise `ComponentPrice.stock`, `sourcing-engine`) : « En stock » / « Hors stock » dans le panneau et sur le canvas. | Faible | Moyen-élevé | À planifier | E3 |

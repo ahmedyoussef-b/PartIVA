@@ -1059,3 +1059,14 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** faible-moyen. **Bloquant :** Non. **Priorité :** non planifiée.
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.271 ; `src/app/api/pcb/projects/[id]/health/route.ts` ; `src/components/pcb/BoardHealthBadges.tsx` ; `src/lib/pcb/dfm/jlcpcb-rules.ts`.
 - **Leçon :** « un chantier déjà largement implémenté n'est pas un chantier ex nihilo — c'est une consolidation. Cadrer ce qui manque, pas ce qui existe. »
+
+### `D-RAG-ROUTING-DIAGNOSE` — **Active — optionnelle, non planifiée** (2026-12-11)
+
+- **Date :** 2026-12-11
+- **Statut :** **Active — optionnelle, non planifiée** (2026-12-11)
+- **Description :** Un RAG de correction de netlist est **impossible** (0/8 rapports DRC contiennent `net`/`pin` ; le JSON KiCad ne structure pas les erreurs par net). Un RAG de **diagnostic de routage** est **faisable** : corpus des 8 rapports DRC (erreurs réelles : `track_dangling`, `via_dangling`, `clearance`, `shorting_items`, etc.), indexation textuelle (descriptions + `pos`), diagnostic par similarité. **Limite** : aucune correction validée dans le corpus → le RAG propose des **diagnostics**, pas des corrections.
+- **À trancher (avant tout code) :** (1) client d'embedding (local-hash existant `vector.ts` L.81 vs OpenAI externe) ; (2) route API `/api/pcb/drc/diagnose` (absente) ; (3) UI d'affichage du diagnostic (panneau A3 existant vs UI dédiée).
+- **Condition de déclenchement (pour rouvrir en implémentation) :** besoin métier documenté (ex. aide au diagnostic DRC demandée par un utilisateur). **Tant que ce besoin n'est pas documenté, le RAG n'est pas planifié.**
+- **Effort :** moyen. **Bloquant :** Non. **Priorité :** optionnelle, non planifiée.
+- **Référence :** `src/lib/rag/` (11 fichiers) ; `src/lib/pcb/drc.ts` L.77-87 ; `C:\Users\pc\AppData\Roaming\PartIVA\pcb-work\*\*.drc.json` (8 rapports).
+- **Leçon :** « un RAG sans corrections validées ne peut proposer que des diagnostics — ne pas promettre la correction automatique. »

@@ -804,6 +804,15 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** ajouter le Bloc E (E1-E10), séquencé en 4 phases par dépendances. Chaque lot est livrable indépendamment, avec cadrage lecture seule avant code. Ambiguïtés à trancher : E6 (BOM vs fabrication), E9 (charge runtime polling).
 - **Leçon :** « organiser une page dense sans dupliquer l'existant — réutiliser les briques (`wizard-state`, `price-total`, `sourcing-engine`) avant d'en créer de nouvelles. »
 
+### `(bz)` — RAG routing diagnostic requalifié optionnel (corpus sans corrections) ; E1 = unification, pas duplication
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule A (RAG diagnostic routage) + B (Bloc E1).
+- **Constat A :** RAG de correction de netlist **impossible** (0/8 rapports DRC contiennent `net`/`pin`). RAG de **diagnostic de routage** faisable (corpus 8 rapports, indexation textuelle), mais **aucune correction validée** → le RAG propose des diagnostics, pas des corrections. Client d'embedding partiel (local-hash), route API absente, UI partielle.
+- **Constat B :** deux systèmes de progression concurrents existent (`PcbWizard` 5 étapes cliquables via `wizard-state`, `PcbPipelineStepper` 5 étapes D10 calculées serveur). **E1 doit unifier, pas dupliquer.** Mapping `nextActionId` (6) ↔ étapes D10 (5) à trancher.
+- **Décision :** A → `D-RAG-ROUTING-DIAGNOSE` (optionnel, non planifié, condition de déclenchement : besoin métier). B → E1 requalifié « unification », pas duplication. Aucune dette préventive.
+- **Leçon :** « un RAG sans corrections validées ne peut proposer que des diagnostics — ne pas promettre la correction automatique. Et unifier deux systèmes de progression, pas en créer un troisième. »
+
 ### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
 
 - **Date :** 2026-12-11
