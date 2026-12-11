@@ -934,10 +934,14 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-PRISMA-MIGRATE-DOTENV-NEON` — `migrate deploy` manuel hors `global-setup` charge `.env` (Neon)
 
-- **Date :** 2026-12-10
-- **Statut :** Active
-- **Description :** `prisma7.config.ts` L.3 importe `dotenv/config`, qui charge `.env` (DATABASE_URL Neon) quand aucune variable n'est déjà définie dans le shell. `global-setup.ts` L.2 (_`config({ path: '.env.test', override: true })_) protège le setup Playwright, **mais pas** une invocation manuelle de `npx prisma migrate deploy` : sans forçage explicite de `DATABASE_URL` (et `DATABASE_URL_UNPOOLED`/`DIRECT_URL`) vers la base locale, les migrations partiraient sur la base distante. Règle : toute invocation manuelle hors `global-setup` doit forcer `DATABASE_URL` locale.
+- **Date :** 2026-12-10 (requalifiée 2026-12-11)
+- **Statut :** **Résolue** (2026-12-11)
+- **Description initiale :** `prisma migrate deploy` lancé manuellement (hors `global-setup`) charge `.env` (Neon) → risque de migrer la base distante par accident.
 - **Leçon (2026-12-11) :** `dotenv/config` en tête de seed/script charge `.env` **avant** toute lecture de `process.env` ; `echo $env:DATABASE_URL` vide **ne prouve pas** que l'env est vide. Forcer explicitement la variable pour tester un mode donné (ex. `DATABASE_URL=file:...` avant `npm run db:seed`).
+- **Cartographie (2026-12-11, lecture seule) :** `global-setup.ts` L.2 charge `.env.test` (`override: true`) **avant** L.15 (`migrate deploy`) → le run E2E est protégé (prouvé : `localhost:5433`). Le chemin dangereux est **`npm run db:migrate:web`** (`package.json` L.13) : `--schema schema.web.prisma` (PostgreSQL) sans forçage d'URL → `.env` (Neon). Les autres chemins (`migrate.cmd`, `apply_migration.cmd`) échouent sur sqlite avec URL Neon (`P1013`) plutôt que de migrer.
+- **Résolution :** (a) script `db:migrate:test` qui force l'URL locale `:5433` (aligné sur `docker-compose.test.yml`) ; (b) garde `scripts/migrate-web-guard.mjs` sur `db:migrate:web` : bloque (exit 1) si l'URL n'est pas locale et `PARTIVA_ALLOW_REMOTE_MIGRATE !== 'true'` ; (c) documentation dans `docs/deployment.md` § 5.3.
+- **Réserve :** la garde globale dans `prisma7.config.ts` (option E2) n'a **pas** été retenue (risque de faux positif sur CI/staging) — la garde est localisée sur `db:migrate:web`.
+- **Leçon finale :** « un chemin de migration dangereux se sécurise par un script dédié et une garde explicite, pas par une consigne dans un README — la doc dérive, le script bloque. »
 
 ### `D-SOURCING-TRIPLE-REFRESH` — Triple refresh après un sync board dans `ComponentSourcingPanel`
 

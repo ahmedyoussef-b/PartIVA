@@ -139,6 +139,12 @@ npx prisma migrate deploy
 
 **En production :** utiliser `migrate deploy` (pas `migrate dev`).
 
+### 5.3 Migrations locales (base de test) vs distantes
+
+- **Local (sûr)** : `npm run db:migrate:test` → force `DATABASE_URL` vers la base de test de `docker-compose.test.yml` (`localhost:5433`) avant d'appeler Prisma.
+- **Distant (Neon, production/staging)** : `npm run db:migrate:web` → **bloqué par défaut** si l'URL n'est pas locale (`scripts/migrate-web-guard.mjs`) ; relancer avec `PARTIVA_ALLOW_REMOTE_MIGRATE=true` si c'est intentionnel.
+- Référence : `docker-compose.test.yml`, `.env.test.example`.
+
 ---
 
 ## 6. Monitoring

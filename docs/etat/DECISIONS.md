@@ -715,3 +715,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat (cartographie `rg`) :** une seule incohérence de renvoi — `DETTES.md` L.840 citait encore l'ancienne description de `D-SOURCING-NETS-SLOW` (3,4 s, à optimiser). Les autres mentions (`D-C8-E2E-FALSE-POSITIVE-TIMEOUT`, `D-C8-E2E-PGVECTOR-REQUIRED` → Résolue, `D-CDC-GATE…` → Résolue, décisions `(bj)`-`(bl)`) sont cohérentes. `.env.test.example` L.1 avait `DATABASE_URL=` vide alors que `docker-compose.test.yml` fixe `:5433`.
 - **Décision :** corrections ciblées uniquement — L.840 alignée sur le statut actuel ; `.env.test.example` renseigné avec l'URL de test du compose (`postgresql://partiva_test:partiva_test@localhost:5433/partiva_test`). Pas de réécriture de masse.
 - **Leçon :** « les listes agrégées et les renvois croisés dérivent plus vite que les entrées qu'ils citent — une passe de consolidation après une série de requalifications évite qu'une dette fantôme réapparaisse par copier-coller. »
+
+### `(bn)` — `D-PRISMA-MIGRATE-DOTENV-NEON` résolue : `db:migrate:web` sécurisé par script + garde
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule (cartographie dotenv + chemins `migrate deploy`).
+- **Constat :** `global-setup.ts` protégé (`.env.test` `override: true`) ; chemin dangereux = `npm run db:migrate:web` (`.env` Neon, pas de forçage). Autres chemins échouent sur sqlite avec URL Neon (`P1013`).
+- **Décision :** (E1) script `db:migrate:test` (URL locale `:5433`) + (E3) doc + garde localisée `scripts/migrate-web-guard.mjs` (bloque si URL non locale et `PARTIVA_ALLOW_REMOTE_MIGRATE !== 'true'`). **(E2) garde globale refusée** (risque de faux positif CI/staging).
+- **Leçon :** « un chemin de migration dangereux se sécurise par un script dédié et une garde explicite, pas par une consigne dans un README — la doc dérive, le script bloque. »
