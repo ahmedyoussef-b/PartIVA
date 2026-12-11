@@ -1037,3 +1037,25 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** indéterminé (dépend du cadrage fonctionnel). **Bloquant :** Oui pour B6, non pour le reste. **Priorité :** non planifiée.
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.80 (M2.3), L.261 (B6) ; `jlcpcb-quote.ts` L.35 ; `sourcing.ts` L.147 ; `checkpoint.ts` (pour le pattern de cache transactionnel) ; `package.json` (aucune lib de charts).
 - **Leçon :** « un chantier ex nihilo sans définition fonctionnelle ni décision UI n'est pas cadrable — il faut d'abord produire le cadrage, pas coder le chantier. »
+
+### `D-C7-VERSIONING-SCOPE` — **Active — cadrage fonctionnel requis, non planifié** (2026-12-11)
+
+- **Date :** 2026-12-11
+- **Statut :** **Active — cadrage fonctionnel requis, non planifié** (2026-12-11)
+- **Description :** C7 (Versioning board, `PCB_STUDIO_ROADMAP.md` L.269) = stocker versions successives (hash + timestamp + auteur), diff simple (composants/nets). Le modèle `PcbVersion` existe (`schema.prisma` L.342-354) mais est **orphelin** : aucun writer métier (`AUCUN_WRITER`), aucune route API (`AUCUNE_ROUTE`), aucune UI, aucun diff. Seuls `sync/transit.ts` (réplication) et `dashboard/kpi` (count) l'utilisent.
+- **À trancher (avant tout code C7) :** (1) relation `PcbVersion` ↔ `PcbCheckpoint` (B4.1) — complémentarité (version = suite numérotée, checkpoint = sauvegarde étiquetée) ou doublon ? (2) périmètre du diff (composants ? nets ? les deux ?) ; (3) qui écrit les versions (auto à chaque sauvegarde ? manuel ?) ; (4) UI (liste, diff, rollback).
+- **Condition de déclenchement (pour rouvrir en implémentation) :** (1) besoin métier documenté (traçabilité, audit, retour arrière numéroté) ; **ET** (2) décision sur la relation `PcbVersion` ↔ `PcbCheckpoint`. **Tant que ces 2 conditions ne sont pas réunies, C7 n'est pas planifié.**
+- **Effort :** moyen-élevé. **Bloquant :** Non. **Priorité :** non planifiée.
+- **Référence :** `PCB_STUDIO_ROADMAP.md` L.269 ; `schema.prisma` L.342-354 ; `src/lib/pcb/checkpoint.ts` (B4.1, pour la relation).
+- **Leçon :** « un modèle orphelin (existe, synchronisé, jamais écrit) n'est pas un chantier — c'est un emplacement réservé. Cadrer la relation avec l'existant avant de l'alimenter. »
+
+### `D-C9-HEALTH-CONSOLIDATION` — **Active — consolidation requise, non planifiée** (2026-12-11)
+
+- **Date :** 2026-12-11
+- **Statut :** **Active — consolidation requise, non planifiée** (2026-12-11)
+- **Description :** C9 (Indicateurs de santé board, `PCB_STUDIO_ROADMAP.md` L.271) = badges (`Board chargé` / `vide` / `DESIGN1 désynchronisé` / `DRC : X erreurs` / `Routage : ok/pending`). **Déjà largement implémenté** : route `/api/pcb/projects/[id]/health` (contrat `{board, drc, routing, design1}`), composant `BoardHealthBadges.tsx` (4 badges, `data-testid`), DRC (`drc.ts`), validation croisée (`board-design-diff.ts`). **Manque :** DFM (`jlcpcb-rules.ts`) non intégré à `/health` ni aux badges ; pas de score/verdict global ; emplacement « sous le stepper » vs « dans le stepper » non tranché.
+- **À trancher (avant tout code C9) :** (1) intégrer DFM dans `/health` et les badges ? (2) ajouter un score/verdict global ? (3) emplacement : sous le stepper (actuel) ou intégré dans le stepper D10 ? (4) critères d'acceptation (les 4 badges existent, lesquels ajouter ?).
+- **Condition de déclenchement (pour rouvrir en implémentation) :** un besoin métier **documenté** — ex. demande d'un score global de santé, ou intégration DFM dans les badges, ou déplacement dans le stepper. **Tant que ce besoin n'est pas documenté, C9 n'est pas planifié.**
+- **Effort :** faible-moyen. **Bloquant :** Non. **Priorité :** non planifiée.
+- **Référence :** `PCB_STUDIO_ROADMAP.md` L.271 ; `src/app/api/pcb/projects/[id]/health/route.ts` ; `src/components/pcb/BoardHealthBadges.tsx` ; `src/lib/pcb/dfm/jlcpcb-rules.ts`.
+- **Leçon :** « un chantier déjà largement implémenté n'est pas un chantier ex nihilo — c'est une consolidation. Cadrer ce qui manque, pas ce qui existe. »

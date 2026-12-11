@@ -795,3 +795,12 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** M2.3 = une ligne (L.80), **ex nihilo** (aucun moteur de simulation, aucune UI graphique — aucune lib de charts installée, aucun critère d'acceptation). Briques existantes : `estimateJlcpcbQuote` (surface/couches/quantité), `getBomCost`, `price-total.ts`, `sourcingCache`. Delta CDC (`compile-delta.ts`) mais pas delta layout. **B6/M2.3 ambigus** dans la roadmap — relation non documentée.
 - **Décision :** (Q1) périmètre = coût + surface + couches (BOM exclu) ; (Q2) source = cache + invalidation ciblée, assemblage des briques existantes (pas de recalcul complet, pas de delta layout) ; (Q3) UI = décision reportée (choix de bibliothèque à trancher avec le cadrage final) ; (Q4) **B6 = sous-ensemble de M2.3**. **M2.3 requalifié « cadrage approfondi requis, non planifié »** — condition de déclenchement : besoin métier + décision UI + cadrage fonctionnel détaillé. Pas de dette préventive.
 - **Leçon :** « un chantier ex nihilo sans définition fonctionnelle ni décision UI n'est pas cadrable — il faut d'abord produire le cadrage, pas coder le chantier. »
+
+### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule C7 (Versioning board) puis C9 (Indicateurs santé).
+- **Constat C7 :** modèle `PcbVersion` existe (`schema.prisma` L.342-354) mais **orphelin** — `AUCUN_WRITER`, `AUCUNE_ROUTE`, aucune UI, aucun diff. `PcbCheckpoint` (B4.1) couvre partiellement le besoin (snapshots étiquetés + rollback). Relation non documentée.
+- **Constat C9 :** **déjà largement implémenté** — `/health` (contrat 4 blocs), `BoardHealthBadges` (4 badges), DRC, validation croisée. Manque : DFM non intégré, pas de score global, emplacement sous vs dans le stepper.
+- **Décision :** C7 → `D-C7-VERSIONING-SCOPE` (cadrage fonctionnel requis, non planifié, condition : besoin métier + relation avec `PcbCheckpoint`). C9 → `D-C9-HEALTH-CONSOLIDATION` (consolidation requise, non planifiée, condition : besoin métier documenté). **Aucune dette préventive.** Aucun chantier actionnable immédiatement — la roadmap attend des besoins métier.
+- **Leçon :** « un modèle orphelin n'est pas un chantier, c'est un emplacement réservé ; un chantier déjà implémenté n'est pas ex nihilo, c'est une consolidation. Cadrer la relation avec l'existant avant de coder. »

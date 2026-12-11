@@ -270,6 +270,8 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 | C8 | **Tests E2E éditeur (smoke)** : charger board (mock), afficher composants/nets, boutons principaux (Pan, Nets, 3D) réagissent. | Moyen | Moyen | À planifier |
 | C9 | **Indicateurs de santé board** : badges (`Board chargé` / `vide` / `DESIGN1 désynchronisé` / `DRC : X erreurs` / `Routage : ok/pending`). | Faible-moyen | Moyen | À planifier |
 
+> **Cadrage 2026-12-11** : C7 = **cadrage fonctionnel requis, non planifié** (modèle `PcbVersion` orphelin — aucun writer, aucune route, aucune UI ; relation avec `PcbCheckpoint` à trancher) → `D-C7-VERSIONING-SCOPE`. C9 = **consolidation requise, non planifiée** (déjà largement implémenté : `/health`, `BoardHealthBadges`, DRC, validation croisée ; manque DFM, score global, emplacement) → `D-C9-HEALTH-CONSOLIDATION`.
+
 ### Bloc D — Expérience utilisateur (friction)
 
 | ID | Innovation | Effort | Impact | Statut |
@@ -283,7 +285,7 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 3. **Puis** : B4 + B6 (valeur métier).
 4. **Plus tard** : C7 + C8 + C9 (dette technique).
 
-> **État 2026-12-11** : B5 (`af0da30`) et D10 (`d46bbd9`) sont **implémentés** ; B4 est **livré** (B4.1 fait, B4.2 `c4d0c49`). Reste B6, **bloqué par M2.3** (non implémenté). Voir `D-M2.3-WHATIF-SCOPE` dans `DETTES.md`.
+> **État 2026-12-11** : A1, B4.1, B4.2, B5 (`af0da30`) et D10 (`d46bbd9`) sont **livrés**. C7 et C9 sont **non planifiés** (conditions de déclenchement documentées : `D-C7-VERSIONING-SCOPE`, `D-C9-HEALTH-CONSOLIDATION`). B6 est **bloqué M2.3** (non planifié, `D-M2.3-WHATIF-SCOPE`). **Aucun chantier actionnable immédiatement** — la roadmap est en attente de besoins métier documentés.
 
 > **Cadrage 2026-12-11** : B4 découpé en 3 lots — **B4.1** (snapshot manuel DB-only) **déjà fait** ; **B4.2** (capture auto sur `board/reset`, libellé `auto-reset-<ISO>`, rétention 10) **implémenté** (`c4d0c49`, 16/16 tests) ; **B4.3** (snapshot fichier KiCad + checksum) → `D-B4-KICAD-SNAPSHOT` (**optionnel, non planifié** — condition de déclenchement : besoin métier documenté). Ne pas traiter B4 comme un chantier unique. Voir `DETTES.md`.
 Aucune autre modification du fichier. Pas de reformatage des sections existantes.
