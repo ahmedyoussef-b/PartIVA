@@ -747,3 +747,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** B4 partiellement implémenté — `PcbCheckpoint.snapshot` (schema.prisma L.330), `PcbVersion.snapshot` (L.347), `POST /api/pcb/checkpoint`, `POST /api/pcb/rollback`, `CapitalizeButton` (`checkpointId`). **3 questions non tranchées** : source de vérité (DB vs fichier KiCad vs double), déclencheur de capture, sémantique du rollback. **Aucune dépendance B4↔C7 documentée** (l'affirmation antérieure était une inférence).
 - **Décision :** ouvrir `D-B4-SNAPSHOT-SCOPE` (cadrage fonctionnel, effort faible) **avant** tout code B4 ; annoter la roadmap ; ne pas lancer de chantier B4 tant que les 3 questions ne sont pas tranchées.
 - **Leçon :** « cadrer avant de coder — un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées, pas dans le code à écrire. »
+
+### `(br)` — B4 découpé en 3 lots : B4.1 fait, B4.2 auto, B4.3 KiCad optionnel
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule `D-B4-SNAPSHOT-SCOPE` (3 questions).
+- **Constat :** snapshot actuel = DB seule (`checkpoint.ts` L.4-22), manuel (`POST /api/pcb/checkpoint`), rollback DB seule (L.48-68). Fichier KiCad jamais capturé ; restauration fichier **impossible** sans nouveau code. ≈ 7 points d'écriture `PcbComponent` + ≈ 10+ `PcbNet` sans point commun.
+- **Décision :** découper B4 en 3 lots — **B4.1** (manuel DB-only) **déjà fait** ; **B4.2** (auto sur déclencheur unique, candidat `board/reset`) → `D-B4-AUTO-SNAPSHOT` ; **B4.3** (fichier KiCad + checksum, optionnel) → `D-B4-KICAD-SNAPSHOT`. Fermer `D-B4-SNAPSHOT-SCOPE`. Ne pas lancer B4 comme chantier unique.
+- **Leçon :** « un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées — découper en lots livrables plutôt que promettre un bloc irréaliste. »

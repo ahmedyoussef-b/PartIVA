@@ -281,5 +281,5 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 3. **Puis** : B4 + B6 (valeur métier).
 4. **Plus tard** : C7 + C8 + C9 (dette technique).
 
-> **Cadrage 2026-12-11** : B4 partiellement implémenté (`PcbCheckpoint`/`PcbVersion` + routes checkpoint/rollback). Périmètre réel = compléter, pas créer. 3 questions à trancher avant code → `D-B4-SNAPSHOT-SCOPE` (`DETTES.md`).
+> **Cadrage 2026-12-11** : B4 découpé en 3 lots — **B4.1** (snapshot manuel DB-only) **déjà fait** (`checkpoint.ts` + routes) ; **B4.2** (capture auto sur déclencheur unique) → `D-B4-AUTO-SNAPSHOT` ; **B4.3** (snapshot fichier KiCad + checksum, optionnel) → `D-B4-KICAD-SNAPSHOT`. Ne pas traiter B4 comme un chantier unique. Voir `DETTES.md`.
 Aucune autre modification du fichier. Pas de reformatage des sections existantes.

@@ -982,12 +982,30 @@ CREATE TABLE "rules" ( ... );
 - **Décision :** documenter la coexistence plutôt qu'aligner. Aligner `validate` sur le gate ouvrirait la validation de CDC vides ; aligner le gate sur `validate` casserait les projets historiques (le cas existe : 1 projet réel web à 0 exigence). L'asymétrie est intentionnelle et traçable.
 - **Effort :** nul (documentation seule). **Bloquant :** Non.
 
-### `D-B4-SNAPSHOT-SCOPE` — Cadrage fonctionnel B4 (Layout Snapshot) avant tout code
+### `D-B4-SNAPSHOT-SCOPE` — **Résolue — cadrage tranché** (2026-12-11)
+
+- **Date :** 2026-12-11
+- **Statut :** **Résolue — cadrage tranché** (2026-12-11)
+- **Description initiale :** B4 (Layout Snapshot) partiellement implémenté, 3 questions non tranchées (source de vérité, déclencheur, sémantique du rollback).
+- **Cadrage (2026-12-11, lecture seule) :** (Q1) le snapshot capture **DB seule** (`requirements` + `components` + `nets`, `checkpoint.ts` L.4-22) — le fichier KiCad n'est jamais capturé. (Q2) capture **manuelle uniquement** (`POST /api/pcb/checkpoint`), aucune capture automatique ; ≈ 7 points d'écriture `PcbComponent` + ≈ 10+ `PcbNet` sans point commun. (Q3) rollback **DB seule** (`deleteMany` + recréation, `checkpoint.ts` L.48-68), aucune opération fichier ; restaurer le fichier KiCad est **IMPOSSIBLE** sans nouveau code.
+- **Décision :** B4 est découpé en 3 lots — **B4.1** (snapshot manuel DB-only) **déjà fait** ; **B4.2** (capture automatique sur un déclencheur unique) → `D-B4-AUTO-SNAPSHOT` ; **B4.3** (snapshot fichier KiCad avec checksum) → `D-B4-KICAD-SNAPSHOT` (optionnel). Ne pas traiter B4 comme un chantier unique.
+- **Leçon :** « un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées — découper en lots livrables plutôt que promettre un bloc irréaliste. »
+
+### `D-B4-AUTO-SNAPSHOT` — Capture automatique de checkpoint sur un déclencheur unique (B4.2)
 
 - **Date :** 2026-12-11
 - **Statut :** Active
-- **Description :** Le cadrage lecture seule de B4 (`PCB_STUDIO_ROADMAP.md` L.259) révèle que le mécanisme existe déjà partiellement (`PcbCheckpoint.snapshot` L.330, `PcbVersion.snapshot` L.347, `POST /api/pcb/checkpoint`, `POST /api/pcb/rollback`, `CapitalizeButton` avec `checkpointId`) mais que **3 questions ne sont pas tranchées** : (1) quoi capturer — DB (`PcbComponent.positionX/Y/rotation`, `PcbNet.pins`) vs fichier KiCad (`kicadFilePath` L.193) vs les deux avec cohérence ; (2) quand capturer — « à chaque sauvegarde » mais plusieurs points d'écriture existent (`PcbComponent.update`, `board/route.ts`, checkpoint manuel) ; (3) que signifie « revenir » — `rollback/route.ts` restaure-t-il DB + fichier ou partiellement ?
-- **À trancher (avant tout code B4) :** (1) source de vérité du snapshot (DB, fichier, ou double avec checksum) ; (2) déclencheur de capture (write DB, write fichier, manuel, ou combinaison) ; (3) sémantique du rollback (layout complet vs partiel).
-- **Effort :** faible (cadrage). **Bloquant :** Oui pour B4, non pour le reste.
-- **Référence :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` L.259 (définition B4, sans critères d'acceptation) ; `prisma/schema.prisma` L.325-354 ; `src/lib/pcb/checkpoint.ts`.
-- **Leçon :** « cadrer avant de coder — un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées, pas dans le code à écrire. »
+- **Description :** Le snapshot existe en mode manuel (`POST /api/pcb/checkpoint`). B4.2 = brancher `createCheckpoint` sur **un déclencheur unique** choisi, sans brancher les ≈ 7 points d'écriture `PcbComponent` ni les ≈ 10+ `PcbNet` (aucun point commun, refactor massif exclu).
+- **Déclencheur candidat :** `board/route.ts` action `reset` (L.299-315) — seul point qui supprime composants/nets et pourrait bénéficier d'un snapshot préalable. **À confirmer par lecture** avant code.
+- **À trancher avant code :** (1) déclencheur exact (`reset` seul, ou `reset` + un autre point) ; (2) libellé du snapshot automatique (horodaté, préfixé `auto-`) ; (3) politique de rétention (garder N snapshots auto, ou tous).
+- **Effort :** faible-moyen. **Bloquant :** Non.
+- **Référence :** `src/lib/pcb/checkpoint.ts` L.3-31 (`createCheckpoint`) ; `board/route.ts` L.299-315.
+
+### `D-B4-KICAD-SNAPSHOT` — Snapshot du fichier KiCad avec checksum (B4.3, optionnel)
+
+- **Date :** 2026-12-11
+- **Statut :** Active (optionnel — non bloquant)
+- **Description :** Le snapshot actuel capture la DB seule (`checkpoint.ts` L.4-22). Le fichier KiCad (`kicadFilePath`) n'est jamais capturé, et le rollback ne le restaure pas (`checkpoint.ts` L.48-68). B4.3 = capturer le contenu du fichier + un checksum de cohérence DB ↔ fichier, et restaurer le fichier au rollback.
+- **À trancher avant code :** (1) où stocker le contenu du fichier (colonne `snapshot` existante vs nouvelle colonne `boardSnapshot` vs fichier de sauvegarde) ; (2) checksum DB ↔ fichier (quel algo, quel moment) ; (3) sémantique du rollback double (DB + fichier synchronisés, ou DB seule avec avertissement si le fichier diverge).
+- **Effort :** moyen-élevé. **Bloquant :** Non. **Priorité :** optionnelle, à planifier si la valeur métier le justifie.
+- **Référence :** `src/lib/pcb/checkpoint.ts` L.4-22 et L.48-68 ; `PcbProject.kicadFilePath` (schema.prisma L.193) ; `board/route.ts` L.285/321 (`writeFileSync`).
