@@ -95,7 +95,7 @@ export default defineConfig({
       name: 'pcb',
       testDir: './e2e/pcb',
       use: { ...devices['Desktop Chrome'], storageState: '.auth/admin.json' },
-      dependencies: ['setup', 'ids-setup'],
+      dependencies: ['setup'],
       retries: 1,
     },
   ],
