@@ -23,7 +23,7 @@ import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
 import { getDesign } from '@/lib/pcb/design/design-store';
 import { getGerber } from '@/lib/pcb/fab/fab-store';
 import { computePipelineSteps } from './pipeline-steps';
-import { PcbPipelineStepper } from '@/components/pcb/PcbPipelineStepper';
+import { PcbWorkflowBar } from '@/components/pcb/PcbWorkflowBar';
 import { BoardHealthBadges } from '@/components/pcb/BoardHealthBadges';
 import { LlmProvidersHealth } from '@/components/pcb/LlmProvidersHealth';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
@@ -201,7 +201,6 @@ export default async function PcbProjectPage({
       </div>
 
       <div className="border-b border-border px-3 py-2 sm:px-4 space-y-2">
-        <PcbPipelineStepper steps={pipelineSteps} />
         <BoardHealthBadges projectId={projectId} />
       </div>
 
@@ -225,6 +224,9 @@ export default async function PcbProjectPage({
       <PcbEditorProvider>
         <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
           <ActionProgressProvider>
+            <div className="border-b border-border px-3 py-2 sm:px-4">
+              <PcbWorkflowBar pipelineSteps={pipelineSteps} />
+            </div>
             <div className="flex flex-1 flex-col gap-4 overflow-hidden p-3 sm:p-4 xl:flex-row">
               {/* Colonne gauche : Layout PCB */}
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border bg-card p-4 sm:p-6">
