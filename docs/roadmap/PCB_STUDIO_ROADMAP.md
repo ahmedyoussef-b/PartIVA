@@ -81,6 +81,8 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 | M2.4 | Contradictions Croisées | Validation croisée entre blocs (ex. consommation vs alimentation). | Priorité moyenne |
 | M2.5 | Design Rationale | Justification textuelle de chaque valeur (export PDF). | À planifier |
 
+> **Cadrage 2026-12-11** : M2.3 est le prérequis de B6 (What-If layout). Définition actuelle = une ligne (L.80). Cadrage fonctionnel nécessaire avant tout code → `D-M2.3-WHATIF-SCOPE` (`DETTES.md`).
+
 ## 3. Roadmap détaillée
 
 ### 🎯 Étape 1 : Mise à jour Freerouting v2.6.0
@@ -257,8 +259,8 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 | ID | Innovation | Effort | Impact | Statut |
 |---|---|---|---|---|
 | B4 | **Layout Snapshot** : capturer l’état du board (composants, nets, placement) à chaque sauvegarde, horodaté, pour tracer/comparer/revenir. | Moyen | Élevé | À planifier |
-| B5 | **Validation croisée board ↔ DESIGN1** : comparer composants/nets du board avec `DESIGN1.json`, signaler les écarts (`composant manquant`, `net différent`). | Moyen | Élevé | À planifier |
-| B6 | **What-If layout** (lien M2.3) : simuler l’impact d’une modification de valeur (ex. quantité 100→10) sur coût, surface, nombre de couches. | Moyen-élevé | Élevé | À planifier |
+| B5 | **Validation croisée board ↔ DESIGN1** : comparer composants/nets du board avec `DESIGN1.json`, signaler les écarts (`composant manquant`, `net différent`). | Moyen | Élevé | **Implémenté** (`af0da30`) |
+| B6 | **What-If layout** (lien M2.3) : simuler l’impact d’une modification de valeur (ex. quantité 100→10) sur coût, surface, nombre de couches. | Moyen-élevé | Élevé | **Bloqué — dépend de M2.3 (non implémenté)** |
 
 ### Bloc C — Fiabiliser l’éditeur (dette technique)
 
@@ -272,7 +274,7 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 
 | ID | Innovation | Effort | Impact | Statut |
 |---|---|---|---|---|
-| D10 | **Assistant guidé « du CDC au Gerber »** : barre de progression unifiée (CDC → Compilation → Conception → Pose/Routage → Gerber) avec état et bouton « Continuer ». | Moyen | Élevé | À planifier |
+| D10 | **Assistant guidé « du CDC au Gerber »** : barre de progression unifiée (CDC → Compilation → Conception → Pose/Routage → Gerber) avec état et bouton « Continuer ». | Moyen | Élevé | **Implémenté** (`d46bbd9`) |
 
 ### Priorisation recommandée
 
@@ -280,6 +282,8 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 2. **Ensuite** : B5 + D10 (fiabilise + réduit la friction).
 3. **Puis** : B4 + B6 (valeur métier).
 4. **Plus tard** : C7 + C8 + C9 (dette technique).
+
+> **État 2026-12-11** : B5 (`af0da30`) et D10 (`d46bbd9`) sont **implémentés** ; B4 est **livré** (B4.1 fait, B4.2 `c4d0c49`). Reste B6, **bloqué par M2.3** (non implémenté). Voir `D-M2.3-WHATIF-SCOPE` dans `DETTES.md`.
 
 > **Cadrage 2026-12-11** : B4 découpé en 3 lots — **B4.1** (snapshot manuel DB-only) **déjà fait** ; **B4.2** (capture auto sur `board/reset`, libellé `auto-reset-<ISO>`, rétention 10) **implémenté** (`c4d0c49`, 16/16 tests) ; **B4.3** (snapshot fichier KiCad + checksum) → `D-B4-KICAD-SNAPSHOT` (**optionnel, non planifié** — condition de déclenchement : besoin métier documenté). Ne pas traiter B4 comme un chantier unique. Voir `DETTES.md`.
 Aucune autre modification du fichier. Pas de reformatage des sections existantes.

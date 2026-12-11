@@ -779,3 +779,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** rien n'est stocké du fichier KiCad (plateau sur disque, `kicadFilePath`) ; `AUCUN_CHECKSUM` du plateau ; rollback DB seule (`checkpoint.ts` L.80-100). Plateau reconstructible depuis DESIGN1 mais **pas** depuis `PcbComponent`+`PcbNet`. Taille du `snapshot` Json non mesurée. `PcbVersion` sans writer trouvé.
 - **Décision :** (Q1) stockage = extension du `snapshot` Json existant (pas de migration) ; (Q2) checksum = SHA-256 du contenu fichier ; (Q3) rollback = DB seule + avertissement si divergence (atomique seulement si valeur métier). **B4.3 requalifié « optionnel, non planifié »** — condition de déclenchement : besoin métier documenté. Pas de dette préventive.
 - **Leçon :** « une option technique sans besoin métier documenté n'est pas une dette à planifier — c'est une réserve à tracer. Rouvrir quand le besoin apparaît, pas avant. »
+
+### `(bv)` — Roadmap corrigée : B5/D10 implémentés, B6 bloqué par M2.3 (`D-M2.3-WHATIF-SCOPE`)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule B5/D10/B6.
+- **Constat :** **B5** (validation croisée board ↔ DESIGN1) est implémenté (`board-design-diff.ts`, `BoardDesignComparisonPanel.tsx`, 6 tests, `af0da30`) ; **D10** (assistant guidé CDC→Gerber) est implémenté (`pipeline-steps.ts`, `PcbPipelineStepper.tsx`, 6 tests, `d46bbd9`). La roadmap les disait « À planifier » (L.260, L.275) — **statut obsolète**. **B6** (What-If layout) dépend de **M2.3** (non implémenté, définition d'une ligne, L.80) — **non cadrable**.
+- **Décision :** corriger la roadmap (B5/D10 → Implémenté, B6 → Bloqué M2.3) ; ouvrir `D-M2.3-WHATIF-SCOPE` (cadrage fonctionnel M2.3) ; ne pas cadrer B6 avant M2.3.
+- **Leçon :** « un chantier dont la définition tient en une ligne n'est pas cadrable — il faut d'abord cadrer son prérequis. Et une roadmap qui dit "À planifier" sur du code livré est une roadmap qui ment. »

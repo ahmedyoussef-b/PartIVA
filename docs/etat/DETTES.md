@@ -1025,3 +1025,13 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** moyen-élevé. **Bloquant :** Non. **Priorité :** optionnelle, non planifiée.
 - **Référence :** `src/lib/pcb/checkpoint.ts` L.26-31 et L.80-100 ; `schema.prisma` L.193, L.325-354 ; `kicad-pcb.ts` L.137-210.
 - **Leçon :** « une option technique sans besoin métier documenté n'est pas une dette à planifier — c'est une réserve à tracer. Rouvrir la dette quand le besoin apparaît, pas avant. »
+
+### `D-M2.3-WHATIF-SCOPE` — Cadrage fonctionnel M2.3 (What-If / analyse de sensibilité) avant B6
+
+- **Date :** 2026-12-11
+- **Statut :** Active
+- **Description :** B6 (What-If layout) dépend de M2.3 (What-If / analyse de sensibilité, `PCB_STUDIO_ROADMAP.md` L.80), qui n'est **pas implémenté** et n'a qu'une **définition d'une ligne** (« Graphiques interactifs montrant l'impact d'une modification de valeur »). B6 lui-même n'a qu'une définition d'une ligne (L.261). **Aucun code, aucun test, aucun modèle Prisma** pour M2.3 ni B6.
+- **À trancher (avant tout code B6) :** (1) périmètre exact de M2.3 (quelles valeurs sont modifiables ? coût, surface, couches — d'autres ?) ; (2) source des données de simulation (recalcul complet ? delta ? cache ?) ; (3) UI (graphiques interactifs — quel composant, quelle bibliothèque ?) ; (4) B6 est-il un sous-ensemble de M2.3 ou un chantier distinct ?
+- **Effort :** faible (cadrage). **Bloquant :** Oui pour B6, non pour le reste.
+- **Référence :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` L.80 (M2.3), L.261 (B6).
+- **Leçon :** « un chantier dont la définition tient en une ligne n'est pas cadrable — il faut d'abord cadrer son prérequis. »
