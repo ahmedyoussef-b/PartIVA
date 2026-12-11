@@ -868,12 +868,36 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Condition de résolution :** arbitrer entre (a) faire pointer `seed.ts` sur le client web quand `DATABASE_URL` est PG (modification métier), (b) neutraliser le seed pour le run E2E (modification de `global-setup.ts`), (c) exécuter en CI (nécessite push), (d) régénérer le client au bon provider selon `PRISMA_SCHEMA` (modification de config). Puis rejouer `npx playwright test e2e/pcb/editor-smoke.spec.ts --project=pcb` → attendu 6/6 verts.
 - **Résolution :** piste (a) appliquée dans le commit `41a6529` : `prisma/seed.ts` utilise `@/lib/prisma` (sélecteur `isWebDb` → `prisma-web` + `PrismaPg` si PG). Preuve E2E : plus de `PrismaClientInitializationError`, connexion PG réelle (`Datasource "db": PostgreSQL database "partiva_test" ... localhost:5433`), utilisateurs créés. Le seed échoue désormais sur une **cause différente** (schéma incomplet) → voir `D-E2E-TEST-DB-SCHEMA-DRIFT`.
 
-### `D-E2E-TEST-DB-SCHEMA-DRIFT` — La base de test migrée manque `rules`/`rule_categories`
+### `D-E2E-TEST-DB-SCHEMA-DRIFT` — La base de test migrée diverge du schéma web (5 points, cause unique `3e9894a`)
 
 - **Date :** 2026-12-11
 - **Statut :** Active
-- **Description :** Les 40 migrations PostgreSQL ne créent pas `rules`/`rule_categories` : `psql \dt` → 27 tables, aucune `rule*` (toutes casses) ; `git grep -i "rule" -- prisma/migrations/` → exit 1, aucune sortie ; `migration_lock.toml provider = "postgresql"`. Or `schema.web.prisma` (et `schema.prisma`) déclarent `model RuleCategory` (L.518) et `model Rule` (L.529) de façon identique, et le seed les attend : `P2021 TableDoesNotExist` sur `ruleCategory.create` (`seed.rules.ts` L.337) et `rule.count` (`seed.ts` L.258). **H1a confirmée** : les modèles sont déclarés dans les deux schémas, mais aucune migration ne les crée (dette de migration manquante) ; H1b exclue (les deux schémas ne diffèrent que par `provider`/`output`, diff `--no-index` intégral : un seul hunk l.1-10).
-- **Condition de résolution :** (à arbitrer) générer la migration manquante pour `Rule`/`RuleCategory` OU aligner `schema.web.prisma` sur les migrations, puis re-run E2E C8 → 6/6 verts.
+- **Description :** `schema.web.prisma` a été créé dans le commit `3e9894a` (2026-12-04, 547 insertions, 0 suppression, `--diff-filter=A`) par recopie de `schema.prisma` (provider/output remplacés), **après** la dernière migration (`20261202000000_transit_synced_at`, 2026-12-02). Aucune migration n'a été régénérée. Conséquence : **5 points de drift** entre schéma et migrations : (1) table `cdc_documents` (modèle `CDCDocument`, schéma L.488, `@@map` L.502) ; (2) table `cdc_selections` (modèle `CDCSelection`, schéma L.505, `@@map` L.515) ; (3) table `rules` (modèle `Rule`, schéma L.529) ; (4) table `rule_categories` (modèle `RuleCategory`, schéma L.518) ; (5) 3 colonnes `pcb_checkpoints` (`cdcVersion`, `commentaires`, `criteresValides`) + 4 `DROP DEFAULT` sur `pcb_routing_attempts`.
+- **Preuve (`npx prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.web.prisma --script`, shadow DB `partiva_shadow` sur `pgvector/pgvector:pg16`) :**
+```sql
+-- AlterTable
+ALTER TABLE "pcb_checkpoints" ADD COLUMN     "cdcVersion" INTEGER DEFAULT 1,
+ADD COLUMN     "commentaires" TEXT,
+ADD COLUMN     "criteresValides" JSONB;
+
+-- AlterTable
+ALTER TABLE "pcb_routing_attempts" ALTER COLUMN "tracks" DROP DEFAULT,
+ALTER COLUMN "violations" DROP DEFAULT,
+ALTER COLUMN "placement" DROP DEFAULT,
+ALTER COLUMN "routing" DROP DEFAULT;
+
+-- CreateTable
+CREATE TABLE "cdc_documents" ( ... );
+CREATE TABLE "cdc_selections" ( ... );
+CREATE TABLE "rule_categories" ( ... );
+CREATE TABLE "rules" ( ... );
+
+-- CreateIndex / AddForeignKey (index et FK associés à ces 4 tables)
+```
+(le script intégral est dans le rapport de la session 2026-12-11 ; résumé des seules lignes de structure ici pour ne pas dupliquer 90 lignes de SQL dans le registre)
+- **Cause :** commit `3e9894a` — création du schéma web sans régénération des migrations. H-B (réécriture d'historique) exclue par `--diff-filter=A`.
+- **Condition de résolution :** générer la migration manquante pour les 5 points (ou requalifier le schéma si certains modèles sont obsolètes — à vérifier par lecture), puis re-run E2E C8 → 6/6.
+- **Ne pas scinder en sous-dettes :** cause unique, date unique, commit unique. (La scission proposée au tour précédent était fondée sur une hypothèse fausse, corrigée par `git log`.)
 
 ### `D-C8-E2E-PGVECTOR-REQUIRED` — Image Docker de test E2E : pgvector requis
 
