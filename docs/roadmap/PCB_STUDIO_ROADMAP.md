@@ -278,12 +278,38 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 |---|---|---|---|---|
 | D10 | **Assistant guidé « du CDC au Gerber »** : barre de progression unifiée (CDC → Compilation → Conception → Pose/Routage → Gerber) avec état et bouton « Continuer ». | Moyen | Élevé | **Implémenté** (`d46bbd9`) |
 
+### Bloc E — Workflow layout PCB (organisation de la page `/admin/pcb/[projectId]`)
+
+| ID | Innovation | Effort | Impact | Statut | Dépend de |
+|---|---|---|---|---|---|
+| E1 | **Barre de progression unifiée** (réutilise `wizard-state.nextActionId`) : CDC → Compilation → Composants → Netlists → Pose/Routage → Gerber, étape courante mise en évidence, étapes validées cliquables. | Faible | Élevé | À planifier | — |
+| E2 | **Panneau contextuel « Next Action »** : la colonne de droite n'affiche que la prochaine action (`nextActionId`) ; les autres panneaux sont accessibles via l'onglet « Tout afficher ». | Moyen | Élevé | À planifier | E1 |
+| E3 | **Validation individuelle des composants + statut visuel canvas** : bouton « Valider » par composant (`PcbComponent.status`), couleur sur le canvas (vert/jaune/rouge), clic canvas → fiche composant. | Moyen | Élevé | À planifier | E1 |
+| E4 | **Badge stock par composant** (réutilise `ComponentPrice.stock`, `sourcing-engine`) : « En stock » / « Hors stock » dans le panneau et sur le canvas. | Faible | Moyen-élevé | À planifier | E3 |
+| E5 | **Substitution de composants** : modale « Substituer » avec alternatives (même type, prix, stock, compatibilité), mise à jour `PcbComponent` + prix. | Moyen | Élevé | À planifier | E3, E4 |
+| E6 | **Coût cumulé temps réel** : recalcul `price-total.ts` à chaque validation/substitution, affichage dans le header avec delta (`+1,20 €`), distinction BOM vs fabrication (`estimateJlcpcbQuote`). | Faible-moyen | Élevé | À planifier | E3 |
+| E7 | **Déblocage conditionnel des Netlists** : `NetlistEditorModal` / `BoardDesignComparisonPanel` grisés tant que tous les composants ne sont pas validés, message « X composants restants », déblocage auto. | Faible | Élevé | À planifier | E3, E2 |
+| E8 | **Toggle « Guidé » / « Expert »** : bascule dans le header, état persisté (localStorage), mode Guidé = panneau contextuel (E2), mode Expert = tous les panneaux (comportement actuel). | Faible-moyen | Moyen-élevé | À planifier | E1, E2 |
+| E9 | **Journal des actions (undo/redo)** : panneau « Historique » repliable, liste des validations/substitutions/déplacements, bouton « Annuler » (rollback checkpoint), capture auto via `createCheckpoint` (B4.2). | Moyen | Moyen-élevé | À planifier | B4.2 ✅, E3 |
+| E10 | **Score de complétude « Prêt pour le routage »** : badge 0-100 % (composants validés, netlists validées, stock dispo, DRC/DFM), clic → détail des manques. | Faible-moyen | Élevé | À planifier | E3, E5, E7 |
+
+**Séquençage des lots (par dépendances)**
+
+- **Phase 1 — Fondations (2 lots, effort faible)** : (1) **E1** barre de progression ; (2) **E4** badge stock *(parallélisable avec E3)*.
+- **Phase 2 — Validation guidée (2 lots, effort moyen)** : (3) **E3** validation individuelle + statut canvas ; (4) **E2** panneau contextuel.
+- **Phase 3 — Boucle de validation complète (3 lots)** : (5) **E5** substitution *(E3,E4)* ; (6) **E6** coût cumulé *(E3)* ; (7) **E7** netlists conditionnelles *(E3,E2)*.
+- **Phase 4 — Confort et mesure (3 lots)** : (8) **E8** toggle *(E1,E2)* ; (9) **E9** historique *(B4.2 ✅, E3)* ; (10) **E10** score de complétude *(E3,E5,E7)*.
+
+> **Cadrage 2026-12-11** : Les 10 innovations du Bloc E réutilisent l'existant (`wizard-state.nextActionId`, `PcbComponent.status`, `ComponentPrice.stock`, `sourcing-engine`, `price-total.ts`, `PcbCheckpoint` B4.1/B4.2, `board-design-diff.ts`, `drc.ts`). **Aucune duplication** de système de progression. Chaque lot est livrable indépendamment, avec cadrage lecture seule avant code (leçon `(bq)`). Les ambiguïtés à trancher avant E6 : BOM vs fabrication (`price-total.ts` vs `estimateJlcpcbQuote`) ; avant E9 : charge runtime du polling `wizard-state` (3 s).
+
 ### Priorisation recommandée
 
-1. **Immédiat** : A1 + A2 + A3 (débloque le flux).
-2. **Ensuite** : B5 + D10 (fiabilise + réduit la friction).
-3. **Puis** : B4 + B6 (valeur métier).
-4. **Plus tard** : C7 + C8 + C9 (dette technique).
+1. **Livré** : A1, B4.1, B4.2, B5, D10.
+2. **Immédiat — Bloc E, Phase 1** : E1 (barre de progression), E4 (badge stock).
+3. **Ensuite — Bloc E, Phase 2** : E3 (validation composants), E2 (panneau contextuel).
+4. **Puis — Bloc E, Phase 3** : E5 (substitution), E6 (coût cumulé), E7 (netlists conditionnelles).
+5. **Plus tard — Bloc E, Phase 4** : E8 (toggle), E9 (historique), E10 (score).
+6. **En attente de besoin métier** : B6 (bloqué M2.3), C7 (cadrage requis), C9 (consolidation), B4.3 (optionnel).
 
 > **État 2026-12-11** : A1, B4.1, B4.2, B5 (`af0da30`) et D10 (`d46bbd9`) sont **livrés**. C7 et C9 sont **non planifiés** (conditions de déclenchement documentées : `D-C7-VERSIONING-SCOPE`, `D-C9-HEALTH-CONSOLIDATION`). B6 est **bloqué M2.3** (non planifié, `D-M2.3-WHATIF-SCOPE`). **Aucun chantier actionnable immédiatement** — la roadmap est en attente de besoins métier documentés.
 

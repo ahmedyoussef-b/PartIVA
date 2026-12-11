@@ -796,6 +796,14 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** (Q1) périmètre = coût + surface + couches (BOM exclu) ; (Q2) source = cache + invalidation ciblée, assemblage des briques existantes (pas de recalcul complet, pas de delta layout) ; (Q3) UI = décision reportée (choix de bibliothèque à trancher avec le cadrage final) ; (Q4) **B6 = sous-ensemble de M2.3**. **M2.3 requalifié « cadrage approfondi requis, non planifié »** — condition de déclenchement : besoin métier + décision UI + cadrage fonctionnel détaillé. Pas de dette préventive.
 - **Leçon :** « un chantier ex nihilo sans définition fonctionnelle ni décision UI n'est pas cadrable — il faut d'abord produire le cadrage, pas coder le chantier. »
 
+### `(by)` — Bloc E « Workflow layout PCB » ajouté à la roadmap (10 innovations, 4 phases)
+
+- **Date :** 2026-12-11
+- **Contexte :** analyse de la page `/admin/pcb/[projectId]` (empilement de panneaux, absence de guidage, stock/prix non exploités visuellement).
+- **Constat :** l'existant couvre déjà partiellement les besoins (`wizard-state.nextActionId`, `PcbComponent.status`, `ComponentPrice.stock`, `price-total.ts`, `PcbCheckpoint`). **Risque de duplication** si un nouveau système de progression est créé. Les 10 innovations réutilisent l'existant.
+- **Décision :** ajouter le Bloc E (E1-E10), séquencé en 4 phases par dépendances. Chaque lot est livrable indépendamment, avec cadrage lecture seule avant code. Ambiguïtés à trancher : E6 (BOM vs fabrication), E9 (charge runtime polling).
+- **Leçon :** « organiser une page dense sans dupliquer l'existant — réutiliser les briques (`wizard-state`, `price-total`, `sourcing-engine`) avant d'en créer de nouvelles. »
+
 ### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
 
 - **Date :** 2026-12-11
