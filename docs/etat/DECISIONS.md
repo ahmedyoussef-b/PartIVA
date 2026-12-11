@@ -683,3 +683,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** `validate` (porte d'entrée) exige un CDC complet ; `evaluateCdcGate` (porte de sortie) tolère 0 requirement + statut validé pour les projets historiques. Comportement documenté (`cdc-gate.ts` L.84-86), testé (`cdc-gate.test.ts` L.75), et **le cas existe en base web** : 1 projet réel à 0 exigence + statut validé (`cmwqv2v98003no0fcggt14nns`, requête lecture seule via `pg`). `board/route.ts` L.313 `reset` pose le statut hors `validate` (contournement E2E), seule branche du handler concernée, protégée par `requireAdmin`.
 - **Décision :** documenter la coexistence (option 3). Ne pas aligner `validate` sur le gate (ouvrirait la validation de CDC vides) ni le gate sur `validate` (casserait les projets historiques).
 - **Leçon :** « deux fonctions qui décident du même gate ne sont pas forcément en contradiction : elles peuvent répondre à deux questions différentes (entrée vs sortie) ».
+
+### `(bj)` — `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` requalifiée « Non applicable » (prémisse fausse)
+
+- **Date :** 2026-12-11
+- **Contexte :** premier geste sur la dette (effort faible annoncé) avant tout correctif.
+- **Constat :** `git grep "Chargement" -- "e2e/**"` → une seule occurrence, `e2e/admin/dashboard.spec.ts` L.8 (`toHaveCount(0)`, mécanisme différent et légitime) ; `git grep "textGone" -- "e2e/**"` → aucune occurrence (`EXIT:1`). Le spec C8 ne contient pas l'attente décrite.
+- **Décision :** requalifier « Non applicable » par preuve, sans correctif de code.
+- **Leçon :** « vérifier la prémisse d'une dette contre le code avant d'ouvrir un chantier — une dette non relue est une dette fantôme. »

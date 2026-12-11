@@ -840,11 +840,15 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
   - `D-SOURCING-NETS-SLOW` : `requirements/nets` = 3.4 s, à optimiser si pertinent.
   - `D-WIZARD-POLLING-LOOP` : `wizard-state` appelé plusieurs fois en rafale (cause non déterminée, logs sans horodatage), à investiguer par instrumentation de `PcbLiveStateProvider`. Voir la dette dédiée pour le détail (l'hypothèse `setInterval` mal configuré est infirmée).
 
-### `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` — Attente `textGone "Chargement…"` inutile dans C8
+### `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` — **Non applicable** (prémisse fausse, 2026-12-11)
 
-- **Date :** 2026-12-10
-- **Statut :** Active
-- **Description :** Le spec `e2e/pcb/editor-smoke.spec.ts` (C8) contient une attente `textGone "Chargement…"` qui timeout après 30 s alors que la page charge en 299 ms. **Le `Chargement…` de `PcbCanvas` L.730 disparaît trop vite pour `textGone`.** Fix : retirer cette attente (le test 1 vérifie déjà `footerText: "8 composants · 100%"` et `diagnosticVisible: false`). **Effort : faible.** À faire quand PostgreSQL de test sera disponible pour rejouer C8.
+- **Date :** 2026-12-11
+- **Statut :** **Non applicable** (2026-12-11) — requalifiée, aucun correctif.
+- **Description initiale :** « Le spec `e2e/pcb/editor-smoke.spec.ts` (C8) contient une attente `textGone "Chargement…"` qui timeout après 30 s. »
+- **Vérification :** `git grep -n "Chargement" -- "e2e/**"` → une seule occurrence, dans `e2e/admin/dashboard.spec.ts` L.7-8 ; `git grep -n "textGone" -- "e2e/**"` → **aucune occurrence** (`EXIT:1`). Le spec C8 ne contient ni `textGone`, ni `Chargement`. L'unique attente « Chargement... » en E2E est `await expect(page.getByText('Chargement...')).toHaveCount(0, { timeout: 30_000 })` (`dashboard.spec.ts` L.8) : mécanisme différent (`toHaveCount(0)`, attente de disparition) et motif légitime (vérifier qu'un spinner infini n'apparaît pas) — elle n'est **pas** concernée par cette dette.
+- **Origine probable :** confusion avec l'outil navigateur (`browser.wait` `textGone`) utilisé en session précédente (C9/A2), pas un spec Playwright. `git log --all -S 'textGone "Chargement…"' -- e2e/ src/ docs/` → aucune sortie (aucun commit n'a jamais contenu cette chaîne dans le code).
+- **Décision :** requalifier « Non applicable » par preuve. Aucun code à corriger. Même classe que `D-PCB-PAGE-LONG-LOADING` et `D-WIZARD-POLLING-LOOP` (prémisse non vérifiée → requalification par preuve).
+- **Leçon :** « une dette qui n'a pas été relue contre le code ne prouve rien — vérifier la prémisse avant d'ouvrir un chantier de correction. »
 
 ### `D-SOURCING-NETS-SLOW` — `requirements/nets` lent (3.4 s)
 
