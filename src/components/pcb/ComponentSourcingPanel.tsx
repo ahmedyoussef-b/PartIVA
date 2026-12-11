@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { usePcbEditor } from './PcbEditorProvider';
 import { NetlistEditorModal } from './NetlistEditorModal';
-import { LlmProvidersHealth } from './LlmProvidersHealth';
 import { useActionProgress } from './ActionProgressProvider';
 import { createKicadFile } from '@/lib/pcb/client/kicad-file';
 import { validateNetlist } from '@/lib/pcb/netlist-validation';
@@ -129,7 +128,7 @@ export function ComponentSourcingPanel({
   const cdcHint = cdcValidated
     ? ''
     : 'Complétez et validez le cahier des charges avant de générer le PCB';
-  const { state: liveState, refresh: refreshLiveState } = usePcbLiveState();
+  const { state: liveState } = usePcbLiveState();
   const activeAction = liveState.nextActionId;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -1178,7 +1177,6 @@ export function ComponentSourcingPanel({
   if (components.length === 0) {
     return (
       <>
-        <LlmProvidersHealth />
         <div className="rounded-lg border bg-white">
           <div className="flex flex-col gap-2 border-b bg-gray-50 p-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
@@ -1211,7 +1209,6 @@ export function ComponentSourcingPanel({
 
   return (
     <>
-      <LlmProvidersHealth />
       {!cdcValidated && (
         <div className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800">
           {cdcHint}

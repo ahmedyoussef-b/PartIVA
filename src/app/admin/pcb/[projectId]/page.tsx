@@ -25,6 +25,7 @@ import { getGerber } from '@/lib/pcb/fab/fab-store';
 import { computePipelineSteps } from './pipeline-steps';
 import { PcbPipelineStepper } from '@/components/pcb/PcbPipelineStepper';
 import { BoardHealthBadges } from '@/components/pcb/BoardHealthBadges';
+import { LlmProvidersHealth } from '@/components/pcb/LlmProvidersHealth';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 
@@ -243,6 +244,9 @@ export default async function PcbProjectPage({
                 </div>
                 <div className="flex flex-1 items-stretch">
                   <PcbCanvas projectId={projectId} wizard={{ projectId }} />
+                </div>
+                <div className="mt-2">
+                  <LlmProvidersHealth />
                 </div>
               </div>
 
