@@ -63,10 +63,16 @@ export function LlmProvidersHealth() {
 
   if (providers.length === 0) return null;
 
+  const okCount = providers.filter((p) => !p.exhausted).length;
+  const first = providers[0];
+
   return (
-    <div className="mb-2 rounded border bg-white p-2 text-[11px] text-gray-700">
-      <div className="mb-1 font-semibold">Fournisseurs LLM</div>
-      <div className="flex flex-wrap gap-1">
+    <details className="mb-2 rounded border bg-white p-2 text-[11px] text-gray-700">
+      <summary className="cursor-pointer select-none font-semibold">
+        Fournisseurs LLM ({providers.length}) · {okCount}/{providers.length} OK
+        {first ? ` · ${LABELS[first.provider] ?? first.provider}` : ''}
+      </summary>
+      <div className="mt-1 flex flex-wrap gap-1">
         {providers.map((p) => (
           <span
             key={p.provider}
@@ -86,6 +92,6 @@ export function LlmProvidersHealth() {
             'Tous les budgets LLM sont épuisés. Veuillez réessayer demain ou contacter l’administrateur.'}
         </p>
       )}
-    </div>
+    </details>
   );
 }

@@ -280,7 +280,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = 'var(--color-tech-navy, #0a0a0a)';
+    ctx.fillStyle = '#0a0a0a';
     ctx.fillRect(0, 0, W, H);
 
     const { bw, bh, ox, oy, scale, tx, ty } = getTransform();
@@ -800,6 +800,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         >
           <canvas
             ref={canvasRef}
+            style={{ backgroundColor: '#0a0a0a' }}
             className={`absolute inset-0 block h-full w-full ${mode === 'move' ? (dragComp ? 'cursor-grabbing' : 'cursor-crosshair') : 'cursor-grab active:cursor-grabbing'}`}
           />
         </div>
