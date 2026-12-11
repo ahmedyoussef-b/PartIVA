@@ -659,3 +659,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** delta `migrate diff` = exactement les 5 points (vérifié ligne à ligne), 41/41 migrations appliquées, tables/colonnes/défauts conformes sur la base de test.
 - **Décision :** migration unique `20261211103120_sync_web_schema_drift` (commit `197724f`), preuve SQL versionnée dans `docs/etat/preuves/2026-12-11-migrate-diff.sql`. `D-E2E-TEST-DB-SCHEMA-DRIFT` → **Résolue**.
 - **Leçon :** « une preuve versionnée doit être collée intégralement, pas seulement déclarée » — la réserve a été levée en collant le fichier (`git show 197724f:...`).
+
+### `(bg)` — C8 : spec obsolète après le gate M2 (nouvelle dette)
+
+- **Date :** 2026-12-11
+- **Contexte :** re-run E2E C8 sous `--project=pcb` après correction `ids-setup`.
+- **Constat :** auth OK, projet créé, board généré, mais page `/cahier-des-charges` chargée → 6 sélecteurs introuvables. Hypothèse : gate CDC M2 redirige (`parse` ne valide plus).
+- **Décision :** créer `D-C8-SPEC-OBSOLETE-GATE-M2` (nouvelle dette, cause distincte de `D-C8-SEED-SQLITE-CLIENT-VS-PG` qui reste Résolue) ; cadrage lecture seule avant toute correction ; ne pas patcher à l'aveugle.
+- **Leçon :** « un spec qui suppose un parcours utilisateur doit être aligné sur le parcours réel — le gate M2 a changé le parcours, le spec ne l'a pas suivi ».
