@@ -813,6 +813,14 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** A → `D-RAG-ROUTING-DIAGNOSE` (optionnel, non planifié, condition de déclenchement : besoin métier). B → E1 requalifié « unification », pas duplication. Aucune dette préventive.
 - **Leçon :** « un RAG sans corrections validées ne peut proposer que des diagnostics — ne pas promettre la correction automatique. Et unifier deux systèmes de progression, pas en créer un troisième. »
 
+### `(ca)` — E1 tranché : composition (Option C), pas de fusion `nextActionId` ↔ D10
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule E1 (mapping `nextActionId` 6 ↔ étapes D10 5).
+- **Constat :** **pas de bijection** — `components`, `nets`, `place` (wizard-state) n'ont **aucun équivalent D10** ; `analyze`↔`cdc`, `route`↔`fab`, `review`↔`gerber` ne sont que **partiels** (mesures différentes : contenu board vs artefacts). Option A (nextActionId→D10) et B (D10→nextActionId) perdent de l'information ; Option D (fusion) est disproportionnée.
+- **Décision :** **Option C** — les deux sources restent indépendantes, la vue E1 les **compose** (deux barres côte à côte, libellés « Conception » vs « Livrables »). Réutiliser `PcbWizard` + `PcbPipelineStepper` sans duplication. Emplacement : header L.203-206 (déjà occupé par le stepper + badges C9). Réserve : `validatedSteps` incomplet (ids PcbWizard ≠ nextActionId) — la vue unifiée gérera les étapes non validables (`components`, `place`) en les grisant.
+- **Leçon :** « deux systèmes qui mesurent des choses différentes ne se fusionnent pas — ils se composent. Fusionner, c'est perdre de l'information. »
+
 ### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
 
 - **Date :** 2026-12-11
