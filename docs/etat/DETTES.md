@@ -1026,12 +1026,14 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `src/lib/pcb/checkpoint.ts` L.26-31 et L.80-100 ; `schema.prisma` L.193, L.325-354 ; `kicad-pcb.ts` L.137-210.
 - **Leçon :** « une option technique sans besoin métier documenté n'est pas une dette à planifier — c'est une réserve à tracer. Rouvrir la dette quand le besoin apparaît, pas avant. »
 
-### `D-M2.3-WHATIF-SCOPE` — Cadrage fonctionnel M2.3 (What-If / analyse de sensibilité) avant B6
+### `D-M2.3-WHATIF-SCOPE` — **Active — cadrage approfondi requis, non planifié** (cadrage tranché 2026-12-11)
 
 - **Date :** 2026-12-11
-- **Statut :** Active
-- **Description :** B6 (What-If layout) dépend de M2.3 (What-If / analyse de sensibilité, `PCB_STUDIO_ROADMAP.md` L.80), qui n'est **pas implémenté** et n'a qu'une **définition d'une ligne** (« Graphiques interactifs montrant l'impact d'une modification de valeur »). B6 lui-même n'a qu'une définition d'une ligne (L.261). **Aucun code, aucun test, aucun modèle Prisma** pour M2.3 ni B6.
-- **À trancher (avant tout code B6) :** (1) périmètre exact de M2.3 (quelles valeurs sont modifiables ? coût, surface, couches — d'autres ?) ; (2) source des données de simulation (recalcul complet ? delta ? cache ?) ; (3) UI (graphiques interactifs — quel composant, quelle bibliothèque ?) ; (4) B6 est-il un sous-ensemble de M2.3 ou un chantier distinct ?
-- **Effort :** faible (cadrage). **Bloquant :** Oui pour B6, non pour le reste.
-- **Référence :** `docs/roadmap/PCB_STUDIO_ROADMAP.md` L.80 (M2.3), L.261 (B6).
-- **Leçon :** « un chantier dont la définition tient en une ligne n'est pas cadrable — il faut d'abord cadrer son prérequis. »
+- **Statut :** **Active — cadrage approfondi requis, non planifié** (cadrage tranché 2026-12-11)
+- **Description initiale :** B6 (What-If layout) dépend de M2.3 (What-If / analyse de sensibilité, `PCB_STUDIO_ROADMAP.md` L.80), qui n'est pas implémenté et n'a qu'une définition d'une ligne.
+- **Cadrage (2026-12-11, lecture seule) :** (Q1) périmètre = **coût + surface + couches** (les 3 cités L.80 ; BOM exclu). (Q2) source des données = **cache + invalidation ciblée**, en assemblant les briques existantes (`estimateJlcpcbQuote` `jlcpcb-quote.ts` L.35, `getBomCost` `sourcing.ts` L.147, `sourcingCache` schema L.194). Pas de recalcul complet (aucun code), pas de delta layout (aucun code). (Q3) UI = **décision reportée** (aucune lib de charts installée — `recharts`/`chart.js`/`d3`/`visx` toutes absentes ; choix d'architecture à trancher avec le cadrage fonctionnel final). (Q4) **B6 = sous-ensemble de M2.3** : M2.3 est le moteur générique, B6 est l'application au layout (coût, surface, couches).
+- **Condition de déclenchement (pour rouvrir en implémentation) :** (1) besoin métier documenté (ex. simulation d'impact d'un changement de quantité sur le coût) ; **ET** (2) décision d'architecture UI (quelle bibliothèque de graphiques) ; **ET** (3) cadrage fonctionnel détaillé (périmètre exact, format des données, critères d'acceptation). **Tant que ces 3 conditions ne sont pas réunies, M2.3 n'est pas planifié.**
+- **Faits de cadrage :** M2.3 est **ex nihilo** (aucun moteur de simulation intégré, aucune UI graphique, aucun critère d'acceptation). Briques existantes : `estimateJlcpcbQuote`, `getBomCost`, `price-total.ts`, `sourcingCache`. Delta CDC (`compile-delta.ts`) mais **pas delta layout**. Aucune dépendance documentée entre M2.3 et M2.1/M2.2/M2.4/M2.5.
+- **Effort :** indéterminé (dépend du cadrage fonctionnel). **Bloquant :** Oui pour B6, non pour le reste. **Priorité :** non planifiée.
+- **Référence :** `PCB_STUDIO_ROADMAP.md` L.80 (M2.3), L.261 (B6) ; `jlcpcb-quote.ts` L.35 ; `sourcing.ts` L.147 ; `checkpoint.ts` (pour le pattern de cache transactionnel) ; `package.json` (aucune lib de charts).
+- **Leçon :** « un chantier ex nihilo sans définition fonctionnelle ni décision UI n'est pas cadrable — il faut d'abord produire le cadrage, pas coder le chantier. »

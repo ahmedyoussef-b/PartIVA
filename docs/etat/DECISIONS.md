@@ -787,3 +787,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** **B5** (validation croisée board ↔ DESIGN1) est implémenté (`board-design-diff.ts`, `BoardDesignComparisonPanel.tsx`, 6 tests, `af0da30`) ; **D10** (assistant guidé CDC→Gerber) est implémenté (`pipeline-steps.ts`, `PcbPipelineStepper.tsx`, 6 tests, `d46bbd9`). La roadmap les disait « À planifier » (L.260, L.275) — **statut obsolète**. **B6** (What-If layout) dépend de **M2.3** (non implémenté, définition d'une ligne, L.80) — **non cadrable**.
 - **Décision :** corriger la roadmap (B5/D10 → Implémenté, B6 → Bloqué M2.3) ; ouvrir `D-M2.3-WHATIF-SCOPE` (cadrage fonctionnel M2.3) ; ne pas cadrer B6 avant M2.3.
 - **Leçon :** « un chantier dont la définition tient en une ligne n'est pas cadrable — il faut d'abord cadrer son prérequis. Et une roadmap qui dit "À planifier" sur du code livré est une roadmap qui ment. »
+
+### `(bw)` — M2.3 requalifié « cadrage approfondi requis, non planifié » (B6 = sous-ensemble)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule `D-M2.3-WHATIF-SCOPE` (4 questions).
+- **Constat :** M2.3 = une ligne (L.80), **ex nihilo** (aucun moteur de simulation, aucune UI graphique — aucune lib de charts installée, aucun critère d'acceptation). Briques existantes : `estimateJlcpcbQuote` (surface/couches/quantité), `getBomCost`, `price-total.ts`, `sourcingCache`. Delta CDC (`compile-delta.ts`) mais pas delta layout. **B6/M2.3 ambigus** dans la roadmap — relation non documentée.
+- **Décision :** (Q1) périmètre = coût + surface + couches (BOM exclu) ; (Q2) source = cache + invalidation ciblée, assemblage des briques existantes (pas de recalcul complet, pas de delta layout) ; (Q3) UI = décision reportée (choix de bibliothèque à trancher avec le cadrage final) ; (Q4) **B6 = sous-ensemble de M2.3**. **M2.3 requalifié « cadrage approfondi requis, non planifié »** — condition de déclenchement : besoin métier + décision UI + cadrage fonctionnel détaillé. Pas de dette préventive.
+- **Leçon :** « un chantier ex nihilo sans définition fonctionnelle ni décision UI n'est pas cadrable — il faut d'abord produire le cadrage, pas coder le chantier. »

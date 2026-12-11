@@ -81,7 +81,7 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 | M2.4 | Contradictions Croisées | Validation croisée entre blocs (ex. consommation vs alimentation). | Priorité moyenne |
 | M2.5 | Design Rationale | Justification textuelle de chaque valeur (export PDF). | À planifier |
 
-> **Cadrage 2026-12-11** : M2.3 est le prérequis de B6 (What-If layout). Définition actuelle = une ligne (L.80). Cadrage fonctionnel nécessaire avant tout code → `D-M2.3-WHATIF-SCOPE` (`DETTES.md`).
+> **Cadrage 2026-12-11** : M2.3 = **cadrage approfondi requis, non planifié** (ex nihilo : pas de moteur, pas d'UI, pas de critères). B6 = **sous-ensemble de M2.3** (moteur générique vs application layout). Condition de déclenchement : besoin métier + décision UI + cadrage fonctionnel détaillé → `D-M2.3-WHATIF-SCOPE` (`DETTES.md`).
 
 ## 3. Roadmap détaillée
 
@@ -260,7 +260,7 @@ L'IA externe a proposé 10 nouveautés. L'IA interne les a confrontées au code 
 |---|---|---|---|---|
 | B4 | **Layout Snapshot** : capturer l’état du board (composants, nets, placement) à chaque sauvegarde, horodaté, pour tracer/comparer/revenir. | Moyen | Élevé | À planifier |
 | B5 | **Validation croisée board ↔ DESIGN1** : comparer composants/nets du board avec `DESIGN1.json`, signaler les écarts (`composant manquant`, `net différent`). | Moyen | Élevé | **Implémenté** (`af0da30`) |
-| B6 | **What-If layout** (lien M2.3) : simuler l’impact d’une modification de valeur (ex. quantité 100→10) sur coût, surface, nombre de couches. | Moyen-élevé | Élevé | **Bloqué — dépend de M2.3 (non implémenté)** |
+| B6 | **What-If layout** (lien M2.3) : simuler l’impact d’une modification de valeur (ex. quantité 100→10) sur coût, surface, nombre de couches. | Moyen-élevé | Élevé | **Bloqué — dépend de M2.3 (cadrage approfondi requis, `D-M2.3-WHATIF-SCOPE`)** |
 
 ### Bloc C — Fiabiliser l’éditeur (dette technique)
 
