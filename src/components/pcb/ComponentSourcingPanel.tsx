@@ -135,6 +135,7 @@ export function ComponentSourcingPanel({
   const [components, setComponents] = useState<ProposedComponent[]>([]);
   const [selections, setSelections] = useState<Record<number, number>>({});
   const [placing, setPlacing] = useState<number | null>(null);
+  const [statusBusy, setStatusBusy] = useState<number | null>(null);
   const [placingAll, setPlacingAll] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [generatingNets, setGeneratingNets] = useState(false);
@@ -630,6 +631,47 @@ export function ComponentSourcingPanel({
       });
     } finally {
       setGeneratingNets(false);
+    }
+  };
+
+  // E3.1 : statut individuel du composant (validated/rejected) persisté via
+  // POST /api/pcb/components (route existante, champ `status` L.16/94).
+  // Attention : la route fait un upsert de TOUTE la ligne ; on renvoie donc
+  // les champs connus du panneau pour ne pas les écraser.
+  const handleSetStatus = async (
+    idx: number,
+    comp: ProposedComponent,
+    status: 'validated' | 'rejected',
+  ) => {
+    const s = optionFor(comp, idx);
+    setStatusBusy(idx);
+    try {
+      const res = await fetch('/api/pcb/components', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId,
+          components: [
+            {
+              reference: comp.reference,
+              name: s.value,
+              symbol: `${s.libName}:${s.footprintName}`,
+              footprint: `${s.libName}:${s.footprintName}`,
+              positionX: s.xMm,
+              positionY: s.yMm,
+              rotation: s.rotation,
+              status,
+            },
+          ],
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`);
+      toast.success(`${comp.reference} ${status === 'validated' ? 'validé' : 'rejeté'}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Statut du composant impossible');
+    } finally {
+      setStatusBusy(null);
     }
   };
 
@@ -1490,6 +1532,25 @@ export function ComponentSourcingPanel({
                       ? 'Placé dans KiCad'
                       : 'Valider et placer dans KiCad'}
                 </button>
+
+                <div className="mt-1 flex gap-1">
+                  <button
+                    type="button"
+                    disabled={statusBusy !== null}
+                    onClick={() => handleSetStatus(idx, comp, 'validated')}
+                    className="flex-1 rounded border border-green-600 px-2 py-1 text-[11px] font-medium text-green-700 disabled:opacity-50"
+                  >
+                    {statusBusy === idx ? '…' : 'Valider'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={statusBusy !== null}
+                    onClick={() => handleSetStatus(idx, comp, 'rejected')}
+                    className="flex-1 rounded border border-red-600 px-2 py-1 text-[11px] font-medium text-red-700 disabled:opacity-50"
+                  >
+                    Rejeter
+                  </button>
+                </div>
               </div>
             );
           })}
