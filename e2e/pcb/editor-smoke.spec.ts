@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { prisma } from '@/lib/prisma';
+
+async function setProjectStatus(projectId: string, status: string) {
+  await prisma.pcbProject.update({ where: { id: projectId }, data: { status } });
+}
 
 test.describe('PCB Editor Smoke (C8)', () => {
   // Créer un projet avec CDC validé + board généré (pattern export-ui.spec.ts)
@@ -33,6 +38,8 @@ test.describe('PCB Editor Smoke (C8)', () => {
       data: { projectId },
     });
     expect(designRes.status()).toBe(200);
+
+    await setProjectStatus(projectId, 'requirements_validated');
 
     return projectId;
   }
