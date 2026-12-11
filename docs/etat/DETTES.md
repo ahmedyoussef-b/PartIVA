@@ -871,7 +871,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 ### `D-E2E-TEST-DB-SCHEMA-DRIFT` — La base de test migrée diverge du schéma web (5 points, cause unique `3e9894a`)
 
 - **Date :** 2026-12-11
-- **Statut :** Active
+- **Statut :** **Résolue** (2026-12-11)
 - **Description :** `schema.web.prisma` a été créé dans le commit `3e9894a` (2026-12-04, 547 insertions, 0 suppression, `--diff-filter=A`) par recopie de `schema.prisma` (provider/output remplacés), **après** la dernière migration (`20261202000000_transit_synced_at`, 2026-12-02). Aucune migration n'a été régénérée. Conséquence : **5 points de drift** entre schéma et migrations : (1) table `cdc_documents` (modèle `CDCDocument`, schéma L.488, `@@map` L.502) ; (2) table `cdc_selections` (modèle `CDCSelection`, schéma L.505, `@@map` L.515) ; (3) table `rules` (modèle `Rule`, schéma L.529) ; (4) table `rule_categories` (modèle `RuleCategory`, schéma L.518) ; (5) 3 colonnes `pcb_checkpoints` (`cdcVersion`, `commentaires`, `criteresValides`) + 4 `DROP DEFAULT` sur `pcb_routing_attempts`.
 - **Preuve (`npx prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.web.prisma --script`, shadow DB `partiva_shadow` sur `pgvector/pgvector:pg16`) :**
 ```sql
@@ -897,6 +897,7 @@ CREATE TABLE "rules" ( ... );
 (le script intégral est dans le rapport de la session 2026-12-11 ; résumé des seules lignes de structure ici pour ne pas dupliquer 90 lignes de SQL dans le registre)
 - **Cause :** commit `3e9894a` — création du schéma web sans régénération des migrations. H-B (réécriture d'historique) exclue par `--diff-filter=A`.
 - **Condition de résolution :** générer la migration manquante pour les 5 points (ou requalifier le schéma si certains modèles sont obsolètes — à vérifier par lecture), puis re-run E2E C8 → 6/6.
+- **Résolution :** migration `20261211103120_sync_web_schema_drift` (commit `197724f`), delta vérifié = exactement les 5 points (aucun autre), 41/41 migrations appliquées sur `partiva_test`, `\dt` liste les 4 tables, colonnes `pcb_checkpoints` et `DROP DEFAULT` `pcb_routing_attempts` conformes. **Preuve versionnée : `docs/etat/preuves/2026-12-11-migrate-diff.sql`** (commit `197724f`, 90 lignes, identique au delta).
 - **Ne pas scinder en sous-dettes :** cause unique, date unique, commit unique. (La scission proposée au tour précédent était fondée sur une hypothèse fausse, corrigée par `git log`.)
 
 ### `D-C8-E2E-PGVECTOR-REQUIRED` — Image Docker de test E2E : pgvector requis

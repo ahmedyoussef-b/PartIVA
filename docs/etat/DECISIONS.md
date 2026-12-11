@@ -651,3 +651,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** le delta contient **5 points**, pas 1 — `cdc_documents`, `cdc_selections`, `rules`, `rule_categories`, colonnes `pcb_checkpoints` (+ 4 `DROP DEFAULT` `pcb_routing_attempts`). **Cause unique :** `schema.web.prisma` créé dans `3e9894a` (2026-12-04, `--diff-filter=A`, 547 insertions, 0 suppression) après la dernière migration (2026-12-02), sans régénération des migrations. H-B (réécriture d'historique) exclue.
 - **Décision :** requalifier `D-E2E-TEST-DB-SCHEMA-DRIFT` en **une seule dette** (pas de scission), documenter les 5 points, **ne pas créer de migration fourre-tout**. La migration ciblée sera un prompt séparé, point par point.
 - **Leçon :** « un critère d'acceptation restrictif est un garde-fou, pas une formalité » — il a évité une migration fourre-tout. Et « ne pas multiplier les dettes sans cause distincte » — la scission proposée était artificielle.
+
+### `(bf)` — Migration `sync_web_schema_drift` : `D-E2E-TEST-DB-SCHEMA-DRIFT` résolue
+
+- **Date :** 2026-12-11
+- **Contexte :** migration ciblée du drift web (5 points, cause unique `3e9894a`).
+- **Constat :** delta `migrate diff` = exactement les 5 points (vérifié ligne à ligne), 41/41 migrations appliquées, tables/colonnes/défauts conformes sur la base de test.
+- **Décision :** migration unique `20261211103120_sync_web_schema_drift` (commit `197724f`), preuve SQL versionnée dans `docs/etat/preuves/2026-12-11-migrate-diff.sql`. `D-E2E-TEST-DB-SCHEMA-DRIFT` → **Résolue**.
+- **Leçon :** « une preuve versionnée doit être collée intégralement, pas seulement déclarée » — la réserve a été levée en collant le fichier (`git show 197724f:...`).
