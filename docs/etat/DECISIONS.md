@@ -829,6 +829,14 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** décomposer E3 en 3 lots indépendants — **E3.1** panneau (boutons), **E3.2** API (`status` dans `boardData`), **E3.3** canvas (coloration). Ordre : E3.1 → E3.2 → E3.3. Réserve : rafraîchissement canvas après validation à trancher (`router.refresh` vs `usePcbLiveState` vs re-fetch).
 - **Leçon :** « un statut qui existe en DB mais n'est pas transmis à l'UI est un statut invisible — la connexion API est le vrai chantier, pas la création du statut. »
 
+### `(cc)` — E4 requalifié : E4.1 canvas seul, E4.2 panneau reporté (`D-E4.2-STOCK-PANEL`)
+
+- **Date :** 2026-12-11
+- **Contexte :** implémentation E4 (badge stock) — STOP avant écriture.
+- **Constat :** `ComponentPrice.stock` existe (`sourcing-engine.ts` L.78), mais `ComponentSourcingPanel` consomme `source-components` dont la réponse **ne contient pas `stock`** (contrat `{ components, nets, netsMissing, netlistError }`). Le type `Candidate` (L.20-28) n'a pas `stock`. `board/render` ne lit que `reference`, `footprint`, `status`. **E4 tel que spécifié exige 4 fichiers, pas 3.**
+- **Décision :** **E4.1 (canvas seul)** — enrichir `board/render` avec `stock` (via `catalogId` → `ComponentPrice` ou `sourcingCache`), colorer `PcbCanvas`. **E4.2 (panneau) reporté** → `D-E4.2-STOCK-PANEL` (condition : besoin métier ou E5). Le STOP avant écriture est conforme à la contrainte du prompt.
+- **Leçon :** « un badge qui dépend d'une donnée non transmise par le contrat API est un chantier de contrat, pas un chantier UI — le STOP avant écriture évite de coder à l'aveugle. »
+
 ### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
 
 - **Date :** 2026-12-11

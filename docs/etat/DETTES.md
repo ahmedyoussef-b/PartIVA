@@ -1026,6 +1026,17 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `src/lib/pcb/checkpoint.ts` L.26-31 et L.80-100 ; `schema.prisma` L.193, L.325-354 ; `kicad-pcb.ts` L.137-210.
 - **Leçon :** « une option technique sans besoin métier documenté n'est pas une dette à planifier — c'est une réserve à tracer. Rouvrir la dette quand le besoin apparaît, pas avant. »
 
+### `D-E4.2-STOCK-PANEL` — **Active — reportée** (2026-12-11)
+
+- **Date :** 2026-12-11
+- **Statut :** **Active — reportée** (2026-12-11)
+- **Description :** Le badge « En stock »/« Hors stock » dans `ComponentSourcingPanel` (E4.2) nécessite de propager `ComponentPrice.stock` (`sourcing-engine.ts` L.78) depuis le serveur vers le payload du panneau. Or, `ComponentSourcingPanel` consomme `POST /api/pcb/requirements/source-components` (`ComponentSourcingPanel.tsx` L.232-236), dont la réponse (`{ components, nets, netsMissing, netlistError }`) **ne contient pas `stock`**. Le type `Candidate` (L.20-28) n'a pas non plus de champ `stock`. **E4.2 exige d'enrichir le contrat `source-components` ou d'ajouter un fetch dédié** — hors périmètre E4.1 (canvas).
+- **À trancher (avant tout code E4.2) :** (1) enrichir `source-components` avec `stock` (1 fichier de plus, mais cohérent avec le sourcing) ; (2) fetch dédié dans le panneau (par `catalogId`) — charge runtime supplémentaire ; (3) reporter à E5 (substitution) qui touche déjà au sourcing.
+- **Condition de déclenchement :** besoin métier documenté (badge stock demandé dans le panneau) **ou** implémentation d'E5 (qui modifiera `source-components` de toute façon). **Tant que ces conditions ne sont pas réunies, E4.2 n'est pas planifié.**
+- **Effort :** moyen (1 fichier de plus, contrat modifié). **Bloquant :** Non. **Priorité :** reportée.
+- **Référence :** `src/components/pcb/ComponentSourcingPanel.tsx` L.20-28, L.232-236 ; `src/lib/pcb/sourcing-engine.ts` L.78 ; `src/app/api/pcb/requirements/source-components/route.ts`.
+- **Leçon :** « un badge qui dépend d'une donnée non transmise par le contrat API est un chantier de contrat, pas un chantier UI — le STOP avant écriture évite de coder à l'aveugle. »
+
 ### `D-M2.3-WHATIF-SCOPE` — **Active — cadrage approfondi requis, non planifié** (cadrage tranché 2026-12-11)
 
 - **Date :** 2026-12-11
