@@ -863,10 +863,17 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 ### `D-C8-SEED-SQLITE-CLIENT-VS-PG` — Spec Playwright C8 non exécuté : seed inutilisable contre PG (client sqlite-generated)
 
 - **Date :** 2026-12-10
-- **Statut :** Active
+- **Statut :** **Résolue** (2026-12-11)
 - **Description :** C8 (tests E2E éditeur smoke) est implémenté : 4 `data-testid` ajoutés (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur, `playwright.config.ts` `webServer.timeout` relevé à 20 min. Les 6 comportements sont **prouvés manuellement** dans l'UI sur `cmxcgfelq00002ofc4sty18if`. **Le spec Playwright n'a pas tourné** : contre PostgreSQL Docker (40/40 migrations OK, webServer OK), `global-setup.ts` échoue au seed — `prisma/seed.ts` L.2 importe `@/generated/prisma/client` (généré depuis `schema.prisma`, provider `sqlite`) et L.23 instancie `new PrismaClient({ adapter: PrismaPg })` → `PrismaClientInitializationError: The Driver Adapter @prisma/adapter-pg ... is not compatible with the provider sqlite` (`getPrismaClient.ts:445`).
 - **Condition de résolution :** arbitrer entre (a) faire pointer `seed.ts` sur le client web quand `DATABASE_URL` est PG (modification métier), (b) neutraliser le seed pour le run E2E (modification de `global-setup.ts`), (c) exécuter en CI (nécessite push), (d) régénérer le client au bon provider selon `PRISMA_SCHEMA` (modification de config). Puis rejouer `npx playwright test e2e/pcb/editor-smoke.spec.ts --project=pcb` → attendu 6/6 verts.
-- **Note :** dette **environnementale** (incompatibilité client/adaptateur), pas un échec de code. C8 est fonctionnel (prouvé UI).
+- **Résolution :** piste (a) appliquée dans le commit `41a6529` : `prisma/seed.ts` utilise `@/lib/prisma` (sélecteur `isWebDb` → `prisma-web` + `PrismaPg` si PG). Preuve E2E : plus de `PrismaClientInitializationError`, connexion PG réelle (`Datasource "db": PostgreSQL database "partiva_test" ... localhost:5433`), utilisateurs créés. Le seed échoue désormais sur une **cause différente** (schéma incomplet) → voir `D-E2E-TEST-DB-SCHEMA-DRIFT`.
+
+### `D-E2E-TEST-DB-SCHEMA-DRIFT` — La base de test migrée manque `rules`/`rule_categories`
+
+- **Date :** 2026-12-11
+- **Statut :** Active
+- **Description :** Les 40 migrations PostgreSQL ne créent pas `rules`/`rule_categories` : `psql \dt` → 27 tables, aucune `rule*` (toutes casses) ; `git grep -i "rule" -- prisma/migrations/` → exit 1, aucune sortie ; `migration_lock.toml provider = "postgresql"`. Or `schema.web.prisma` (et `schema.prisma`) déclarent `model RuleCategory` (L.518) et `model Rule` (L.529) de façon identique, et le seed les attend : `P2021 TableDoesNotExist` sur `ruleCategory.create` (`seed.rules.ts` L.337) et `rule.count` (`seed.ts` L.258). **H1a confirmée** : les modèles sont déclarés dans les deux schémas, mais aucune migration ne les crée (dette de migration manquante) ; H1b exclue (les deux schémas ne diffèrent que par `provider`/`output`, diff `--no-index` intégral : un seul hunk l.1-10).
+- **Condition de résolution :** (à arbitrer) générer la migration manquante pour `Rule`/`RuleCategory` OU aligner `schema.web.prisma` sur les migrations, puis re-run E2E C8 → 6/6 verts.
 
 ### `D-C8-E2E-PGVECTOR-REQUIRED` — Image Docker de test E2E : pgvector requis
 
@@ -879,6 +886,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Date :** 2026-12-10
 - **Statut :** Active
 - **Description :** `prisma7.config.ts` L.3 importe `dotenv/config`, qui charge `.env` (DATABASE_URL Neon) quand aucune variable n'est déjà définie dans le shell. `global-setup.ts` L.2 (_`config({ path: '.env.test', override: true })_) protège le setup Playwright, **mais pas** une invocation manuelle de `npx prisma migrate deploy` : sans forçage explicite de `DATABASE_URL` (et `DATABASE_URL_UNPOOLED`/`DIRECT_URL`) vers la base locale, les migrations partiraient sur la base distante. Règle : toute invocation manuelle hors `global-setup` doit forcer `DATABASE_URL` locale.
+- **Leçon (2026-12-11) :** `dotenv/config` en tête de seed/script charge `.env` **avant** toute lecture de `process.env` ; `echo $env:DATABASE_URL` vide **ne prouve pas** que l'env est vide. Forcer explicitement la variable pour tester un mode donné (ex. `DATABASE_URL=file:...` avant `npm run db:seed`).
 
 ### `D-SOURCING-TRIPLE-REFRESH` — Triple refresh après un sync board dans `ComponentSourcingPanel`
 
