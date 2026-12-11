@@ -147,7 +147,7 @@ npx prisma migrate deploy
 
 ### 5.4 E2E en CI
 
-**Décision (2026-12-11)** : l'E2E Playwright est **local-only**, exécuté via `docker-compose.test.yml` (`:5433`), **pas en CI**. Le job `e2e` précédemment présent dans `.github/workflows/ci.yml` a été retiré (inopérant : `global-setup.ts` exige `localhost/partiva_test`, incompatible avec les secrets distants). Voir `D-E2E-CI-JOB-DEAD` pour l'historique et les options (réparer vs supprimer définitivement).
+**Décision (2026-12-11)** : l'E2E Playwright est **local-only**, exécuté via `docker-compose.test.yml` (`:5433`), **pas en CI**. Le job `e2e` précédemment présent dans `.github/workflows/ci.yml` a été retiré (inopérant : `global-setup.ts` exige `localhost/partiva_test`, incompatible avec les secrets distants ; le seed ne crée pas de `requests` requises par `ids-setup`). **Aucune exécution E2E automatique n'est planifiée.** Une éventuelle réintégration exigerait un service PG local, une étape `migrate deploy`, et la résolution de la contrainte `ids-setup` (voir `D-E2E-CI-JOB-DEAD` dans `DETTES.md`, section Résolues).
 
 ---
 

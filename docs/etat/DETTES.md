@@ -930,14 +930,15 @@ CREATE TABLE "rules" ( ... );
 - **Réserve tracée :** coût CI non mesuré (aucun run E2E récent) ; `ids-setup` non résolu (seed ne crée pas de `requests`) ; options G1/G3 non évaluées.
 - **Leçon :** « un job CI qui ne peut pas fonctionner est plus dangereux qu'un job absent — il donne l'illusion d'une couverture. Retirer le squelette mort avant de documenter la décision. »
 
-### `D-E2E-CI-JOB-DEAD` — Job `e2e` de `ci.yml` inopérant (garde locale ↔ secrets Neon)
+### `D-E2E-CI-JOB-DEAD` — **Résolue — décision d'infra documentée** (2026-12-11)
 
 - **Date :** 2026-12-11
-- **Statut :** Active
-- **Description :** Le job `e2e` retiré de `ci.yml` (ancien L.63-112) était inopérant : `global-setup.ts` L.8-9 refuse une `DATABASE_URL` sans `localhost` + `partiva_test`, mais le job utilisait les secrets Neon (L.69-71). Il n'avait pas non plus d'étape `migrate deploy`. Il n'a jamais pu fonctionner depuis l'ajout de la garde.
-- **À trancher (session dédiée) :** (a) réparer — service PG local `pgvector/pgvector:pg16` + `migrate deploy` + résoudre `ids-setup` (seed sans `requests`) ; (b) supprimer définitivement — acter que l'E2E est local-only.
-- **Effort :** moyen. **Bloquant :** Non.
-- **Leçon :** « un job CI inopérant donne l'illusion d'une couverture — vérifier la compatibilité garde ↔ secrets avant d'ajouter un job. »
+- **Statut :** **Résolue — décision d'infra documentée** (2026-12-11)
+- **Description initiale :** Le job `e2e` retiré de `ci.yml` (ancien L.63-112) était inopérant : `global-setup.ts` L.8-9 refuse une `DATABASE_URL` sans `localhost` + `partiva_test`, mais le job utilisait les secrets Neon (L.69-71). Il n'avait pas non plus d'étape `migrate deploy`. Il n'a jamais pu fonctionner depuis l'ajout de la garde.
+- **Cadrage (2026-12-11, lecture seule) :** conditions R1-R4 **aucune satisfaite** — (R1) aucun service PG, (R2) pas de `migrate deploy`, (R3) `DATABASE_URL` distante, (R4) `seed.ts` L.257 ne crée aucune `request` et `ids.setup.ts` L.15 exige `requests.length >= 1` (fallback seulement si `!response.ok()`).
+- **Décision :** **H2 — suppression définitive.** L'E2E est **local-only** (documenté `docs/deployment.md` § 5.4) ; le job `e2e` reste retiré ; `D-E2E-CI-JOB-DEAD` est fermée. **Aucune dette dérivée** n'est ouverte (pas de dette préventive). La condition R4 est tracée ci-dessous comme **prérequis d'une éventuelle réouverture**, pas comme une dette active.
+- **Prérequis d'une réouverture (si la CI E2E devient une priorité) :** service `pgvector/pgvector:pg16` + `migrate deploy` + `DATABASE_URL` `localhost:5433` + résoudre R4 (`seed.ts` crée des `requests` **ou** `ids.setup.ts` tolère 0 **ou** revoir les dépendances `ids-setup` des projets admin/user/viewer/workspace). Effort : moyen. Aucune action planifiée.
+- **Leçon :** « un job CI inopérant donne l'illusion d'une couverture — vérifier la compatibilité garde ↔ secrets avant d'ajouter un job. Et une dette non actionnable se ferme avec ses prérequis tracés, pas en la laissant Active indéfiniment. »
 
 ### Note de méthode (2026-12-11) — preuves d'absence avec `git grep`
 

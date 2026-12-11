@@ -731,3 +731,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** job `e2e` en `workflow_dispatch` uniquement (jamais sur push/PR) ; aucun run E2E récent ; **incompatibilité factuelle** `global-setup.ts` L.8-9 (exige `localhost/partiva_test`) ↔ secrets Neon (L.69-71) → job inopérant ; pas d'étape `migrate deploy`.
 - **Décision :** G2 — E2E local-only documenté ; job `e2e` **retiré** de `ci.yml` (squelette mort) ; `D-E2E-CI-JOB-DEAD` ouverte pour trancher réparer-vs-supprimer en session dédiée.
 - **Leçon :** « un job CI qui ne peut pas fonctionner est plus dangereux qu'un job absent — il donne l'illusion d'une couverture. Retirer le squelette mort avant de documenter la décision. »
+
+### `(bp)` — `D-E2E-CI-JOB-DEAD` fermée (H2) : E2E local-only acté, job `e2e` non réintégré
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule après retrait du job `e2e` (`b774034`).
+- **Constat :** conditions R1-R4 aucune satisfaite — aucun service PG, pas de `migrate deploy`, `DATABASE_URL` distante, `seed.ts` L.257 ne crée aucune `request` et `ids.setup.ts` L.15 exige `requests.length >= 1`. H1 (réparer) exigerait de toucher le seed (code métier) ou `ids.setup.ts` (code de test) ou les dépendances `ids-setup` — hors périmètre d'une réparation CI.
+- **Décision :** H2 — suppression définitive. E2E local-only documenté (`deployment.md` § 5.4) ; `D-E2E-CI-JOB-DEAD` fermée ; **aucune dette dérivée** (pas de dette préventive). Les prérequis d'une éventuelle réouverture sont tracés **dans** le bloc de dette résolue.
+- **Leçon :** « une dette non actionnable se ferme avec ses prérequis tracés, pas en la laissant Active indéfiniment — un registre de dettes n'est pas une archive de questions ouvertes. »
