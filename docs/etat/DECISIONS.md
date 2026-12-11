@@ -763,3 +763,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** `board/reset` est le seul point qui supprime composants + nets + réinitialise `kicadFilePath` ; `createCheckpoint` non transactionnel (`checkpoint.ts` L.4-30) et sans client `tx` ; identité utilisateur non exposée au handler ; aucune rétention générale.
 - **Décision :** (Q1) déclencheur = `board/reset` seul, snapshot avant `writeFileSync` L.285 ; (Q2) libellé = `auto-reset-<ISO>` ; (Q3) rétention = 10 derniers `auto-reset-*`, purge à la création, snapshots manuels non concernés. **Contrainte :** ajouter un paramètre `tx` à `createCheckpoint` pour rendre le snapshot atomique avec `reset`. Ouvrir `D-B4-AUTO-SNAPSHOT-IMPL`.
 - **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — sinon il peut capturer un état partiel. Trancher la transaction avant le déclencheur. »
+
+### `(bt)` — B4.2 implémenté : snapshot transactionnel sur `board/reset`, rétention 10 (commit `c4d0c49`)
+
+- **Date :** 2026-12-11
+- **Contexte :** implémentation du cadrage `D-B4-AUTO-SNAPSHOT` (commit `c4d0c49`).
+- **Constat :** `createCheckpoint` accepte `tx?` (comportement sans `tx` inchangé) ; `purgeAutoCheckpoints` garde 10 `auto-reset-*`, ne touche pas aux manuels ; `board/reset` crée le snapshot en **première** opération de la transaction (avant `deleteMany`), purge après. **16/16 tests passés**, `TSC_EXIT:0`.
+- **Décision :** `D-B4-AUTO-SNAPSHOT-IMPL` → **Résolue**. Friction de convention (`npm run test` absent) tracée, non bloquante.
+- **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — le test qui vérifie l'ordre prouve l'atomicité, pas l'affirmation. »

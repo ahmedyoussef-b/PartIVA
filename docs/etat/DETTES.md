@@ -1001,15 +1001,18 @@ CREATE TABLE "rules" ( ... );
 - **Décision :** cadrage tranché → ouvrir `D-B4-AUTO-SNAPSHOT-IMPL` pour le code. Ne pas implémenter dans ce prompt.
 - **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — sinon il peut capturer un état partiel. Trancher la transaction avant le déclencheur. »
 
-### `D-B4-AUTO-SNAPSHOT-IMPL` — Implémenter B4.2 (snapshot auto sur `board/reset`)
+### `D-B4-AUTO-SNAPSHOT-IMPL` — **Résolue** (2026-12-11, commit `c4d0c49`)
 
 - **Date :** 2026-12-11
-- **Statut :** Active
-- **Description :** Implémenter le cadrage `D-B4-AUTO-SNAPSHOT` : (1) ajouter un paramètre optionnel `tx` à `createCheckpoint` (`src/lib/pcb/checkpoint.ts`) ou créer `createCheckpointTx` ; (2) dans `board/route.ts` action `reset` (L.297-317), envelopper snapshot + `deleteMany` + `update` dans une transaction ; (3) libellé `auto-reset-<ISO>` ; (4) rétention : purge des `auto-reset-*` au-delà de 10, au moment de la création.
-- **Fichiers à modifier :** `src/lib/pcb/checkpoint.ts` (signature `tx` optionnel), `src/app/api/pcb/projects/[id]/board/route.ts` (transaction + appel), éventuellement `src/lib/pcb/checkpoint.ts` (helper de purge).
-- **Tests à ajouter :** (a) un `reset` crée un checkpoint `auto-reset-*` ; (b) le snapshot capture l'état **avant** `deleteMany` ; (c) la rétention supprime le plus ancien au-delà de 10 ; (d) les snapshots manuels ne sont pas purgés.
-- **Effort :** faible-moyen. **Bloquant :** Non.
-- **Référence :** `D-B4-AUTO-SNAPSHOT` (cadrage) ; `src/lib/pcb/checkpoint.ts` L.3-31 ; `board/route.ts` L.297-317.
+- **Statut :** **Résolue** (2026-12-11, commit `c4d0c49`)
+- **Description initiale :** Implémenter B4.2 — snapshot auto sur `board/reset`, transactionnel, libellé `auto-reset-<ISO>`, rétention 10.
+- **Implémentation (commit `c4d0c49`) :**
+  - `src/lib/pcb/checkpoint.ts` : `createCheckpoint` accepte un `tx?: Prisma.TransactionClient` optionnel (comportement sans `tx` inchangé) ; ajout de `purgeAutoCheckpoints` (garde les 10 plus récents `auto-reset-*`, ne touche jamais aux manuels) ; constantes exportées `AUTO_RESET_PREFIX='auto-reset-'`, `AUTO_RESET_RETENTION=10`.
+  - `src/app/api/pcb/projects/[id]/board/route.ts` : action `reset` — snapshot **première** opération de la transaction (avant `deleteMany`), purge **après** création, `deleteMany`/`update` inchangés ; autres actions (`open`, `launch`, `reload`, `sync`, `show`) intactes.
+  - Tests : `src/lib/pcb/checkpoint.test.ts` (5 tests : sans/avec `tx`, purge 12→10, manuels non purgés, 5→0) + `board/route.test.ts` (3 tests : snapshot avant delete, purge après create, `open` sans snapshot).
+- **Preuves :** `TSC_EXIT:0`, `TEST_EXIT:0` (16/16, `npx vitest run` sur les 2 fichiers — pas de script `npm run test` dans `package.json`, écart signalé).
+- **Réserve tracée :** friction de convention — `package.json` n'a pas de script `test` (seulement `test:unit` = `npx vitest run`) ; chaque prompt de code doit spécifier la commande exacte. À documenter dans un futur passage docs.
+- **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — le test qui vérifie l'ordre (`invocationCallOrder`) prouve l'atomicité, pas l'affirmation. »
 
 ### `D-B4-KICAD-SNAPSHOT` — Snapshot du fichier KiCad avec checksum (B4.3, optionnel)
 
