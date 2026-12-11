@@ -894,7 +894,6 @@ CREATE TABLE "rules" ( ... );
 
 -- CreateIndex / AddForeignKey (index et FK associés à ces 4 tables)
 ```
-(le script intégral est dans le rapport de la session 2026-12-11 ; résumé des seules lignes de structure ici pour ne pas dupliquer 90 lignes de SQL dans le registre)
 - **Cause :** commit `3e9894a` — création du schéma web sans régénération des migrations. H-B (réécriture d'historique) exclue par `--diff-filter=A`.
 - **Condition de résolution :** générer la migration manquante pour les 5 points (ou requalifier le schéma si certains modèles sont obsolètes — à vérifier par lecture), puis re-run E2E C8 → 6/6.
 - **Résolution :** migration `20261211103120_sync_web_schema_drift` (commit `197724f`), delta vérifié = exactement les 5 points (aucun autre), 41/41 migrations appliquées sur `partiva_test`, `\dt` liste les 4 tables, colonnes `pcb_checkpoints` et `DROP DEFAULT` `pcb_routing_attempts` conformes. **Preuve versionnée : `docs/etat/preuves/2026-12-11-migrate-diff.sql`** (commit `197724f`, 90 lignes, identique au delta).
