@@ -691,3 +691,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat :** `git grep "Chargement" -- "e2e/**"` → une seule occurrence, `e2e/admin/dashboard.spec.ts` L.8 (`toHaveCount(0)`, mécanisme différent et légitime) ; `git grep "textGone" -- "e2e/**"` → aucune occurrence (`EXIT:1`). Le spec C8 ne contient pas l'attente décrite.
 - **Décision :** requalifier « Non applicable » par preuve, sans correctif de code.
 - **Leçon :** « vérifier la prémisse d'une dette contre le code avant d'ouvrir un chantier — une dette non relue est une dette fantôme. »
+
+### `(bk)` — `D-C8-E2E-PGVECTOR-REQUIRED` résolue : image PG de test formalisée
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule (image `pgvector/pgvector:pg16` nécessaire mais non formalisée).
+- **Constat :** migration `20261010133855` exige `CREATE EXTENSION vector`, colonne `vector(768)`, index HNSW → dépendance réelle. Aucune référence à l'image dans `playwright.config.ts`, `e2e/`, CI, ni compose. CI : placeholders (`ci.yml` L.52-53), aucun service PG.
+- **Décision :** formaliser par `docker-compose.test.yml` versionné (port 5433, healthcheck) + note dans `playwright.config.ts`. **Ne pas** provisionner la CI dans ce prompt (décision d'infra séparée) → ouvrir `D-CI-PG-SERVICE-MISSING`.
+- **Leçon :** « un prérequis exécutable (lancer une image) se versionne dans un compose, pas dans une phrase de README — la doc dérive, le compose non. »

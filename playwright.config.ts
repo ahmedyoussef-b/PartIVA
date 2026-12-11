@@ -99,6 +99,9 @@ export default defineConfig({
       retries: 1,
     },
   ],
+  // Prérequis : PostgreSQL de test avec extension pgvector.
+  // Lancer : docker compose -f docker-compose.test.yml up -d
+  // DATABASE_URL doit pointer sur localhost:5433 (voir .env.test si présent).
   webServer: {
     command: 'npm run build && npm run start',
     url: 'http://localhost:3000',

@@ -836,7 +836,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Description initiale :** Lors de l'E2E C8, l'attente `textGone "Chargement…"` a expiré après 30 s. Un composant de la page admin PCB semblait rester en chargement.
 - **Résolution :** **Faux positif.** Investigation (cadrage 2026-12-10) : la page charge en **299 ms**, les 5 endpoints répondent en 122-330 ms (sauf `requirements/nets` = 3.4 s), et après 30 s il n'y a **aucun** `Chargement…` dans le DOM (`loadingEls: []`, `allTextHits: 0`). Le timeout E2E était un artefact de mesure (le `Chargement…` de `PcbCanvas` L.730 disparaît en < 122 ms, trop vite pour `textGone`). **Pas un bug de performance.**
 - **Dettes dérivées (réelles) :**
-  - `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` : le spec C8 doit retirer l'attente `textGone "Chargement…"` (le test 1 vérifie déjà `footerText` et `diagnosticVisible`).
+  - `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` : **requalifiée Non applicable** (2026-12-11) — le spec C8 ne contient ni `textGone` ni `Chargement` (`git grep` exit 1) ; aucune attente à retirer.
   - `D-SOURCING-NETS-SLOW` : `requirements/nets` = 3.4 s, à optimiser si pertinent.
   - `D-WIZARD-POLLING-LOOP` : `wizard-state` appelé plusieurs fois en rafale (cause non déterminée, logs sans horodatage), à investiguer par instrumentation de `PcbLiveStateProvider`. Voir la dette dédiée pour le détail (l'hypothèse `setInterval` mal configuré est infirmée).
 
@@ -906,8 +906,23 @@ CREATE TABLE "rules" ( ... );
 ### `D-C8-E2E-PGVECTOR-REQUIRED` — Image Docker de test E2E : pgvector requis
 
 - **Date :** 2026-12-10
-- **Statut :** Active
+- **Statut :** **Résolue** (2026-12-11)
 - **Description :** La migration `20261010133855_add_part_image_embedding` exige l'extension `vector` (pgvector). `postgres:16` échoue (`ERROR: extension "vector" is not available`). L'image de test doit être `pgvector/pgvector:pg16` (même PostgreSQL 16 + extension). Tracé pour que le prochain run E2E n'utilise pas `postgres:16`.
+- **Preuve de dépendance réelle :** migration `20261010133855` L.5 (`CREATE EXTENSION IF NOT EXISTS vector`), L.8 (`vector(768)`), L.11 (index HNSW) → ce n'est pas un contournement de circonstance.
+- **Résolution :** `docker-compose.test.yml` versionné (image `pgvector/pgvector:pg16`, port 5433, healthcheck) + note dans `playwright.config.ts` (commentaires uniquement).
+- **Réserve tracée :** la **CI ne provisionne pas** PostgreSQL (`ci.yml` L.52-53, URL placeholder) → dette dérivée `D-CI-PG-SERVICE-MISSING`.
+
+### `D-CI-PG-SERVICE-MISSING` — La CI ne provisionne pas de PostgreSQL de test
+
+- **Date :** 2026-12-11
+- **Statut :** Active
+- **Description :** `.github/workflows/ci.yml` L.52-53 utilise des `DATABASE_URL`/`DIRECT_URL` placeholder ; aucun service PostgreSQL n'est provisionné → l'E2E n'est pas reproductible en CI.
+- **À investiguer :** provisionner un service `pgvector/pgvector:pg16` dans le workflow, ou documenter que l'E2E est volontairement hors CI.
+- **Effort :** moyen. **Bloquant :** Non.
+
+### Note de méthode (2026-12-11) — preuves d'absence avec `git grep`
+
+- Pour prouver une **absence**, ne pas piper la sortie (`| Select-Object`, `| head`) : l'exit code est masqué et l'absence devient **indistinguable** d'une erreur de commande. Utiliser `git grep ...; echo "EXIT:$LASTEXITCODE"` **sans pipeline**.
 
 ### `D-PRISMA-MIGRATE-DOTENV-NEON` — `migrate deploy` manuel hors `global-setup` charge `.env` (Neon)
 
