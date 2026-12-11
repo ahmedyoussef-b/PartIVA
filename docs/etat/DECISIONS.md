@@ -821,6 +821,14 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** **Option C** — les deux sources restent indépendantes, la vue E1 les **compose** (deux barres côte à côte, libellés « Conception » vs « Livrables »). Réutiliser `PcbWizard` + `PcbPipelineStepper` sans duplication. Emplacement : header L.203-206 (déjà occupé par le stepper + badges C9). Réserve : `validatedSteps` incomplet (ids PcbWizard ≠ nextActionId) — la vue unifiée gérera les étapes non validables (`components`, `place`) en les grisant.
 - **Leçon :** « deux systèmes qui mesurent des choses différentes ne se fusionnent pas — ils se composent. Fusionner, c'est perdre de l'information. »
 
+### `(cb)` — E3 décomposé en 3 lots (panneau, API, canvas) — connexion, pas création ex nihilo
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule E3 (validation composants + statut canvas).
+- **Constat :** `PcbComponent.status` existe (`schema.prisma` L.247), le clic canvas existe (`onMouseDown` L.538), le placement individuel existe (`ComponentSourcingPanel` L.456+). **Manque :** bouton Valider/Rejeter (panneau), `status` dans `boardData` (API), coloration canvas (E3.3). `boardData` ne transmet pas le statut → canvas ne peut pas colorer sans enrichissement.
+- **Décision :** décomposer E3 en 3 lots indépendants — **E3.1** panneau (boutons), **E3.2** API (`status` dans `boardData`), **E3.3** canvas (coloration). Ordre : E3.1 → E3.2 → E3.3. Réserve : rafraîchissement canvas après validation à trancher (`router.refresh` vs `usePcbLiveState` vs re-fetch).
+- **Leçon :** « un statut qui existe en DB mais n'est pas transmis à l'UI est un statut invisible — la connexion API est le vrai chantier, pas la création du statut. »
+
 ### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
 
 - **Date :** 2026-12-11
