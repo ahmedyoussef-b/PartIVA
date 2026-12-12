@@ -55,6 +55,23 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       </div>
 
       {cdcValidated && (
+        <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-sourcing">
+          <div className="mb-1 text-xs font-semibold text-muted-foreground">2. Sourcing</div>
+          <div className="mb-2 text-[11px] text-muted-foreground">
+            Action 1 : générer les composants (LLM), puis les nets.
+          </div>
+          <button
+            type="button"
+            data-testid="workflow-sourcing-btn"
+            onClick={() => router.push(`/admin/pcb/${projectId}#card-sourcing`)}
+            className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground"
+          >
+            Générer les composants
+          </button>
+        </div>
+      )}
+
+      {cdcValidated && (
         <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-next">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">
             2. Étape suivante
