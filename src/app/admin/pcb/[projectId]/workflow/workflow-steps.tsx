@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
 
@@ -27,11 +27,10 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
-  const [generated, setGenerated] = useState(false);
-
-  useEffect(() => {
-    setGenerated(window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1');
-  }, [projectId, state.nextActionId]);
+  const [generated, setGenerated] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1';
+  });
 
   const generateComponents = async () => {
     setGenerating(true);
