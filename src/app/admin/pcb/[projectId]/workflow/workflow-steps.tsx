@@ -26,6 +26,27 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const next = NEXT_LABELS[state.nextActionId] ?? { label: state.nextActionId, anchor: 'card-sourcing' };
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+
+  const generateComponents = async () => {
+    setGenerating(true);
+    setResetError(null);
+    try {
+      const res = await fetch('/api/pcb/requirements/source-components', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, forceRefresh: true }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.message || json.error || `Erreur ${res.status}`);
+      window.dispatchEvent(new Event('pcb:board-refresh'));
+      router.refresh();
+    } catch (e) {
+      setResetError(e instanceof Error ? e.message : 'Génération impossible');
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const resetAll = async () => {
     if (
@@ -106,10 +127,11 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           <button
             type="button"
             data-testid="workflow-components-btn"
-            onClick={() => router.push(`/admin/pcb/${projectId}#card-sourcing`)}
-            className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground"
+            disabled={generating}
+            onClick={generateComponents}
+            className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
           >
-            Générer les composants
+            {generating ? 'Génération…' : 'Générer les composants'}
           </button>
         </div>
       )}

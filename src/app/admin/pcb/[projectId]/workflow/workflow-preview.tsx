@@ -8,6 +8,10 @@ type BoardComponentLite = {
   value?: string;
   status?: string;
   stock?: number | null;
+  footprint?: string;
+  x?: number;
+  y?: number;
+  rotation?: number;
 };
 type BoardLite = { components?: BoardComponentLite[] };
 
@@ -20,6 +24,39 @@ type BoardLite = { components?: BoardComponentLite[] };
 export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string; cdcText?: string }) {
   const { state: s } = usePcbLiveState();
   const [board, setBoard] = useState<BoardLite | null>(null);
+  const [busyRef, setBusyRef] = useState<string | null>(null);
+
+  const setStatus = async (c: BoardComponentLite, status: 'validated' | 'rejected') => {
+    setBusyRef(c.reference);
+    try {
+      const res = await fetch('/api/pcb/components', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId,
+          components: [
+            {
+              reference: c.reference,
+              name: c.value || c.reference,
+              symbol: c.footprint ?? null,
+              footprint: c.footprint ?? null,
+              positionX: c.x ?? null,
+              positionY: c.y ?? null,
+              rotation: c.rotation ?? 0,
+              status,
+            },
+          ],
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      window.dispatchEvent(new Event('pcb:board-refresh'));
+    } catch {
+      // best-effort : l'aperçu garde l'état connu
+    } finally {
+      setBusyRef(null);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +117,24 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
               <div className="text-[10px] text-muted-foreground">
                 {c.status ?? 'proposed'}
                 {typeof c.stock === 'number' ? ` · stock ${c.stock}` : ''}
+              </div>
+              <div className="mt-1 flex gap-1">
+                <button
+                  type="button"
+                  disabled={busyRef !== null}
+                  onClick={() => setStatus(c, 'validated')}
+                  className="flex-1 rounded border border-emerald-600 px-1 py-0.5 text-[10px] font-medium text-emerald-700 disabled:opacity-50"
+                >
+                  Valider
+                </button>
+                <button
+                  type="button"
+                  disabled={busyRef !== null}
+                  onClick={() => setStatus(c, 'rejected')}
+                  className="flex-1 rounded border border-red-600 px-1 py-0.5 text-[10px] font-medium text-red-700 disabled:opacity-50"
+                >
+                  Rejeter
+                </button>
               </div>
             </div>
           ))}
