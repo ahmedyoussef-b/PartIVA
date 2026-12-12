@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 vi.mock('node:child_process', () => ({ execFile: vi.fn() }));
 
 import { execFile } from 'node:child_process';
-import { kctDoctor, kctPlacementOptimize, resolveKctPath } from '../kct-bridge';
+import { kctCheck, kctDoctor, kctPlacementOptimize, resolveKctPath } from '../kct-bridge';
 
 const execFileMock = vi.mocked(execFile);
 const ORIGINAL_ENV = process.env.PARTIVA_KCT_CLI;
@@ -103,5 +103,78 @@ describe('kctPlacementOptimize', () => {
     expect(callArgs[1]).toEqual(
       expect.arrayContaining(['placement', 'optimize', board, '--iterations', '10', '-o', placed, '--format', 'json']),
     );
+  });
+});
+
+describe('kctCheck', () => {
+  it('6. exit 0, JSON valide -> ok:true, status pass', async () => {
+    process.env.PARTIVA_KCT_CLI = 'kct';
+    mockExecFile((cb) =>
+      cb(null, {
+        stdout: JSON.stringify({ verdict: 'pass', exit_code: 0, summary: { total: 0 } }),
+        stderr: '',
+      }),
+    );
+
+    const result = await kctCheck('board.kicad_pcb');
+    expect(result.ok).toBe(true);
+    expect(result.exitCode).toBe(0);
+    expect(result.status).toBe('pass');
+    expect(result.report).toMatchObject({ verdict: 'pass' });
+  });
+
+  it('7. exit 2, JSON valide verdict fail -> ok:false, status fail', async () => {
+    process.env.PARTIVA_KCT_CLI = 'kct';
+    mockExecFile((cb) =>
+      cb(
+        Object.assign(new Error('Command failed'), {
+          code: 2,
+          stdout: JSON.stringify({ verdict: 'fail', exit_code: 2 }),
+          stderr: '',
+        }),
+      ),
+    );
+
+    const result = await kctCheck('board.kicad_pcb');
+    expect(result.ok).toBe(false);
+    expect(result.exitCode).toBe(2);
+    expect(result.status).toBe('fail');
+    expect(result.report).toMatchObject({ verdict: 'fail' });
+  });
+
+  it('8. exit 2, JSON valide verdict incomplete -> status incomplete', async () => {
+    process.env.PARTIVA_KCT_CLI = 'kct';
+    mockExecFile((cb) =>
+      cb(
+        Object.assign(new Error('Command failed'), {
+          code: 2,
+          stdout: JSON.stringify({ verdict: 'incomplete', exit_code: 2 }),
+          stderr: '',
+        }),
+      ),
+    );
+
+    const result = await kctCheck('board.kicad_pcb');
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe('incomplete');
+  });
+
+  it('9. exit 1 (outil non executable) -> status error, exitCode 1', async () => {
+    process.env.PARTIVA_KCT_CLI = 'kct';
+    mockExecFile((cb) =>
+      cb(Object.assign(new Error('Command failed'), { code: 1, stdout: '', stderr: 'board not found' })),
+    );
+
+    const result = await kctCheck('board.kicad_pcb');
+    expect(result.ok).toBe(false);
+    expect(result.exitCode).toBe(1);
+    expect(result.status).toBe('error');
+  });
+
+  it('10. JSON invalide -> throw (pas de fallback)', async () => {
+    process.env.PARTIVA_KCT_CLI = 'kct';
+    mockExecFile((cb) => cb(null, { stdout: 'not-json', stderr: '' }));
+
+    await expect(kctCheck('board.kicad_pcb')).rejects.toThrow(/JSON invalide/);
   });
 });

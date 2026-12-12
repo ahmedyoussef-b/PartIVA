@@ -307,3 +307,17 @@ Dettes **proposées** (non créées par cette spec) :
 5. **Repli `circuit-weaver` documenté** : oui (Chapitre 8).
 6. **Dettes attendues listées** : oui (Chapitre 9).
 7. **Aucun code produit, aucune installation effectuée** : oui (document uniquement).
+
+---
+
+## Note de correction — lot 2 (2026-12-12)
+
+Le test 10 (`kctCheck` — JSON invalide) échouait au premier run : le parsing JSON
+était dans le bloc `try`, si bien qu'une erreur de parsing était capturée comme
+erreur d'exécution (`status: 'error'`) au lieu de `throw`.
+
+Correction : le parsing a été déplacé après le `catch` :
+- exit 1 → `status: 'error'`
+- exit 0/2 + JSON invalide → `throw`
+
+Preuve : 10/10 tests passed après correction.

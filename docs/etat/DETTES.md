@@ -1165,3 +1165,17 @@ CREATE TABLE "rules" ( ... );
 - **Statut :** Active
 - **Cause (2026-12-12) :** `PARTIVA_KCT_CLI` est lu par `src/lib/pcb/kct-bridge.ts` mais n'est documente ni dans `.env.example` ni dans la doc de setup.
 - **Condition de resolution :** entree `PARTIVA_KCT_CLI=` dans `.env.example` + section setup (chemin absolu vers kct, ex. venv outils).
+
+### `D-KCT-DRC-DOUBLE-ENGINE` - Deux moteurs DRC : kct check consultatif vs kicad-cli referent
+
+- **Statut :** Active
+- **Cause (2026-12-12) :** `kct check` (pur Python) est branche en consultatif (`/api/pcb/check-kct`) a cote du DRC `kicad-cli` referent (D1, `drc.ts` inchange). La concordance entre les deux moteurs n'a pas ete etudiee.
+- **Impact :** des verdicts divergents sont possibles ; aucun n'affecte le verdict officiel VERT/ROUGE tant que D1 s'applique.
+- **Condition de resolution :** etude de concordance sur un corpus de boards (comparer `kct check` vs `kicad-cli`) puis decision D1/D3 documentee.
+
+### `D-KCT-CHECK-NON-E2E-LOCAL` - Tests E2E check-kct absents
+
+- **Statut :** Active
+- **Cause (2026-12-12) :** aucun test E2E pour `/api/pcb/check-kct` (Postgres test indisponible, `kct` non installe localement).
+- **Impact :** la route consultative n'est validee que par tests unitaires mockes.
+- **Condition de resolution :** `kct` installe + PostgreSQL de test disponible, puis spec E2E sur copie de `carte-test.kicad_pcb`.

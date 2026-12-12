@@ -21,6 +21,15 @@ export interface KctPlacementResult {
   stderr: string;
 }
 
+export interface KctCheckResult {
+  ok: boolean; // true si exit 0, false si exit 1 ou 2
+  exitCode: number; // 0, 1, 2 (pas 5)
+  status: 'pass' | 'fail' | 'incomplete' | 'error';
+  report: unknown; // JSON parse (structure confirmee partiellement : verdict/exit_code)
+  stdout: string;
+  stderr: string;
+}
+
 interface ExecFileError {
   code?: number | string;
   stdout?: string;
@@ -112,5 +121,59 @@ export async function kctPlacementOptimize(
       stdout: err.stdout ?? '',
       stderr: err.stderr ?? err.message ?? '',
     };
+  }
+}
+
+// DRC consultatif via kct check (D1 : kicad-cli reste le referent du verdict).
+export async function kctCheck(
+  boardPath: string,
+  opts?: { mfr?: string; timeoutMs?: number },
+): Promise<KctCheckResult> {
+  if (!boardPath) throw new Error('boardPath requis');
+
+  const bin = resolveKctPath();
+  const args = ['check', boardPath, '--mfr', opts?.mfr ?? 'jlcpcb', '--format', 'json'];
+
+  let r: { stdout: string; stderr: string };
+  try {
+    r = (await execFileAsync(bin, args, {
+      timeout: opts?.timeoutMs ?? 120_000,
+      windowsHide: true,
+      maxBuffer: MAX_BUFFER,
+    })) as { stdout: string; stderr: string };
+  } catch (e) {
+    const err = e as ExecFileError;
+    const exitCode = typeof err.code === 'number' ? err.code : -1;
+    if (exitCode === 2) {
+      const report = parseKctJson(err.stdout ?? '');
+      const verdict = (report as { verdict?: unknown } | null)?.verdict;
+      const status = verdict === 'incomplete' ? 'incomplete' : verdict === 'pass' ? 'pass' : 'fail';
+      return { ok: false, exitCode, status, report, stdout: err.stdout ?? '', stderr: err.stderr ?? '' };
+    }
+    return {
+      ok: false,
+      exitCode,
+      status: 'error',
+      report: null,
+      stdout: err.stdout ?? '',
+      stderr: err.stderr ?? err.message ?? '',
+    };
+  }
+
+  return {
+    ok: true,
+    exitCode: 0,
+    status: 'pass',
+    report: parseKctJson(r.stdout),
+    stdout: r.stdout,
+    stderr: r.stderr,
+  };
+}
+
+function parseKctJson(stdout: string): unknown {
+  try {
+    return JSON.parse(stdout);
+  } catch {
+    throw new Error('kct: JSON invalide');
   }
 }
