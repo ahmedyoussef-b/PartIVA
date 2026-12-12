@@ -59,7 +59,7 @@ export default async function PcbWorkflowPage({
                   <VerticalSplit
                     top={<PcbCanvas projectId={projectId} />}
                     bottom={
-                      <div data-testid="workflow-left-empty" className="w-full">
+                      <div data-testid="workflow-left-empty" className="h-full w-full">
                         <WorkflowPreview cdcText={cdcText} />
                       </div>
                     }
