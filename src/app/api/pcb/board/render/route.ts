@@ -116,13 +116,37 @@ export async function GET(req: Request) {
   }
   const catalogByReference = new Map<string, string | null>();
   for (const c of dbComponents) catalogByReference.set(c.reference, c.catalogId);
-  const stockFor = (reference: string): number | null => {
-    const catalogId = catalogByReference.get(reference);
-    return catalogId ? (stockByCatalogId.get(catalogId) ?? null) : null;
-  };
 
   try {
     const parsed = parseKicadPcb(readFileSync(abs, 'utf8'));
+    // Fallback stock : composant sans catalogId → appariement par nom exact
+    // sur le catalogue local (ComponentCatalog → dernier ComponentPrice.stock).
+    const stockByName = new Map<string, number>();
+    try {
+      const names = Array.from(
+        new Set(parsed.components.map((c) => (c.value ?? '').trim()).filter(Boolean)),
+      );
+      if (names.length > 0) {
+        const catalogs = await prisma.componentCatalog.findMany({
+          where: { name: { in: names } },
+          select: {
+            name: true,
+            prices: { orderBy: { updatedAt: 'desc' }, take: 1, select: { stock: true } },
+          },
+        });
+        for (const cat of catalogs) {
+          stockByName.set(cat.name.toLowerCase(), cat.prices[0]?.stock ?? 0);
+        }
+      }
+    } catch {
+      // best-effort : le stock reste inconnu si la résolution échoue
+    }
+    const stockFor = (reference: string, value?: string): number | null => {
+      const catalogId = catalogByReference.get(reference);
+      if (catalogId) return stockByCatalogId.get(catalogId) ?? null;
+      const byName = stockByName.get(String(value ?? '').trim().toLowerCase());
+      return byName ?? null;
+    };
     return NextResponse.json(
       {
         ok: true,
@@ -149,7 +173,7 @@ export async function GET(req: Request) {
           footprint: c.library ? `${c.library}:${c.name}` : c.name,
           libName: libByReference.get(c.reference) ?? c.library ?? '',
           status: statusByReference.get(c.reference) ?? 'proposed',
-          stock: stockFor(c.reference),
+          stock: stockFor(c.reference, c.value),
           catalogId: catalogByReference.get(c.reference) ?? null,
           pads: c.pads ?? [],
           graphics: c.graphics ?? [],
