@@ -1162,9 +1162,9 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-KCT-PARTIVA-KCT-CLI-DOC` - PARTIVA_KCT_CLI non documente
 
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-12)
 - **Cause (2026-12-12) :** `PARTIVA_KCT_CLI` est lu par `src/lib/pcb/kct-bridge.ts` mais n'est documente ni dans `.env.example` ni dans la doc de setup.
-- **Condition de resolution :** entree `PARTIVA_KCT_CLI=` dans `.env.example` + section setup (chemin absolu vers kct, ex. venv outils).
+- **Preuve de resolution :** `.env.example` section « PCB / KICAD » + `docs/setup/KICAD-TOOLS.md` (installation venv hors depot, configuration, verification `kct doctor`, routes dependantes).
 
 ### `D-KCT-DRC-DOUBLE-ENGINE` - Deux moteurs DRC : kct check consultatif vs kicad-cli referent
 
