@@ -46,8 +46,11 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   }, [projectId, s.nextActionId]);
 
   const components = board?.components ?? [];
+  // Ne pas anticiper : les composants ne s'affichent qu'une fois la génération réellement faite
+  // (vérité BDD via wizard-state), pas sur un board résiduel.
+  const generationDone = s.componentsCount > 0;
 
-  if (components.length > 0) {
+  if (generationDone && components.length > 0) {
     return (
       <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
         <div className="mb-1 text-xs font-semibold text-muted-foreground">
