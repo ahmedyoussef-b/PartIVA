@@ -1082,6 +1082,12 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.271 ; `src/app/api/pcb/projects/[id]/health/route.ts` ; `src/components/pcb/BoardHealthBadges.tsx` ; `src/lib/pcb/dfm/jlcpcb-rules.ts`.
 - **Leçon :** « un chantier déjà largement implémenté n'est pas un chantier ex nihilo — c'est une consolidation. Cadrer ce qui manque, pas ce qui existe. »
 
+### Note de suivi (2026-12-12) — réserve : diff brut de 0a à coller
+
+- Le commit **`05380d9`** (E6 0a) a été créé sur les **contenus exacts déjà collés et validés** (`TSC_EXIT:0`, `LINT_EXIT:0`, tests verts), **sans diff intégral collé** dans le message de preuve (limite de contexte de session).
+- **Réserve** : coller `git --no-pager diff 05380d9^ 05380d9` (+ `cat src/components/pcb/PcbCostBadge.tsx`) en session fraîche pour vérification a posteriori.
+- Le commit est **local et réversible** par `git reset --soft HEAD~1` si le diff révèle un écart.
+
 ### `D-RAG-ROUTING-DIAGNOSE` — **Active — optionnelle, non planifiée** (2026-12-11)
 
 - **Date :** 2026-12-11
