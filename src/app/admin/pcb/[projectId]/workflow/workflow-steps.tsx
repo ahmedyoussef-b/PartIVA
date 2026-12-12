@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
 
@@ -27,6 +27,11 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [generated, setGenerated] = useState(false);
+
+  useEffect(() => {
+    setGenerated(window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1');
+  }, [projectId, state.nextActionId]);
 
   const generateComponents = async () => {
     setGenerating(true);
@@ -40,6 +45,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.message || json.error || `Erreur ${res.status}`);
       window.localStorage.setItem(`pcb-workflow-generated:${projectId}`, '1');
+      setGenerated(true);
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
     } catch (e) {
@@ -68,6 +74,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       window.localStorage.removeItem(`pcb-workflow-generated:${projectId}`);
+      setGenerated(false);
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
     } catch (e) {
@@ -129,16 +136,20 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           <button
             type="button"
             data-testid="workflow-components-btn"
-            disabled={generating}
+            disabled={generating || generated}
             onClick={generateComponents}
-            className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
+            className={`w-full rounded px-2 py-1 text-xs font-medium disabled:opacity-100 ${
+              generated
+                ? 'border border-emerald-300 bg-emerald-50 text-emerald-700'
+                : 'bg-primary text-primary-foreground disabled:opacity-50'
+            }`}
           >
-            {generating ? 'Génération…' : 'Générer les composants'}
+            {generated ? 'Générer les composants ✓' : generating ? 'Génération…' : 'Générer les composants'}
           </button>
         </div>
       )}
 
-      {cdcValidated && state.nextActionId !== 'components' && (
+      {cdcValidated && (generated || state.nextActionId !== 'components') && (
         <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-next">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">
             2. Étape suivante
@@ -149,10 +160,16 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           <button
             type="button"
             data-testid="workflow-next-btn"
-            onClick={() => router.push(`/admin/pcb/${projectId}#${next.anchor}`)}
+            onClick={() =>
+              router.push(
+                `/admin/pcb/${projectId}#${
+                  state.nextActionId === 'components' ? 'card-sourcing' : next.anchor
+                }`,
+              )
+            }
             className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground"
           >
-            {next.label}
+            {state.nextActionId === 'components' ? 'Mise à jour de l’étape…' : next.label}
           </button>
         </div>
       )}
