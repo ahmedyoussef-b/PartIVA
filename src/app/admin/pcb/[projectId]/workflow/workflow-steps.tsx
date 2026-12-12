@@ -32,10 +32,10 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     setGenerating(true);
     setResetError(null);
     try {
-      const res = await fetch('/api/pcb/requirements/source-components', {
+      const res = await fetch('/api/pcb/design', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, forceRefresh: true }),
+        body: JSON.stringify({ projectId }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.message || json.error || `Erreur ${res.status}`);
