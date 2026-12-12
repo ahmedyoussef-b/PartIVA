@@ -51,8 +51,9 @@ export function WorkflowPreview({ cdcText = '' }: { cdcText?: string }) {
           )}
         </div>
       )}
-      <div className="mb-1 text-xs font-semibold text-muted-foreground">{title}</div>
-      <dl className="space-y-0.5">
+      {title && <div className="mb-1 text-xs font-semibold text-muted-foreground">{title}</div>}
+      {rows.length > 0 && (
+        <dl className="space-y-0.5">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-2">
             <dt>{k}</dt>
@@ -60,6 +61,7 @@ export function WorkflowPreview({ cdcText = '' }: { cdcText?: string }) {
           </div>
         ))}
       </dl>
+      )}
     </div>
   );
 }
