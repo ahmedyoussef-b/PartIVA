@@ -46,9 +46,12 @@ export function WorkflowPreview({ cdcText = '' }: { cdcText?: string }) {
           <div className="mb-1 text-xs font-semibold text-emerald-700">Résultat CDC ✓</div>
           <div className="text-[11px] text-muted-foreground">{s.requirementsCount} exigence(s)</div>
           {cdcText ? (
-            <pre className="mt-1 min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words text-[10px] text-foreground">
-              {cdcText}
-            </pre>
+            <div className="mt-1 min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-foreground">
+              {cdcText
+                .split('\n')
+                .map((line) => line.replace(/^#{1,6}\s*/, ''))
+                .join('\n')}
+            </div>
           ) : (
             <div className="mt-1 text-[11px] text-muted-foreground">Texte CDC indisponible.</div>
           )}
