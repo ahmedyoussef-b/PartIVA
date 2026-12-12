@@ -57,7 +57,18 @@ export default async function PcbWorkflowPage({
                 {/* Volet gauche : fenêtre KiCad + carte vide, séparateur déplaçable */}
                 <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card p-3 sm:p-4">
                   <VerticalSplit
-                    top={<PcbCanvas projectId={projectId} />}
+                    top={
+                      wizardState.componentsCount > 0 ? (
+                        <PcbCanvas projectId={projectId} />
+                      ) : (
+                        <div
+                          data-testid="workflow-canvas-empty"
+                          className="flex h-full w-full items-center justify-center text-xs text-muted-foreground"
+                        >
+                          Fenêtre KiCad vide (aucun composant généré)
+                        </div>
+                      )
+                    }
                     bottom={
                       <div data-testid="workflow-left-empty" className="h-full w-full">
                         <WorkflowPreview projectId={projectId} cdcText={cdcText} />
