@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
+import { prisma } from '@/lib/prisma';
 import { PcbEditorProvider } from '@/components/pcb/PcbEditorProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
@@ -26,6 +27,11 @@ export default async function PcbWorkflowPage({
   if (!wizardState) {
     return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
   }
+  const project = await prisma.pcbProject.findUnique({
+    where: { id: projectId },
+    select: { description: true, initialDescription: true },
+  });
+  const cdcText = project?.description ?? project?.initialDescription ?? '';
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
@@ -54,7 +60,7 @@ export default async function PcbWorkflowPage({
                     top={<PcbCanvas projectId={projectId} />}
                     bottom={
                       <div data-testid="workflow-left-empty" className="w-full">
-                        <WorkflowPreview />
+                        <WorkflowPreview cdcText={cdcText} />
                       </div>
                     }
                   />

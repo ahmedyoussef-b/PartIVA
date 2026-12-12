@@ -6,7 +6,7 @@ import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
  * Aperçu contextuel de l'étape courante (carte du bas, volet gauche).
  * Suit `nextActionId` fourni par PcbLiveStateProvider (polling 3 s).
  */
-export function WorkflowPreview() {
+export function WorkflowPreview({ cdcText = '' }: { cdcText?: string }) {
   const { state: s } = usePcbLiveState();
   let title = 'Aperçu';
   const rows: Array<[string, string]> = [];
@@ -33,16 +33,24 @@ export function WorkflowPreview() {
       rows.push(['Pistes', String(s.tracks)], ['Zones', String(s.zones)]);
       break;
     default:
-      title = 'Aperçu vérifications';
-      rows.push(['Conforme', s.compliant ? 'oui' : 'non'], ['Violations DRC', String(s.drcViolations)]);
+      title = '';
   }
-  rows.push([
-    'Fichier KiCad',
-    s.kicadFilePath ? (s.onDisk ? 'présent' : 'absent du disque') : 'non référencé',
-  ]);
 
   return (
     <div data-testid="workflow-preview" className="w-full">
+      {s.cdcValidated && (
+        <div className="mb-2 rounded border bg-background p-2" data-testid="workflow-cdc-result">
+          <div className="mb-1 text-xs font-semibold text-emerald-700">Résultat CDC ✓</div>
+          <div className="text-[11px] text-muted-foreground">{s.requirementsCount} exigence(s)</div>
+          {cdcText ? (
+            <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words text-[10px] text-foreground">
+              {cdcText}
+            </pre>
+          ) : (
+            <div className="mt-1 text-[11px] text-muted-foreground">Texte CDC indisponible.</div>
+          )}
+        </div>
+      )}
       <div className="mb-1 text-xs font-semibold text-muted-foreground">{title}</div>
       <dl className="space-y-0.5">
         {rows.map(([k, v]) => (
