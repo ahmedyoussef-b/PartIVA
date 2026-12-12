@@ -1,6 +1,6 @@
 # DETTES ACTIVES — PartIVA
 
-**Derniere mise a jour :** 2026-12-06
+**Derniere mise a jour :** 2026-12-12
 **Source :** `PROMPT DE PASSATION — Superviseur IA Externe — v12` §3 (2026-11-10)
 **Statut :** Registre actif — dettes non résolues uniquement (charte §10).
 
@@ -1098,3 +1098,57 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** moyen. **Bloquant :** Non. **Priorité :** optionnelle, non planifiée.
 - **Référence :** `src/lib/rag/` (11 fichiers) ; `src/lib/pcb/drc.ts` L.77-87 ; `C:\Users\pc\AppData\Roaming\PartIVA\pcb-work\*\*.drc.json` (8 rapports).
 - **Leçon :** « un RAG sans corrections validées ne peut proposer que des diagnostics — ne pas promettre la correction automatique. »
+
+---
+
+## Moyenne (ajout 2026-12-12)
+
+### `D-RAG-M1-M2-NON-BRANCHE` - `searchRag` absent des routes analyze et compile
+
+- **Statut :** Active
+- **Constat (2026-12-12) :** `searchRag` est utilisé dans `src/app/api/pcb/requirements/source-components/route.ts` L.375, `src/lib/pcb/design/design-engine.ts` L.254-255 et `src/lib/pcb/fab/fab-engine.ts` L.80-81 ; il est **absent** de `src/app/api/pcb/analyze/route.ts` et `src/app/api/pcb/requirements/compile/route.ts` (grep 2026-12-12 : aucune occurrence).
+- **Impact :** les Modules 1-2 (CDC2, SPEC1) ne reçoivent pas de contexte RAG ; seuls DESIGN1 (M3), la fabrication (M4) et le sourcing composants en bénéficient.
+- **Effort estimé :** Moyen (branchement + construction de contexte + tests).
+- **Bloquant :** Non.
+- **Condition de résolution :** `searchRag` appelé dans les routes analyze/compile, contexte injecté dans le prompt, tests unitaires cités.
+- **Référence :** `src/lib/rag/store.ts` L.156 ; `src/lib/rag/types.ts` L.66 ; `docs/etat/DECISIONS.md` §17.
+
+### `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` - Validation de netlist LLM revendiquée sans test cité
+
+- **Statut :** Active
+- **Constat (2026-12-12) :** `validateLlmNetlist` (`src/lib/pcb/design/design-engine.ts` L.221-232) contrôle ≥3 composants, ≥2 nets, refs uniques, présence alim/GND et pins connues ; appelé L.289. **Aucun test ne le cite** (grep 2026-12-12 : seules occurrences = implémentation et appel).
+- **Impact :** un rejet/acceptation erroné de la netlist LLM bascule silencieusement sur le fallback déterministe ; comportement non prouvé.
+- **Effort estimé :** Faible (test unitaire de la fonction, à exporter ou tester via `generateDesign`).
+- **Bloquant :** Non.
+- **Condition de résolution :** tests unitaires couvrant chaque motif de rejet (`too_few_components`, `too_few_nets`, `duplicate_refs`, `missing_power_or_gnd`, `unknown_pin_refs`) et le cas `ok`.
+- **Référence :** `design-engine.ts` L.221-232, L.289 ; confirmation IA interne tour 5.
+
+## Basse (ajout 2026-12-12)
+
+### `D-RAG-DOUBLON-TITRE` - Deux documents IPC-2221 de même titre
+
+- **Statut :** Active
+- **Constat (2026-12-12) :** `rag_spec_board-spec_mxcd1qhs` (ancien, `source_url` patterns repo, 21 chunks **incluant §8-9**) et `rag_spec_board-spec_mxkpkjq9` (ingestion locale `ipc-2221-filtered.md`, 16 chunks **sans §8-9**) portent le même titre « IPC Standards for PCB Design (IPC-2221) ». Contenus **différents** (`content_hash` `e0f48fcd26b839f3` vs `6ef589d47e4c63fe`) : `findDuplicateByHash` (`store.ts` L.239) ne peut pas les apparier.
+- **Impact :** le retrieval retourne deux hits quasi identiques (rapport Piste A 2026-12-12 §5, hits #1 et #2, même section 3, même score 1.1953).
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** dédoublonnage par titre normalisé + recouvrement de contenu avant ingestion (ou suppression/requalification d'un des deux documents), test cité.
+- **Référence :** `src/lib/rag/store.ts` L.223-243 ; rapport Piste A 2026-12-12 §5-6.
+
+### `D-RAG-UI-KEY-DUPLICATE` - Clé React dupliquée `6_smoke_tests`
+
+- **Statut :** Active
+- **Constat (2026-12-12) :** après un pipeline URL dans `/admin/rag`, la console navigateur affiche « Encountered two children with the same key, `6_smoke_tests` » ; le stade smoke est rendu deux fois dans « Résultat pipeline ».
+- **Impact :** cosmétique (affichage dupliqué), pas de perte de données.
+- **Effort estimé :** Faible.
+- **Bloquant :** Non.
+- **Condition de résolution :** clé unique par stade dans le rendu du résultat pipeline (`page.tsx`), console vierge vérifiée.
+- **Référence :** `src/app/admin/rag/page.tsx` ; rapport Piste A 2026-12-12 §6.
+
+### `D-RAG-DOC-R20-RESIDUEL` - Résidus documentaires d'alignement R20
+
+- **Statut :** Résolue (2026-12-12) - occurrences corrigées dans le lot R20 du 2026-12-12.
+- **Constat (2026-12-12) :** occurrences d'architecture RAG non alignées sur le code : `PROMPT_DE_REPRISE.md` « Arborescence sémantique » (`RAG/Datasheets/`…), `ROADMAP_EVOLUTION.md` L.269 (`sqlite-vss`/`LanceDB` pour le stockage des chunks), `ETAT_COURANT.md` L.46 (`SQLite + extension ou LanceDB`) et L.1464 (arborescence `RAG/Datasheets/`…).
+- **Preuve de résolution :** remplacées par l'arborescence réelle (`rag_data/rag_spec/{application_note,correction,datasheet,rule,standard}/`, `rag_data/rag_cdc/cdc_reference/`, index `vector/`) et par « fichiers JSON + embedding local-hash » (diff du lot R20, 2026-12-12 ; `vector.ts` L.32-50, L.75-93).
+- **Effort estimé :** Faible. **Bloquant :** Non.
+- **Référence :** rapport R20 2026-12-12 §1 ; `docs/etat/DECISIONS.md` §17.

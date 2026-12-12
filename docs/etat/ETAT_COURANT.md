@@ -43,7 +43,7 @@
 - Nouveau modèle `CdcDocument` :texte structuré en 7 sections, sélections, métadonnées de citation
 - Nouveau modèle `CdcSelection` : 8 critères de validation (Passe 2 du Module 1)
 - Critères supplémentaires n°6+ : documentation des critères optionnels (références footprints, optimisations, validation finale)
-- Nouveau modèle `VectorConfig` : configuration BDD vectorielle locale (SQLite + extension ou LanceDB)
+- Nouveau modèle `VectorConfig` : configuration de l'index vectoriel local (fichiers JSON + embedding local-hash, `vector/*.index.json`)
 
 **Syntaxe respectée :**
 - `@default(now())` — jamais `now__`
@@ -1461,7 +1461,7 @@ Les 4 types de points (clairs, flous, absents, contradictoires) sont identifiés
 
 ## Architecture RAG locale (2026-12-03)
 
-La BDD vectorielle est locale (poste Tauri), découplée de la BDD relationnelle web. Les documents sont organisés selon une arborescence sémantique (RAG/Datasheets/, RAG/CDC_References/, RAG/Application_Notes/, RAG/Standards/). Les sources prioritaires sont JLCPCB-KiCad-Library, CircuitSnips et TI Application Notes. Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R12).
+La BDD vectorielle est locale (poste Tauri), découplée de la BDD relationnelle web. Les documents sont organisés selon une arborescence sémantique (`rag_data/rag_spec/{application_note,correction,datasheet,rule,standard}/`, `rag_data/rag_cdc/cdc_reference/`, index `vector/`). Les sources prioritaires sont JLCPCB-KiCad-Library, CircuitSnips et TI Application Notes. Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R12).
 
 ---
 
@@ -1527,4 +1527,12 @@ Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R19
 
 ## État réel de l'implémentation (2026-12-04)
 
-Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`, `src/app/api/cdc/`. Tables Prisma : 30 modèles, 10 migrations. Architecture BDD hybride (`prisma-local.ts`, `prisma-web.ts`, `schema.web.prisma`) implémentée. HEAD = `46d91e7` ; session NON commitée (28 fichiers modifiés + ~45 non suivis) — à commit par le coordinateur (R8). Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R20).
+Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`, `src/app/api/cdc/`. Tables Prisma : 30 modèles, 10 migrations. Architecture BDD hybride (`prisma-local.ts`, `prisma-web.ts`, `schema.web.prisma`) implémentée. HEAD = `76ac454` ; arbre de travail propre (0 modification suivie, 3 stashes) au 2026-12-12. Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R20).
+
+---
+
+## Suivi RAG Piste A + alignement R20 (2026-12-12)
+
+- **Piste A RAG close** : ingestion de `ipc-2221.md` filtré (§1-7) via l'UI `/admin/rag` (`collection=rag_spec`, `module=spec`, `document_type=rule`) → document `rag_spec_board-spec_mxkpkjq9`, statut `reviewed`, qualité 100, **16 chunks (0 chunk §8-9)**, smoke 0/1 (KO `cdc` 0.69, faux positif de requête générique), **retrieval PERTINENT** (5/5 hits via/annular ring/clearance, top 1.1953). Index `vector/rag_spec.index.json` reconstruit (787 entrées). Corpus : **38 documents** (`module=cdc 9 / fab 15 / spec 14`).
+- **Alignement R20** : `PROMPT_DE_REPRISE.md` v8.33 (architecture RAG réelle : JSON + local-hash ; périmètre `searchRag` ; citations DESIGN1 uniquement ; métadonnées chunk/document ; corpus 38) ; `ROADMAP_EVOLUTION.md` §« Architecture RAG locale » (technologie) ; dettes `D-RAG-M1-M2-NON-BRANCHE`, `D-LLM-NETLIST-VALIDATION-NON-PROUVEE`, `D-RAG-DOUBLON-TITRE`, `D-RAG-UI-KEY-DUPLICATE` ; décisions `(cf)`-`(cj)` dans `DECISIONS.md` §17 (séquence demandée `(ar)`-`(av)` partiellement occupée, cf. §17).
+- **Dépôt** : HEAD `76ac454`, `git status --short` vide, 3 stashes préservés.

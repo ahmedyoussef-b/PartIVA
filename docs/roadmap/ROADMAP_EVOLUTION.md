@@ -83,7 +83,7 @@ Voir `docs/gouvernance/REGLES_OR.md`.
 La BDD vectorielle est locale (sur le poste Tauri), découplée de la BDD relationnelle Neon (qui reste la BDD web). Le RAG local garantit la latence, la confidentialité et la disponibilité hors-ligne.
 
 ### Technologie
-SQLite + extension vectorielle (`sqlite-vss` ou `sqlite-vec`) ou LanceDB. Embarqué dans Tauri.
+Fichiers JSON + embedding local-hash (`src/lib/rag/vector.ts` L.32-50, L.75-93). Index `vector/rag_cdc.index.json` et `vector/rag_spec.index.json`. Pas de SQLite-vec ni LanceDB.
 
 ### Arborescence sémantique
 Les documents sont organisés selon une arborescence dont les noms de fichiers et de dossiers portent le contexte :
@@ -266,7 +266,7 @@ Mode qui permet à l'utilisateur de tester ses choix sans valider. Utilise les m
 ### Couche 5 — Indexeur (Vectorisation)
 - Découpe les documents en chunks sémantiques (500-1500 tokens).
 - Génère les embeddings avec un modèle unique (document + requête).
-- Stocke dans `sqlite-vss` ou `LanceDB` : `id`, `content`, `embedding`, `metadata` (document_type, module, function, component, context, source, path).
+- Stocke dans `rag_data/<collection>/<document_type>/` : `<doc>.md`, `<doc>.chunks.json`, `<doc>.meta.json` ; index vectoriel `vector/<collection>.index.json` (embedding local-hash).
 - Index sur `module`, `component`, `function`.
 
 ### Structure de données cible
@@ -480,7 +480,7 @@ Bibliothèque d'automatisation KiCad avec workflow complet, commande dédiée `o
 La BDD vectorielle est locale (sur le poste Tauri), découplée de la BDD relationnelle Neon (qui reste la BDD web). Le RAG local garantit la latence, la confidentialité et la disponibilité hors-ligne.
 
 ### Technologie
-SQLite + extension vectorielle (`sqlite-vss` ou `sqlite-vec`) ou LanceDB. Embarqué dans Tauri.
+Fichiers JSON + embedding local-hash (`src/lib/rag/vector.ts` L.32-50, L.75-93). Index `vector/rag_cdc.index.json` et `vector/rag_spec.index.json`. Pas de SQLite-vec ni LanceDB.
 
 ### Arborescence sémantique
 Les documents sont organisés selon une arborescence dont les noms de fichiers et de dossiers portent le contexte :

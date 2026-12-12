@@ -861,3 +861,44 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Constat C9 :** **déjà largement implémenté** — `/health` (contrat 4 blocs), `BoardHealthBadges` (4 badges), DRC, validation croisée. Manque : DFM non intégré, pas de score global, emplacement sous vs dans le stepper.
 - **Décision :** C7 → `D-C7-VERSIONING-SCOPE` (cadrage fonctionnel requis, non planifié, condition : besoin métier + relation avec `PcbCheckpoint`). C9 → `D-C9-HEALTH-CONSOLIDATION` (consolidation requise, non planifiée, condition : besoin métier documenté). **Aucune dette préventive.** Aucun chantier actionnable immédiatement — la roadmap attend des besoins métier.
 - **Leçon :** « un modèle orphelin n'est pas un chantier, c'est un emplacement réservé ; un chantier déjà implémenté n'est pas ex nihilo, c'est une consolidation. Cadrer la relation avec l'existant avant de coder. »
+
+---
+
+## 17. Décisions RAG - Piste A et alignement R20 (2026-12-12)
+
+> **Note d'ID.** La séquence demandée `(ar)`-`(av)` entre en collision avec `(ar)`, `(as)`, `(at)` déjà attribués (§13, Desktop Tauri, L.408-435). Le bloc est enregistré à la suite du dernier ID séquentiel `(ce)` : `(cf)`-`(cj)`.
+
+### `(cf)` - Techno index RAG = fichiers JSON + embedding local-hash (pas SQLite-vec/LanceDB)
+
+- **Date :** 2026-12-12
+- **Décision :** l'index vectoriel RAG local est constitué de fichiers JSON (`vector/rag_cdc.index.json`, `vector/rag_spec.index.json`) avec un embedding local-hash 256 dims. Ni SQLite-vec, ni LanceDB.
+- **Justification :** `src/lib/rag/vector.ts` L.32-50 (`embedText`), L.61-93 (`readVectorIndex`/`writeVectorIndex`, L.81 = vecteur par chunk), L.83 = chemin `vector/<collection>.index.json` ; index reconstruit le 2026-12-12 (787 entrées, rapport Piste A §4).
+- **Conséquences :** la mention « SQLite + extension vectorielle ou LanceDB » est corrigée dans `PROMPT_DE_REPRISE.md` v8.33 et `ROADMAP_EVOLUTION.md` §Architecture RAG locale.
+
+### `(cg)` - `module` au niveau chunk ET document - pas d'ajout de `step`
+
+- **Date :** 2026-12-12
+- **Décision :** `module` existe au niveau **chunk** (`RagChunk`, `src/lib/rag/types.ts` L.66) ET **document** (`RagDocumentMeta`, L.35) ; `document_type` au niveau document seulement ; `domain_tag` et `step` absents (pas d'ajout en l'état).
+- **Justification :** `types.ts` L.35, L.66 ; grep 2026-12-12 : aucune occurrence de `domain_tag`/`step` dans `src/lib/rag/`.
+- **Conséquences :** tout filtrage futur doit s'appuyer sur `collection` (séparation RAG) ou `module` (tri), pas sur `step`.
+
+### `(ch)` - Piste A close : retrieval PERTINENT, pas de Piste B
+
+- **Date :** 2026-12-12
+- **Décision :** la Piste A (ingestion sans code) est **close**. Le retrieval est **PERTINENT** (5/5 hits via/annular ring/clearance, top 1.1953) : la Piste B (`searchRag(module)` + `excludeSections`) n'est **pas ouverte**.
+- **Justification :** rapport Piste A 2026-12-12 §5 (requête `via annular ring clearance thermal`, limit 5).
+- **Conséquences :** le filtre par module reste à l'état de spec non écrite ; le doublon de titre est tracé en dette `D-RAG-DOUBLON-TITRE`.
+
+### `(ci)` - Smoke test KO sur requête `cdc` pour doc `spec` = faux positif, non bloquant
+
+- **Date :** 2026-12-12
+- **Décision :** le smoke KO (0/1, `cdc` → 0.69) n'est **pas une dette** : il traduit une requête smoke générique (issue de `tags[0]=cdc`) qui récupère `manufacturing-export.md` au lieu du document testé. Le document est `reviewed`, qualité 100, retrieval réel pertinent.
+- **Justification :** `smoke-tests` du meta `rag_spec_board-spec_mxkpkjq9` : `{"query":"cdc","ok":false,"top_score":0.6925,"top_title":"manufacturing-export.md","discriminant":true}` ; `src/app/api/rag/smoke-test/route.ts` L.29 (queries sans contenu) + `quality.ts` L.131-142 (tag utilisé comme query).
+- **Conséquences :** améliorer la sélection des tags/requêtes smoke, pas le document ; aucune action de correction RAG requise.
+
+### `(cj)` - Ingestion `ipc-2221.md` : contenu §1-7 uniquement, module=spec, qualité=100, 16 chunks
+
+- **Date :** 2026-12-12
+- **Décision :** `ipc-2221.md` est ingéré filtré (§8-9 exclues), `collection=rag_spec`, `module=spec`, `document_type=rule` via l'UI `/admin/rag` (pipeline URL complet).
+- **Justification :** document `rag_spec_board-spec_mxkpkjq9` : statut `reviewed`, `quality_score=100`, **16 chunks, 0 chunk §8-9** ; index `rag_spec` 787 entrées dont 16 pour ce document (rapport Piste A §3-4).
+- **Conséquences :** `module:spec` passe à 14 documents ; corpus = 38 documents (`cdc 9 / fab 15 / spec 14`).

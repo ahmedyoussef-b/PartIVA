@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.32
-**Date :** 2026-12-07
-**Commit HEAD :** `92ec832` (feat(sync): sync web → local (desktop.db) + purge web (dry-run/confirm))
+**Version :** 8.33
+**Date :** 2026-12-12
+**Commit HEAD :** `76ac454` (chore(scripts): backfill catalogId des composants (appariement normalise unique) -- 13/22 alimentes)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Dernière étape close :** Sync web → local implémentée (desktop.db, endpoints/UI, test sync 1 projet OK) + purge web testée sur projet test `cmxcgfelq00002ofc4sty18if` (supprimé du web, confirmé synced). Routage natif pcbnew/Freerouting reste clos (DRC 1 warning silkscreen / 0 unconnected).
-**Prochaine étape :** Option B (test dynamique) sur board routé, ou finalisation selon décision du coordinateur.
+**Dernière étape close :** **Piste A RAG close (2026-12-12)** — ingestion de `ipc-2221.md` filtré (§1-7) via l'UI `/admin/rag` (`collection=rag_spec`, `module=spec`, `document_type=rule`) : document `rag_spec_board-spec_mxkpkjq9`, statut `reviewed`, qualité 100, **16 chunks (0 chunk §8-9)**, smoke 0/1 (KO cdc 0.69, faux positif), **retrieval PERTINENT** (5/5 hits via/annular ring/clearance, top 1.1953). Index `vector/rag_spec.index.json` reconstruit (787 entrées). Alignement documentaire R20 et régénération v8.33.
+**Prochaine étape :** décision coordinateur : (A) option B test dynamique board routé, (B) outils de pose M3, ou (C) autre.
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -33,7 +33,7 @@
 3. Vérifier `git log --oneline -3` (HEAD).
 4. Émettre le prompt de la prochaine étape (§4).
 
-> **CLAUSE DE CLÔTURE** — cette régénération v8.27 est déclenchée par la validation coordinateur de l'alignement documentaire sur le code (2026-12-04). Elle ne déclenche AUCUNE autre étape. Session non commit0�e (28 fichiers modifiYés, ~45 non suivis) : à vérifier par le coordinateur avant de continuer (R8).
+> **CLAUSE DE CLÔTURE** — cette régénération v8.33 est déclenchée par la clôture de la Piste A RAG et de l'alignement documentaire R20 (2026-12-12). Elle ne déclenche AUCUNE autre étape. Session vérifiée : `git status --short` vide, HEAD unique `76ac454`, 3 stashes tracés (R8 levé).
 
 ---
 
@@ -49,10 +49,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | --- | --- |
 | **Projet** | PartIVA |
 | **Version** | V7 close — V8 close (V8-B-6 intégralement clôturée) — V8-C-2a close — V8-D-4 close (dette requalifiée « résolution partielle ») — V8-D-5 / TÂCHE 1/2/3 closes — V8-D-7 PCB Design Studio close (a→g) — V8-D-8 → V8-D-13-b tracés (`DECISIONS.md` §14) — P5 (cartographie) close — **V8-D-14 close** — **P6.3 → P10 closes (2026-11-19)** — **Fast-Track P7 close (Phases A-E, V1-V44)** — **post-Fast-Track commité (SYNC-3)** — **fix chemin plateau KiCad (PR #143)** — **fix normalizeBoardPath platform-aware (PR #146)** — **bundle du plateau KiCad réel dans le build (PR #148)** — **clôture documentaire SYNC-1 → SYNC-4** |
-| **HEAD** | `dde1369` (chore: reprise sidebar responsive + docs post-P11) |
-| **Dernière étape close** | **Sous-étape 3.9** (état des lieux) + **Sous-étape 3.10** (alignement documentaire sur le code) |
-| **Prochaine étape** | choix des outils de pose (kicad-tools, circuit-weaver, pyplacer, Traceforge) pour le Module 3, ou décision du coordinateur |
-| **Commit HEAD** | `46d91e7` (réel) |
+| **HEAD** | `76ac454` (chore(scripts): backfill catalogId des composants) |
+| **Dernière étape close** | **Piste A RAG** (ingestion `ipc-2221.md`, retrieval PERTINENT) + alignement documentaire R20 (2026-12-12) |
+| **Prochaine étape** | décision coordinateur : (A) option B test dynamique board routé, (B) outils de pose M3, (C) autre |
+| **Commit HEAD** | `76ac454` (unique, arbre propre) |
 ### Dettes haute / moyenne / basse actives
 
 | ID | Sévérité | Objet |
@@ -86,6 +86,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | `D-V8-D-5-USE-AI-CHAT-UNIFY` | Basse | Double implémentation chat (`handleSend` fetch direct vs `useAiChat`). |
 | `D-AI-MOCK-NON-CABLÉ` | Basse | Drapeau `AI_MOCK` non câblé en E2E ni en `.env.example`. |
 | `D-PCB-AUTOROUTER-ABSENT` | Basse | Pas d'autorouteur IPC natif ; Freerouting externe |
+| `D-RAG-M1-M2-NON-BRANCHE` | Moyenne | `searchRag` absent de `analyze/route.ts` et `requirements/compile/route.ts` (actif en DESIGN1/M3, fab M4, sourcing) |
+| `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` | Moyenne | `validateLlmNetlist` (`design-engine.ts` L.221-232) sans test cité |
+| `D-RAG-DOUBLON-TITRE` | Basse | Deux documents « IPC Standards for PCB Design (IPC-2221) » (`mxcd1qhs` ancien + `mxkpkjq9` nouveau) — `findDuplicateByHash` non joué |
+| `D-RAG-UI-KEY-DUPLICATE` | Basse | Clé React dupliquée `6_smoke_tests` dans le résultat pipeline (console navigateur) |
 
 *Note v8.9 (2026-11-19) : `D-CLOUDINARY-KEY-LOGGED` **retirée** (résolue — PR #133, suppression du `console.log` dans `src/lib/cloudinary.ts`). `D-NEXT-IMAGES-DOMAINS-DEPRECATED` **retirée** (résolue — PR #133, retrait de `images.domains`, `remotePatterns` conservé). `D-V8-D-4-COMPARE-VISUAL-VALIDATION` maintenue — plan de résolution référencé vers `docs/roadmap/P7_ROADMAP.md` §4.*
 
@@ -143,6 +147,11 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | (ap-3) | `D-V8-D-4-COMPARE-VISUAL-VALIDATION` maintenue OUVERTE, requalifiée « résolution partielle v2 » (PR #128 `621e1a4` + PR #131 `7b5a7eb` : rendu **SVG géométrique** 4 couches ; reste schématique, logs `[OCCT:compare]` absents en Desktop). Fermeture impossible sans preuve (charte §10). |
 | (ap-4) | Leçon L61 — en Mode R2, si le prompt unitaire et le READY sont reçus dans le même tour, l'IA interne signale l'écart dans l'accusé et poursuit. L60 reste attribuée (pas de backtick dans guillemets doubles). |
 | (aq) | Seuil du coupe-circuit journalier = **200 000 tokens/jour** (statu quo du code, `DEFAULT_DAILY_TOKEN_BUDGET`), doc v8.17 (100 k) corrigée. Preuve runtime : `[LLM:budget] Fournisseur épuisé { provider: 'groq', used: 202757, budget: 200000 }`. |
+| (cf) | Techno index RAG = **fichiers JSON + embedding local-hash** (`vector.ts` L.32-50, L.75-93), pas SQLite-vec/LanceDB. Index `vector/{rag_cdc,rag_spec}.index.json`. |
+| (cg) | `module` existe au niveau **chunk** (`RagChunk` L.66) ET **document** (`RagDocumentMeta` L.35) ; `document_type` au document seulement ; `domain_tag`/`step` absents. |
+| (ch) | **Piste A close** : retrieval PERTINENT (5/5 hits), **pas de Piste B** (filtre `searchRag(module)` prématuré). |
+| (ci) | Smoke test KO (`cdc` → 0.69 sur doc `spec`) = **faux positif**, non bloquant, non-dette. |
+| (cj) | Ingestion `ipc-2221.md` : contenu §1-7 uniquement, `module=spec`, qualité 100, 16 chunks, 0 chunk §8-9. |
 
 ### Cartographie du flux
 
@@ -171,9 +180,12 @@ Le Module 1 transforme `CDC1` (texte libre) en `CDC2` (cahier des charges struct
 
 La BDD vectorielle est locale (poste Tauri), découplée de la BDD relationnelle web (Neon).
 
-- **Technologie** : SQLite + extension vectorielle (`sqlite-vss` ou `sqlite-vec`) ou LanceDB, embarqué dans Tauri.
-- **Arborescence sémantique** : `RAG/Datasheets/`, `RAG/CDC_References/`, `RAG/Application_Notes/`, `RAG/Standards/` — les noms de fichiers et de dossiers portent le contexte.
-- **Métadonnées par chunk** : `document_type`, `function`, `component`, `context`, `path` ; le retrieval filtre par métadonnées avant la recherche vectorielle.
+- **Technologie (aligné code, 2026-12-12)** : fichiers JSON + embedding local-hash — pas de SQLite-vec ni LanceDB. `src/lib/rag/vector.ts` L.32-50 (`embedText`, 256 dims) et L.75-93 (`writeVectorIndex`, L.81 = vecteur par chunk) ; index `vector/rag_cdc.index.json` et `vector/rag_spec.index.json`.
+- **Périmètre réel de `searchRag` (2026-12-12)** : actif dans `source-components/route.ts` L.375, `design-engine.ts` L.254-255, `fab-engine.ts` L.80-81 (+ smoke `pipeline/url` L.254 et route `/api/rag/search` L.23) ; **absent de `analyze/route.ts` et `requirements/compile/route.ts`** (dette `D-RAG-M1-M2-NON-BRANCHE`).
+- **Structure de citation** : `DesignSourceCitation` (`design/types.ts` L.43, L.82) couvre **DESIGN1 uniquement** ; **CDC2/SPEC1 n'ont pas de citation**.
+- **Métadonnées** : `module` au niveau **chunk** (`RagChunk` L.66) et **document** (`RagDocumentMeta` L.35) ; `document_type` au niveau document seulement ; `domain_tag`/`step` **absents**.
+- **Corpus (2026-12-12)** : **38 documents**, `module=cdc 9 / fab 15 / spec 14` (preuve : rapport Piste A §4, `META_TOTAL=38`).
+- **Arborescence réelle (aligné code, 2026-12-12)** : `rag_data/rag_spec/{application_note,correction,datasheet,rule,standard}/` et `rag_data/rag_cdc/cdc_reference/` ; index vectoriel dans `vector/`. Les noms de fichiers et de dossiers portent le contexte.
 - **3 sources prioritaires** : JLCPCB-KiCad-Library, CircuitSnips, TI Application Notes.
 
 ### Boucle de validation du Module 1
@@ -283,6 +295,7 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 | PCB desktop (PR #153) | 2026-11-23 → 2026-11-24 | `tauri dev`, drag-drop live, sync KiCad IPC, audit magasin DT, netlist LLM + placement déterministe | ✅ |
 | P11 A→J (PR #153) | 2026-11-24 | Anti-fuite quota LLM : 0 appel sur CDC inchangé, cooldown/cache L2 persistants, coupe-circuit 200 k tokens/jour (200 000 tokens, cf. DEFAULT_DAILY_TOKEN_BUDGET dans src/lib/utils/llm-budget.ts), fallback 9 providers, build Turbopack corrigé — merge `fbf4daa` | ✅ |
 | 2.1 / 2.2 / 2.3-A / 2.3-B / 2.3-C | 2026-12-03 | Instrumentation LLM + validation coupe-circuit 200k + dette modèles obsolètes + régénération v8.19 — commit `8f3a11a` | ✅ |
+| RAG Piste A + R20 | 2026-12-12 | Ingestion `ipc-2221.md` filtrée §1-7 (16 chunks, 0 §8-9), index 787, retrieval PERTINENT ; alignement R20, 4 dettes, 5 décisions, v8.33 | ✅ |
 
 ---
 
@@ -291,6 +304,8 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.33 (2026-12-12)** : Piste A RAG close (retrieval PERTINENT) et alignement R20 consignés. Prochaine action = décision coordinateur : (A) option B test dynamique board routé, (B) outils de pose M3, (C) autre. Historique conservé ci-dessous.
 
 **Migrations LLM appliquées (2026-11-24)** : `20261124120000_add_llm_state` (cooldown + cache L2 + `cdcHash`) et `20261124130000_add_llm_daily_usage` (compteur journalier) déployées avec succès ; `prisma migrate status` = *Database schema is up to date*. Drift historique résolu : `migrate resolve --applied` sur `20261123130000_add_component_type`, `20261123140000_add_component_stock`, `20261123150000_add_sourcing_cache` (colonnes déjà présentes en base). Prochaine action : revalider le coupe-circuit et le cache partagé en environnement réel (logs `[LLM:usage]`, `[LLM:budget]`).
 
