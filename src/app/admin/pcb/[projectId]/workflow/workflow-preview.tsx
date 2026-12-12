@@ -19,11 +19,15 @@ type DesignLite = {
 export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string; cdcText?: string }) {
   const { state: s } = usePcbLiveState();
   const [design, setDesign] = useState<DesignLite | null>(null);
+  const [generated, setGenerated] = useState(false);
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
+      if (!cancelled) {
+        setGenerated(window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1');
+      }
       try {
         const res = await fetch(`/api/pcb/design?projectId=${encodeURIComponent(projectId)}`, {
           cache: 'no-store',
@@ -85,7 +89,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
     }
   };
 
-  if (components.length === 0) {
+  if (!generated || components.length === 0) {
     return (
       <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
         {s.cdcValidated && (

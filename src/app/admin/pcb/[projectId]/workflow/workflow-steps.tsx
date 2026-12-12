@@ -39,6 +39,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.message || json.error || `Erreur ${res.status}`);
+      window.localStorage.setItem(`pcb-workflow-generated:${projectId}`, '1');
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
     } catch (e) {
@@ -66,6 +67,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      window.localStorage.removeItem(`pcb-workflow-generated:${projectId}`);
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
     } catch (e) {
