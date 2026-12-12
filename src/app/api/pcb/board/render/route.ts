@@ -123,6 +123,7 @@ export async function GET(req: Request) {
     // sur le catalogue local (ComponentCatalog → dernier ComponentPrice.stock).
     const stockByName = new Map<string, number>();
     try {
+      const normalize = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
       const names = Array.from(
         new Set(parsed.components.map((c) => (c.value ?? '').trim()).filter(Boolean)),
       );
@@ -135,7 +136,7 @@ export async function GET(req: Request) {
           },
         });
         for (const cat of catalogs) {
-          stockByName.set(cat.name.toLowerCase(), cat.prices[0]?.stock ?? 0);
+          stockByName.set(normalize(cat.name), cat.prices[0]?.stock ?? 0);
         }
       }
     } catch {
@@ -144,8 +145,16 @@ export async function GET(req: Request) {
     const stockFor = (reference: string, value?: string): number | null => {
       const catalogId = catalogByReference.get(reference);
       if (catalogId) return stockByCatalogId.get(catalogId) ?? null;
-      const byName = stockByName.get(String(value ?? '').trim().toLowerCase());
-      return byName ?? null;
+      const normalize = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const key = normalize(String(value ?? ''));
+      if (!key) return null;
+      const exact = stockByName.get(key);
+      if (exact !== undefined) return exact;
+      // Appariement souple : un seul candidat par inclusion, sinon on s'abstient.
+      const candidates = Array.from(stockByName.entries()).filter(
+        ([k]) => k && (k.includes(key) || key.includes(k)),
+      );
+      return candidates.length === 1 ? (candidates[0]?.[1] ?? null) : null;
     };
     return NextResponse.json(
       {

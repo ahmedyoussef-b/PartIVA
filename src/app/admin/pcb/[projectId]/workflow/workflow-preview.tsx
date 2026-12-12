@@ -169,14 +169,12 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
               </div>
               {(() => {
                 const stock = stockByRef[c.ref.toUpperCase()];
-                const known = typeof stock === 'number';
+                const inStock = typeof stock === 'number' && stock > 0;
                 return (
                   <div
-                    className={`text-[10px] font-medium ${
-                      known ? (stock > 0 ? 'text-emerald-700' : 'text-red-700') : 'text-muted-foreground'
-                    }`}
+                    className={`text-[10px] font-medium ${inStock ? 'text-emerald-700' : 'text-red-700'}`}
                   >
-                    {known ? (stock > 0 ? `En stock (${stock})` : 'Hors stock') : 'Stock inconnu'}
+                    {inStock ? `En stock (${stock})` : typeof stock === 'number' ? 'Hors stock' : 'Absent du stock'}
                   </div>
                 );
               })()}
