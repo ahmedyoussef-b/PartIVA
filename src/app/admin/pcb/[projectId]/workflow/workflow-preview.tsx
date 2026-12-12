@@ -19,6 +19,7 @@ type DesignLite = {
 export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string; cdcText?: string }) {
   const { state: s } = usePcbLiveState();
   const [design, setDesign] = useState<DesignLite | null>(null);
+  const [loading, setLoading] = useState(true);
   const [generated, setGenerated] = useState(false);
   const [stockByRef, setStockByRef] = useState<Record<string, number | null>>({});
   const [busyRef, setBusyRef] = useState<string | null>(null);
@@ -56,6 +57,8 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
         if (!cancelled) setDesign(json.design ?? null);
       } catch {
         // best-effort : on garde le dernier résultat connu
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
     void load();
@@ -104,6 +107,14 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       setBusyRef(null);
     }
   };
+
+  if (loading && !design) {
+    return (
+      <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
+        <div className="text-[11px] text-muted-foreground">Chargement du résultat…</div>
+      </div>
+    );
+  }
 
   if (!generated || components.length === 0) {
     return (
