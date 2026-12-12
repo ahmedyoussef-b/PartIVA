@@ -150,10 +150,6 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       title = 'Aperçu CDC';
       rows.push(['CDC validé', s.cdcValidated ? 'oui' : 'non'], ['Exigences', String(s.requirementsCount)]);
       break;
-    case 'components':
-      title = 'Aperçu composants';
-      rows.push(['Proposés', String(s.proposedComponents)], ['Persistés', String(s.persistedComponents)]);
-      break;
     case 'nets':
       title = 'Aperçu nets';
       rows.push(['Nets', String(s.netsCount)], ['Heuristiques', String(s.heuristicNets)]);
