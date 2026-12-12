@@ -140,6 +140,9 @@ export default async function CahierDesChargesPage({
           <Link href={`/admin/pcb/${projectId}/atelier-assemblage`} className="rounded border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">
             Atelier d&apos;assemblage (briques)
           </Link>
+          <Link href={`/admin/pcb/${projectId}/workflow`} className="rounded border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">
+            Layout PCB 1 (nouveau workflow)
+          </Link>
         </div>
 
         <div className="mt-4 rounded-lg border bg-muted/20 p-3 space-y-3">

@@ -30,6 +30,8 @@ import { PcbCostBadge } from '@/components/pcb/PcbCostBadge';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 
+// Page layout PCB historique GELÉE (2026-12-12) : conservée telle quelle, sans suppression.
+// Les évolutions du workflow (Bloc E) se développent dans ./workflow/page.tsx.
 export const dynamic = 'force-dynamic';
 
 export default async function PcbProjectPage({
