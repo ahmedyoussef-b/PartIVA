@@ -37,13 +37,17 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       }
     };
     void load();
+    // Même cadence que PcbLiveStateProvider (3 s) : l'aperçu suit les cartes de droite
+    // (une validation de statut ne change pas forcément nextActionId).
+    const interval = window.setInterval(() => void load(), 3000);
     const handler = () => void load();
     window.addEventListener('pcb:board-refresh', handler);
     return () => {
       cancelled = true;
+      window.clearInterval(interval);
       window.removeEventListener('pcb:board-refresh', handler);
     };
-  }, [projectId, s.nextActionId]);
+  }, [projectId]);
 
   const components = board?.components ?? [];
   // Ne pas anticiper : les composants ne s'affichent qu'une fois la génération réellement faite
