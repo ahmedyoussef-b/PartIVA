@@ -136,7 +136,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         </div>
       )}
 
-      {cdcValidated && (
+      {cdcValidated && state.nextActionId !== 'components' && (
         <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-next">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">
             2. Étape suivante
