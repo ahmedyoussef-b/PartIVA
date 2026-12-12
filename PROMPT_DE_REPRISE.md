@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.33
+**Version :** 8.34
 **Date :** 2026-12-12
-**Commit HEAD :** `76ac454` (chore(scripts): backfill catalogId des composants (appariement normalise unique) -- 13/22 alimentes)
+**Commit HEAD :** `2a1cc54` (docs(pcb): documenter PARTIVA_KCT_CLI (.env.example + setup))
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Dernière étape close :** **Piste A RAG close (2026-12-12)** — ingestion de `ipc-2221.md` filtré (§1-7) via l'UI `/admin/rag` (`collection=rag_spec`, `module=spec`, `document_type=rule`) : document `rag_spec_board-spec_mxkpkjq9`, statut `reviewed`, qualité 100, **16 chunks (0 chunk §8-9)**, smoke 0/1 (KO cdc 0.69, faux positif), **retrieval PERTINENT** (5/5 hits via/annular ring/clearance, top 1.1953). Index `vector/rag_spec.index.json` reconstruit (787 entrées). Alignement documentaire R20 et régénération v8.33.
-**Prochaine étape :** décision coordinateur : (A) option B test dynamique board routé, (B) outils de pose M3, ou (C) autre.
+**Dernière étape close :** **kicad-tools M3 clos sur le code (2026-12-12)** — lots 0-2 + note §8.1 : spec v1.2 (`0be9fd1`), bridge `kct` + route `place-kct` (`8c7a604`), `kct check` + route `check-kct` (`1992910`), doc `PARTIVA_KCT_CLI` (`2a1cc54`). 10/10 tests unitaires, typecheck OK, R3/D1 respectés. **Validation runtime suspendue (Docker/Postgres absents).**
+**Prochaine étape :** au choix du coordinateur — Docker à lever pour reprendre (c)→(a)→(b), ou nouveau chantier.
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -33,7 +33,7 @@
 3. Vérifier `git log --oneline -3` (HEAD).
 4. Émettre le prompt de la prochaine étape (§4).
 
-> **CLAUSE DE CLÔTURE** — cette régénération v8.33 est déclenchée par la clôture de la Piste A RAG et de l'alignement documentaire R20 (2026-12-12). Elle ne déclenche AUCUNE autre étape. Session vérifiée : `git status --short` vide, HEAD unique `76ac454`, 3 stashes tracés (R8 levé).
+> **CLAUSE DE CLÔTURE** — cette régénération v8.34 est déclenchée par la clôture du module `kicad-tools` M3 sur le code (2026-12-12). Elle ne déclenche AUCUNE autre étape. Session vérifiée : `git status --short` vide, HEAD unique `2a1cc54`, 3 stashes tracés (R8 levé).
 
 ---
 
@@ -49,10 +49,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | --- | --- |
 | **Projet** | PartIVA |
 | **Version** | V7 close — V8 close (V8-B-6 intégralement clôturée) — V8-C-2a close — V8-D-4 close (dette requalifiée « résolution partielle ») — V8-D-5 / TÂCHE 1/2/3 closes — V8-D-7 PCB Design Studio close (a→g) — V8-D-8 → V8-D-13-b tracés (`DECISIONS.md` §14) — P5 (cartographie) close — **V8-D-14 close** — **P6.3 → P10 closes (2026-11-19)** — **Fast-Track P7 close (Phases A-E, V1-V44)** — **post-Fast-Track commité (SYNC-3)** — **fix chemin plateau KiCad (PR #143)** — **fix normalizeBoardPath platform-aware (PR #146)** — **bundle du plateau KiCad réel dans le build (PR #148)** — **clôture documentaire SYNC-1 → SYNC-4** |
-| **HEAD** | `76ac454` (chore(scripts): backfill catalogId des composants) |
-| **Dernière étape close** | **Piste A RAG** (ingestion `ipc-2221.md`, retrieval PERTINENT) + alignement documentaire R20 (2026-12-12) |
-| **Prochaine étape** | décision coordinateur : (A) option B test dynamique board routé, (B) outils de pose M3, (C) autre |
-| **Commit HEAD** | `76ac454` (unique, arbre propre) |
+| **HEAD** | `2a1cc54` (docs(pcb): documenter PARTIVA_KCT_CLI) |
+| **Dernière étape close** | **kicad-tools M3 clos sur le code** (lots 0-2 + note §8.1), validation runtime suspendue (Docker) |
+| **Prochaine étape** | choix coordinateur : lever Docker pour reprendre (c)→(a)→(b), ou nouveau chantier |
+| **Commit HEAD** | `2a1cc54` (unique, arbre propre) |
 ### Dettes haute / moyenne / basse actives
 
 | ID | Sévérité | Objet |
@@ -90,6 +90,9 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` | Moyenne | `validateLlmNetlist` (`design-engine.ts` L.221-232) sans test cité |
 | `D-RAG-DOUBLON-TITRE` | Basse | Deux documents « IPC Standards for PCB Design (IPC-2221) » (`mxcd1qhs` ancien + `mxkpkjq9` nouveau) — `findDuplicateByHash` non joué |
 | `D-RAG-UI-KEY-DUPLICATE` | Basse | Clé React dupliquée `6_smoke_tests` dans le résultat pipeline (console navigateur) |
+| `D-KCT-PLACEMENT-NON-E2E-LOCAL` | Basse | E2E placement `kct` skip si `kct` absent (non couvert en CI) |
+| `D-KCT-CHECK-NON-E2E-LOCAL` | Basse | E2E `check-kct` absent (Postgres test indisponible) |
+| `D-KCT-DRC-DOUBLE-ENGINE` | Basse | `kct check` consultatif vs DRC `kicad-cli` référent — concordance non étudiée (D1) |
 
 *Note v8.9 (2026-11-19) : `D-CLOUDINARY-KEY-LOGGED` **retirée** (résolue — PR #133, suppression du `console.log` dans `src/lib/cloudinary.ts`). `D-NEXT-IMAGES-DOMAINS-DEPRECATED` **retirée** (résolue — PR #133, retrait de `images.domains`, `remotePatterns` conservé). `D-V8-D-4-COMPARE-VISUAL-VALIDATION` maintenue — plan de résolution référencé vers `docs/roadmap/P7_ROADMAP.md` §4.*
 
@@ -296,6 +299,7 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 | P11 A→J (PR #153) | 2026-11-24 | Anti-fuite quota LLM : 0 appel sur CDC inchangé, cooldown/cache L2 persistants, coupe-circuit 200 k tokens/jour (200 000 tokens, cf. DEFAULT_DAILY_TOKEN_BUDGET dans src/lib/utils/llm-budget.ts), fallback 9 providers, build Turbopack corrigé — merge `fbf4daa` | ✅ |
 | 2.1 / 2.2 / 2.3-A / 2.3-B / 2.3-C | 2026-12-03 | Instrumentation LLM + validation coupe-circuit 200k + dette modèles obsolètes + régénération v8.19 — commit `8f3a11a` | ✅ |
 | RAG Piste A + R20 | 2026-12-12 | Ingestion `ipc-2221.md` filtrée §1-7 (16 chunks, 0 §8-9), index 787, retrieval PERTINENT ; alignement R20, 4 dettes, 5 décisions, v8.33 | ✅ |
+| kicad-tools M3 (lots 0-2) | 2026-12-12 | Évaluation 4 outils de pose (kicad-tools 3.00/3 retenu), spec v1.2, bridge `kct` (doctor/placement/check), 2 routes API, 10/10 tests, doc `PARTIVA_KCT_CLI`, clôture sur le code — runtime suspendu (Docker) | ✅ |
 
 ---
 
@@ -305,7 +309,7 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 
 ## 4. Prochaine action attendue
 
-**Note v8.33 (2026-12-12)** : Piste A RAG close (retrieval PERTINENT) et alignement R20 consignés. Prochaine action = décision coordinateur : (A) option B test dynamique board routé, (B) outils de pose M3, (C) autre. Historique conservé ci-dessous.
+**Note v8.34 (2026-12-12)** : module `kicad-tools` M3 clos sur le code (lots 0-2 + note §8.1), validation runtime suspendue faute de Docker/Postgres. Prochaine action = choix coordinateur : lever Docker pour reprendre (c)→(a)→(b), ou nouveau chantier. Historique conservé ci-dessous.
 
 **Migrations LLM appliquées (2026-11-24)** : `20261124120000_add_llm_state` (cooldown + cache L2 + `cdcHash`) et `20261124130000_add_llm_daily_usage` (compteur journalier) déployées avec succès ; `prisma migrate status` = *Database schema is up to date*. Drift historique résolu : `migrate resolve --applied` sur `20261123130000_add_component_type`, `20261123140000_add_component_stock`, `20261123150000_add_sourcing_cache` (colonnes déjà présentes en base). Prochaine action : revalider le coupe-circuit et le cache partagé en environnement réel (logs `[LLM:usage]`, `[LLM:budget]`).
 
