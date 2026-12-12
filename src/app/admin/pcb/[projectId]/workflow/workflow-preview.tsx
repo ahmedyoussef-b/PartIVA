@@ -20,6 +20,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   const { state: s } = usePcbLiveState();
   const [design, setDesign] = useState<DesignLite | null>(null);
   const [generated, setGenerated] = useState(false);
+  const [stockByRef, setStockByRef] = useState<Record<string, number | null>>({});
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,6 +30,21 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
         setGenerated(window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1');
       }
       try {
+        const boardRes = await fetch(
+          `/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`,
+          { cache: 'no-store' },
+        );
+        if (boardRes.ok) {
+          const bj = (await boardRes.json()) as {
+            components?: Array<{ reference: string; stock?: number | null }>;
+          };
+          const next: Record<string, number | null> = {};
+          for (const c of bj.components ?? []) {
+            next[String(c.reference).toUpperCase()] =
+              typeof c.stock === 'number' ? c.stock : null;
+          }
+          if (!cancelled) setStockByRef(next);
+        }
         const res = await fetch(`/api/pcb/design?projectId=${encodeURIComponent(projectId)}`, {
           cache: 'no-store',
         });
@@ -140,6 +156,19 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
               <div className="truncate text-[10px] text-muted-foreground" title={c.footprint}>
                 {c.footprint ?? '—'}
               </div>
+              {(() => {
+                const stock = stockByRef[c.ref.toUpperCase()];
+                const known = typeof stock === 'number';
+                return (
+                  <div
+                    className={`text-[10px] font-medium ${
+                      known ? (stock > 0 ? 'text-emerald-700' : 'text-red-700') : 'text-muted-foreground'
+                    }`}
+                  >
+                    {known ? (stock > 0 ? `En stock (${stock})` : 'Hors stock') : 'Stock inconnu'}
+                  </div>
+                );
+              })()}
               {p && (
                 <div className="text-[10px] text-muted-foreground">
                   ({p.xMm}, {p.yMm}) mm · {p.rotationDeg}°
