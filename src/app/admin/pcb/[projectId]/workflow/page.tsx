@@ -6,6 +6,7 @@ import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/Acti
 import { PcbCanvas } from '@/components/pcb/PcbCanvas';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
+import { VerticalSplit } from './vertical-split';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,17 +47,16 @@ export default async function PcbWorkflowPage({
             <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
               <ActionProgressBar />
               <div className="flex min-h-0 flex-1 gap-4 xl:flex-row flex-col">
-                {/* Volet gauche : fenêtre KiCad (canvas) + carte vide */}
-                <div className="flex min-h-0 flex-1 flex-col gap-2 rounded-lg border bg-card p-3 sm:p-4">
-                  <div className="flex min-h-0 flex-1 items-stretch overflow-hidden rounded border border-gray-700 bg-[#111315]">
-                    <PcbCanvas projectId={projectId} />
-                  </div>
-                  <div
-                    data-testid="workflow-left-empty"
-                    className="h-40 w-full flex-none resize-y overflow-auto rounded border border-dashed bg-muted/20 p-3 text-xs text-muted-foreground"
-                  >
-                    Carte vide (à venir) — hauteur réglable (poignée en bas à droite)
-                  </div>
+                {/* Volet gauche : fenêtre KiCad + carte vide, séparateur déplaçable */}
+                <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card p-3 sm:p-4">
+                  <VerticalSplit
+                    top={<PcbCanvas projectId={projectId} />}
+                    bottom={
+                      <div data-testid="workflow-left-empty" className="w-full">
+                        Carte vide (à venir)
+                      </div>
+                    }
+                  />
                 </div>
                 {/* Volet droit : assistant séquentiel (Bloc E) */}
                 <div
