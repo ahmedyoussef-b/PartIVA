@@ -1,4 +1,10 @@
 import Link from 'next/link';
+import { computeWizardState } from '@/lib/pcb/wizard-state';
+import { PcbEditorProvider } from '@/components/pcb/PcbEditorProvider';
+import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
+import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
+import { PcbCanvas } from '@/components/pcb/PcbCanvas';
+import { EnsureBoard } from './ensure-board';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,11 +19,17 @@ export default async function PcbWorkflowPage({
   params: Promise<{ projectId: string }>;
 }) {
   const { projectId } = await params;
+  const wizardState = await computeWizardState(projectId);
+  if (!wizardState) {
+    return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
+  }
 
   return (
-    <div className="flex min-h-screen flex-col gap-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold text-foreground">Layout PCB 1 (nouveau workflow)</h1>
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
+        <h1 className="truncate text-lg leading-tight font-bold text-foreground">
+          Layout PCB 1 (nouveau workflow)
+        </h1>
         <Link
           href={`/admin/pcb/${projectId}`}
           className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
@@ -25,10 +37,20 @@ export default async function PcbWorkflowPage({
           Ouvrir le layout historique
         </Link>
       </div>
-      <p className="text-sm text-muted-foreground">
-        Page vide (placeholder). Le workflow organisé (Bloc E) sera ajouté lot par lot :
-        barre unifiée, mode guidé/expert, validation des composants, stock, coût…
-      </p>
+
+      <PcbEditorProvider>
+        <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
+          <ActionProgressProvider>
+            <EnsureBoard projectId={projectId} />
+            <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
+              <ActionProgressBar />
+              <div className="flex min-h-0 flex-1 items-stretch rounded-lg border bg-card p-4 sm:p-6">
+                <PcbCanvas projectId={projectId} wizard={{ projectId }} />
+              </div>
+            </div>
+          </ActionProgressProvider>
+        </PcbLiveStateProvider>
+      </PcbEditorProvider>
     </div>
   );
 }
