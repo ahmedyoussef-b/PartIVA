@@ -61,7 +61,7 @@ export default async function PcbWorkflowPage({
                 {/* Volet droit : assistant séquentiel (Bloc E) */}
                 <div
                   data-testid="workflow-right-pane"
-                  className="min-h-0 overflow-y-auto rounded-lg border bg-muted/20 p-3 xl:w-1/2 xl:shrink-0"
+                  className="min-h-0 overflow-y-auto rounded-lg border bg-muted/20 p-3 xl:w-1/4 xl:shrink-0"
                 >
                   <WorkflowSteps projectId={projectId} />
                 </div>
