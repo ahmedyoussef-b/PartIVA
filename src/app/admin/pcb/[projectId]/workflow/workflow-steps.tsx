@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
 
@@ -23,9 +24,51 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const { state } = usePcbLiveState();
   const cdcValidated = state.cdcValidated;
   const next = NEXT_LABELS[state.nextActionId] ?? { label: state.nextActionId, anchor: 'card-sourcing' };
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+
+  const resetAll = async () => {
+    if (
+      !window.confirm(
+        'Réinitialiser tout ce qui est dérivé du CDC (composants, nets, validations) ? Le CDC validé est conservé.',
+      )
+    ) {
+      return;
+    }
+    setResetting(true);
+    setResetError(null);
+    try {
+      const res = await fetch(`/api/pcb/projects/${projectId}/board`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset' }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      window.dispatchEvent(new Event('pcb:board-refresh'));
+      router.refresh();
+    } catch (e) {
+      setResetError(e instanceof Error ? e.message : 'Réinitialisation impossible');
+    } finally {
+      setResetting(false);
+    }
+  };
 
   return (
     <div className="space-y-2" data-testid="workflow-steps">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] text-muted-foreground">Repartir du CDC validé</span>
+        <button
+          type="button"
+          data-testid="workflow-reset-btn"
+          disabled={resetting}
+          onClick={resetAll}
+          className="rounded border border-red-300 px-2 py-0.5 text-[11px] font-medium text-red-700 disabled:opacity-50"
+        >
+          {resetting ? 'Réinitialisation…' : 'Réinitialiser'}
+        </button>
+      </div>
+      {resetError && <div className="rounded border border-red-200 bg-red-50 p-1.5 text-[11px] text-red-700">{resetError}</div>}
       <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-cdc">
         <div className="mb-1 text-xs font-semibold text-muted-foreground">
           1. Cahier des charges
