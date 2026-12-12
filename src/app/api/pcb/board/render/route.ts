@@ -150,6 +150,7 @@ export async function GET(req: Request) {
           libName: libByReference.get(c.reference) ?? c.library ?? '',
           status: statusByReference.get(c.reference) ?? 'proposed',
           stock: stockFor(c.reference),
+          catalogId: catalogByReference.get(c.reference) ?? null,
           pads: c.pads ?? [],
           graphics: c.graphics ?? [],
         })),

@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { PipelineStep } from '@/app/admin/pcb/[projectId]/pipeline-steps';
 import { PcbPipelineStepper } from './PcbPipelineStepper';
-import { usePcbLiveState } from './PcbLiveStateProvider';
+import { usePcbLiveState, type PcbWorkflowMode } from './PcbLiveStateProvider';
+
+export type { PcbWorkflowMode } from './PcbLiveStateProvider';
 
 /**
  * E1 (Option C) : composition des deux systèmes de progression, sans fusion.
@@ -30,8 +32,6 @@ const CONCEPTION_STEPS: Array<{
   { id: 'review', validatedId: 'review', label: 'Vérifications', target: 'card-review' },
 ];
 
-export type PcbWorkflowMode = 'guided' | 'expert';
-
 export function PcbWorkflowBar({
   pipelineSteps,
   onModeChange,
@@ -39,17 +39,10 @@ export function PcbWorkflowBar({
   pipelineSteps: PipelineStep[];
   onModeChange?: (mode: PcbWorkflowMode) => void;
 }) {
-  const { state } = usePcbLiveState();
+  const { state, mode, setMode } = usePcbLiveState();
   const { nextActionId, validatedSteps } = state;
-  // E2.1 : mode Guidé/Expert persisté (localStorage), consommé par E2.2/E8.
-  const [mode, setMode] = useState<PcbWorkflowMode>(() => {
-    if (typeof window === 'undefined') return 'guided';
-    return window.localStorage.getItem('pcb-workflow-mode') === 'expert' ? 'expert' : 'guided';
-  });
+  // E2.1 : le mode Guidé/Expert vit désormais dans PcbLiveStateProvider.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('pcb-workflow-mode', mode);
-    }
     onModeChange?.(mode);
   }, [mode, onModeChange]);
 

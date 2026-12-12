@@ -26,6 +26,7 @@ import { computePipelineSteps } from './pipeline-steps';
 import { PcbWorkflowBar } from '@/components/pcb/PcbWorkflowBar';
 import { BoardHealthBadges } from '@/components/pcb/BoardHealthBadges';
 import { LlmProvidersHealth } from '@/components/pcb/LlmProvidersHealth';
+import { PcbCostBadge } from '@/components/pcb/PcbCostBadge';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 
@@ -222,7 +223,12 @@ export default async function PcbProjectPage({
       </div>
 
       <PcbEditorProvider>
-        <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
+        <PcbLiveStateProvider
+          projectId={projectId}
+          initial={wizardState}
+          catalogPrices={catalogPrices}
+          initialBom={priceTotal}
+        >
           <ActionProgressProvider>
             <div className="border-b border-border px-3 py-2 sm:px-4">
               <PcbWorkflowBar pipelineSteps={pipelineSteps} />
@@ -233,16 +239,7 @@ export default async function PcbProjectPage({
                 <ActionProgressBar />
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="font-semibold text-foreground">Layout PCB</h2>
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    {priceTotal.lineCount === 0
-                      ? 'Coût : —'
-                      : `Coût estimé : ${(priceTotal.currency === 'EUR'
-                          ? priceTotal.total * 3.3
-                          : priceTotal.total
-                        ).toFixed(
-                          2,
-                        )} ${priceTotal.currency === 'EUR' ? 'DT' : priceTotal.currency}`}
-                  </span>
+                  <PcbCostBadge />
                 </div>
                 <div className="flex flex-1 items-stretch">
                   <PcbCanvas projectId={projectId} wizard={{ projectId }} />
