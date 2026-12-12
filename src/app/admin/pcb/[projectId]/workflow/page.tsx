@@ -5,6 +5,7 @@ import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbCanvas } from '@/components/pcb/PcbCanvas';
 import { EnsureBoard } from './ensure-board';
+import { WorkflowSteps } from './workflow-steps';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,14 +48,14 @@ export default async function PcbWorkflowPage({
               <div className="flex min-h-0 flex-1 gap-4 xl:flex-row flex-col">
                 {/* Volet gauche : fenêtre KiCad (canvas) */}
                 <div className="flex min-h-0 flex-1 items-stretch rounded-lg border bg-card p-4 sm:p-6">
-                  <PcbCanvas projectId={projectId} wizard={{ projectId }} />
+                  <PcbCanvas projectId={projectId} />
                 </div>
-                {/* Volet droit : réservé au workflow organisé (Bloc E) */}
+                {/* Volet droit : assistant séquentiel (Bloc E) */}
                 <div
                   data-testid="workflow-right-pane"
-                  className="flex min-h-0 flex-1 items-center justify-center rounded-lg border border-dashed bg-muted/20 p-4 text-sm text-muted-foreground xl:w-1/2 xl:shrink-0"
+                  className="min-h-0 overflow-y-auto rounded-lg border bg-muted/20 p-3 xl:w-1/2 xl:shrink-0"
                 >
-                  Volet droit vide (workflow à venir)
+                  <WorkflowSteps projectId={projectId} />
                 </div>
               </div>
             </div>
