@@ -48,14 +48,14 @@ export default async function PcbWorkflowPage({
               <div className="flex min-h-0 flex-1 gap-4 xl:flex-row flex-col">
                 {/* Volet gauche : fenêtre KiCad (canvas) + carte vide */}
                 <div className="flex min-h-0 flex-1 flex-col gap-2 rounded-lg border bg-card p-3 sm:p-4">
-                  <div className="flex min-h-0 flex-[2] items-stretch overflow-hidden rounded border border-gray-700 bg-[#111315]">
+                  <div className="flex min-h-0 flex-1 items-stretch overflow-hidden rounded border border-gray-700 bg-[#111315]">
                     <PcbCanvas projectId={projectId} />
                   </div>
                   <div
                     data-testid="workflow-left-empty"
-                    className="flex min-h-[80px] flex-1 items-center justify-center rounded border border-dashed bg-muted/20 p-3 text-xs text-muted-foreground"
+                    className="h-40 w-full flex-none resize-y overflow-auto rounded border border-dashed bg-muted/20 p-3 text-xs text-muted-foreground"
                   >
-                    Carte vide (à venir)
+                    Carte vide (à venir) — hauteur réglable (poignée en bas à droite)
                   </div>
                 </div>
                 {/* Volet droit : assistant séquentiel (Bloc E) */}
