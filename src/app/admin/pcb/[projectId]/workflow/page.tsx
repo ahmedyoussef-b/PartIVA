@@ -6,6 +6,7 @@ import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/Acti
 import { PcbCanvas } from '@/components/pcb/PcbCanvas';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
+import { WorkflowPreview } from './workflow-preview';
 import { VerticalSplit } from './vertical-split';
 
 export const dynamic = 'force-dynamic';
@@ -53,7 +54,7 @@ export default async function PcbWorkflowPage({
                     top={<PcbCanvas projectId={projectId} />}
                     bottom={
                       <div data-testid="workflow-left-empty" className="w-full">
-                        Carte vide (à venir)
+                        <WorkflowPreview />
                       </div>
                     }
                   />
