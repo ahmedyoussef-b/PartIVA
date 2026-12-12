@@ -1,8 +1,9 @@
 # SPEC-KICAD-TOOLS-M3
 
 **Type :** Spec d'intégration (document de conception — aucun code)
-**Version :** 1.1 (proposée — amendée après vérification documentaire du 2026-12-12)
+**Version :** 1.2 (proposée)
 **Date :** 2026-12-12
+**Révision :** v1.2 (2026-12-12) — réconciliation §3.1 avec l'implémentation lot 1 (`PARTIVA_KCT_CLI` obligatoire, pas de fallback PATH).
 **Auteur :** IA interne
 **Statut :** À valider par le coordinateur
 **Outil évalué :** `kicad-tools` (dépôt officiel `2AMLogic/kicad-tools`, MIT, PyPI 0.30.0)
@@ -79,8 +80,8 @@ Conséquences :
 ### 3.1 Variable d'environnement
 
 - **`PARTIVA_KCT_CLI`** : chemin absolu vers l'exécutable `kct` (ou `kct.exe` sous Windows), calqué sur `PARTIVA_KICAD_CLI` (`drc.ts` L.156-158).
-- Résolution : `process.env.PARTIVA_KCT_CLI?.trim() || 'kct'` (PATH). Pas de chemin codé en dur (contrairement à KiCad, l'installation `kct` n'est pas standardisée).
-- Si introuvable : erreur explicite `kct introuvable (PARTIVA_KCT_CLI ou PATH)` ; **aucun fallback silencieux**, aucun repli automatique.
+- Résolution : `process.env.PARTIVA_KCT_CLI?.trim()` — **`PARTIVA_KCT_CLI` obligatoire, pas de fallback PATH** (décision lot 1 du 2026-12-12 : l'ordre IA externe prime sur la spec v1.1). Si absent : erreur `PARTIVA_KCT_CLI non defini - kct introuvable.` Pas de chemin codé en dur.
+- Si introuvable : erreur explicite `PARTIVA_KCT_CLI non defini - kct introuvable.` ; **aucun fallback silencieux**, aucun repli automatique.
 
 ### 3.2 Préflight
 
@@ -241,7 +242,7 @@ Aucun test n'est exécuté par cette spec ; voici la liste à écrire.
 
 ### 7.1 Tests unitaires
 
-1. `resolveKctPath()` : `PARTIVA_KCT_CLI` défini → utilisé ; non défini → `kct` ; absent → erreur explicite.
+1. `resolveKctPath()` : `PARTIVA_KCT_CLI` défini → utilisé ; absent → throw explicite (pas de fallback PATH).
 2. `parseKctJson()` : 3 cas — JSON valide OK ; JSON valide avec violations ; JSON invalide → `KCT_INVALID_JSON`.
 3. Politique codes retour : 0 → OK ; 2 → `RESULTAT` (échec DRC / incomplet) si JSON présent ; 1 → `ERREUR` ; timeout → `KCT_TIMEOUT`.
 4. Conversion `DESIGN1` fixture → board : version `20240108`, présence `Edge.Cuts`, nets et pads assignés (`kicad-pcb.ts` L.185-205).

@@ -1152,3 +1152,16 @@ CREATE TABLE "rules" ( ... );
 - **Preuve de résolution :** remplacées par l'arborescence réelle (`rag_data/rag_spec/{application_note,correction,datasheet,rule,standard}/`, `rag_data/rag_cdc/cdc_reference/`, index `vector/`) et par « fichiers JSON + embedding local-hash » (diff du lot R20, 2026-12-12 ; `vector.ts` L.32-50, L.75-93).
 - **Effort estimé :** Faible. **Bloquant :** Non.
 - **Référence :** rapport R20 2026-12-12 §1 ; `docs/etat/DECISIONS.md` §17.
+
+### `D-KCT-PLACEMENT-NON-E2E-LOCAL` - Tests E2E placement non executes sans kct
+
+- **Statut :** Active
+- **Cause (2026-12-12) :** `e2e/pcb-kct-placement.spec.ts` se skip si `PARTIVA_KCT_CLI` est absent (kct non installe localement / en CI) : le lot placement n'est pas couvert E2E en CI.
+- **Impact :** le wrapper (preflight, `-o` explicite, preservation du board) n'est valide que par tests unitaires mockes tant que kct n'est pas installe.
+- **Condition de resolution :** environnement avec `kicad-tools==0.30.0` epingle et execution des 2 tests E2E.
+
+### `D-KCT-PARTIVA-KCT-CLI-DOC` - PARTIVA_KCT_CLI non documente
+
+- **Statut :** Active
+- **Cause (2026-12-12) :** `PARTIVA_KCT_CLI` est lu par `src/lib/pcb/kct-bridge.ts` mais n'est documente ni dans `.env.example` ni dans la doc de setup.
+- **Condition de resolution :** entree `PARTIVA_KCT_CLI=` dans `.env.example` + section setup (chemin absolu vers kct, ex. venv outils).
