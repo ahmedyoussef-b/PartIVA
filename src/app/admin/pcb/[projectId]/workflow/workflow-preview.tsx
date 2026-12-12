@@ -158,10 +158,6 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       title = 'Aperçu nets';
       rows.push(['Nets', String(s.netsCount)], ['Heuristiques', String(s.heuristicNets)]);
       break;
-    case 'place':
-      title = 'Aperçu placement';
-      rows.push(['Footprints', String(s.footprints)], ['Plateau', `${s.boardWidthMm} × ${s.boardHeightMm} mm`]);
-      break;
     case 'route':
       title = 'Aperçu routage';
       rows.push(['Pistes', String(s.tracks)], ['Zones', String(s.zones)]);
