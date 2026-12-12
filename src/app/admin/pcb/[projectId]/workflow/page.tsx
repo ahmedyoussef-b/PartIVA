@@ -60,7 +60,7 @@ export default async function PcbWorkflowPage({
                     top={<PcbCanvas projectId={projectId} />}
                     bottom={
                       <div data-testid="workflow-left-empty" className="h-full w-full">
-                        <WorkflowPreview cdcText={cdcText} />
+                        <WorkflowPreview projectId={projectId} cdcText={cdcText} />
                       </div>
                     }
                   />

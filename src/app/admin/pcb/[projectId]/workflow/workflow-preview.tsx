@@ -1,16 +1,88 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
 
+type BoardComponentLite = {
+  reference: string;
+  value?: string;
+  status?: string;
+  stock?: number | null;
+};
+type BoardLite = { components?: BoardComponentLite[] };
+
 /**
- * Aperçu contextuel de l'étape courante (carte du bas, volet gauche).
- * Suit `nextActionId` fourni par PcbLiveStateProvider (polling 3 s).
+ * Aperçu contextuel (carte du bas, volet gauche).
+ * - Si des composants existent réellement sur le board : petites cartes par composant
+ *   (statut/stock), re-fetch à chaque changement d'étape ou événement `pcb:board-refresh`.
+ * - Sinon : résultat du CDC (si validé) + aperçu de l'étape courante.
  */
-export function WorkflowPreview({ cdcText = '' }: { cdcText?: string }) {
+export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string; cdcText?: string }) {
   const { state: s } = usePcbLiveState();
+  const [board, setBoard] = useState<BoardLite | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch(
+          `/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`,
+          { cache: 'no-store' },
+        );
+        if (!res.ok) return;
+        const json = (await res.json()) as BoardLite;
+        if (!cancelled) setBoard(json);
+      } catch {
+        // best-effort : le panneau garde le dernier état connu
+      }
+    };
+    void load();
+    const handler = () => void load();
+    window.addEventListener('pcb:board-refresh', handler);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('pcb:board-refresh', handler);
+    };
+  }, [projectId, s.nextActionId]);
+
+  const components = board?.components ?? [];
+
+  if (components.length > 0) {
+    return (
+      <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
+        <div className="mb-1 text-xs font-semibold text-muted-foreground">
+          Composants générés ({components.length})
+        </div>
+        <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-1.5 overflow-auto sm:grid-cols-3">
+          {components.map((c) => (
+            <div
+              key={c.reference}
+              data-testid={`component-card-${c.reference}`}
+              className={`rounded border p-1.5 text-[11px] ${
+                c.status === 'validated'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  : c.status === 'rejected'
+                    ? 'border-red-300 bg-red-50 text-red-800'
+                    : 'bg-background text-foreground'
+              }`}
+            >
+              <div className="font-mono font-semibold">{c.reference}</div>
+              <div className="truncate" title={c.value}>
+                {c.value || '—'}
+              </div>
+              <div className="text-[10px] text-muted-foreground">
+                {c.status ?? 'proposed'}
+                {typeof c.stock === 'number' ? ` · stock ${c.stock}` : ''}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   let title = 'Aperçu';
   const rows: Array<[string, string]> = [];
-
   switch (s.nextActionId) {
     case 'analyze':
       title = 'Aperçu CDC';
@@ -37,7 +109,7 @@ export function WorkflowPreview({ cdcText = '' }: { cdcText?: string }) {
   }
 
   return (
-    <div data-testid="workflow-preview" className="w-full">
+    <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
       {s.cdcValidated && (
         <div
           className="mb-2 flex h-full min-h-0 flex-col rounded border bg-background p-2"
@@ -60,13 +132,13 @@ export function WorkflowPreview({ cdcText = '' }: { cdcText?: string }) {
       {title && <div className="mb-1 text-xs font-semibold text-muted-foreground">{title}</div>}
       {rows.length > 0 && (
         <dl className="space-y-0.5">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-2">
-            <dt>{k}</dt>
-            <dd className="font-mono text-foreground">{v}</dd>
-          </div>
-        ))}
-      </dl>
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-2">
+              <dt>{k}</dt>
+              <dd className="font-mono text-foreground">{v}</dd>
+            </div>
+          ))}
+        </dl>
       )}
     </div>
   );
