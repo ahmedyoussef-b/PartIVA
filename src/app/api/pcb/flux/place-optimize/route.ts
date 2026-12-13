@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { appendProposal, getAdoptedFlux, getFeedback, type AdoptedFlux } from '@/lib/pcb/adopted-flux';
 import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
-import { verifyPlacement, computeAllLocalScores } from '@/lib/pcb/placement-verify';
+import { verifyPlacement, computeAllLocalScores, estimateRoutability } from '@/lib/pcb/placement-verify';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
@@ -228,6 +228,31 @@ export async function POST(req: Request) {
   }
 
   const score = 100 + Math.min(components.length, 25) + Math.min(adopted.components.length, 25);
+
+  // C.3 - proxy de routabilite : rejet si congestion > 80 %.
+  const routability = estimateRoutability(
+    components.map((c) => ({ ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg })),
+    adopted,
+    nets.map((n) => ({
+      ref: n.name,
+      connections: (Array.isArray(n.pins) ? (n.pins as string[]) : []).map((pin) => {
+        const [component, pinNumber] = String(pin).split('.');
+        return { component: component ?? '', pin: pinNumber ?? '' };
+      }),
+    })),
+  );
+  if (routability.congestion > 0.8) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'Congestion trop élevée',
+        stage: 'routability',
+        congestion: routability.congestion,
+        warnings: routability.warnings,
+      },
+      { status: 422 },
+    );
+  }
 
   // Scores locaux par composant (stockes avec la proposition).
   const localScores = computeAllLocalScores(

@@ -210,3 +210,100 @@ export function computeAllLocalScores(
 ): LocalScore[] {
   return proposed.map((c) => computeLocalScore(c, proposed, adopted, nets));
 }
+
+export interface RoutabilityEstimate {
+  congestion: number; // ratio normalise : 1 = seuil de densite atteint
+  totalWirelengthMm: number;
+  maxDensity: number;
+  warnings: string[];
+}
+
+export const ROUTABILITY_GRID = 10;
+/** Capacite d'une cellule : 10 mm de piste cumulee. */
+export const ROUTABILITY_CELL_CAPACITY_MM = 10;
+/** Seuil de densite : 80 % de la capacite. */
+export const ROUTABILITY_DENSITY_THRESHOLD = 0.8;
+
+/**
+ * Proxy de routabilite : longueur Manhattan (HPWL) par net, repartie sur les
+ * cellules de la grille 10x10 intersectant sa bounding box.
+ * congestion = (max longueur cellule / capacite) / seuil (0.8).
+ */
+export function estimateRoutability(
+  placed: PlacementCandidate[],
+  adopted: AdoptedFlux,
+  nets: NetPinMapEntry[],
+): RoutabilityEstimate {
+  const warnings: string[] = [];
+  const positions = new Map(placed.map((p) => [p.ref.toUpperCase(), p]));
+  const { originX, originY, widthMm, heightMm } = adopted.board;
+  const cellW = widthMm / ROUTABILITY_GRID || 1;
+  const cellH = heightMm / ROUTABILITY_GRID || 1;
+  const density = new Map<string, number>();
+  let totalWirelengthMm = 0;
+
+  for (const net of nets) {
+    const points: PlacementCandidate[] = [];
+    let missing: string | null = null;
+    for (const conn of net.connections) {
+      const pos = positions.get(conn.component.toUpperCase());
+      if (!pos) {
+        missing = conn.component;
+        continue;
+      }
+      points.push(pos);
+    }
+    if (missing) {
+      warnings.push(`Net ${net.ref} ignore (composant ${missing} sans position)`);
+      continue;
+    }
+    if (points.length < 2) continue;
+
+    const xs = points.map((p) => p.xMm);
+    const ys = points.map((p) => p.yMm);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const length = maxX - minX + (maxY - minY);
+    totalWirelengthMm += length;
+
+    const cell = (v: number, origin: number, size: number) =>
+      Math.max(0, Math.min(ROUTABILITY_GRID - 1, Math.floor((v - origin) / size)));
+    const c0 = cell(minX, originX, cellW);
+    const c1 = cell(maxX, originX, cellW);
+    const r0 = cell(minY, originY, cellH);
+    const r1 = cell(maxY, originY, cellH);
+    const cellCount = Math.max(1, (c1 - c0 + 1) * (r1 - r0 + 1));
+    const share = length / cellCount;
+    for (let cx = c0; cx <= c1; cx++) {
+      for (let cy = r0; cy <= r1; cy++) {
+        const key = `${cx},${cy}`;
+        density.set(key, (density.get(key) ?? 0) + share);
+      }
+    }
+  }
+
+  let maxDensity = 0;
+  let maxKey = '';
+  for (const [key, value] of density) {
+    if (value > maxDensity) {
+      maxDensity = value;
+      maxKey = key;
+    }
+  }
+  const congestion = maxDensity / ROUTABILITY_CELL_CAPACITY_MM / ROUTABILITY_DENSITY_THRESHOLD;
+  if (maxDensity / ROUTABILITY_CELL_CAPACITY_MM > ROUTABILITY_DENSITY_THRESHOLD && maxKey) {
+    const [cx, cy] = maxKey.split(',').map(Number);
+    warnings.push(
+      `Congestion elevee dans la zone (${Math.round(originX + ((cx ?? 0) + 0.5) * cellW)}, ${Math.round(originY + ((cy ?? 0) + 0.5) * cellH)})`,
+    );
+  }
+
+  return {
+    congestion: Math.round(congestion * 1000) / 1000,
+    totalWirelengthMm: Math.round(totalWirelengthMm * 100) / 100,
+    maxDensity: Math.round(maxDensity * 100) / 100,
+    warnings,
+  };
+}

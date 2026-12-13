@@ -3,6 +3,7 @@ import {
   computeAllLocalScores,
   computeLocalScore,
   estimateFootprintSize,
+  estimateRoutability,
   verifyPlacement,
   type PlacementCandidate,
 } from '../placement-verify';
@@ -164,5 +165,57 @@ describe('computeLocalScore', () => {
     const all = computeAllLocalScores(proposed, ADOPTED_LOCAL, NETS);
     expect(all.map((s) => s.ref)).toEqual(['U1', 'R1', 'C1']);
     expect(all.every((s) => s.score >= 0 && s.score <= 100)).toBe(true);
+  });
+});
+
+describe('estimateRoutability', () => {
+  it('19. placement espace -> congestion < 0.5', () => {
+    const placed = [
+      { ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0 },
+      { ref: 'R1', xMm: 90, yMm: 70, rotationDeg: 0 },
+    ];
+    const nets = [
+      { ref: 'N1', connections: [{ component: 'U1', pin: '8' }, { component: 'R1', pin: '1' }] },
+    ];
+    const r = estimateRoutability(placed, ADOPTED, nets);
+    expect(r.congestion).toBeLessThan(0.5);
+    expect(r.totalWirelengthMm).toBe(140);
+  });
+
+  it('20. placement serre -> congestion > 0.8', () => {
+    const placed = [
+      { ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0 },
+      { ref: 'R1', xMm: 12, yMm: 12, rotationDeg: 0 },
+      { ref: 'R2', xMm: 13, yMm: 13, rotationDeg: 0 },
+      { ref: 'R3', xMm: 14, yMm: 14, rotationDeg: 0 },
+      { ref: 'R4', xMm: 15, yMm: 15, rotationDeg: 0 },
+      { ref: 'R5', xMm: 16, yMm: 16, rotationDeg: 0 },
+      { ref: 'R6', xMm: 17, yMm: 17, rotationDeg: 0 },
+    ];
+    const nets = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6'].map((ref, i) => ({
+      ref: `N${i + 1}`,
+      connections: [
+        { component: 'U1', pin: '1' },
+        { component: ref, pin: '1' },
+      ],
+    }));
+    const r = estimateRoutability(placed, ADOPTED, nets);
+    expect(r.congestion).toBeGreaterThan(0.8);
+    expect(r.warnings.join(' ')).toContain('Congestion elevee');
+  });
+
+  it('21. net avec composant sans position -> warning, pas de crash', () => {
+    const placed = [{ ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0 }];
+    const nets = [
+      { ref: 'N1', connections: [{ component: 'U1', pin: '1' }, { component: 'X9', pin: '2' }] },
+    ];
+    const r = estimateRoutability(placed, ADOPTED, nets);
+    expect(r.warnings.join(' ')).toContain('Net N1 ignore (composant X9 sans position)');
+  });
+
+  it('22. board vide (pas de nets) -> congestion 0', () => {
+    const r = estimateRoutability([], ADOPTED, []);
+    expect(r.congestion).toBe(0);
+    expect(r.totalWirelengthMm).toBe(0);
   });
 });
