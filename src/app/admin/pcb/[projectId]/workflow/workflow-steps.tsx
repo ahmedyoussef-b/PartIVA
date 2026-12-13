@@ -47,6 +47,10 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [mgfBusy, setMgfBusy] = useState(false);
   const [mgfError, setMgfError] = useState<string | null>(null);
   const [placeProposal, setPlaceProposal] = useState<PlacementProposalView | null>(null);
+  const [applyBusy, setApplyBusy] = useState(false);
+  const [applyError, setApplyError] = useState<string | null>(null);
+  const [applySuccess, setApplySuccess] = useState<string | null>(null);
+  const [appliedRunId, setAppliedRunId] = useState<string | null>(null);
   const [allComponentsValidated, setAllComponentsValidated] = useState(false);
 
   // La carte Valider emplacement n'apparait que si TOUTES les composantes du
@@ -114,6 +118,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       const proposal = json.proposal as PlacementProposalView;
       setPlaceProposal(proposal);
+      setApplyError(null);
+      setApplySuccess(null);
+      setAppliedRunId(null);
       // Affiche sur le plateau uniquement les composantes de la proposition.
       window.localStorage.setItem(`pcb-mgf-proposal:${projectId}`, proposal.runId);
       window.dispatchEvent(new Event('pcb:board-refresh'));
@@ -121,6 +128,32 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       setMgfError(e instanceof Error ? e.message : 'Validation emplacement impossible');
     } finally {
       setMgfBusy(false);
+    }
+  };
+
+  const handleApplyProposal = async () => {
+    if (!placeProposal) return;
+    setApplyBusy(true);
+    setApplyError(null);
+    setApplySuccess(null);
+    try {
+      const res = await fetch('/api/pcb/flux/adopt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, runId: placeProposal.runId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.ok === false) {
+        throw new Error(json.error || `Erreur ${res.status}`);
+      }
+      // La proposition reste affichee pour montrer le message de succes.
+      setAppliedRunId(placeProposal.runId);
+      setApplySuccess('Placement appliqué avec succès.');
+      window.dispatchEvent(new Event('pcb:board-refresh'));
+    } catch (e) {
+      setApplyError(e instanceof Error ? e.message : 'Application impossible');
+    } finally {
+      setApplyBusy(false);
     }
   };
 
@@ -253,6 +286,29 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
                 {placeProposal.components.length} composante(s) · {placeProposal.ragHits.length} source(s) RAG
               </div>
               <div className="text-muted-foreground">{placeProposal.rationale}</div>
+              <button
+                type="button"
+                data-testid="workflow-apply-proposal-btn"
+                disabled={applyBusy || appliedRunId === placeProposal.runId}
+                onClick={handleApplyProposal}
+                className="mt-1 w-full rounded border border-emerald-600 px-2 py-1 text-[11px] font-medium text-emerald-700 disabled:opacity-50"
+              >
+                {applyBusy
+                  ? 'Application…'
+                  : appliedRunId === placeProposal.runId
+                    ? 'Placement appliqué ✓'
+                    : 'Appliquer cette proposition'}
+              </button>
+              {applyError && (
+                <div className="text-red-700" data-testid="workflow-apply-error">
+                  {applyError}
+                </div>
+              )}
+              {applySuccess && (
+                <div className="text-emerald-700" data-testid="workflow-apply-success">
+                  {applySuccess}
+                </div>
+              )}
             </div>
           )}
         </div>
