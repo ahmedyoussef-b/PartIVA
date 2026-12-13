@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { parseComponentPlacement, parsePlacementProposal } from '../mgf-schemas';
+
+const VALID = {
+  placement: [
+    { ref: 'U1', xMm: 10, yMm: 20, rotationDeg: 0 },
+    { ref: 'R1', xMm: 15.5, yMm: 25.5, rotationDeg: 90 },
+  ],
+  rationale: 'regroupement autour de U1',
+};
+
+const VALID_COMPONENT = { ref: 'U1', xMm: 10, yMm: 20, rotationDeg: 45, rationale: 'proche du connecteur' };
+
+describe('parsePlacementProposal', () => {
+  it('1. JSON valide -> objet retourne', () => {
+    expect(parsePlacementProposal(JSON.stringify(VALID))).toEqual(VALID);
+  });
+
+  it('2. fence ```json -> parse OK', () => {
+    expect(parsePlacementProposal('```json\n' + JSON.stringify(VALID) + '\n```')).toEqual(VALID);
+  });
+
+  it('3. fence ``` -> parse OK', () => {
+    expect(parsePlacementProposal('```\n' + JSON.stringify(VALID) + '\n```')).toEqual(VALID);
+  });
+
+  it('4. texte avant/apres -> parse OK', () => {
+    expect(
+      parsePlacementProposal('Voici la proposition:\n' + JSON.stringify(VALID) + '\nFin du rapport.'),
+    ).toEqual(VALID);
+  });
+
+  it('5. JSON syntaxiquement invalide -> throw JSON invalide', () => {
+    expect(() => parsePlacementProposal('{ placement: [')).toThrow(/JSON invalide/);
+  });
+
+  it('6. champ manquant -> throw Schema invalide', () => {
+    expect(() =>
+      parsePlacementProposal(JSON.stringify({ placement: VALID.placement })),
+    ).toThrow(/Schéma invalide/);
+  });
+
+  it('7. xMm infini -> throw (finite)', () => {
+    const raw = JSON.stringify(VALID).replace('"xMm":10', '"xMm":1e999');
+    expect(() => parsePlacementProposal(raw)).toThrow(/Schéma invalide/);
+  });
+
+  it('8. rotationDeg 400 -> throw (max 360)', () => {
+    const bad = { ...VALID, placement: [{ ...VALID.placement[0], rotationDeg: 400 }] };
+    expect(() => parsePlacementProposal(JSON.stringify(bad))).toThrow(/Schéma invalide/);
+  });
+
+  it('9. placement vide -> throw (min 1)', () => {
+    expect(() => parsePlacementProposal(JSON.stringify({ placement: [], rationale: 'x' }))).toThrow(
+      /Schéma invalide/,
+    );
+  });
+
+  it('10. rationale vide -> throw (min 1)', () => {
+    expect(() =>
+      parsePlacementProposal(JSON.stringify({ placement: VALID.placement, rationale: '' })),
+    ).toThrow(/Schéma invalide/);
+  });
+});
+
+describe('parseComponentPlacement', () => {
+  it('11. JSON valide -> parse OK', () => {
+    expect(parseComponentPlacement(JSON.stringify(VALID_COMPONENT))).toEqual(VALID_COMPONENT);
+  });
+
+  it('12. JSON invalide -> throw', () => {
+    expect(() => parseComponentPlacement('{"ref":"U1"}')).toThrow(/Schéma invalide/);
+    expect(() => parseComponentPlacement('pas du json')).toThrow(/JSON invalide/);
+  });
+});
