@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
+import type { MfgGenerateResult } from '@/lib/pcb/mgf';
 
 const NEXT_LABELS: Record<string, { label: string; anchor: string }> = {
   components: { label: 'Générer les composants', anchor: 'card-sourcing' },
@@ -27,6 +28,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [mgfBusy, setMgfBusy] = useState(false);
+  const [mgfError, setMgfError] = useState<string | null>(null);
+  const [mgfResult, setMgfResult] = useState<MfgGenerateResult | null>(null);
   const [generated, setGenerated] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1';
@@ -51,6 +55,25 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       setResetError(e instanceof Error ? e.message : 'Génération impossible');
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const runMgf = async () => {
+    setMgfBusy(true);
+    setMgfError(null);
+    try {
+      const res = await fetch('/api/pcb/flux/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      setMgfResult(json.result as MfgGenerateResult);
+    } catch (e) {
+      setMgfError(e instanceof Error ? e.message : 'Generation MGF impossible');
+    } finally {
+      setMgfBusy(false);
     }
   };
 
@@ -145,6 +168,50 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           >
             {generated ? 'Générer les composants ✓' : generating ? 'Génération…' : 'Générer les composants'}
           </button>
+        </div>
+      )}
+
+      {cdcValidated && (
+        <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-mgf">
+          <div className="mb-1 text-xs font-semibold text-muted-foreground">Flux multi-IA (MGF)</div>
+          <div className="mb-2 text-[11px] text-muted-foreground">
+            3 IA generent un flux CDC vers netlist ; un juge RAG selectionne le plus pertinent.
+          </div>
+          <button
+            type="button"
+            data-testid="workflow-mgf-btn"
+            disabled={mgfBusy}
+            onClick={runMgf}
+            className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
+          >
+            {mgfBusy ? 'Generation…' : mgfResult ? 'Regenerer 3 flux' : 'Generer 3 flux'}
+          </button>
+          {mgfError && (
+            <div className="mt-2 rounded border border-red-200 bg-red-50 p-1.5 text-[11px] text-red-700">
+              {mgfError}
+            </div>
+          )}
+          {mgfResult && (
+            <div className="mt-2 space-y-1 text-[11px]" data-testid="workflow-mgf-result">
+              <div className="font-medium">
+                Selection : {mgfResult.selectedId ?? 'aucune'} - {mgfResult.justification}
+              </div>
+              {mgfResult.candidates.map((c) => (
+                <div key={c.id} className="flex items-center justify-between gap-2 rounded border px-1.5 py-0.5">
+                  <span>
+                    {c.id} · {c.provider}
+                  </span>
+                  <span>
+                    {c.valid ? 'valide' : 'invalide'}
+                    {typeof c.judgeScore === 'number' ? ` · juge ${c.judgeScore}` : ''}
+                  </span>
+                </div>
+              ))}
+              {mgfResult.degraded && (
+                <div className="text-amber-700">Mode degrade : {mgfResult.degradedReasons.join(' ; ')}</div>
+              )}
+            </div>
+          )}
         </div>
       )}
 

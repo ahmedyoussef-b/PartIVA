@@ -218,7 +218,7 @@ function buildSimulations(project: PcbProjectWithRelations, netlist: Design1['ne
   return sims;
 }
 
-function validateLlmNetlist(netlist: Design1['netlist']): { ok: boolean; reason?: string } {
+export function validateLlmNetlist(netlist: Design1['netlist']): { ok: boolean; reason?: string } {
   if (!netlist.components || netlist.components.length < 3) return { ok: false, reason: 'too_few_components' };
   if (!netlist.nets || netlist.nets.length < 2) return { ok: false, reason: 'too_few_nets' };
   const refs = new Set(netlist.components.map((c) => String(c.ref || '').toUpperCase()).filter(Boolean));

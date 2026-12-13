@@ -293,6 +293,8 @@ export async function callGroq(
     maxTokens?: number;
     timeout?: number;
     responseFormat?: 'json_object';
+    /** Force un fournisseur precis (MGF) ; comportement inchange si absent. */
+    provider?: string;
   },
 ): Promise<{ content: string; model: string; provider: string }> {
   if (process.env.AI_MOCK === 'true') {
@@ -330,7 +332,13 @@ export async function callGroq(
       return true;
     })
     .map(({ provider }) => provider);
-  const candidates = filteredProviders.length > 0 ? filteredProviders : providers;
+  const requestedProvider = options?.provider?.trim();
+  const candidates = (filteredProviders.length > 0 ? filteredProviders : providers).filter(
+    (p) => !requestedProvider || p.name === requestedProvider,
+  );
+  if (candidates.length === 0) {
+    throw new Error(`Fournisseur LLM introuvable ou non configure: ${requestedProvider}`);
+  }
 
   for (const provider of candidates) {
     const requestedModel = options?.model;
