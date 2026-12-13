@@ -95,6 +95,27 @@ describe('buildPlacementPrompt', () => {
       'Tu ne dois PAS modifier les positions des anchors',
     );
   });
+
+  it('14. feedback injecte dans le prompt', () => {
+    const prompt = buildPlacementPrompt({
+      ...BASE,
+      feedback: [
+        {
+          rejectedComponents: [{ ref: 'U1', xMm: 1, yMm: 2, rotationDeg: 0 }],
+          appliedComponents: [{ ref: 'U1', xMm: 3, yMm: 4, rotationDeg: 90 }],
+          reason: 'trop loin de J1',
+        },
+      ],
+    });
+    expect(prompt).toContain('## EXEMPLES DE PRÉFÉRENCES UTILISATEUR');
+    expect(prompt).toContain('trop loin de J1');
+    expect(prompt).toContain('| U1 | 1 | 2 | 0 |');
+    expect(prompt).toContain('| U1 | 3 | 4 | 90 |');
+  });
+
+  it('15. sans feedback -> section absente', () => {
+    expect(buildPlacementPrompt(BASE)).not.toContain('## EXEMPLES DE PRÉFÉRENCES UTILISATEUR');
+  });
 });
 
 describe('buildComponentPlacementPrompt', () => {

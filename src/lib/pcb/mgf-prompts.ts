@@ -13,6 +13,33 @@ export interface PlacementPromptInput {
   adopted: AdoptedFlux;
   ragHits: PlacementRagHit[];
   rules: string[];
+  feedback?: FeedbackExample[];
+}
+
+export interface FeedbackExample {
+  rejectedComponents: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+  appliedComponents: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+  reason?: string;
+}
+
+/** Section « preferences utilisateur » : 3 paires max, 10 composants max par paire. */
+function renderFeedbackSection(feedback?: FeedbackExample[]): string[] {
+  if (!feedback || feedback.length === 0) return [];
+  const lines = ['## EXEMPLES DE PRÉFÉRENCES UTILISATEUR (apprends de ces corrections)'];
+  for (const f of feedback.slice(-3)) {
+    lines.push("- L'utilisateur a rejeté cette proposition :");
+    lines.push('  | ref | xMm | yMm | rotationDeg |');
+    for (const c of f.rejectedComponents.slice(0, 10)) {
+      lines.push(`  | ${c.ref} | ${c.xMm} | ${c.yMm} | ${c.rotationDeg} |`);
+    }
+    lines.push('- Au profit de celle-ci :');
+    lines.push('  | ref | xMm | yMm | rotationDeg |');
+    for (const c of f.appliedComponents.slice(0, 10)) {
+      lines.push(`  | ${c.ref} | ${c.xMm} | ${c.yMm} | ${c.rotationDeg} |`);
+    }
+    if (f.reason) lines.push(`- Raison (si disponible) : "${f.reason}"`);
+  }
+  return lines;
 }
 
 export const MGF_PROMPT_MAX_COMPONENTS = 50;
@@ -25,6 +52,7 @@ export interface ComponentPlacementPromptInput {
   ragHits: PlacementRagHit[];
   rules: string[];
   previousError?: string;
+  feedback?: FeedbackExample[];
 }
 
 /** Prompt pour placer UN SEUL composant, les autres etant figes. */
@@ -76,6 +104,8 @@ export function buildComponentPlacementPrompt(input: ComponentPlacementPromptInp
         )
       : ['- (aucune)']),
     '',
+    ...renderFeedbackSection(input.feedback),
+    ...(input.feedback && input.feedback.length > 0 ? [''] : []),
     ...(previousError
       ? ['## ERREUR PRÉCÉDENTE', `Le dernier essai a échoué : ${previousError}`, 'Corrige cette erreur dans ta nouvelle proposition.', '']
       : []),
@@ -163,6 +193,8 @@ export function buildPlacementPrompt(input: PlacementPromptInput): string {
         )
       : ['- (aucune)']),
     '',
+    ...renderFeedbackSection(input.feedback),
+    ...(input.feedback && input.feedback.length > 0 ? [''] : []),
     '## CONSIGNE',
     '- Garde EXACTEMENT les mêmes composants (mêmes refs, mêmes noms, même nombre).',
     '- Améliore uniquement les positions (xMm, yMm, rotationDeg).',

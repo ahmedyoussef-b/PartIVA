@@ -4,8 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   adoptFluxFromRun,
+  appendFeedback,
   appendProposal,
   getAdoptedFlux,
+  getFeedback,
   getProposals,
   isAnchor,
   setAdoptedFlux,
@@ -142,5 +144,37 @@ describe('propositions de placement', () => {
     await expect(appendProposal(PROJECT, { ...PROPOSAL, components: [] })).rejects.toThrow(
       /sans composant/,
     );
+  });
+});
+
+describe('feedback', () => {
+  const FB = {
+    rejectedRunId: 'run-1',
+    appliedRunId: 'run-2',
+    rejectedComponents: [{ ref: 'U1', xMm: 1, yMm: 2, rotationDeg: 0 }],
+    appliedComponents: [{ ref: 'U1', xMm: 3, yMm: 4, rotationDeg: 90 }],
+    reason: 'trop loin de J1',
+  };
+
+  it('11. getFeedback sur projet vide -> []', async () => {
+    expect(await getFeedback(PROJECT)).toEqual([]);
+  });
+
+  it('12. appendFeedback puis getFeedback -> 1 paire horodatee', async () => {
+    const record = await appendFeedback(PROJECT, FB);
+    expect(record.createdAt).toBeTruthy();
+    const all = await getFeedback(PROJECT);
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({
+      rejectedRunId: 'run-1',
+      appliedRunId: 'run-2',
+      reason: 'trop loin de J1',
+    });
+  });
+
+  it('13. deux appels -> 2 paires ordonnees', async () => {
+    await appendFeedback(PROJECT, FB);
+    await appendFeedback(PROJECT, { ...FB, rejectedRunId: 'run-3', appliedRunId: 'run-4' });
+    expect((await getFeedback(PROJECT)).map((f) => f.appliedRunId)).toEqual(['run-2', 'run-4']);
   });
 });

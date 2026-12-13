@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
-import { appendProposal, getAdoptedFlux, type AdoptedFlux } from '@/lib/pcb/adopted-flux';
+import { appendProposal, getAdoptedFlux, getFeedback, type AdoptedFlux } from '@/lib/pcb/adopted-flux';
 import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement, computeAllLocalScores } from '@/lib/pcb/placement-verify';
@@ -67,6 +67,12 @@ export async function POST(req: Request) {
     .filter(Boolean);
   const anchors = adopted.components.filter((c) => adopted.anchors.includes(c.ref));
   const movable = adopted.components.filter((c) => !adopted.anchors.includes(c.ref));
+  // C.2 : 3 dernieres paires de preferences utilisateur injectees dans le prompt.
+  const feedback = (await getFeedback(projectId)).slice(-3).map((f) => ({
+    rejectedComponents: f.rejectedComponents,
+    appliedComponents: f.appliedComponents,
+    reason: f.reason,
+  }));
 
   const placedSoFar = anchors.map((a) => ({
     ref: a.ref,
@@ -94,6 +100,7 @@ export async function POST(req: Request) {
         ragHits: mappedRagHits,
         rules: MGF_PLACEMENT_RULES,
         previousError: lastError,
+        feedback,
       });
 
       let content: string;

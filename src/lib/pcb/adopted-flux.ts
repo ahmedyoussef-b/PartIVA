@@ -119,6 +119,15 @@ export interface PlacementProposalRecord {
   createdAt: string;
 }
 
+export interface FeedbackRecord {
+  rejectedRunId: string;
+  appliedRunId: string;
+  rejectedComponents: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+  appliedComponents: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+  reason?: string;
+  createdAt: string;
+}
+
 function proposalsFile(projectId: string): string {
   return path.join(fluxDir(projectId), 'placement-proposals.json');
 }
@@ -156,6 +165,40 @@ export async function appendProposal(
   await fs.writeFile(
     proposalsFile(projectId),
     JSON.stringify({ projectId, proposals: [...existing, record] }, null, 2),
+    'utf8',
+  );
+  return record;
+}
+
+function feedbackFile(projectId: string): string {
+  return path.join(fluxDir(projectId), 'feedback.json');
+}
+
+/** Lit tous les feedbacks d'un projet ([] si absent). */
+export async function getFeedback(projectId: string): Promise<FeedbackRecord[]> {
+  try {
+    const raw = await fs.readFile(feedbackFile(projectId), 'utf8');
+    const parsed = JSON.parse(raw) as { feedbacks?: FeedbackRecord[] };
+    return Array.isArray(parsed.feedbacks) ? parsed.feedbacks : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Ajoute une paire de feedback (rejetee -> appliquee) a l'historique du projet. */
+export async function appendFeedback(
+  projectId: string,
+  feedback: Omit<FeedbackRecord, 'createdAt'>,
+): Promise<FeedbackRecord> {
+  if (!feedback.rejectedRunId || !feedback.appliedRunId) {
+    throw new Error('rejectedRunId et appliedRunId requis');
+  }
+  const existing = await getFeedback(projectId);
+  const record: FeedbackRecord = { ...feedback, createdAt: new Date().toISOString() };
+  await fs.mkdir(fluxDir(projectId), { recursive: true });
+  await fs.writeFile(
+    feedbackFile(projectId),
+    JSON.stringify({ projectId, feedbacks: [...existing, record] }, null, 2),
     'utf8',
   );
   return record;
