@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
 import type { MfgGenerateResult } from '@/lib/pcb/mgf';
@@ -31,6 +31,31 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [mgfBusy, setMgfBusy] = useState(false);
   const [mgfError, setMgfError] = useState<string | null>(null);
   const [mgfResult, setMgfResult] = useState<MfgGenerateResult | null>(null);
+  const [mgfApplied, setMgfApplied] = useState(false);
+
+  // Restaure la proposition affichee apres un rafraichissement : le run est
+  // persiste cote serveur et son id est conserve dans localStorage.
+  useEffect(() => {
+    const runId = window.localStorage.getItem(`pcb-mgf-proposal:${projectId}`);
+    if (!runId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/pcb/flux/generate?projectId=${encodeURIComponent(projectId)}&runId=${encodeURIComponent(runId)}`,
+          { cache: 'no-store' },
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!cancelled && json.result) setMgfResult(json.result as MfgGenerateResult);
+      } catch {
+        // Run illisible : la carte repart d'un etat vide, le plateau garde sa proposition.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
   const [generated, setGenerated] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1';
@@ -61,6 +86,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const runMgf = async () => {
     setMgfBusy(true);
     setMgfError(null);
+    setMgfApplied(false);
     try {
       const res = await fetch('/api/pcb/flux/generate', {
         method: 'POST',
@@ -69,9 +95,38 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
-      setMgfResult(json.result as MfgGenerateResult);
+      const result = json.result as MfgGenerateResult;
+      setMgfResult(result);
+      // Affiche sur le plateau uniquement les composantes du meilleur emplacement.
+      if (result.placement) {
+        window.localStorage.setItem(`pcb-mgf-proposal:${projectId}`, result.runId);
+        window.dispatchEvent(new Event('pcb:board-refresh'));
+      }
     } catch (e) {
       setMgfError(e instanceof Error ? e.message : 'Generation MGF impossible');
+    } finally {
+      setMgfBusy(false);
+    }
+  };
+
+  const applyEmplacement = async () => {
+    if (!mgfResult) return;
+    setMgfBusy(true);
+    setMgfError(null);
+    try {
+      const res = await fetch('/api/pcb/flux/apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, runId: mgfResult.runId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      window.localStorage.removeItem(`pcb-mgf-proposal:${projectId}`);
+      window.dispatchEvent(new Event('pcb:board-refresh'));
+      setMgfApplied(true);
+      router.refresh();
+    } catch (e) {
+      setMgfError(e instanceof Error ? e.message : 'Validation emplacement impossible');
     } finally {
       setMgfBusy(false);
     }
@@ -96,6 +151,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       window.localStorage.removeItem(`pcb-workflow-generated:${projectId}`);
+      window.localStorage.removeItem(`pcb-mgf-proposal:${projectId}`);
       setGenerated(false);
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
@@ -173,19 +229,30 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
 
       {cdcValidated && (
         <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-mgf">
-          <div className="mb-1 text-xs font-semibold text-muted-foreground">Flux multi-IA (MGF)</div>
+          <div className="mb-1 text-xs font-semibold text-muted-foreground">Valider emplacement</div>
           <div className="mb-2 text-[11px] text-muted-foreground">
-            3 IA generent un flux CDC vers netlist ; un juge RAG selectionne le plus pertinent.
+            3 IA generent un flux CDC vers netlist ; un juge RAG selectionne le plus pertinent et son
+            meilleur emplacement est affiche sur le plateau (composantes seules).
           </div>
           <button
             type="button"
             data-testid="workflow-mgf-btn"
-            disabled={mgfBusy}
-            onClick={runMgf}
+            disabled={mgfBusy || mgfApplied}
+            onClick={() => (mgfResult && mgfResult.placement && !mgfApplied ? applyEmplacement() : runMgf())}
             className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
           >
-            {mgfBusy ? 'Generation…' : mgfResult ? 'Regenerer 3 flux' : 'Generer 3 flux'}
+            {mgfBusy ? 'Validation…' : mgfApplied ? 'Emplacement validé ✓' : 'Valider emplacement'}
           </button>
+          {mgfResult && !mgfApplied && (
+            <button
+              type="button"
+              disabled={mgfBusy}
+              onClick={runMgf}
+              className="mt-1 w-full rounded border px-2 py-1 text-[11px] disabled:opacity-50"
+            >
+              Régénérer
+            </button>
+          )}
           {mgfError && (
             <div className="mt-2 rounded border border-red-200 bg-red-50 p-1.5 text-[11px] text-red-700">
               {mgfError}
@@ -210,6 +277,13 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
               {mgfResult.degraded && (
                 <div className="text-amber-700">Mode degrade : {mgfResult.degradedReasons.join(' ; ')}</div>
               )}
+            </div>
+          )}
+          {mgfResult && (
+            <div className="mt-2 text-[11px] text-muted-foreground">
+              {mgfResult.placement
+                ? `Emplacement propose : ${mgfResult.placement.components.length} composante(s)`
+                : 'Aucun emplacement calcule (plateau indisponible).'}
             </div>
           )}
         </div>

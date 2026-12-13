@@ -237,7 +237,13 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   const fetchBoard = React.useCallback(async () => {
     if (!projectId) return;
     try {
-      const res = await fetch(`/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`, {
+      let url = `/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`;
+      const proposal =
+        typeof window !== 'undefined'
+          ? window.localStorage.getItem(`pcb-mgf-proposal:${projectId}`)
+          : null;
+      if (proposal) url += `&proposal=${encodeURIComponent(proposal)}`;
+      const res = await fetch(url, {
         cache: 'no-store',
       });
       const json = await res.json();

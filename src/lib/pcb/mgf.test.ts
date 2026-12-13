@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickMfgProviders, runMfgGenerate, type MfgDeps } from './mgf';
+import { buildMfgNetlistPrompt, pickMfgProviders, runMfgGenerate, type MfgDeps } from './mgf';
 
 const VALID_SMALL = JSON.stringify({
   components: [{ ref: 'U1', name: 'NE555' }, { ref: 'R1', name: 'Resistor' }, { ref: 'C1', name: 'Cap' }],
@@ -218,5 +218,82 @@ describe('runMfgGenerate (Phase A2, juge RAG)', () => {
 
     expect(result.selectedId).toBe('cand-2');
     expect(result.judgeError).toContain('selectedId inconnu');
+  });
+});
+
+describe('regle stricte composants figes', () => {
+  it('11. un candidat qui ajoute une reference est invalide', async () => {
+    const extra = JSON.stringify({
+      components: [
+        { ref: 'U1', name: 'a' },
+        { ref: 'R1', name: 'b' },
+        { ref: 'C1', name: 'c' },
+        { ref: 'R2', name: 'd' },
+      ],
+      nets: [
+        { name: 'VCC', type: 'power', pins: ['U1.8', 'R1.1'] },
+        { name: 'GND', type: 'ground', pins: ['U1.1', 'C1.2'] },
+      ],
+    });
+    const result = await runMfgGenerate({
+      projectId: 'p1',
+      cdcTechnique: 'x',
+      allowedRefs: ['U1', 'R1', 'C1'],
+      deps: fakeDeps({ groq: extra }),
+    });
+
+    expect(result.candidates[0]?.valid).toBe(false);
+    expect(result.candidates[0]?.validationErrors.join(' ')).toContain('composants modifies');
+    expect(result.selectedId).toBeNull();
+  });
+
+  it('12. memes references -> valide, placement propose filtre sur les refs autorisees', async () => {
+    const content = JSON.stringify({
+      components: [
+        { ref: 'U1', name: 'a' },
+        { ref: 'R1', name: 'b' },
+        { ref: 'C1', name: 'c' },
+      ],
+      nets: [
+        { name: 'VCC', type: 'power', pins: ['U1.8', 'R1.1'] },
+        { name: 'GND', type: 'ground', pins: ['U1.1', 'C1.2'] },
+      ],
+      placement: [
+        { ref: 'U1', xMm: 5, yMm: 6, rotationDeg: 0 },
+        { ref: 'X9', xMm: 1, yMm: 1, rotationDeg: 0 },
+      ],
+    });
+    const result = await runMfgGenerate({
+      projectId: 'p1',
+      cdcTechnique: 'x',
+      allowedRefs: ['U1', 'R1', 'C1'],
+      deps: fakeDeps({ groq: content }),
+    });
+
+    expect(result.candidates[0]?.valid).toBe(true);
+    expect(result.candidates[0]?.proposedPlacement?.map((p) => p.ref)).toEqual(['U1']);
+  });
+
+  it('13. le prompt rappelle la regle stricte quand allowedRefs est fourni', () => {
+    const prompt = buildMfgNetlistPrompt('cdc', ['U1', 'R1']);
+    expect(prompt).toContain('REGLE STRICTE');
+    expect(prompt).toContain('U1, R1');
+  });
+
+  it('14. fences markdown parsees ; echec de parsing -> rawContent conserve', async () => {
+    const fenced = 'Voici le resultat:\n```json\n' + VALID_SMALL + '\n```\nFin.';
+    const ok = await runMfgGenerate({
+      projectId: 'p1',
+      cdcTechnique: 'x',
+      deps: fakeDeps({ groq: fenced }),
+    });
+    expect(ok.candidates[0]?.valid).toBe(true);
+
+    const bad = await runMfgGenerate({
+      projectId: 'p1',
+      cdcTechnique: 'x',
+      deps: fakeDeps({ groq: 'pas du json' }),
+    });
+    expect(bad.candidates[0]?.rawContent).toBe('pas du json');
   });
 });

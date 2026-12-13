@@ -9,17 +9,31 @@ import type { Design1 } from '@/lib/pcb/design/types';
 export const MGF_TARGET_PROVIDERS = 3;
 export const MGF_MAX_CDC_CHARS = 3500;
 
+export interface MfgPlacementPoint {
+  ref: string;
+  xMm: number;
+  yMm: number;
+  rotationDeg: number;
+}
+
 export interface MfgNetlistCandidate {
   id: string;
   provider: string;
   model: string;
   netlist: Design1['netlist'];
+  proposedPlacement?: MfgPlacementPoint[];
   valid: boolean;
   validationErrors: string[];
   score?: number;
   judgeScore?: number;
   rationale?: string;
+  rawContent?: string;
   error?: string;
+}
+
+export interface MfgPlacementProposal {
+  board: { originX: number; originY: number; widthMm: number; heightMm: number };
+  components: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
 }
 
 export interface MfgGenerateResult {
@@ -30,6 +44,7 @@ export interface MfgGenerateResult {
   selectedId: string | null;
   justification: string;
   judgeError?: string;
+  placement?: MfgPlacementProposal | null;
   degraded: boolean;
   degradedReasons: string[];
 }
@@ -79,21 +94,42 @@ export function pickMfgProviders(
   return unique.slice(0, count);
 }
 
-export function buildMfgNetlistPrompt(cdcTechnique: string): string {
+export const MGF_STRICT_COMPONENTS_RULE =
+  'REGLE STRICTE : conserve exactement les memes references de composants (aucun ajout, aucune suppression, meme nombre). Tu peux seulement optimiser leurs emplacements et leurs connexions.';
+
+export function buildMfgNetlistPrompt(cdcTechnique: string, allowedRefs?: string[]): string {
   return [
     'Tu es un ingenieur electronique.',
     'Genere un DESIGN1 JSON minimal a partir du CDC technique ci-dessous.',
     `CDC technique:\n${cdcTechnique.slice(0, MGF_MAX_CDC_CHARS)}`,
+    ...(allowedRefs && allowedRefs.length > 0
+      ? [
+          MGF_STRICT_COMPONENTS_RULE,
+          `References autorisees (${allowedRefs.length}) : ${allowedRefs.join(', ')}`,
+        ]
+      : []),
+    'Propose aussi des emplacements optimises (xMm/yMm/rotationDeg) pour ces composants, dans les limites du plateau.',
     'Reponds UNIQUEMENT en JSON valide:',
-    '{"components":[{"ref":"U1","name":"...","value":"...","footprint":"...","role":"..."}],"nets":[{"name":"VCC","type":"power","pins":["U1.8","C1.1"]}],"notes":["..."]}',
+    '{"components":[{"ref":"U1","name":"...","value":"...","footprint":"...","role":"..."}],"nets":[{"name":"VCC","type":"power","pins":["U1.8","C1.1"]}],"placement":[{"ref":"U1","xMm":10,"yMm":10,"rotationDeg":0}],"notes":["..."]}',
   ].join('\n');
+}
+
+/** Extrait l'objet JSON d'une sortie LLM : fences markdown et texte autour retires. */
+export function extractJsonObject(content: string): string {
+  let s = content.trim();
+  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence?.[1]) s = fence[1].trim();
+  const start = s.indexOf('{');
+  const end = s.lastIndexOf('}');
+  if (start >= 0 && end > start) s = s.slice(start, end + 1);
+  return s;
 }
 
 /** Parse strict : null si le JSON ou la forme netlist est invalide (aucun fallback). */
 export function parseMfgNetlist(content: string): Design1['netlist'] | null {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(content);
+    parsed = JSON.parse(extractJsonObject(content));
   } catch {
     return null;
   }
@@ -129,6 +165,43 @@ export function parseMfgNetlist(content: string): Design1['netlist'] | null {
   });
   const notes = Array.isArray(obj.notes) ? obj.notes.map(String) : [];
   return { components, nets, connections, notes };
+}
+
+/**
+ * Parse optionnel du placement propose par une IA : refs autorisees seulement,
+ * dedoublees, coordonnees numeriques exigees. Retourne [] si absent/invalide.
+ */
+export function parseMfgProposedPlacement(
+  content: string,
+  allowedRefs?: string[],
+): MfgPlacementPoint[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    return [];
+  }
+  const arr = (parsed as { placement?: unknown } | null)?.placement;
+  if (!Array.isArray(arr)) return [];
+  const allowed = allowedRefs ? new Set(allowedRefs.map((r) => r.toUpperCase())) : null;
+  const seen = new Set<string>();
+  const out: MfgPlacementPoint[] = [];
+  for (const item of arr) {
+    const x = (item ?? {}) as Record<string, unknown>;
+    const ref = String(x.ref ?? '').toUpperCase();
+    if (!ref || seen.has(ref) || (allowed && !allowed.has(ref))) continue;
+    const xMm = Number(x.xMm);
+    const yMm = Number(x.yMm);
+    if (!Number.isFinite(xMm) || !Number.isFinite(yMm)) continue;
+    seen.add(ref);
+    out.push({
+      ref,
+      xMm,
+      yMm,
+      rotationDeg: Number.isFinite(Number(x.rotationDeg)) ? Number(x.rotationDeg) : 0,
+    });
+  }
+  return out;
 }
 
 /**
@@ -216,6 +289,8 @@ async function defaultCallLlm(provider: string, messages: GroqMessage[]) {
 export async function runMfgGenerate(input: {
   projectId: string;
   cdcTechnique: string;
+  /** Regle stricte : si fourni, chaque candidat doit garder exactement ces references. */
+  allowedRefs?: string[];
   deps?: MfgDeps;
 }): Promise<MfgGenerateResult> {
   const callLlm = input.deps?.callLlm ?? defaultCallLlm;
@@ -241,7 +316,9 @@ export async function runMfgGenerate(input: {
     };
   }
 
-  const messages: GroqMessage[] = [{ role: 'user', content: buildMfgNetlistPrompt(input.cdcTechnique) }];
+  const messages: GroqMessage[] = [
+    { role: 'user', content: buildMfgNetlistPrompt(input.cdcTechnique, input.allowedRefs) },
+  ];
   const settled = await Promise.allSettled(providers.map((p) => callLlm(p, messages)));
 
   const candidates: MfgNetlistCandidate[] = providers.map((provider, i) => {
@@ -261,6 +338,8 @@ export async function runMfgGenerate(input: {
     }
     const netlist = parseMfgNetlist(s.value.content);
     if (!netlist) {
+      const rawContent = s.value.content.slice(0, 500);
+      console.warn('[MGF][PARSE][INVALID_JSON]', { provider, rawContent });
       return {
         id,
         provider,
@@ -268,16 +347,29 @@ export async function runMfgGenerate(input: {
         netlist: EMPTY_NETLIST,
         valid: false,
         validationErrors: ['JSON netlist invalide'],
+        rawContent,
       };
     }
     const v = validateLlmNetlist(netlist);
+    // Regle stricte : meme ensemble de references que la reference (ni ajout ni suppression).
+    const allowed = input.allowedRefs?.map((r) => r.toUpperCase());
+    const refs = netlist.components.map((c) => c.ref.toUpperCase());
+    const extras = allowed ? refs.filter((r) => !allowed.includes(r)) : [];
+    const missing = allowed ? allowed.filter((r) => !refs.includes(r)) : [];
+    const strictErrors =
+      extras.length > 0 || missing.length > 0
+        ? [
+            `composants modifies (ajout: ${extras.join(',') || '-'} ; suppression: ${missing.join(',') || '-'})`,
+          ]
+        : [];
     return {
       id,
       provider,
       model: s.value.model,
       netlist,
-      valid: v.ok,
-      validationErrors: v.ok ? [] : [v.reason ?? 'netlist invalide'],
+      proposedPlacement: parseMfgProposedPlacement(s.value.content, allowed),
+      valid: v.ok && strictErrors.length === 0,
+      validationErrors: [...(v.ok ? [] : [v.reason ?? 'netlist invalide']), ...strictErrors],
     };
   });
 
@@ -306,6 +398,7 @@ export async function runMfgGenerate(input: {
         ]);
         const judgeProvider =
           input.deps?.judgeProvider ??
+          process.env.PARTIVA_MGF_JUDGE_PROVIDER?.trim() ??
           available.find((p) => !providers.includes(p)) ??
           providers[0];
         if (!judgeProvider) throw new Error('aucun fournisseur pour le juge');

@@ -902,3 +902,24 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** `ipc-2221.md` est ingéré filtré (§8-9 exclues), `collection=rag_spec`, `module=spec`, `document_type=rule` via l'UI `/admin/rag` (pipeline URL complet).
 - **Justification :** document `rag_spec_board-spec_mxkpkjq9` : statut `reviewed`, `quality_score=100`, **16 chunks, 0 chunk §8-9** ; index `rag_spec` 787 entrées dont 16 pour ce document (rapport Piste A §3-4).
 - **Conséquences :** `module:spec` passe à 14 documents ; corpus = 38 documents (`cdc 9 / fab 15 / spec 14`).
+
+### `(ck)` - `PARTIVA_MGF_PROVIDERS` explicite obligatoire
+
+- **Date :** 2026-12-13
+- **Décision :** le MGF n'utilise que les fournisseurs listés dans `PARTIVA_MGF_PROVIDERS` quand la variable est définie (sinon les 3 premiers disponibles). Les providers par défaut sont ignorés.
+- **Justification :** `src/lib/pcb/mgf.ts` (`pickMfgProviders`) ; pool contenant des clés mortes (`.env` : together 401, deepinfra/mistral/sambanova 402) ; 2 providers sains au 2026-12-13 (groq, gemini).
+- **Conséquences :** configuration explicite requise ; dette `D-MGF-ENV-MORTS-POOL` tracée.
+
+### `(cl)` - `PARTIVA_MGF_JUDGE_PROVIDER` consommé par le code
+
+- **Date :** 2026-12-13
+- **Décision :** le juge utilise `deps.judgeProvider ?? PARTIVA_MGF_JUDGE_PROVIDER ?? premier provider hors fan-out ?? premier provider`.
+- **Justification :** la variable était inerte avant correction ; run du 2026-12-13 : juge `groq`, `judgeError: null`, `cand-1` sélectionné (note 9 vs 7).
+- **Conséquences :** juge configurable sans changement de code.
+
+### `(cm)` - Parsing MGF durci
+
+- **Date :** 2026-12-13
+- **Décision :** `extractJsonObject` retire les fences markdown et le texte autour du JSON ; en cas d'échec, `rawContent` tronqué (500) est conservé sur le candidat et loggué `[MGF][PARSE][INVALID_JSON]`.
+- **Justification :** sortie groq non-JSON au run du 2026-12-13 16:02 (contenu brut perdu, diagnostic impossible) ; test 14 (14/14).
+- **Conséquences :** prochain échec de parsing directement diagnosticable.

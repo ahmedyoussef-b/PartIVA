@@ -37,6 +37,7 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const projectId = (searchParams.get('projectId') ?? '').trim();
+  const proposalRunId = (searchParams.get('proposal') ?? '').trim();
   if (!projectId) {
     return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
   }
@@ -187,6 +188,43 @@ export async function GET(req: Request) {
       }
       return { x: nx, y: ny };
     };
+
+    // Proposition MGF (meilleur emplacement juge valide) : composantes seules,
+    // marqueur pointille, jamais ecrite sur le plateau.
+    const proposalComponents: Array<{
+      reference: string; value: string; x: number; y: number; rotation: number; layer: string;
+      footprint: string; libName: string; status: string; stock: number | null; catalogId: null;
+      pads: never[]; graphics: Array<{ type: 'rect'; layer: string; x1: number; y1: number; x2: number; y2: number; width: number }>;
+    }> = [];
+    if (proposalRunId && /^[a-zA-Z0-9_-]+$/.test(proposalRunId)) {
+      try {
+        const file = path.join(process.cwd(), 'data', 'pcb-flux', projectId, `${proposalRunId}.json`);
+        if (existsSync(file)) {
+          const run = JSON.parse(readFileSync(file, 'utf8')) as {
+            placement?: { components?: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }> };
+          };
+          for (const c of run.placement?.components ?? []) {
+            proposalComponents.push({
+              reference: c.ref,
+              value: 'MGF',
+              x: c.xMm,
+              y: c.yMm,
+              rotation: c.rotationDeg,
+              layer: 'F.Cu',
+              footprint: '',
+              libName: '',
+              status: 'proposed',
+              stock: null,
+              catalogId: null,
+              pads: [],
+              graphics: [{ type: 'rect', layer: 'F.SilkS', x1: -3, y1: -2, x2: 3, y2: 2, width: 0.2 }],
+            });
+          }
+        }
+      } catch {
+        // proposition illisible : ignoree, le plateau reste inchange
+      }
+    }
     return NextResponse.json(
       {
         ok: true,
@@ -257,6 +295,7 @@ export async function GET(req: Request) {
                 },
               ],
             })),
+          ...proposalComponents,
         ],
         nets: dbNets.map((n) => ({
           name: n.name,

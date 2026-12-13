@@ -1179,3 +1179,22 @@ CREATE TABLE "rules" ( ... );
 - **Cause (2026-12-12) :** aucun test E2E pour `/api/pcb/check-kct` (Postgres test indisponible, `kct` non installe localement).
 - **Impact :** la route consultative n'est validee que par tests unitaires mockes.
 - **Condition de resolution :** `kct` installe + PostgreSQL de test disponible, puis spec E2E sur copie de `carte-test.kicad_pcb`.
+
+### `D-MGF-PROVIDERS-DEGRADED` - 2/3 fournisseurs seulement pour le MGF
+
+- **Statut :** Active
+- **Cause (2026-12-13) :** seuls `groq` et `gemini` sont sains (`together` 401, `deepinfra`/`mistral`/`sambanova` 402) ; chaque run MGF est `degraded: true` (2/3).
+- **Impact :** si groq ou gemini tombe, plus de fallback multi-IA.
+- **Condition de resolution :** 3e fournisseur sain configure (cle valide ou modele gemini variante).
+
+### `D-MGF-UI-NON-PILOTEE` - Test manuel MGF via script, pas via UI
+
+- **Statut :** Active
+- **Cause (2026-12-13) :** le test runtime a appele `runMfgGenerate` directement ; la route `/api/pcb/flux/generate` et les boutons de la carte « Valider emplacement » n'ont pas ete cliques.
+- **Condition de resolution :** E2E UI (Playwright) sur la carte « Valider emplacement ».
+
+### `D-MGF-ENV-MORTS-POOL` - Providers morts encore presents via `.env`
+
+- **Statut :** Active
+- **Cause (2026-12-13) :** `.env` definit encore `TOGETHER`/`DEEPINFRA`/`MISTRAL`/`SAMBANOVA` ; commenter dans `.env.local` ne les retire pas du pool (dotenv n'ecrase pas). Seul `PARTIVA_MGF_PROVIDERS` explicite les ecarte du MGF.
+- **Condition de resolution :** nettoyer `.env` (ou documenter la regle) et garder `PARTIVA_MGF_PROVIDERS` explicite.
