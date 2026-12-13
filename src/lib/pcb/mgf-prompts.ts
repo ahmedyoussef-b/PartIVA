@@ -213,3 +213,100 @@ export function buildPlacementPrompt(input: PlacementPromptInput): string {
   ];
   return lines.join('\n');
 }
+
+export interface GlobalRefinementInput {
+  assembledPlacement: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+  adopted: AdoptedFlux;
+  rules: string[];
+  ragHits: PlacementRagHit[];
+  feedbacks?: FeedbackExample[];
+}
+
+/**
+ * Prompt de raffinement global : l'IA propose une version ALTERNATIVE du
+ * placement assemble (jamais from scratch), sans modifier la liste.
+ */
+export function buildGlobalRefinementPrompt(input: GlobalRefinementInput): string {
+  const { assembledPlacement, adopted, rules, ragHits, feedbacks } = input;
+  return [
+    'Tu es un expert en placement de PCB. Le placement suivant a été assemblé composant par composant.',
+    'Tu dois proposer une version ALTERNATIVE qui améliore ce placement.',
+    '',
+    '## PLACEMENT ASSEMBLÉ (référence : améliore, ne repars pas de zéro)',
+    '| ref | xMm | yMm | rotationDeg |',
+    '|-----|-----|-----|-------------|',
+    ...assembledPlacement.map((p) => `| ${p.ref} | ${p.xMm} | ${p.yMm} | ${p.rotationDeg} |`),
+    '',
+    '## COMPOSANTS (référence absolue : ne pas modifier)',
+    '| ref | name | footprint | value |',
+    '|-----|------|-----------|-------|',
+    ...adopted.components.map(
+      (c) => `| ${c.ref} | ${c.name} | ${c.footprint ?? '-'} | ${c.value ?? '-'} |`,
+    ),
+    '',
+    '## ANCHORS (ne pas déplacer)',
+    ...(adopted.anchors.length > 0 ? adopted.anchors.map((a) => `- ${a}`) : ['(aucun)']),
+    '',
+    "## RÈGLES D'ART",
+    ...rules.map((r, i) => `${i + 1}. ${r}`),
+    '',
+    '## RESSOURCES RAG',
+    ...(ragHits.length > 0
+      ? ragHits.map(
+          (h) =>
+            `- [${h.collection ?? 'rag'}] ${h.title} (${h.section}) — score: ${h.score}${h.content ? ` : ${h.content.slice(0, MGF_PROMPT_MAX_RAG_CONTENT)}` : ''}`,
+        )
+      : ['- (aucune)']),
+    ...renderFeedbackSection(feedbacks),
+    '',
+    '## CONSIGNE',
+    '- Propose une version alternative du placement.',
+    '- Ne modifie PAS la liste des composants.',
+    '- Ne déplace PAS les anchors.',
+    '- Améliore le placement existant (HPWL, regroupement, respect des règles).',
+    '',
+    '## FORMAT DE RÉPONSE (JSON strict)',
+    '{',
+    '  "placement": [ { "ref": "U1", "xMm": 0, "yMm": 0, "rotationDeg": 0 } ],',
+    '  "rationale": "..."',
+    '}',
+  ].join('\n');
+}
+
+export interface CrossReviewInput {
+  proposals: Array<{
+    source: string;
+    components: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+    rationale: string;
+  }>;
+  adopted: AdoptedFlux;
+  rules: string[];
+}
+
+/** Prompt de cross-review : note les propositions et en designe une. */
+export function buildCrossReviewPrompt(input: CrossReviewInput): string {
+  const letters = 'ABCDEFGHIJ';
+  return [
+    'Tu es un expert en placement de PCB. Évalue les propositions suivantes.',
+    ...input.proposals.flatMap((p, i) => [
+      '',
+      `## PROPOSITION ${letters[i] ?? String(i + 1)} (${p.source})`,
+      '| ref | xMm | yMm | rotationDeg |',
+      '|-----|-----|-----|-------------|',
+      ...p.components
+        .slice(0, 20)
+        .map((c) => `| ${c.ref} | ${c.xMm} | ${c.yMm} | ${c.rotationDeg} |`),
+      `Rationale : ${p.rationale.slice(0, 300)}`,
+    ]),
+    '',
+    '## CRITÈRES',
+    "- Respect des règles d'art.",
+    '- Absence de chevauchement.',
+    '- Minimisation du HPWL.',
+    '- Préservation du placement initial.',
+    '',
+    '## CONSIGNE',
+    'Note chaque proposition de 1 à 10. Réponds en JSON strict :',
+    '{ "scores": [ { "source": "assembled", "score": 8, "rationale": "..." } ], "selectedSource": "assembled", "overallRationale": "..." }',
+  ].join('\n');
+}

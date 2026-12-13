@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildComponentPlacementPrompt, buildPlacementPrompt, type PlacementPromptInput } from '../mgf-prompts';
+import {
+  buildComponentPlacementPrompt,
+  buildCrossReviewPrompt,
+  buildGlobalRefinementPrompt,
+  buildPlacementPrompt,
+  type PlacementPromptInput,
+} from '../mgf-prompts';
 import type { AdoptedFlux } from '../adopted-flux';
 
 const RULES = ['Connecteurs sur le bord', 'Découplage près des broches'];
@@ -115,6 +121,55 @@ describe('buildPlacementPrompt', () => {
 
   it('15. sans feedback -> section absente', () => {
     expect(buildPlacementPrompt(BASE)).not.toContain('## EXEMPLES DE PRÉFÉRENCES UTILISATEUR');
+  });
+});
+
+describe('prompts C.4 (raffinement + cross-review)', () => {
+  const adopted = makeAdopted(2);
+  const assembled = [
+    { ref: 'U1', xMm: 10, yMm: 20, rotationDeg: 0 },
+    { ref: 'U2', xMm: 30, yMm: 40, rotationDeg: 90 },
+  ];
+
+  it('16. buildGlobalRefinementPrompt : placement assemble + consigne alternative', () => {
+    const prompt = buildGlobalRefinementPrompt({
+      assembledPlacement: assembled,
+      adopted,
+      rules: RULES,
+      ragHits: [{ title: 'IPC', section: 's', score: 1 }],
+    });
+    expect(prompt).toContain('## PLACEMENT ASSEMBLÉ');
+    expect(prompt).toContain('| U1 | 10 | 20 | 0 |');
+    expect(prompt).toContain('version ALTERNATIVE');
+    expect(prompt).toContain('Ne modifie PAS la liste des composants');
+  });
+
+  it('17. buildCrossReviewPrompt avec 2 propositions : sources et criteres', () => {
+    const prompt = buildCrossReviewPrompt({
+      proposals: [
+        { source: 'assembled', components: assembled, rationale: 'base' },
+        { source: 'gemini', components: assembled, rationale: 'alt' },
+      ],
+      adopted,
+      rules: RULES,
+    });
+    expect(prompt).toContain('PROPOSITION A (assembled)');
+    expect(prompt).toContain('PROPOSITION B (gemini)');
+    expect(prompt).toContain('## CRITÈRES');
+    expect(prompt).toContain('"selectedSource"');
+  });
+
+  it('18. buildCrossReviewPrompt avec 3 propositions', () => {
+    const prompt = buildCrossReviewPrompt({
+      proposals: [
+        { source: 'assembled', components: assembled, rationale: 'a' },
+        { source: 'gemini', components: assembled, rationale: 'b' },
+        { source: 'cloudflare', components: assembled, rationale: 'c' },
+      ],
+      adopted,
+      rules: RULES,
+    });
+    expect(prompt).toContain('PROPOSITION C (cloudflare)');
   });
 });
 

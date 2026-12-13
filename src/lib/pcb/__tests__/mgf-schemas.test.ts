@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseComponentPlacement, parsePlacementProposal } from '../mgf-schemas';
+import { parseComponentPlacement, parseCrossReview, parsePlacementProposal } from '../mgf-schemas';
 
 const VALID = {
   placement: [
@@ -71,5 +71,35 @@ describe('parseComponentPlacement', () => {
   it('12. JSON invalide -> throw', () => {
     expect(() => parseComponentPlacement('{"ref":"U1"}')).toThrow(/Schéma invalide/);
     expect(() => parseComponentPlacement('pas du json')).toThrow(/JSON invalide/);
+  });
+});
+
+describe('parseCrossReview', () => {
+  const VALID = JSON.stringify({
+    scores: [
+      { source: 'assembled', score: 8, rationale: 'ok' },
+      { source: 'gemini', score: 7, rationale: 'ok' },
+    ],
+    selectedSource: 'assembled',
+    overallRationale: 'meilleur',
+  });
+
+  it('13. JSON valide -> parse OK', () => {
+    expect(parseCrossReview(VALID)).toMatchObject({ selectedSource: 'assembled' });
+  });
+
+  it('14. JSON invalide -> throw', () => {
+    expect(() => parseCrossReview('pas du json')).toThrow(/JSON invalide/);
+  });
+
+  it('15. score hors 1-10 -> throw', () => {
+    const bad = JSON.stringify({
+      ...JSON.parse(VALID),
+      scores: [
+        { source: 'assembled', score: 11, rationale: 'x' },
+        { source: 'gemini', score: 7, rationale: 'y' },
+      ],
+    });
+    expect(() => parseCrossReview(bad)).toThrow(/Schéma invalide/);
   });
 });

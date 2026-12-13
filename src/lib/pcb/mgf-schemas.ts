@@ -52,3 +52,22 @@ export function parsePlacementProposal(raw: string): PlacementProposal {
 export function parseComponentPlacement(raw: string): ComponentPlacement {
   return parseWithSchema(raw, ComponentPlacementSchema);
 }
+
+export const CrossReviewScoreSchema = z.object({
+  source: z.string(),
+  score: z.number().min(1).max(10),
+  rationale: z.string(),
+});
+
+export const CrossReviewSchema = z.object({
+  scores: z.array(CrossReviewScoreSchema).min(2),
+  selectedSource: z.string(),
+  overallRationale: z.string(),
+});
+
+export type CrossReview = z.infer<typeof CrossReviewSchema>;
+
+/** Parse strict du verdict de cross-review (C.4). */
+export function parseCrossReview(raw: string): CrossReview {
+  return parseWithSchema(raw, CrossReviewSchema);
+}

@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 import { appendProposal, getAdoptedFlux, getFeedback, type AdoptedFlux } from '@/lib/pcb/adopted-flux';
-import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
-import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
+import { buildComponentPlacementPrompt, buildCrossReviewPrompt, buildGlobalRefinementPrompt } from '@/lib/pcb/mgf-prompts';
+import { parseComponentPlacement, parseCrossReview, parsePlacementProposal } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement, computeAllLocalScores, estimateRoutability } from '@/lib/pcb/placement-verify';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
@@ -209,6 +209,90 @@ export async function POST(req: Request) {
       };
     }),
   ];
+
+  // C.4 (additif) - raffinement global + cross-review ; la boucle A.7 reste la base.
+  {
+    const assembled = components.map((c) => ({
+      ref: c.ref,
+      xMm: c.xMm,
+      yMm: c.yMm,
+      rotationDeg: c.rotationDeg,
+    }));
+    const refinementProviders = ['gemini', 'cloudflare'];
+    const refinements = await Promise.all(
+      refinementProviders.map(async (refProvider) => {
+        try {
+          const refinementPrompt = buildGlobalRefinementPrompt({
+            assembledPlacement: assembled,
+            adopted,
+            rules: MGF_PLACEMENT_RULES,
+            ragHits: mappedRagHits,
+            feedbacks: feedback,
+          });
+          const response = await callLlmWithRotation(
+            [{ role: 'user', content: refinementPrompt }],
+            { providers: [refProvider], maxTokens: 4096, temperature: 0.3 },
+          );
+          const parsed = parsePlacementProposal(response.content);
+          const verification = verifyPlacement(parsed.placement, adopted);
+          return {
+            source: refProvider,
+            components: parsed.placement,
+            rationale: parsed.rationale,
+            valid: verification.ok,
+          };
+        } catch {
+          return { source: refProvider, components: [], rationale: '', valid: false };
+        }
+      }),
+    );
+
+    const consensusCandidates = [
+      {
+        source: 'assembled',
+        components: assembled,
+        rationale: 'Placement composant par composant (A.7)',
+        valid: true,
+      },
+      ...refinements.filter((r) => r.valid),
+    ];
+
+    let selectedPlacement = assembled;
+    if (consensusCandidates.length > 1) {
+      try {
+        const reviewPrompt = buildCrossReviewPrompt({
+          proposals: consensusCandidates.map((c) => ({
+            source: c.source,
+            components: c.components,
+            rationale: c.rationale,
+          })),
+          adopted,
+          rules: MGF_PLACEMENT_RULES,
+        });
+        const reviewResponse = await callLlmWithRotation(
+          [{ role: 'user', content: reviewPrompt }],
+          { providers: ['groq'], maxTokens: 1024, temperature: 0 },
+        );
+        const review = parseCrossReview(reviewResponse.content);
+        selectedPlacement =
+          consensusCandidates.find((c) => c.source === review.selectedSource)?.components ??
+          assembled;
+      } catch {
+        selectedPlacement = assembled; // repli : placement A.7
+      }
+    }
+
+    // Applique la proposition retenue en conservant noms/empreintes de l'assemblage.
+    const selectedByRef = new Map(selectedPlacement.map((p) => [p.ref.toUpperCase(), p]));
+    components.splice(
+      0,
+      components.length,
+      ...components.map((c) => {
+        const p = selectedByRef.get(c.ref.toUpperCase());
+        return p ? { ...c, xMm: p.xMm, yMm: p.yMm, rotationDeg: p.rotationDeg } : c;
+      }),
+    );
+  }
 
   // Verification finale : le placement optimise doit rester valide.
   const finalVerification = verifyPlacement(
