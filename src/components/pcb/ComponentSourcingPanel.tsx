@@ -51,6 +51,7 @@ interface Selection {
   xMm: number;
   yMm: number;
   rotation: number;
+  catalogId?: string | null;
 }
 
 const PX_PER_MM = 3.78;
@@ -136,6 +137,9 @@ export function ComponentSourcingPanel({
   const [selections, setSelections] = useState<Record<number, number>>({});
   const [placing, setPlacing] = useState<number | null>(null);
   const [statusBusy, setStatusBusy] = useState<number | null>(null);
+  // Statut persisté par référence : une composante validée/rejetée ne peut plus
+  // être re-validée/re-rejetée (bouton désactivé), y compris après rechargement.
+  const [statusByRef, setStatusByRef] = useState<Record<string, 'validated' | 'rejected'>>({});
   const [placingAll, setPlacingAll] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [generatingNets, setGeneratingNets] = useState(false);
@@ -305,6 +309,34 @@ export function ComponentSourcingPanel({
     };
   }, [fetchComponents]);
 
+  // Statut persisté des composantes (validated/rejected) lu depuis le board
+  // rendu : un bouton Valider/Rejeter ne reste jamais actif après rechargement.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          components?: Array<{ reference?: string; status?: string }>;
+        };
+        const map: Record<string, 'validated' | 'rejected'> = {};
+        for (const c of data.components ?? []) {
+          const ref = c.reference;
+          if (ref && (c.status === 'validated' || c.status === 'rejected')) map[ref] = c.status;
+        }
+        if (!cancelled) setStatusByRef(map);
+      } catch {
+        // best-effort : l'état local suffit si le plateau est illisible
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
+
   // Reset : revenir à l'état initial du Sourcing après un reset du plateau.
   useEffect(() => {
     const handler = () => {
@@ -312,6 +344,7 @@ export function ComponentSourcingPanel({
       setSelections({});
       setPlaced({});
       setPlaceErrors({});
+      setStatusByRef({});
       setNetsMissing(false);
       setHeuristicNets(0);
       setFullFlowDone(false);
@@ -364,6 +397,7 @@ export function ComponentSourcingPanel({
       xMm: comp.xMm,
       yMm: comp.yMm,
       rotation: comp.rotation,
+      catalogId: c.id,
     };
   };
 
@@ -660,6 +694,7 @@ export function ComponentSourcingPanel({
               positionX: s.xMm,
               positionY: s.yMm,
               rotation: s.rotation,
+              ...(s.catalogId ? { catalogId: s.catalogId } : {}),
               status,
             },
           ],
@@ -668,6 +703,9 @@ export function ComponentSourcingPanel({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`);
       toast.success(`${comp.reference} ${status === 'validated' ? 'validé' : 'rejeté'}`);
+      setStatusByRef((prev) => ({ ...prev, [comp.reference]: status }));
+      // Le canvas (et le compteur de cout) refetchent immediatement l'etat.
+      window.dispatchEvent(new Event('pcb:board-refresh'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Statut du composant impossible');
     } finally {
@@ -1536,19 +1574,27 @@ export function ComponentSourcingPanel({
                 <div className="mt-1 flex gap-1">
                   <button
                     type="button"
-                    disabled={statusBusy !== null}
+                    disabled={statusBusy !== null || statusByRef[comp.reference] === 'validated'}
                     onClick={() => handleSetStatus(idx, comp, 'validated')}
                     className="flex-1 rounded border border-green-600 px-2 py-1 text-[11px] font-medium text-green-700 disabled:opacity-50"
                   >
-                    {statusBusy === idx ? '…' : 'Valider'}
+                    {statusBusy === idx
+                      ? '…'
+                      : statusByRef[comp.reference] === 'validated'
+                        ? 'Validé ✓'
+                        : 'Valider'}
                   </button>
                   <button
                     type="button"
-                    disabled={statusBusy !== null}
+                    disabled={statusBusy !== null || statusByRef[comp.reference] === 'rejected'}
                     onClick={() => handleSetStatus(idx, comp, 'rejected')}
                     className="flex-1 rounded border border-red-600 px-2 py-1 text-[11px] font-medium text-red-700 disabled:opacity-50"
                   >
-                    Rejeter
+                    {statusBusy === idx
+                      ? '…'
+                      : statusByRef[comp.reference] === 'rejected'
+                        ? 'Rejeté'
+                        : 'Rejeter'}
                   </button>
                 </div>
               </div>

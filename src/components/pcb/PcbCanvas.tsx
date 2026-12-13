@@ -206,6 +206,19 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   const [showCopper, setShowCopper] = React.useState(true);
   const [view3d, setView3d] = React.useState(false);
   const [mode, setMode] = React.useState<'pan' | 'move'>('pan');
+  const [toolbarOpen, setToolbarOpen] = React.useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem('pcb-canvas-toolbar') !== 'closed';
+  });
+  const toggleToolbar = () => {
+    setToolbarOpen((v) => {
+      const next = !v;
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('pcb-canvas-toolbar', next ? 'open' : 'closed');
+      }
+      return next;
+    });
+  };
   const [dragComp, setDragComp] = React.useState<{
     ref: string;
     offsetX: number;
@@ -696,6 +709,17 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   return (
     <div className="flex h-full w-full flex-col">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <button
+          type="button"
+          data-testid="pcb-toolbar-toggle"
+          onClick={toggleToolbar}
+          title={toolbarOpen ? 'Réduire la barre de contrôle' : 'Afficher la barre de contrôle'}
+          className="rounded border border-gray-700 bg-[#1a1d21] px-2 py-1 text-gray-200"
+          aria-expanded={toolbarOpen}
+        >
+          {toolbarOpen ? '▾' : '▸'} Contrôles
+        </button>
+        {toolbarOpen && (
         <div className="flex flex-wrap items-center gap-1 rounded border border-gray-700 bg-[#1a1d21] p-1 text-gray-200">
           <Btn onClick={() => setZoom((z) => Math.min(20, z * 1.2))} title="Zoom +">
             +
@@ -761,6 +785,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
             KiCad
           </Btn>
         </div>
+        )}
         <span className="text-gray-500">
           {data ? `${data.components.length} composants` : 'Chargement…'} · {Math.round(zoom * 100)}
           %
@@ -785,7 +810,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
                 : error.includes('Fichier KiCad introuvable')
                   ? 'Board introuvable sur le disque : le chemin KiCad pointe vers un fichier absent.'
                   : `Erreur de chargement du board : ${error}`
-              : 'Le board est chargé mais ne contient aucun composant.'}
+              : 'Le board est chargé mais ne contient aucun composant affichable. Validez des composantes (bouton Valider) pour les voir apparaître ici.'}
           </div>
           {error &&
             (error.includes('Projet sans fichier KiCad') || error.includes('Fichier KiCad introuvable')) && (

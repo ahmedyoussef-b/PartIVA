@@ -5,6 +5,7 @@ import { PcbEditorProvider } from '@/components/pcb/PcbEditorProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbCanvas } from '@/components/pcb/PcbCanvas';
+import { WorkflowCostCounter } from '@/components/pcb/WorkflowCostCounter';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
 import { WorkflowPreview } from './workflow-preview';
@@ -39,12 +40,15 @@ export default async function PcbWorkflowPage({
         <h1 className="truncate text-lg leading-tight font-bold text-foreground">
           Layout PCB 1 (nouveau workflow)
         </h1>
-        <Link
-          href={`/admin/pcb/${projectId}`}
-          className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
-        >
-          Ouvrir le layout historique
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <WorkflowCostCounter projectId={projectId} />
+          <Link
+            href={`/admin/pcb/${projectId}`}
+            className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
+          >
+            Ouvrir le layout historique
+          </Link>
+        </div>
       </div>
 
       <PcbEditorProvider>

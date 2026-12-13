@@ -2,51 +2,22 @@
 // La signature et le chemin exact doivent être validés par un test live une fois l'accès obtenu.
 
 import { createHmac, randomBytes } from 'node:crypto';
+import {
+  MISSING_CREDENTIALS_MESSAGE,
+  estimateJlcpcbQuote,
+  type JlcpcbQuoteInput,
+  type JlcpcbQuoteResult,
+} from './jlcpcb-estimate';
 
-export interface JlcpcbQuoteInput {
-  widthMm: number;
-  heightMm: number;
-  layers: 2 | 4;
-  quantity: number;
-}
-
-export interface JlcpcbQuoteResult {
-  ok: boolean;
-  configured: boolean;
-  /** true = estimation locale, aucun appel réseau effectué. */
-  estimated?: boolean;
-  price?: number;
-  currency?: string;
-  deliveryDays?: number;
-  message?: string;
-}
+// API publique inchangée pour les consommateurs existants (route, tests).
+export { MISSING_CREDENTIALS_MESSAGE, estimateJlcpcbQuote };
+export type { JlcpcbQuoteInput, JlcpcbQuoteResult };
 
 export function hasJLCPCBCredentials(): boolean {
   const appId = process.env.JLCPCB_APP_ID?.trim() || process.env.JLCPCB_API_KEY?.trim();
   const accessKey = process.env.JLCPCB_ACCESS_KEY?.trim();
   const secret = process.env.JLCPCB_SECRET_KEY?.trim() || process.env.JLCPCB_API_SECRET?.trim();
   return !!(appId && accessKey && secret);
-}
-
-export const MISSING_CREDENTIALS_MESSAGE =
-  'Devis estimé (credentials JLCPCB absents). Pour un devis en temps réel, configurez-les dans .env (voir docs/TECHNIQUE.md).';
-
-/** Estimation déterministe : surface, couches et quantité, sans réseau. */
-export function estimateJlcpcbQuote(input: JlcpcbQuoteInput): JlcpcbQuoteResult {
-  const areaCm2 = (Math.max(1, input.widthMm) * Math.max(1, input.heightMm)) / 100;
-  const layerFactor = input.layers === 4 ? 0.9 : 0.45;
-  const volumeDiscount = input.quantity >= 100 ? 0.6 : input.quantity >= 10 ? 0.8 : 1;
-  const unitPrice = Math.round((3 + areaCm2 * layerFactor * volumeDiscount) * 100) / 100;
-  const price = Math.round((unitPrice * Math.max(1, input.quantity) + 6) * 100) / 100;
-  return {
-    ok: true,
-    configured: false,
-    estimated: true,
-    price,
-    currency: 'USD',
-    deliveryDays: 7,
-    message: MISSING_CREDENTIALS_MESSAGE,
-  };
 }
 
 function signRequest(method: string, requestPath: string, body: string): string {

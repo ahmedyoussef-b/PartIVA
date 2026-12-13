@@ -81,7 +81,16 @@ export async function GET(req: Request) {
   const [dbComponents, dbNets] = await Promise.all([
     prisma.pcbComponent.findMany({
       where: { projectId },
-      select: { reference: true, footprint: true, status: true, catalogId: true },
+      select: {
+        reference: true,
+        name: true,
+        footprint: true,
+        status: true,
+        catalogId: true,
+        positionX: true,
+        positionY: true,
+        rotation: true,
+      },
     }),
     prisma.pcbNet.findMany({
       where: { projectId },
@@ -156,6 +165,28 @@ export async function GET(req: Request) {
       );
       return candidates.length === 1 ? (candidates[0]?.[1] ?? null) : null;
     };
+    // Coordonnees BDD historiquement mixtes (relatives au plateau issues du
+    // flux sourcing, ou absolues). On normalise en absolu puis on clampe dans
+    // les limites Edge.Cuts pour que le composant reste visible.
+    const bx = parsed.origin?.x ?? 0;
+    const by = parsed.origin?.y ?? 0;
+    const bw = parsed.dimensions?.width ?? 0;
+    const bh = parsed.dimensions?.height ?? 0;
+    const inside = (x: number, y: number) =>
+      bw <= 0 || bh <= 0 ? true : x >= bx && x <= bx + bw && y >= by && y <= by + bh;
+    const normalizePosition = (x: number, y: number) => {
+      let nx = x;
+      let ny = y;
+      if (!inside(nx, ny) && inside(nx + bx, ny + by)) {
+        nx += bx;
+        ny += by;
+      }
+      if (!inside(nx, ny)) {
+        nx = Math.min(Math.max(nx, bx + 5), bx + bw - 5);
+        ny = Math.min(Math.max(ny, by + 5), by + bh - 5);
+      }
+      return { x: nx, y: ny };
+    };
     return NextResponse.json(
       {
         ok: true,
@@ -172,21 +203,61 @@ export async function GET(req: Request) {
           vias: parsed.vias ?? [],
           zones: parsed.zones ?? [],
         },
-        components: parsed.components.map((c) => ({
-          reference: c.reference,
-          value: c.value ?? '',
-          x: c.x,
-          y: c.y,
-          rotation: c.rotation,
-          layer: c.layer,
-          footprint: c.library ? `${c.library}:${c.name}` : c.name,
-          libName: libByReference.get(c.reference) ?? c.library ?? '',
-          status: statusByReference.get(c.reference) ?? 'proposed',
-          stock: stockFor(c.reference, c.value),
-          catalogId: catalogByReference.get(c.reference) ?? null,
-          pads: c.pads ?? [],
-          graphics: c.graphics ?? [],
-        })),
+        components: [
+          ...parsed.components.map((c) => ({
+            reference: c.reference,
+            value: c.value ?? '',
+            x: c.x,
+            y: c.y,
+            rotation: c.rotation,
+            layer: c.layer,
+            footprint: c.library ? `${c.library}:${c.name}` : c.name,
+            libName: libByReference.get(c.reference) ?? c.library ?? '',
+            status: statusByReference.get(c.reference) ?? 'proposed',
+            stock: stockFor(c.reference, c.value),
+            catalogId: catalogByReference.get(c.reference) ?? null,
+            pads: c.pads ?? [],
+            graphics: c.graphics ?? [],
+          })),
+          // PCB Core = source de verite (decision ae) : un composant present en
+          // BDD avec coordonnees mais absent du plateau n'est affiche QUE s'il a
+          // ete valide (bouton Valider), jamais a l'etat propose.
+          ...dbComponents
+            .filter(
+              (c) =>
+                c.status === 'validated' &&
+                !parsed.components.some((p) => p.reference === c.reference) &&
+                c.positionX !== null &&
+                c.positionY !== null,
+            )
+            .map((c) => ({
+              reference: c.reference,
+              value: c.name,
+              ...(() => {
+                const pos = normalizePosition(c.positionX ?? 0, c.positionY ?? 0);
+                return { x: pos.x, y: pos.y };
+              })(),
+              rotation: c.rotation ?? 0,
+              layer: 'F.Cu',
+              footprint: c.footprint ?? '',
+              libName: libByReference.get(c.reference) ?? '',
+              status: c.status,
+              stock: stockFor(c.reference, c.name),
+              catalogId: c.catalogId,
+              pads: [],
+              graphics: [
+                {
+                  type: 'rect',
+                  layer: 'F.SilkS',
+                  x1: -2.5,
+                  y1: -1.5,
+                  x2: 2.5,
+                  y2: 1.5,
+                  width: 0.15,
+                },
+              ],
+            })),
+        ],
         nets: dbNets.map((n) => ({
           name: n.name,
           pins: Array.isArray(n.pins) ? (n.pins as string[]) : [],

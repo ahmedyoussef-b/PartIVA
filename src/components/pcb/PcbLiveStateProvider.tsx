@@ -12,7 +12,7 @@ import {
 } from 'react';
 import type { PcbWizardState } from '@/lib/pcb/wizard-state';
 import type { CatalogPrice, PriceTotal } from '@/lib/pcb/price-total';
-import { estimateJlcpcbQuote, type JlcpcbQuoteResult } from '@/lib/pcb/jlcpcb-quote';
+import { estimateJlcpcbQuote, type JlcpcbQuoteResult } from '@/lib/pcb/jlcpcb-estimate';
 
 export type PcbWorkflowMode = 'guided' | 'expert';
 

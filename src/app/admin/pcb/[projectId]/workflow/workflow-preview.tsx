@@ -22,6 +22,9 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   const [loading, setLoading] = useState(true);
   const [generated, setGenerated] = useState(false);
   const [stockByRef, setStockByRef] = useState<Record<string, number | null>>({});
+  // Statut persisté par référence : un bouton Valider/Rejeter déjà actionné
+  // ne reste pas fonctionnel (y compris après rechargement).
+  const [statusByRef, setStatusByRef] = useState<Record<string, 'validated' | 'rejected'>>({});
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,14 +40,19 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
         );
         if (boardRes.ok) {
           const bj = (await boardRes.json()) as {
-            components?: Array<{ reference: string; stock?: number | null }>;
+            components?: Array<{ reference: string; stock?: number | null; status?: string }>;
           };
           const next: Record<string, number | null> = {};
+          const nextStatus: Record<string, 'validated' | 'rejected'> = {};
           for (const c of bj.components ?? []) {
-            next[String(c.reference).toUpperCase()] =
-              typeof c.stock === 'number' ? c.stock : null;
+            const ref = String(c.reference).toUpperCase();
+            next[ref] = typeof c.stock === 'number' ? c.stock : null;
+            if (c.status === 'validated' || c.status === 'rejected') nextStatus[ref] = c.status;
           }
-          if (!cancelled) setStockByRef(next);
+          if (!cancelled) {
+            setStockByRef(next);
+            setStatusByRef(nextStatus);
+          }
         }
         const res = await fetch(`/api/pcb/design?projectId=${encodeURIComponent(projectId)}`, {
           cache: 'no-store',
@@ -100,6 +108,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
         }),
       });
       if (!res.ok) throw new Error();
+      setStatusByRef((prev) => ({ ...prev, [c.ref.toUpperCase()]: status }));
       window.dispatchEvent(new Event('pcb:board-refresh'));
     } catch {
       // best-effort : l'aperçu garde l'état connu
@@ -186,19 +195,19 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
               <div className="mt-1 flex gap-1">
                 <button
                   type="button"
-                  disabled={busyRef !== null}
+                  disabled={busyRef !== null || statusByRef[c.ref.toUpperCase()] === 'validated'}
                   onClick={() => setStatus(c, 'validated')}
                   className="flex-1 rounded border border-emerald-600 px-1 py-0.5 text-[10px] font-medium text-emerald-700 disabled:opacity-50"
                 >
-                  Valider
+                  {statusByRef[c.ref.toUpperCase()] === 'validated' ? 'Validé ✓' : 'Valider'}
                 </button>
                 <button
                   type="button"
-                  disabled={busyRef !== null}
+                  disabled={busyRef !== null || statusByRef[c.ref.toUpperCase()] === 'rejected'}
                   onClick={() => setStatus(c, 'rejected')}
                   className="flex-1 rounded border border-red-600 px-1 py-0.5 text-[10px] font-medium text-red-700 disabled:opacity-50"
                 >
-                  Rejeter
+                  {statusByRef[c.ref.toUpperCase()] === 'rejected' ? 'Rejeté' : 'Rejeter'}
                 </button>
               </div>
             </div>
