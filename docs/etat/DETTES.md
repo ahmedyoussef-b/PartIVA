@@ -1284,9 +1284,16 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-SCORE-NON-INCREMENTAL` - Score calcule en fin de parcours
 
 - **Severite :** Moyenne
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** le score est global a la proposition ; aucun score local par composant n'identifie les fautifs.
-- **Condition de resolution :** sous-etape B.5 (score incremental par composant).
+- **Preuve de resolution :** B.5 (`80db23b`) - `computeLocalScore`/`computeAllLocalScores` (`placement-verify.ts`), scores persistes dans la proposition et affiches dans la carte ; tests 18/18.
+
+### `D-UI-B4-NON-TESTE` - Parcours nominal UI non teste en navigateur
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-13) :** B.4 a valide la mise en page (3 largeurs), le gating conditionnel et la reponse 409 ; le parcours nominal (proposition generee -> appliquee -> plateau mis a jour) n'a pas ete teste (instance web sans flux adopte, Tauri sans auth admin).
+- **Condition de resolution :** instance avec flux adopte + auth, test Playwright du parcours complet.
 
 ### `D-MGF-CORRECTION-NON-CIBLEE` - Toute correction regenere tout le placement
 
