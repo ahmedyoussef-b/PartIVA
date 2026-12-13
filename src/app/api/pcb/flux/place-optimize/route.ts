@@ -8,7 +8,7 @@ import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement } from '@/lib/pcb/placement-verify';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
-import { callGroq } from '@/lib/ai/groq-client';
+import { callLlmWithRotation } from '@/lib/ai/groq-client';
 import { searchRag } from '@/lib/rag/store';
 
 export const runtime = 'nodejs';
@@ -61,7 +61,10 @@ export async function POST(req: Request) {
     content: h.chunk.content,
   }));
 
-  const provider = process.env.PARTIVA_MGF_JUDGE_PROVIDER?.trim() || 'groq';
+  const providersPool = (process.env.PARTIVA_MGF_PROVIDERS ?? 'groq,gemini,cloudflare')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const anchors = adopted.components.filter((c) => adopted.anchors.includes(c.ref));
   const movable = adopted.components.filter((c) => !adopted.anchors.includes(c.ref));
 
@@ -95,19 +98,16 @@ export async function POST(req: Request) {
 
       let content: string;
       try {
-        const llm = await callGroq([{ role: 'user', content: prompt }], undefined, {
-          provider,
-          // 512 mesuré insuffisant : "max completion tokens reached before generating
-          // a valid document" (json_validate_failed) sur un composant.
+        // Rotation multi-provider + backoff (429 -> cooldown du provider).
+        const llm = await callLlmWithRotation([{ role: 'user', content: prompt }], {
+          providers: providersPool,
           maxTokens: 1024,
           temperature: 0,
-          responseFormat: 'json_object',
-          timeout: 90_000,
         });
         content = llm.content;
       } catch (e) {
         lastError = `LLM: ${e instanceof Error ? e.message : String(e)}`;
-        continue;
+        break; // tous les providers en echec : composant suivant
       }
 
       let parsed;
@@ -247,7 +247,7 @@ export async function POST(req: Request) {
     components: record.components.length,
     anchors: anchors.length,
     score: record.score,
-    provider,
+    providers: providersPool.join(','),
   });
   return NextResponse.json({
     ok: true,

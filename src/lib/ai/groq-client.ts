@@ -473,3 +473,57 @@ export async function callGroq(
 
 // Alias for compatibility
 export const callLLM = callGroq;
+
+const rotationCooldown = new Map<string, number>();
+
+/** Signature minimale d'un appel LLM, injectable pour les tests. */
+type RotationCallFn = (
+  messages: GroqMessage[],
+  apiKey?: string,
+  options?: { provider?: string; maxTokens?: number; temperature?: number },
+) => Promise<{ content: string; model: string; provider: string }>;
+
+/** Reinitialise les cooldowns de rotation (tests / nouvelle session). */
+export function resetRotationCooldown(): void {
+  rotationCooldown.clear();
+}
+
+/**
+ * Appelle le LLM en rotation sur plusieurs fournisseurs (MGF).
+ * Un fournisseur en echec 429/rate-limit est mis en cooldown ; les autres
+ * restent utilisables pour les appels suivants. `callFn` injectable pour tests.
+ */
+export async function callLlmWithRotation(
+  messages: GroqMessage[],
+  opts: { providers?: string[]; maxTokens?: number; temperature?: number; cooldownMs?: number } = {},
+  callFn: RotationCallFn = callGroq,
+): Promise<{ content: string; model: string; provider: string }> {
+  const providers =
+    opts.providers && opts.providers.length > 0 ? opts.providers : listProviderNames();
+  const cooldownMs = opts.cooldownMs ?? 10_000;
+  const now = Date.now();
+  const tried: string[] = [];
+
+  for (const provider of providers) {
+    const until = rotationCooldown.get(provider) ?? 0;
+    if (until > now) continue;
+    tried.push(provider);
+    try {
+      return await callFn(messages, undefined, {
+        provider,
+        maxTokens: opts.maxTokens,
+        temperature: opts.temperature,
+      });
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      if (/429|rate limit/i.test(message)) {
+        rotationCooldown.set(provider, Date.now() + cooldownMs);
+      }
+      // Autres erreurs (400, timeout, provider indisponible) : on passe au suivant.
+    }
+  }
+
+  throw new Error(
+    `Tous les providers sont en echec ou en cooldown (tentes: ${tried.join(',') || 'aucun'})`,
+  );
+}
