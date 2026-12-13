@@ -28,6 +28,7 @@ interface PlacementProposalView {
   score: number;
   rationale: string;
   ragHits: Array<{ title: string; section: string; score: number }>;
+  localScores?: Array<{ ref: string; score: number; reasons: string[] }>;
 }
 
 /**
@@ -314,6 +315,34 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
                 {placeProposal.components.length} composante(s) · {placeProposal.ragHits.length} source(s) RAG
               </div>
               <div className="text-muted-foreground">{placeProposal.rationale}</div>
+              {placeProposal.localScores && placeProposal.localScores.length > 0 && (
+                <div className="space-y-0.5" data-testid="workflow-local-scores">
+                  <div className="font-semibold">Scores par composant :</div>
+                  {[...placeProposal.localScores]
+                    .sort((a, b) => a.score - b.score)
+                    .map((ls) => (
+                      <div
+                        key={ls.ref}
+                        className={`flex items-center justify-between gap-2 ${
+                          ls.score < 50
+                            ? 'text-red-700'
+                            : ls.score < 80
+                              ? 'text-orange-600'
+                              : 'text-emerald-700'
+                        }`}
+                      >
+                        <span className="shrink-0">{ls.ref}</span>
+                        <span className="shrink-0">{ls.score}/100</span>
+                        <span
+                          className="truncate text-muted-foreground"
+                          title={ls.reasons.join(' · ')}
+                        >
+                          {ls.reasons.join(' · ')}
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
               <button
                 type="button"
                 data-testid="workflow-apply-proposal-btn"

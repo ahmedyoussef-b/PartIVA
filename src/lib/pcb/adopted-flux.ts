@@ -3,6 +3,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { MfgGenerateResult } from './mgf';
+import type { LocalScore } from './placement-verify';
 
 export interface AdoptedFluxComponent {
   ref: string;
@@ -114,6 +115,7 @@ export interface PlacementProposalRecord {
   score: number;
   rationale: string;
   ragHits: Array<{ title: string; section: string; score: number }>;
+  localScores?: LocalScore[];
   createdAt: string;
 }
 

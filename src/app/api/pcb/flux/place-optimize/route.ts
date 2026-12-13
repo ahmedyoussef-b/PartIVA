@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { appendProposal, getAdoptedFlux, type AdoptedFlux } from '@/lib/pcb/adopted-flux';
 import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
-import { verifyPlacement } from '@/lib/pcb/placement-verify';
+import { verifyPlacement, computeAllLocalScores } from '@/lib/pcb/placement-verify';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
@@ -221,6 +221,20 @@ export async function POST(req: Request) {
   }
 
   const score = 100 + Math.min(components.length, 25) + Math.min(adopted.components.length, 25);
+
+  // Scores locaux par composant (stockes avec la proposition).
+  const localScores = computeAllLocalScores(
+    components.map((c) => ({ ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg })),
+    adopted,
+    nets.map((n) => ({
+      ref: n.name,
+      connections: (Array.isArray(n.pins) ? (n.pins as string[]) : []).map((pin) => {
+        const [component, pinNumber] = String(pin).split('.');
+        return { component: component ?? '', pin: pinNumber ?? '' };
+      }),
+    })),
+  );
+
   let record;
   try {
     record = await appendProposal(adopted.projectId, {
@@ -233,6 +247,7 @@ export async function POST(req: Request) {
         section: h.chunk.section,
         score: h.score,
       })),
+      localScores,
     });
   } catch (e) {
     return NextResponse.json(
@@ -258,6 +273,7 @@ export async function POST(req: Request) {
       score: record.score,
       rationale: record.rationale,
       ragHits: record.ragHits,
+      localScores: record.localScores ?? [],
     },
     reference: {
       runId: adopted.runId,

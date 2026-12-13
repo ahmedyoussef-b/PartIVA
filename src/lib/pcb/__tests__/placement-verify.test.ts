@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { estimateFootprintSize, verifyPlacement, type PlacementCandidate } from '../placement-verify';
+import {
+  computeAllLocalScores,
+  computeLocalScore,
+  estimateFootprintSize,
+  verifyPlacement,
+  type PlacementCandidate,
+} from '../placement-verify';
 import type { AdoptedFlux } from '../adopted-flux';
 
 const ADOPTED: AdoptedFlux = {
@@ -94,5 +100,69 @@ describe('estimateFootprintSize', () => {
       widthMm: 1.6,
       heightMm: 0.8,
     });
+  });
+});
+
+describe('computeLocalScore', () => {
+  const ADOPTED_LOCAL: AdoptedFlux = {
+    ...ADOPTED,
+    components: [
+      { ref: 'U1', name: 'NE555', footprint: 'Package_DIP:DIP-8', xMm: 10, yMm: 10, rotationDeg: 0 },
+      { ref: 'R1', name: 'Resistor', footprint: 'Resistor_SMD:R_0603_1608Metric', xMm: 30, yMm: 30, rotationDeg: 0 },
+      { ref: 'C1', name: 'Capacitor', footprint: 'Capacitor_SMD:C_0603_1608Metric', xMm: 50, yMm: 50, rotationDeg: 0 },
+    ],
+    anchors: ['U1'],
+  };
+  const NETS = [
+    { ref: 'N1', connections: [{ component: 'U1', pin: '8' }, { component: 'R1', pin: '1' }] },
+  ];
+  const U1 = { ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0 };
+
+  it('13. composant proche de son net (3.5mm) -> score > 80', () => {
+    const r1 = { ref: 'R1', xMm: 10, yMm: 13.5, rotationDeg: 0 };
+    const result = computeLocalScore(r1, [U1, r1], ADOPTED_LOCAL, NETS);
+    expect(result.score).toBeGreaterThan(80);
+    expect(result.reasons.join(' ')).toContain('proche de U1');
+  });
+
+  it('14. composant loin (15mm) -> penalite de distance (formule imposee : 100-10=90)', () => {
+    const r1 = { ref: 'R1', xMm: 25, yMm: 10, rotationDeg: 0 };
+    const result = computeLocalScore(r1, [U1, r1], ADOPTED_LOCAL, NETS);
+    // -1/mm au-dela de 5mm, max -30 -> 15mm => -10
+    expect(result.score).toBe(90);
+    expect(result.reasons.join(' ')).toContain('eloigne de U1');
+  });
+
+  it('15. composant en chevauchement -> penalite -50 (formule imposee : 50)', () => {
+    const r1 = { ref: 'R1', xMm: 10, yMm: 10, rotationDeg: 0 };
+    const result = computeLocalScore(r1, [U1, r1], ADOPTED_LOCAL, NETS);
+    // Formule imposee : base 100 - 50 = 50 (l'ordre annoncait < 30, incoherent avec -50)
+    expect(result.score).toBe(50);
+    expect(result.reasons.join(' ')).toContain('chevauchement avec U1');
+  });
+
+  it('16. condensateur a 3mm de son IC -> bonus decouplage, score > 90', () => {
+    const c1 = { ref: 'C1', xMm: 10, yMm: 13, rotationDeg: 0 };
+    const result = computeLocalScore(c1, [U1, c1], ADOPTED_LOCAL, NETS);
+    expect(result.score).toBeGreaterThan(90);
+    expect(result.reasons.join(' ')).toContain('decouplage de U1');
+  });
+
+  it('17. composant hors-cadre -> score 0', () => {
+    const r1 = { ref: 'R1', xMm: 150, yMm: 25, rotationDeg: 0 };
+    const result = computeLocalScore(r1, [U1, r1], ADOPTED_LOCAL, NETS);
+    expect(result.score).toBe(0);
+    expect(result.reasons).toEqual(['hors-cadre']);
+  });
+
+  it('18. computeAllLocalScores retourne un score par composant', () => {
+    const proposed = [
+      U1,
+      { ref: 'R1', xMm: 10, yMm: 13.5, rotationDeg: 0 },
+      { ref: 'C1', xMm: 10, yMm: 13, rotationDeg: 0 },
+    ];
+    const all = computeAllLocalScores(proposed, ADOPTED_LOCAL, NETS);
+    expect(all.map((s) => s.ref)).toEqual(['U1', 'R1', 'C1']);
+    expect(all.every((s) => s.score >= 0 && s.score <= 100)).toBe(true);
   });
 });
