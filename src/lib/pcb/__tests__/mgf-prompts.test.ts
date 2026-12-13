@@ -73,4 +73,26 @@ describe('buildPlacementPrompt', () => {
     expect(prompt).not.toContain('U51');
     expect(prompt).toContain('tronquée à 50 composants sur 55');
   });
+
+  it('7. avec 2 anchors (U1, J1) -> section ANCHORS et refs listees', () => {
+    const adopted = makeAdopted(2);
+    adopted.components[1] = { ...adopted.components[1]!, ref: 'J1', name: 'Connector' };
+    adopted.anchors = ['U1', 'J1'];
+    const prompt = buildPlacementPrompt({ ...BASE, adopted });
+    expect(prompt).toContain('## ANCHORS');
+    expect(prompt).toContain('NE JAMAIS DÉPLACER');
+    expect(prompt).toContain('| U1 |');
+    expect(prompt).toContain('| J1 |');
+    expect(prompt).toContain('Connecteur');
+  });
+
+  it('8. sans anchors -> mention explicite', () => {
+    expect(buildPlacementPrompt(BASE)).toContain('(aucun anchor pour ce projet)');
+  });
+
+  it('9. consigne finale sur les anchors', () => {
+    expect(buildPlacementPrompt(BASE)).toContain(
+      'Tu ne dois PAS modifier les positions des anchors',
+    );
+  });
 });

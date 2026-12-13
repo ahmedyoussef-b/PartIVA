@@ -48,6 +48,31 @@ export function buildPlacementPrompt(input: PlacementPromptInput): string {
     ...components.map((c) => `| ${c.ref} | ${c.xMm} | ${c.yMm} | ${c.rotationDeg} |`),
     `Plateau : ${adopted.board.widthMm} x ${adopted.board.heightMm} mm, origine (${adopted.board.originX}, ${adopted.board.originY}).`,
     '',
+    '## ANCHORS (composants FIGÉS : NE JAMAIS DÉPLACER)',
+    'Les composants suivants ont des contraintes mécaniques ou thermiques.',
+    'Ils doivent rester EXACTEMENT à leur position initiale :',
+    '',
+    ...(adopted.anchors.length > 0
+      ? [
+          '| ref | xMm | yMm | rotationDeg | raison |',
+          '|-----|-----|-----|-------------|--------|',
+          ...adopted.anchors.map((ref) => {
+            const c = components.find((x) => x.ref.toUpperCase() === ref.toUpperCase());
+            const fp = (c?.footprint ?? '').toLowerCase();
+            const reason = ref.toUpperCase().startsWith('J')
+              ? 'Connecteur'
+              : ref.toUpperCase().startsWith('U')
+                ? 'IC'
+                : fp.startsWith('connector')
+                  ? 'Connecteur'
+                  : fp.includes('package_')
+                    ? 'IC (footprint Package_*)'
+                    : 'Composant figé';
+            return `| ${ref} | ${c?.xMm ?? '-'} | ${c?.yMm ?? '-'} | ${c?.rotationDeg ?? '-'} | ${reason} |`;
+          }),
+        ]
+      : ['(aucun anchor pour ce projet)']),
+    '',
     "## RÈGLES D'ART (à respecter impérativement)",
     ...rules.map((r, i) => `${i + 1}. ${r}`),
     '',
@@ -64,6 +89,8 @@ export function buildPlacementPrompt(input: PlacementPromptInput): string {
     '- Améliore uniquement les positions (xMm, yMm, rotationDeg).',
     '- Base-toi sur le placement initial fourni.',
     "- Respecte les règles d'art et les ressources RAG.",
+    '- Tu ne dois PAS modifier les positions des anchors listés ci-dessus.',
+    '- Le champ rationale doit mentionner la conservation des anchors.',
     '',
     '## FORMAT DE RÉPONSE (JSON strict, aucun texte avant/après)',
     '{',
