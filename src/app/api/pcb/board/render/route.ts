@@ -225,6 +225,74 @@ export async function GET(req: Request) {
         // proposition illisible : ignoree, le plateau reste inchange
       }
     }
+
+    // Fusion par reference : la proposition MGF met a jour la position d'un
+    // composant existant au lieu de le dupliquer sur le plateau.
+    type CanvasComponent = {
+      reference: string;
+      value: string;
+      x: number;
+      y: number;
+      rotation: number;
+      layer: string;
+      footprint: string;
+      libName: string;
+      status: string;
+      stock: number | null;
+      catalogId: string | null;
+      pads: unknown[];
+      graphics: unknown[];
+    };
+    const mergedComponents = new Map<string, CanvasComponent>();
+    for (const c of parsed.components) {
+      mergedComponents.set(c.reference.toUpperCase(), {
+        reference: c.reference,
+        value: c.value ?? '',
+        x: c.x,
+        y: c.y,
+        rotation: c.rotation,
+        layer: c.layer,
+        footprint: c.library ? `${c.library}:${c.name}` : c.name,
+        libName: libByReference.get(c.reference) ?? c.library ?? '',
+        status: statusByReference.get(c.reference) ?? 'proposed',
+        stock: stockFor(c.reference, c.value),
+        catalogId: catalogByReference.get(c.reference) ?? null,
+        pads: c.pads ?? [],
+        graphics: c.graphics ?? [],
+      });
+    }
+    for (const c of dbComponents) {
+      if (c.status !== 'validated' || c.positionX === null || c.positionY === null) continue;
+      const key = c.reference.toUpperCase();
+      if (mergedComponents.has(key)) continue;
+      const pos = normalizePosition(c.positionX, c.positionY);
+      mergedComponents.set(key, {
+        reference: c.reference,
+        value: c.name,
+        x: pos.x,
+        y: pos.y,
+        rotation: c.rotation ?? 0,
+        layer: 'F.Cu',
+        footprint: c.footprint ?? '',
+        libName: libByReference.get(c.reference) ?? '',
+        status: c.status,
+        stock: stockFor(c.reference, c.name),
+        catalogId: c.catalogId,
+        pads: [],
+        graphics: [
+          { type: 'rect', layer: 'F.SilkS', x1: -2.5, y1: -1.5, x2: 2.5, y2: 1.5, width: 0.15 },
+        ],
+      });
+    }
+    for (const p of proposalComponents) {
+      const key = p.reference.toUpperCase();
+      const existing = mergedComponents.get(key);
+      mergedComponents.set(
+        key,
+        existing ? { ...existing, x: p.x, y: p.y, rotation: p.rotation } : p,
+      );
+    }
+
     return NextResponse.json(
       {
         ok: true,
@@ -241,62 +309,7 @@ export async function GET(req: Request) {
           vias: parsed.vias ?? [],
           zones: parsed.zones ?? [],
         },
-        components: [
-          ...parsed.components.map((c) => ({
-            reference: c.reference,
-            value: c.value ?? '',
-            x: c.x,
-            y: c.y,
-            rotation: c.rotation,
-            layer: c.layer,
-            footprint: c.library ? `${c.library}:${c.name}` : c.name,
-            libName: libByReference.get(c.reference) ?? c.library ?? '',
-            status: statusByReference.get(c.reference) ?? 'proposed',
-            stock: stockFor(c.reference, c.value),
-            catalogId: catalogByReference.get(c.reference) ?? null,
-            pads: c.pads ?? [],
-            graphics: c.graphics ?? [],
-          })),
-          // PCB Core = source de verite (decision ae) : un composant present en
-          // BDD avec coordonnees mais absent du plateau n'est affiche QUE s'il a
-          // ete valide (bouton Valider), jamais a l'etat propose.
-          ...dbComponents
-            .filter(
-              (c) =>
-                c.status === 'validated' &&
-                !parsed.components.some((p) => p.reference === c.reference) &&
-                c.positionX !== null &&
-                c.positionY !== null,
-            )
-            .map((c) => ({
-              reference: c.reference,
-              value: c.name,
-              ...(() => {
-                const pos = normalizePosition(c.positionX ?? 0, c.positionY ?? 0);
-                return { x: pos.x, y: pos.y };
-              })(),
-              rotation: c.rotation ?? 0,
-              layer: 'F.Cu',
-              footprint: c.footprint ?? '',
-              libName: libByReference.get(c.reference) ?? '',
-              status: c.status,
-              stock: stockFor(c.reference, c.name),
-              catalogId: c.catalogId,
-              pads: [],
-              graphics: [
-                {
-                  type: 'rect',
-                  layer: 'F.SilkS',
-                  x1: -2.5,
-                  y1: -1.5,
-                  x2: 2.5,
-                  y2: 1.5,
-                  width: 0.15,
-                },
-              ],
-            })),
-          ...proposalComponents,
-        ],
+        components: Array.from(mergedComponents.values()),
         nets: dbNets.map((n) => ({
           name: n.name,
           pins: Array.isArray(n.pins) ? (n.pins as string[]) : [],

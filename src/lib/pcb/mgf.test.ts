@@ -296,4 +296,42 @@ describe('regle stricte composants figes', () => {
     });
     expect(bad.candidates[0]?.rawContent).toBe('pas du json');
   });
+
+  it('15. nature modifiee vs flux de reference -> candidat rejete', async () => {
+    const result = await runMfgGenerate({
+      projectId: 'p1',
+      cdcTechnique: 'x',
+      allowedRefs: ['U1', 'R1', 'C1'],
+      referenceComponents: [
+        { ref: 'U1', name: 'NE556' },
+        { ref: 'R1', name: 'Resistor' },
+        { ref: 'C1', name: 'Cap' },
+      ],
+      deps: fakeDeps({ groq: VALID_SMALL }),
+    });
+
+    expect(result.candidates[0]?.valid).toBe(false);
+    expect(result.candidates[0]?.validationErrors.join(' ')).toContain('nature modifiee U1');
+    expect(result.selectedId).toBeNull();
+  });
+
+  it('16. le prompt inclut l etat courant complet et les regles d optimisation', () => {
+    const prompt = buildMfgNetlistPrompt('cdc', ['U1', 'R1'], {
+      components: [{ ref: 'U1', name: 'NE555' }],
+      currentState: {
+        board: { originX: 10, originY: 20, widthMm: 100, heightMm: 80 },
+        components: [
+          { ref: 'U1', name: 'NE555', xMm: 15, yMm: 25, rotationDeg: 0, status: 'validated' },
+        ],
+        nets: [{ name: 'VCC', pins: ['U1.8'] }],
+      },
+      rules: ['Regle A', 'Regle B'],
+    });
+
+    expect(prompt).toContain('ETAT ACTUEL COMPLET DU PLATEAU');
+    expect(prompt).toContain('U1(NE555)@(15,25)');
+    expect(prompt).toContain('Nets (1) : VCC[1]');
+    expect(prompt).toContain('REGLES D OPTIMISATION');
+    expect(prompt).toContain('1. Regle A');
+  });
 });

@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
-import { runMfgGenerate, type MfgRagHit } from '@/lib/pcb/mgf';
+import { runMfgGenerate, type MfgCurrentState, type MfgRagHit } from '@/lib/pcb/mgf';
 import { searchRag } from '@/lib/rag/store';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { parseKicadPcb } from '@/lib/pcb/kicad-file-reader';
@@ -64,7 +64,16 @@ export async function POST(req: Request) {
         description: true,
         initialDescription: true,
         kicadFilePath: true,
-        components: { select: { reference: true } },
+        components: {
+          select: {
+            reference: true,
+            name: true,
+            positionX: true,
+            positionY: true,
+            rotation: true,
+            status: true,
+          },
+        },
       },
     });
     if (!project) {
@@ -85,10 +94,51 @@ export async function POST(req: Request) {
         ? design.netlist.components.map((c) => c.ref)
         : project.components.map((c) => c.reference);
 
+    // Etat complet courant du plateau : fourni aux IA pour optimiser sans tatonnement.
+    const pcbNets = await prisma.pcbNet.findMany({
+      where: { projectId },
+      select: { name: true, pins: true },
+    });
+    let boardInfo: { originX: number; originY: number; widthMm: number; heightMm: number } | undefined;
+    const boardPath = process.env.PARTIVA_KICAD_BOARD?.trim() || project.kicadFilePath;
+    if (boardPath) {
+      const normalized = normalizeBoardPath(boardPath);
+      const abs = path.isAbsolute(normalized) ? normalized : path.join(process.cwd(), normalized);
+      if (existsSync(abs)) {
+        try {
+          const parsed = parseKicadPcb(readFileSync(abs, 'utf8'));
+          boardInfo = {
+            originX: parsed.origin?.x ?? 0,
+            originY: parsed.origin?.y ?? 0,
+            widthMm: parsed.dimensions.width || 70,
+            heightMm: parsed.dimensions.height || 55,
+          };
+        } catch {
+          boardInfo = undefined;
+        }
+      }
+    }
+    const currentState: MfgCurrentState = {
+      board: boardInfo,
+      components: project.components.map((c) => ({
+        ref: c.reference,
+        name: c.name,
+        xMm: c.positionX,
+        yMm: c.positionY,
+        rotationDeg: c.rotation,
+        status: c.status,
+      })),
+      nets: pcbNets.map((n) => ({
+        name: n.name,
+        pins: Array.isArray(n.pins) ? (n.pins as string[]) : [],
+      })),
+    };
+
     const result = await runMfgGenerate({
       projectId,
       cdcTechnique,
       allowedRefs,
+      currentState,
       deps: {
         searchRag: async (collection, query, limit) => {
           const hits = await searchRag(collection, query, limit);
@@ -107,73 +157,60 @@ export async function POST(req: Request) {
 
     // Meilleur emplacement du flux selectionne (deterministe, bornes du plateau).
     const selected = result.candidates.find((c) => c.id === result.selectedId);
-    if (selected) {
-      const boardPath = process.env.PARTIVA_KICAD_BOARD?.trim() || project.kicadFilePath;
-      if (boardPath) {
-        const normalized = normalizeBoardPath(boardPath);
-        const abs = path.isAbsolute(normalized) ? normalized : path.join(process.cwd(), normalized);
-        if (existsSync(abs)) {
-          try {
-            const parsed = parseKicadPcb(readFileSync(abs, 'utf8'));
-            const board = {
-              originX: parsed.origin?.x ?? 0,
-              originY: parsed.origin?.y ?? 0,
-              widthMm: parsed.dimensions.width || 70,
-              heightMm: parsed.dimensions.height || 55,
+    if (selected && boardInfo) {
+      try {
+        const board = boardInfo;
+        const seedByRef = new Map(
+          (selected.proposedPlacement ?? []).map((p) => [p.ref.toUpperCase(), p]),
+        );
+        const insideBoard = (x: number, y: number) =>
+          x >= board.originX &&
+          x <= board.originX + board.widthMm &&
+          y >= board.originY &&
+          y <= board.originY + board.heightMm;
+        const clampX = (v: number) =>
+          Math.min(Math.max(v, board.originX + 2), board.originX + board.widthMm - 2);
+        const clampY = (v: number) =>
+          Math.min(Math.max(v, board.originY + 2), board.originY + board.heightMm - 2);
+        const inputs: PlacementComponent[] = selected.netlist.components.map((c, i) => {
+          const seed = seedByRef.get(c.ref.toUpperCase());
+          if (!seed) {
+            return {
+              reference: c.ref,
+              xMm: board.originX + 10 + (i % 5) * 10,
+              yMm: board.originY + 10 + Math.floor(i / 5) * 10,
+              rotation: 0,
             };
-            const seedByRef = new Map(
-              (selected.proposedPlacement ?? []).map((p) => [p.ref.toUpperCase(), p]),
-            );
-            const insideBoard = (x: number, y: number) =>
-              x >= board.originX &&
-              x <= board.originX + board.widthMm &&
-              y >= board.originY &&
-              y <= board.originY + board.heightMm;
-            const clampX = (v: number) =>
-              Math.min(Math.max(v, board.originX + 2), board.originX + board.widthMm - 2);
-            const clampY = (v: number) =>
-              Math.min(Math.max(v, board.originY + 2), board.originY + board.heightMm - 2);
-            const inputs: PlacementComponent[] = selected.netlist.components.map((c, i) => {
-              const seed = seedByRef.get(c.ref.toUpperCase());
-              if (!seed) {
-                return {
-                  reference: c.ref,
-                  xMm: board.originX + 10 + (i % 5) * 10,
-                  yMm: board.originY + 10 + Math.floor(i / 5) * 10,
-                  rotation: 0,
-                };
-              }
-              // Coordonnees IA possiblement relatives au plateau : normalisation avant clamp.
-              const relative =
-                !insideBoard(seed.xMm, seed.yMm) &&
-                insideBoard(seed.xMm + board.originX, seed.yMm + board.originY);
-              const x = relative ? seed.xMm + board.originX : seed.xMm;
-              const y = relative ? seed.yMm + board.originY : seed.yMm;
-              return {
-                reference: c.ref,
-                xMm: clampX(x),
-                yMm: clampY(y),
-                rotation: seed.rotationDeg,
-              };
-            });
-            const placed = optimizePlacement(
-              inputs,
-              selected.netlist.nets.map((n) => ({ name: n.name, pins: n.pins })),
-              board,
-            );
-            result.placement = {
-              board,
-              components: placed.map((p) => ({
-                ref: p.reference,
-                xMm: p.xMm,
-                yMm: p.yMm,
-                rotationDeg: p.rotation,
-              })),
-            };
-          } catch {
-            result.placement = null;
           }
-        }
+          // Coordonnees IA possiblement relatives au plateau : normalisation avant clamp.
+          const relative =
+            !insideBoard(seed.xMm, seed.yMm) &&
+            insideBoard(seed.xMm + board.originX, seed.yMm + board.originY);
+          const x = relative ? seed.xMm + board.originX : seed.xMm;
+          const y = relative ? seed.yMm + board.originY : seed.yMm;
+          return {
+            reference: c.ref,
+            xMm: clampX(x),
+            yMm: clampY(y),
+            rotation: seed.rotationDeg,
+          };
+        });
+        const placed = optimizePlacement(
+          inputs,
+          selected.netlist.nets.map((n) => ({ name: n.name, pins: n.pins })),
+          board,
+        );
+        result.placement = {
+          board,
+          components: placed.map((p) => ({
+            ref: p.reference,
+            xMm: p.xMm,
+            yMm: p.yMm,
+            rotationDeg: p.rotation,
+          })),
+        };
+      } catch {
+        result.placement = null;
       }
     }
 

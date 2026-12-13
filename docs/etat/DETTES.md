@@ -1182,10 +1182,10 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-MGF-PROVIDERS-DEGRADED` - 2/3 fournisseurs seulement pour le MGF
 
-- **Statut :** Active
-- **Cause (2026-12-13) :** seuls `groq` et `gemini` sont sains (`together` 401, `deepinfra`/`mistral`/`sambanova` 402) ; chaque run MGF est `degraded: true` (2/3).
-- **Impact :** si groq ou gemini tombe, plus de fallback multi-IA.
-- **Condition de resolution :** 3e fournisseur sain configure (cle valide ou modele gemini variante).
+- **Statut :** Résolue (2026-12-13)
+- **Cause (2026-12-13) :** seuls `groq` et `gemini` étaient sains (`together` 401, `deepinfra`/`mistral`/`sambanova` 402) ; chaque run MGF était `degraded: true` (2/3).
+- **Preuve de résolution :** `CLOUDFLARE_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-fast` (modele instruct valide) ; run MGF du 2026-12-13 sur `cmxcgfelq00002ofc4sty18if` : **3/3 candidats valides** (groq 113, gemini 115, cloudflare 112), juge groq OK, `degraded: false`.
+- **Impact résiduel :** aucun.
 
 ### `D-MGF-UI-NON-PILOTEE` - Test manuel MGF via script, pas via UI
 
@@ -1198,3 +1198,16 @@ CREATE TABLE "rules" ( ... );
 - **Statut :** Active
 - **Cause (2026-12-13) :** `.env` definit encore `TOGETHER`/`DEEPINFRA`/`MISTRAL`/`SAMBANOVA` ; commenter dans `.env.local` ne les retire pas du pool (dotenv n'ecrase pas). Seul `PARTIVA_MGF_PROVIDERS` explicite les ecarte du MGF.
 - **Condition de resolution :** nettoyer `.env` (ou documenter la regle) et garder `PARTIVA_MGF_PROVIDERS` explicite.
+
+### `D-MGF-RAG-ENRICHISSEMENT-VECTORIEL` - Enrichir la BDD vectorielle pour le placement
+
+- **Statut :** Active
+- **Cause (2026-12-13) :** le MGF reutilise le RAG local-hash existant (8 hits max) ; aucune strategie d'enrichissement du corpus vectoriel (regles de placement, retours de validation) n'est definie.
+- **Impact :** les regles d'optimisation restent statiques (`MGF_PLACEMENT_RULES`) et le RAG ne s'ameliore pas avec les placements valides.
+- **Condition de resolution :** spec d'enrichissement (indexation des placements valides/regles) + mesure de pertinence.
+
+### `D-MGF-OPENROUTER-RATE-LIMIT` - OpenRouter retire du pool (429/quota inconnu)
+
+- **Statut :** Active
+- **Cause (2026-12-13) :** OpenRouter ecarte du MGF (429/quota inconnu ; 402 credits insuffisants sur une requete de 2048 tokens). Cle conservee mais commentee dans `.env`/`.env.local`.
+- **Condition de resolution :** credits recharges et quota stable, puis re-test provider OK (et remise dans `PARTIVA_MGF_PROVIDERS`).

@@ -1574,7 +1574,7 @@ export function ComponentSourcingPanel({
                 <div className="mt-1 flex gap-1">
                   <button
                     type="button"
-                    disabled={statusBusy !== null || statusByRef[comp.reference] === 'validated'}
+                    disabled={statusBusy !== null && statusBusy !== idx}
                     onClick={() => handleSetStatus(idx, comp, 'validated')}
                     className="flex-1 rounded border border-green-600 px-2 py-1 text-[11px] font-medium text-green-700 disabled:opacity-50"
                   >
@@ -1586,7 +1586,7 @@ export function ComponentSourcingPanel({
                   </button>
                   <button
                     type="button"
-                    disabled={statusBusy !== null || statusByRef[comp.reference] === 'rejected'}
+                    disabled={statusBusy !== null && statusBusy !== idx}
                     onClick={() => handleSetStatus(idx, comp, 'rejected')}
                     className="flex-1 rounded border border-red-600 px-2 py-1 text-[11px] font-medium text-red-700 disabled:opacity-50"
                   >

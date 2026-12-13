@@ -272,6 +272,18 @@ function buildProviders(primaryApiKey?: string): LLMProvider[] {
     });
   }
 
+  // Cloudflare Workers AI (endpoint compatible OpenAI).
+  const cloudflareToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  const cloudflareAccountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  if (cloudflareToken && cloudflareAccountId) {
+    list.push({
+      name: 'cloudflare',
+      baseUrl: `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccountId}/ai/v1`,
+      apiKey: cloudflareToken,
+      model: process.env.CLOUDFLARE_MODEL?.trim() || '@cf/zai-org/glm-4.7-flash',
+    });
+  }
+
   return list;
 }
 

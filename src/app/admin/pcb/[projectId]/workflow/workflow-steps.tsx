@@ -32,6 +32,22 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [mgfError, setMgfError] = useState<string | null>(null);
   const [mgfResult, setMgfResult] = useState<MfgGenerateResult | null>(null);
   const [mgfApplied, setMgfApplied] = useState(false);
+  const [proposalIndex, setProposalIndex] = useState(0);
+  const MAX_PROPOSALS = 10;
+  const [allComponentsValidated, setAllComponentsValidated] = useState(false);
+
+  // La carte Valider emplacement n'apparait que si TOUTES les composantes du
+  // volet resultat ont ete validees par leur bouton Valider.
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<{ total?: number; validated?: number }>).detail;
+      setAllComponentsValidated(
+        !!detail && (detail.total ?? 0) > 0 && (detail.validated ?? 0) >= (detail.total ?? 0),
+      );
+    };
+    window.addEventListener('pcb:components-status', handler);
+    return () => window.removeEventListener('pcb:components-status', handler);
+  }, []);
 
   // Restaure la proposition affichee apres un rafraichissement : le run est
   // persiste cote serveur et son id est conserve dans localStorage.
@@ -47,7 +63,11 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         );
         if (!res.ok) return;
         const json = await res.json();
-        if (!cancelled && json.result) setMgfResult(json.result as MfgGenerateResult);
+        if (!cancelled && json.result) {
+          const restored = json.result as MfgGenerateResult;
+          setMgfResult(restored);
+          window.dispatchEvent(new CustomEvent('pcb:mgf-result', { detail: restored }));
+        }
       } catch {
         // Run illisible : la carte repart d'un etat vide, le plateau garde sa proposition.
       }
@@ -97,6 +117,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       const result = json.result as MfgGenerateResult;
       setMgfResult(result);
+      setProposalIndex((i) => (i >= MAX_PROPOSALS ? 1 : i + 1));
+      // Le volet resultat remplace les cartes composantes par le rapport MGF.
+      window.dispatchEvent(new CustomEvent('pcb:mgf-result', { detail: result }));
       // Affiche sur le plateau uniquement les composantes du meilleur emplacement.
       if (result.placement) {
         window.localStorage.setItem(`pcb-mgf-proposal:${projectId}`, result.runId);
@@ -152,6 +175,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       window.localStorage.removeItem(`pcb-workflow-generated:${projectId}`);
       window.localStorage.removeItem(`pcb-mgf-proposal:${projectId}`);
+      window.dispatchEvent(new Event('pcb:mgf-reset'));
       setGenerated(false);
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
@@ -206,7 +230,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       </div>
 
       {cdcValidated && (
-        <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-components">
+        <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-components">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">2. Générer les composants</div>
           <div className="mb-2 text-[11px] text-muted-foreground">
             Générer les composants du board (LLM).
@@ -227,8 +251,8 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         </div>
       )}
 
-      {cdcValidated && (
-        <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-mgf">
+      {cdcValidated && allComponentsValidated && (
+        <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-mgf">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">Valider emplacement</div>
           <div className="mb-2 text-[11px] text-muted-foreground">
             3 IA generent un flux CDC vers netlist ; un juge RAG selectionne le plus pertinent et son
@@ -237,12 +261,17 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           <button
             type="button"
             data-testid="workflow-mgf-btn"
-            disabled={mgfBusy || mgfApplied}
+            disabled={mgfBusy}
             onClick={() => (mgfResult && mgfResult.placement && !mgfApplied ? applyEmplacement() : runMgf())}
             className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
           >
-            {mgfBusy ? 'Validation…' : mgfApplied ? 'Emplacement validé ✓' : 'Valider emplacement'}
+            {mgfBusy ? 'Validation…' : 'Valider emplacement'}
           </button>
+          {proposalIndex > 0 && (
+            <div className="mt-1 text-[11px] text-muted-foreground">
+              Proposition #{proposalIndex}/{MAX_PROPOSALS}
+            </div>
+          )}
           {mgfResult && !mgfApplied && (
             <button
               type="button"
@@ -259,38 +288,15 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
             </div>
           )}
           {mgfResult && (
-            <div className="mt-2 space-y-1 text-[11px]" data-testid="workflow-mgf-result">
-              <div className="font-medium">
-                Selection : {mgfResult.selectedId ?? 'aucune'} - {mgfResult.justification}
-              </div>
-              {mgfResult.candidates.map((c) => (
-                <div key={c.id} className="flex items-center justify-between gap-2 rounded border px-1.5 py-0.5">
-                  <span>
-                    {c.id} · {c.provider}
-                  </span>
-                  <span>
-                    {c.valid ? 'valide' : 'invalide'}
-                    {typeof c.judgeScore === 'number' ? ` · juge ${c.judgeScore}` : ''}
-                  </span>
-                </div>
-              ))}
-              {mgfResult.degraded && (
-                <div className="text-amber-700">Mode degrade : {mgfResult.degradedReasons.join(' ; ')}</div>
-              )}
-            </div>
-          )}
-          {mgfResult && (
             <div className="mt-2 text-[11px] text-muted-foreground">
-              {mgfResult.placement
-                ? `Emplacement propose : ${mgfResult.placement.components.length} composante(s)`
-                : 'Aucun emplacement calcule (plateau indisponible).'}
+              Rapport MGF affiche dans le volet resultat (a gauche).
             </div>
           )}
         </div>
       )}
 
       {cdcValidated && (generated || state.nextActionId !== 'components') && (
-        <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-next">
+        <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-next">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">
             2. Étape suivante
           </div>

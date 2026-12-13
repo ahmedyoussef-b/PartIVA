@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
+import type { MfgGenerateResult } from '@/lib/pcb/mgf';
 
 type DesignComponent = { ref: string; name: string; value?: string; footprint?: string };
 type DesignPlacement = { ref: string; xMm: number; yMm: number; rotationDeg: number };
@@ -25,6 +26,9 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   // Statut persisté par référence : un bouton Valider/Rejeter déjà actionné
   // ne reste pas fonctionnel (y compris après rechargement).
   const [statusByRef, setStatusByRef] = useState<Record<string, 'validated' | 'rejected'>>({});
+  const [mgfReport, setMgfReport] = useState<MfgGenerateResult | null>(null);
+  const [mgfPhase, setMgfPhase] = useState<'cards' | 'fadingOut' | 'report'>('cards');
+  const fadeTimer = useRef<number | null>(null);
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -80,10 +84,47 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
     };
   }, [projectId]);
 
+  // Rapport MGF : fade out lent des cartes composantes puis fade in lent du rapport.
+  useEffect(() => {
+    const onResult = (event: Event) => {
+      const detail = (event as CustomEvent<MfgGenerateResult>).detail;
+      if (!detail) return;
+      setMgfReport(detail);
+      setMgfPhase((phase) => (phase === 'report' ? 'report' : 'fadingOut'));
+      if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
+      fadeTimer.current = window.setTimeout(() => setMgfPhase('report'), 800);
+    };
+    const onReset = () => {
+      if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
+      setMgfReport(null);
+      setMgfPhase('cards');
+    };
+    window.addEventListener('pcb:mgf-result', onResult);
+    window.addEventListener('pcb:mgf-reset', onReset);
+    return () => {
+      window.removeEventListener('pcb:mgf-result', onResult);
+      window.removeEventListener('pcb:mgf-reset', onReset);
+      if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
+    };
+  }, []);
+
   const components = design?.netlist?.components ?? [];
   const placementByRef = new Map(
     (design?.placement?.components ?? []).map((p) => [p.ref.toUpperCase(), p]),
   );
+
+  // Signale au volet droit (carte Valider emplacement) l'avancement des validations.
+  const componentsTotal = components.length;
+  const componentsValidated = components.filter(
+    (c) => statusByRef[c.ref.toUpperCase()] === 'validated',
+  ).length;
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('pcb:components-status', {
+        detail: { total: componentsTotal, validated: componentsValidated },
+      }),
+    );
+  }, [componentsTotal, componentsValidated]);
 
   const setStatus = async (c: DesignComponent, status: 'validated' | 'rejected') => {
     const p = placementByRef.get(c.ref.toUpperCase());
@@ -156,17 +197,52 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
 
   return (
     <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
-      <div className="mb-1 text-xs font-semibold text-muted-foreground">
-        Composants du résultat ({components.length})
-      </div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-1.5 overflow-auto sm:grid-cols-3">
+      {mgfPhase === 'report' && mgfReport ? (
+        <div
+          data-testid="workflow-mgf-report"
+          className="animate-in fade-in duration-700 motion-reduce:animate-none min-h-0 flex-1 overflow-auto rounded border bg-background p-2 text-[11px]"
+        >
+          <div className="mb-1 text-xs font-semibold text-emerald-700">Rapport MGF</div>
+          <div className="font-medium">
+            Selection : {mgfReport.selectedId ?? 'aucune'} - {mgfReport.justification}
+          </div>
+          {mgfReport.candidates.map((c) => (
+            <div key={c.id} className="flex items-center justify-between gap-2 border-b py-0.5">
+              <span>
+                {c.id} · {c.provider}
+              </span>
+              <span>
+                {c.valid ? 'valide' : 'invalide'}
+                {typeof c.judgeScore === 'number' ? ` · juge ${c.judgeScore}` : ''}
+              </span>
+            </div>
+          ))}
+          {mgfReport.degraded && (
+            <div className="mt-1 text-amber-700">
+              Mode degrade : {mgfReport.degradedReasons.join(' ; ')}
+            </div>
+          )}
+          <div className="mt-1 text-muted-foreground">
+            {mgfReport.placement
+              ? `Emplacement propose : ${mgfReport.placement.components.length} composante(s)`
+              : 'Aucun emplacement calcule (plateau indisponible).'}
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`min-h-0 flex flex-1 flex-col transition-opacity duration-700 ${mgfPhase === 'fadingOut' ? 'opacity-0' : 'opacity-100'}`}
+        >
+          <div className="mb-1 text-xs font-semibold text-muted-foreground">
+            Composants du résultat ({components.length})
+          </div>
+          <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-1.5 overflow-auto sm:grid-cols-3">
         {components.map((c) => {
           const p = placementByRef.get(c.ref.toUpperCase());
           return (
             <div
               key={c.ref}
               data-testid={`component-card-${c.ref}`}
-              className="rounded border bg-background p-1.5 text-[11px] text-foreground"
+              className="animate-in fade-in duration-300 motion-reduce:animate-none rounded border bg-background p-1.5 text-[11px] text-foreground"
             >
               <div className="font-mono font-semibold">{c.ref}</div>
               <div className="truncate" title={c.name}>
@@ -195,25 +271,35 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
               <div className="mt-1 flex gap-1">
                 <button
                   type="button"
-                  disabled={busyRef !== null || statusByRef[c.ref.toUpperCase()] === 'validated'}
+                  disabled={busyRef === c.ref || statusByRef[c.ref.toUpperCase()] === 'validated'}
                   onClick={() => setStatus(c, 'validated')}
                   className="flex-1 rounded border border-emerald-600 px-1 py-0.5 text-[10px] font-medium text-emerald-700 disabled:opacity-50"
                 >
-                  {statusByRef[c.ref.toUpperCase()] === 'validated' ? 'Validé ✓' : 'Valider'}
+                  {busyRef === c.ref
+                    ? '…'
+                    : statusByRef[c.ref.toUpperCase()] === 'validated'
+                      ? 'Validé ✓'
+                      : 'Valider'}
                 </button>
                 <button
                   type="button"
-                  disabled={busyRef !== null || statusByRef[c.ref.toUpperCase()] === 'rejected'}
+                  disabled={busyRef === c.ref || statusByRef[c.ref.toUpperCase()] === 'rejected'}
                   onClick={() => setStatus(c, 'rejected')}
                   className="flex-1 rounded border border-red-600 px-1 py-0.5 text-[10px] font-medium text-red-700 disabled:opacity-50"
                 >
-                  {statusByRef[c.ref.toUpperCase()] === 'rejected' ? 'Rejeté' : 'Rejeter'}
+                  {busyRef === c.ref
+                    ? '…'
+                    : statusByRef[c.ref.toUpperCase()] === 'rejected'
+                      ? 'Rejeté'
+                      : 'Rejeter'}
                 </button>
               </div>
             </div>
           );
         })}
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

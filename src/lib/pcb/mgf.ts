@@ -16,6 +16,42 @@ export interface MfgPlacementPoint {
   rotationDeg: number;
 }
 
+export interface MfgReferenceComponent {
+  ref: string;
+  name: string;
+  value?: string;
+  footprint?: string;
+}
+
+export interface MfgCurrentComponent {
+  ref: string;
+  name: string;
+  xMm: number | null;
+  yMm: number | null;
+  rotationDeg: number | null;
+  status?: string;
+}
+
+export interface MfgCurrentState {
+  board?: { originX: number; originY: number; widthMm: number; heightMm: number };
+  components: MfgCurrentComponent[];
+  nets?: Array<{ name: string; pins: string[] }>;
+}
+
+/** Regles d'optimisation determinées, fournies aux IA pour un placement direct. */
+export const MGF_PLACEMENT_RULES = [
+  'Connecteurs et composants mecaniques sur le bord d acces, orientation vers l exterieur.',
+  'Decouplage au plus pres des broches d alimentation du CI (<= 3 mm), entre alimentation et masse.',
+  'Cristal/oscillateur au plus pres du MCU (<= 10 mm), pistes courtes, loin des signaux rapides.',
+  'Regrouper par bloc fonctionnel : alimentation, MCU, interface, sortie.',
+  'Aucun chevauchement de courtyards ; respecter les clearances du fabricant.',
+  'Composants sensibles eloignes des sources de chaleur (regulateurs, etages de puissance).',
+  'Minimiser la longueur totale des connexions (HPWL) et les croisements.',
+  'Tous les composants dans Edge.Cuts avec marge >= 1 mm.',
+  'Ne pas deplacer les connecteurs et composants verrouilles sauf contrainte mecanique.',
+  'Paires differentielles symetriques et de longueur egale.',
+];
+
 export interface MfgNetlistCandidate {
   id: string;
   provider: string;
@@ -97,7 +133,17 @@ export function pickMfgProviders(
 export const MGF_STRICT_COMPONENTS_RULE =
   'REGLE STRICTE : conserve exactement les memes references de composants (aucun ajout, aucune suppression, meme nombre). Tu peux seulement optimiser leurs emplacements et leurs connexions.';
 
-export function buildMfgNetlistPrompt(cdcTechnique: string, allowedRefs?: string[]): string {
+export function buildMfgNetlistPrompt(
+  cdcTechnique: string,
+  allowedRefs?: string[],
+  reference?: {
+    components: MfgReferenceComponent[];
+    placement?: MfgPlacementPoint[];
+    ragHits?: MfgRagHit[];
+    currentState?: MfgCurrentState;
+    rules?: string[];
+  },
+): string {
   return [
     'Tu es un ingenieur electronique.',
     'Genere un DESIGN1 JSON minimal a partir du CDC technique ci-dessous.',
@@ -106,6 +152,58 @@ export function buildMfgNetlistPrompt(cdcTechnique: string, allowedRefs?: string
       ? [
           MGF_STRICT_COMPONENTS_RULE,
           `References autorisees (${allowedRefs.length}) : ${allowedRefs.join(', ')}`,
+        ]
+      : []),
+    ...(reference && reference.components.length > 0
+      ? [
+          'FLUX DE REFERENCE VALIDE (a conserver STRICTEMENT) :',
+          `Composants (${reference.components.length}) : ${reference.components.map((c) => `${c.ref}=${c.name}`).join(' | ')}`,
+          ...(reference.placement && reference.placement.length > 0
+            ? [
+                `Emplacement deja propose : ${reference.placement.map((p) => `${p.ref}(${p.xMm},${p.yMm},${p.rotationDeg}deg)`).join(' ')}`,
+              ]
+            : []),
+          'CONSIGNE : optimise UNIQUEMENT les emplacements (champ placement xMm/yMm/rotationDeg) sur ce plateau. Ne modifie ni la liste, ni le nombre, ni le nom, ni la nature des composants. Toute solution qui ne respecte pas exactement le flux de reference sera rejetee.',
+        ]
+      : []),
+    ...(reference?.ragHits && reference.ragHits.length > 0
+      ? [
+          'RESSOURCES RAG :',
+          ...reference.ragHits
+            .slice(0, 6)
+            .map(
+              (h) =>
+                `- [${h.collection}] ${h.title} (${h.section}): ${h.content.replace(/\s+/g, ' ').slice(0, 200)}`,
+            ),
+        ]
+      : []),
+    ...(reference?.currentState
+      ? [
+          'ETAT ACTUEL COMPLET DU PLATEAU (a optimiser, pas a reconstruire) :',
+          ...(reference.currentState.board
+            ? [
+                `Plateau : ${reference.currentState.board.widthMm} x ${reference.currentState.board.heightMm} mm, origine (${reference.currentState.board.originX}, ${reference.currentState.board.originY}).`,
+              ]
+            : []),
+          `Composants places (${reference.currentState.components.length}) : ${reference.currentState.components
+            .map(
+              (c) =>
+                `${c.ref}(${c.name})@(${c.xMm ?? '?'},${c.yMm ?? '?'})${c.rotationDeg != null ? `r${c.rotationDeg}` : ''}${c.status ? `[${c.status}]` : ''}`,
+            )
+            .join(' | ')}`,
+          ...(reference.currentState.nets && reference.currentState.nets.length > 0
+            ? [
+                `Nets (${reference.currentState.nets.length}) : ${reference.currentState.nets
+                  .map((n) => `${n.name}[${n.pins.length}]`)
+                  .join(', ')}`,
+              ]
+            : []),
+        ]
+      : []),
+    ...(reference?.rules && reference.rules.length > 0
+      ? [
+          'REGLES D OPTIMISATION (les respecter sans tatonnement : proposer directement le meilleur placement) :',
+          ...reference.rules.map((r, i) => `${i + 1}. ${r}`),
         ]
       : []),
     'Propose aussi des emplacements optimises (xMm/yMm/rotationDeg) pour ces composants, dans les limites du plateau.',
@@ -204,6 +302,14 @@ export function parseMfgProposedPlacement(
   return out;
 }
 
+function normalizeComponentName(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
 /**
  * Score deterministe : validite d'abord (100), puis completude plafonnee
  * (composants et nets, max 25 chacun). Un candidat invalide vaut 0.
@@ -291,6 +397,13 @@ export async function runMfgGenerate(input: {
   cdcTechnique: string;
   /** Regle stricte : si fourni, chaque candidat doit garder exactement ces references. */
   allowedRefs?: string[];
+  /** Flux de reference valide (composants + nature + placement deja propose). */
+  referenceComponents?: MfgReferenceComponent[];
+  referencePlacement?: MfgPlacementPoint[];
+  /** Etat complet courant du plateau (composants places, nets, dimensions). */
+  currentState?: MfgCurrentState;
+  /** Regles d optimisation ; defaut MGF_PLACEMENT_RULES si currentState fourni. */
+  placementRules?: string[];
   deps?: MfgDeps;
 }): Promise<MfgGenerateResult> {
   const callLlm = input.deps?.callLlm ?? defaultCallLlm;
@@ -316,8 +429,35 @@ export async function runMfgGenerate(input: {
     };
   }
 
+  // RAG collecte une seule fois : sert au prompt des candidats ET au juge.
+  let ragHits: MfgRagHit[] = [];
+  let ragError: string | undefined;
+  if (input.deps?.searchRag) {
+    try {
+      const query = input.cdcTechnique.slice(0, 300);
+      const [specHits, cdcHits] = await Promise.all([
+        input.deps.searchRag('rag_spec', query, 5),
+        input.deps.searchRag('rag_cdc', query, 3),
+      ]);
+      ragHits = [...specHits, ...cdcHits];
+    } catch (e) {
+      ragError = e instanceof Error ? e.message : 'RAG indisponible';
+    }
+  }
+
   const messages: GroqMessage[] = [
-    { role: 'user', content: buildMfgNetlistPrompt(input.cdcTechnique, input.allowedRefs) },
+    {
+      role: 'user',
+      content: buildMfgNetlistPrompt(input.cdcTechnique, input.allowedRefs, {
+        components: input.referenceComponents ?? [],
+        placement: input.referencePlacement,
+        ragHits,
+        currentState: input.currentState,
+        rules:
+          input.placementRules ??
+          (input.currentState ? MGF_PLACEMENT_RULES : undefined),
+      }),
+    },
   ];
   const settled = await Promise.allSettled(providers.map((p) => callLlm(p, messages)));
 
@@ -362,18 +502,34 @@ export async function runMfgGenerate(input: {
             `composants modifies (ajout: ${extras.join(',') || '-'} ; suppression: ${missing.join(',') || '-'})`,
           ]
         : [];
+    // Regle stricte : nature (nom) de chaque composant identique a la reference.
+    const natureErrors: string[] = [];
+    for (const rc of input.referenceComponents ?? []) {
+      const got = netlist.components.find((c) => c.ref.toUpperCase() === rc.ref.toUpperCase());
+      if (!got) continue; // deja couvert par missing
+      const expected = normalizeComponentName(rc.name);
+      const received = normalizeComponentName(got.name);
+      if (expected && received && expected !== received) {
+        natureErrors.push(`nature modifiee ${rc.ref}: attendu ${rc.name}, recu ${got.name}`);
+      }
+    }
+    const allStrictErrors = [...strictErrors, ...natureErrors];
     return {
       id,
       provider,
       model: s.value.model,
       netlist,
       proposedPlacement: parseMfgProposedPlacement(s.value.content, allowed),
-      valid: v.ok && strictErrors.length === 0,
-      validationErrors: [...(v.ok ? [] : [v.reason ?? 'netlist invalide']), ...strictErrors],
+      valid: v.ok && allStrictErrors.length === 0,
+      validationErrors: [...(v.ok ? [] : [v.reason ?? 'netlist invalide']), ...allStrictErrors],
     };
   });
 
   for (const c of candidates) c.score = scoreMfgCandidate(c);
+  const failedProviders = candidates.filter((c) => !c.valid && c.error).map((c) => c.provider);
+  if (failedProviders.length > 0) {
+    degradedReasons.push(`fournisseurs en echec: ${failedProviders.join(',')}`);
+  }
 
   // Tri stable : a score egal, l'ordre des fournisseurs departage.
   const deterministic = candidates
@@ -387,15 +543,11 @@ export async function runMfgGenerate(input: {
 
   // Phase A2 - IA juge assistee du RAG (jamais bloquante).
   const validCandidates = candidates.filter((c) => c.valid);
-  if (validCandidates.length > 0) {
-    const searchRag = input.deps?.searchRag;
-    if (searchRag) {
+  if (validCandidates.length > 0 && input.deps?.searchRag) {
+    if (ragError) {
+      judgeError = ragError;
+    } else {
       try {
-        const query = input.cdcTechnique.slice(0, 300);
-        const [specHits, cdcHits] = await Promise.all([
-          searchRag('rag_spec', query, 5),
-          searchRag('rag_cdc', query, 3),
-        ]);
         const judgeProvider =
           input.deps?.judgeProvider ??
           process.env.PARTIVA_MGF_JUDGE_PROVIDER?.trim() ??
@@ -403,7 +555,7 @@ export async function runMfgGenerate(input: {
           providers[0];
         if (!judgeProvider) throw new Error('aucun fournisseur pour le juge');
         const raw = await callLlm(judgeProvider, [
-          { role: 'user', content: buildMfgJudgePrompt(input.cdcTechnique, validCandidates, [...specHits, ...cdcHits]) },
+          { role: 'user', content: buildMfgJudgePrompt(input.cdcTechnique, validCandidates, ragHits) },
         ]);
         const verdict = parseMfgJudgeVerdict(raw.content);
         if (!verdict) {
@@ -427,8 +579,8 @@ export async function runMfgGenerate(input: {
       } catch (e) {
         judgeError = e instanceof Error ? e.message : 'juge indisponible';
       }
-      if (judgeError) degradedReasons.push('juge RAG en echec');
     }
+    if (judgeError) degradedReasons.push('juge RAG en echec');
   }
   if (!selected) degradedReasons.push('aucun candidat valide');
 
