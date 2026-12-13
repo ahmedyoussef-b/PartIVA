@@ -11,7 +11,7 @@ import {
   getFeedback,
   type AdoptedFlux,
 } from '@/lib/pcb/adopted-flux';
-import { buildComponentPlacementPrompt, buildCrossReviewPrompt, buildGlobalRefinementPrompt, buildTargetedCorrectionPrompt } from '@/lib/pcb/mgf-prompts';
+import { buildComponentPlacementPrompt, buildConstrainedPlacementPrompt, buildCrossReviewPrompt, buildGlobalRefinementPrompt, buildTargetedCorrectionPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement, parseCrossReview, parsePlacementProposal } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement, computeAllLocalScores, estimateRoutability } from '@/lib/pcb/placement-verify';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
@@ -315,6 +315,148 @@ export async function POST(req: Request) {
       components.length,
       ...components.map((c) => {
         const p = selectedByRef.get(c.ref.toUpperCase());
+        return p ? { ...c, xMm: p.xMm, yMm: p.yMm, rotationDeg: p.rotationDeg } : c;
+      }),
+    );
+  }
+
+  // C.7 - consensus par composant (3 IA + mediane, relance contrainte si divergence).
+  {
+    const CONSENSUS_PROVIDERS = ['groq', 'gemini', 'cloudflare'];
+    const DIVERGENCE_MM = 10;
+    const median = (values: number[]) => {
+      const sorted = [...values].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 === 0
+        ? ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2
+        : (sorted[mid] ?? 0);
+    };
+    const anchorRefs = new Set(adopted.anchors.map((a) => a.toUpperCase()));
+    const anchorPlacement = components
+      .filter((c) => anchorRefs.has(c.ref.toUpperCase()))
+      .map((c) => ({ ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg }));
+    const consensusPlacement: Array<{
+      ref: string;
+      xMm: number;
+      yMm: number;
+      rotationDeg: number;
+    }> = [];
+    const accepted = (candidate: { ref: string; xMm: number; yMm: number; rotationDeg: number }) => {
+      const all = [...anchorPlacement, ...consensusPlacement, candidate];
+      const refs = new Set(all.map((p) => p.ref.toUpperCase()));
+      const partial: AdoptedFlux = {
+        ...adopted,
+        components: adopted.components.filter((c) => refs.has(c.ref.toUpperCase())),
+      };
+      return verifyPlacement(all, partial).ok;
+    };
+
+    for (const component of adopted.components.filter((c) => !anchorRefs.has(c.ref.toUpperCase()))) {
+      const attempts = await Promise.all(
+        CONSENSUS_PROVIDERS.map(async (consensusProvider) => {
+          try {
+            const prompt = buildComponentPlacementPrompt({
+              adopted,
+              targetComponent: component,
+              placedSoFar: [...anchorPlacement, ...consensusPlacement],
+              ragHits: mappedRagHits,
+              rules: MGF_PLACEMENT_RULES,
+              feedback,
+            });
+            const response = await callLlmWithRotation([{ role: 'user', content: prompt }], {
+              providers: [consensusProvider],
+              maxTokens: 1024,
+              temperature: 0.7,
+            });
+            const parsed = parseComponentPlacement(response.content);
+            return { success: true as const, ...parsed };
+          } catch {
+            return { success: false as const };
+          }
+        }),
+      );
+
+      const xs: number[] = [];
+      const ys: number[] = [];
+      const rots: number[] = [];
+      for (const a of attempts) {
+        if (a.success) {
+          xs.push(a.xMm);
+          ys.push(a.yMm);
+          rots.push(a.rotationDeg);
+        }
+      }
+
+      const existing = components.find(
+        (c) => c.ref.toUpperCase() === component.ref.toUpperCase(),
+      );
+      const fallback = existing
+        ? { ref: existing.ref, xMm: existing.xMm, yMm: existing.yMm, rotationDeg: existing.rotationDeg }
+        : null;
+
+      if (xs.length === 0) {
+        if (fallback) consensusPlacement.push(fallback);
+        continue;
+      }
+
+      const medianX = median(xs);
+      const medianY = median(ys);
+      const medianRot = median(rots);
+      const spread = Math.max(...xs.map((x, i) => Math.max(Math.abs(x - medianX), Math.abs((ys[i] ?? medianY) - medianY))));
+
+      if (spread > DIVERGENCE_MM) {
+        // Relance contrainte autour de la mediane.
+        const constrainedPrompt = buildConstrainedPlacementPrompt({
+          adopted,
+          targetComponent: component,
+          placedSoFar: [...anchorPlacement, ...consensusPlacement],
+          ragHits: mappedRagHits,
+          rules: MGF_PLACEMENT_RULES,
+          constraints: {
+            minX: Math.max(adopted.board.originX, medianX - 5),
+            maxX: Math.min(adopted.board.originX + adopted.board.widthMm, medianX + 5),
+            minY: Math.max(adopted.board.originY, medianY - 5),
+            maxY: Math.min(adopted.board.originY + adopted.board.heightMm, medianY + 5),
+          },
+        });
+        try {
+          const response = await callLlmWithRotation(
+            [{ role: 'user', content: constrainedPrompt }],
+            { maxTokens: 1024, temperature: 0 },
+          );
+          const parsed = parseComponentPlacement(response.content);
+          const candidate = {
+            ref: component.ref,
+            xMm: parsed.xMm,
+            yMm: parsed.yMm,
+            rotationDeg: parsed.rotationDeg,
+          };
+          consensusPlacement.push(
+            accepted(candidate)
+              ? candidate
+              : { ref: component.ref, xMm: medianX, yMm: medianY, rotationDeg: medianRot },
+          );
+        } catch {
+          consensusPlacement.push({
+            ref: component.ref,
+            xMm: medianX,
+            yMm: medianY,
+            rotationDeg: medianRot,
+          });
+        }
+      } else {
+        const candidate = { ref: component.ref, xMm: medianX, yMm: medianY, rotationDeg: medianRot };
+        if (accepted(candidate)) consensusPlacement.push(candidate);
+        else if (fallback) consensusPlacement.push(fallback);
+      }
+    }
+
+    const consensusByRef = new Map(consensusPlacement.map((p) => [p.ref.toUpperCase(), p]));
+    components.splice(
+      0,
+      components.length,
+      ...components.map((c) => {
+        const p = consensusByRef.get(c.ref.toUpperCase());
         return p ? { ...c, xMm: p.xMm, yMm: p.yMm, rotationDeg: p.rotationDeg } : c;
       }),
     );

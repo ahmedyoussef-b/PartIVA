@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildComponentPlacementPrompt,
+  buildConstrainedPlacementPrompt,
   buildCrossReviewPrompt,
   buildGlobalRefinementPrompt,
   buildPlacementPrompt,
@@ -222,6 +223,46 @@ describe('buildTargetedCorrectionPrompt', () => {
     });
     expect(prompt).toContain('| U2 |');
     expect(prompt).toContain('(aucun)');
+  });
+});
+
+describe('buildConstrainedPlacementPrompt', () => {
+  const adopted = { ...makeAdopted(2), anchors: ['U1'] };
+
+  it('22. avec contraintes -> quadrant et composant', () => {
+    const prompt = buildConstrainedPlacementPrompt({
+      adopted,
+      targetComponent: { ref: 'U2', name: 'Composant 2', footprint: 'DIP-9' },
+      placedSoFar: [{ ref: 'U1', xMm: 10, yMm: 20, rotationDeg: 0 }],
+      ragHits: [],
+      rules: RULES,
+      constraints: { minX: 5, maxX: 15, minY: 6, maxY: 16 },
+    });
+    expect(prompt).toContain('x ∈ [5, 15]');
+    expect(prompt).toContain('y ∈ [6, 16]');
+    expect(prompt).toContain('ref: U2');
+  });
+
+  it('23. sans contraintes -> board entier', () => {
+    const prompt = buildConstrainedPlacementPrompt({
+      adopted,
+      targetComponent: { ref: 'U2', name: 'x' },
+      placedSoFar: [],
+      ragHits: [],
+      rules: RULES,
+    });
+    expect(prompt).toContain('quadrant : board entier');
+  });
+
+  it('24. cible anchor -> signale (defensif)', () => {
+    const prompt = buildConstrainedPlacementPrompt({
+      adopted,
+      targetComponent: { ref: 'U1', name: 'NE555' },
+      placedSoFar: [],
+      ragHits: [],
+      rules: RULES,
+    });
+    expect(prompt).toMatch(/anchor figé/);
   });
 });
 

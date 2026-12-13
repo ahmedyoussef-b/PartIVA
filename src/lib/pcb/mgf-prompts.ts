@@ -378,3 +378,79 @@ export function buildTargetedCorrectionPrompt(input: TargetedCorrectionInput): s
     '}',
   ].join('\n');
 }
+
+export interface ConstrainedPlacementInput {
+  adopted: AdoptedFlux;
+  targetComponent: { ref: string; name: string; footprint?: string; value?: string };
+  placedSoFar: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+  ragHits: PlacementRagHit[];
+  rules: string[];
+  constraints?: { minX?: number; maxX?: number; minY?: number; maxY?: number };
+}
+
+/** Prompt contraint (quadrant) pour forcer la convergence quand les IA divergent. */
+export function buildConstrainedPlacementPrompt(input: ConstrainedPlacementInput): string {
+  const { adopted, targetComponent, placedSoFar, ragHits, rules, constraints } = input;
+  const hasConstraints =
+    !!constraints &&
+    [constraints.minX, constraints.maxX, constraints.minY, constraints.maxY].every(
+      (v) => typeof v === 'number',
+    );
+  const isAnchor = adopted.anchors.some(
+    (a) => a.toUpperCase() === targetComponent.ref.toUpperCase(),
+  );
+  return [
+    'Tu es un expert en placement de PCB. Place UN SEUL composant.',
+    '',
+    '## COMPOSANT À PLACER',
+    `ref: ${targetComponent.ref}`,
+    `name: ${targetComponent.name}`,
+    `footprint: ${targetComponent.footprint ?? '-'}`,
+    `value: ${targetComponent.value ?? '-'}`,
+    ...(isAnchor ? [`(attention : ${targetComponent.ref} est un anchor figé)`] : []),
+    '',
+    '## CONTRAINTE DE POSITION (impérative)',
+    ...(hasConstraints
+      ? [
+          `La position doit être dans le quadrant : x ∈ [${constraints?.minX}, ${constraints?.maxX}], y ∈ [${constraints?.minY}, ${constraints?.maxY}] (respecter strictement ces bornes)`,
+        ]
+      : ['quadrant : board entier (aucune contrainte specifique)']),
+    '',
+    '## COMPOSANTS FIGÉS',
+    ...(placedSoFar.length > 0
+      ? [
+          '| ref | xMm | yMm | rotationDeg |',
+          '|-----|-----|-----|-------------|',
+          ...placedSoFar.map((p) => `| ${p.ref} | ${p.xMm} | ${p.yMm} | ${p.rotationDeg} |`),
+        ]
+      : ['(aucun)']),
+    '',
+    '## ANCHORS',
+    ...(adopted.anchors.length > 0 ? adopted.anchors.map((a) => `- ${a}`) : ['(aucun)']),
+    '',
+    "## RÈGLES D'ART",
+    ...rules.map((r, i) => `${i + 1}. ${r}`),
+    '',
+    '## RESSOURCES RAG',
+    ...(ragHits.length > 0
+      ? ragHits.map(
+          (h) =>
+            `- [${h.collection ?? 'rag'}] ${h.title} (${h.section}) — score: ${h.score}${h.content ? ` : ${h.content.slice(0, MGF_PROMPT_MAX_RAG_CONTENT)}` : ''}`,
+        )
+      : ['- (aucune)']),
+    '',
+    '## CONSIGNE',
+    '- Place le composant dans le quadrant indiqué.',
+    '- Ne déplace pas les autres composants.',
+    '- Ne déplace pas les anchors.',
+    '',
+    '## FORMAT DE RÉPONSE (JSON strict)',
+    '{',
+    `  "ref": "${targetComponent.ref}",`,
+    '  "xMm": 0,',
+    '  "yMm": 0,',
+    '  "rotationDeg": 0,',
+    '  "rationale": "..."',
+    '}',
+  ].join('\n');
+}
