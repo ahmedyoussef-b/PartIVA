@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { buildPlacementPrompt, type PlacementPromptInput } from '../mgf-prompts';
+import type { AdoptedFlux } from '../adopted-flux';
+
+const RULES = ['Connecteurs sur le bord', 'Découplage près des broches'];
+
+function makeAdopted(n: number): AdoptedFlux {
+  return {
+    projectId: 'p1',
+    runId: 'mfg-1',
+    components: Array.from({ length: n }, (_, i) => ({
+      ref: `U${i + 1}`,
+      name: `Composant ${i + 1}`,
+      footprint: `Package_DIP:DIP-${i + 8}`,
+      value: `${i + 1}uF`,
+      xMm: 10 + i,
+      yMm: 20 + i,
+      rotationDeg: i % 4 === 0 ? 90 : 0,
+    })),
+    board: { originX: 5, originY: 5, widthMm: 100, heightMm: 80 },
+    anchors: [],
+    adoptedAt: '2026-12-13T00:00:00.000Z',
+  };
+}
+
+const BASE: PlacementPromptInput = {
+  adopted: makeAdopted(2),
+  ragHits: [{ collection: 'rag_spec', title: 'IPC-2221', section: 'clearance', score: 1.25 }],
+  rules: RULES,
+};
+
+describe('buildPlacementPrompt', () => {
+  it('1. contient les refs, positions initiales et regles', () => {
+    const prompt = buildPlacementPrompt(BASE);
+    expect(prompt).toContain('U1');
+    expect(prompt).toContain('U2');
+    expect(prompt).toContain('| U1 | 10 | 20 | 90 |');
+    expect(prompt).toContain('| U2 | 11 | 21 | 0 |');
+    expect(prompt).toContain('1. Connecteurs sur le bord');
+    expect(prompt).toContain('2. Découplage près des broches');
+    expect(prompt).toContain('Plateau : 100 x 80 mm');
+  });
+
+  it('2. contient la consigne de ne pas modifier la liste', () => {
+    expect(buildPlacementPrompt(BASE)).toContain('EXACTEMENT les mêmes composants');
+  });
+
+  it('3. contient le format JSON attendu', () => {
+    const prompt = buildPlacementPrompt(BASE);
+    expect(prompt).toContain('"placement":');
+    expect(prompt).toContain('"rationale":');
+  });
+
+  it('4. tronque le contenu RAG a 200 chars', () => {
+    const long = 'x'.repeat(500);
+    const prompt = buildPlacementPrompt({
+      ...BASE,
+      ragHits: [{ title: 'Doc', section: 's', score: 1, content: long }],
+    });
+    expect(prompt).toContain('x'.repeat(200));
+    expect(prompt).not.toContain('x'.repeat(201));
+  });
+
+  it('5. flux adopte vide -> throw explicite', () => {
+    expect(() => buildPlacementPrompt({ ...BASE, adopted: { ...makeAdopted(0) } })).toThrow(
+      /Flux adopté vide/,
+    );
+  });
+
+  it('6. 50+ composants -> tronque a 50 sans throw', () => {
+    const prompt = buildPlacementPrompt({ ...BASE, adopted: makeAdopted(55) });
+    expect(prompt).toContain('U50');
+    expect(prompt).not.toContain('U51');
+    expect(prompt).toContain('tronquée à 50 composants sur 55');
+  });
+});
