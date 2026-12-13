@@ -1228,23 +1228,23 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-ADOPTED-FLUX-IMPLICITE` - Flux adopte non explicite
 
 - **Severite :** Haute
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** aucun objet « flux adopte » persiste : l'adoption est implicite (`selectedId` du dernier run + `localStorage pcb-mgf-proposal` + `DESIGN1`).
-- **Condition de resolution :** sous-etape A.1 (`AdoptedFlux` + route `flux/adopt`).
+- **Preuve de resolution :** A.1 (`205c23e`) - `src/lib/pcb/adopted-flux.ts` (`getAdoptedFlux`/`setAdoptedFlux`/`adoptFluxFromRun`) + route `POST /api/pcb/flux/adopt` ; tests 10/10.
 
 ### `D-MGF-ANCHORS-ABSENTS` - Aucune contrainte sur les composants critiques
 
 - **Severite :** Haute
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** connecteurs et ICs peuvent etre deplaces par l'optimisation sans contrainte.
-- **Condition de resolution :** sous-etape A.4 (`anchors[]` figes).
+- **Preuve de resolution :** A.1 (`isAnchor`) + A.4 (`e8f3def`) - section ANCHORS du prompt, consigne « NE JAMAIS DÉPLACER » ; tests 13/13.
 
 ### `D-MGF-VERIFICATION-SANS-OUTIL` - Pas de verification chevauchement/hors-cadre bloquante
 
 - **Severite :** Haute
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** la proposition est clampee aux bornes mais les chevauchements ne sont pas verifies avant acceptation.
-- **Condition de resolution :** sous-etape A.5 (measure → place → verify).
+- **Preuve de resolution :** A.5 (`1fd316c`) - `src/lib/pcb/placement-verify.ts` (`verifyPlacement` : refs, doublons, cadre, chevauchement, anchors) ; 12/12 tests ; branche dans la route A.6/A.7 (rejet 422 sans persistance).
 
 ### `D-MGF-FEEDBACK-NON-INTEGRE` - Feedback utilisateur non memorise
 
@@ -1277,9 +1277,9 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-PLACEMENT-GLOBAL-NON-COMPOSANT` - Le LLM place tous les composants d'un coup
 
 - **Severite :** Haute
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** le prompt demande une proposition globale (`placement[]` complet), sans verification intermediaire par composant.
-- **Condition de resolution :** sous-etape A.7 (placement composant par composant, verifie apres chaque mouvement).
+- **Preuve de resolution :** A.7 (`86d4301`) + A.7-bis (`e7f7c3c`) - boucle composant par composant avec verification partielle et rotation multi-provider ; test manuel 6/6 movables places, verification finale `ok:true`.
 
 ### `D-MGF-SCORE-NON-INCREMENTAL` - Score calcule en fin de parcours
 

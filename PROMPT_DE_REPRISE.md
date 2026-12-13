@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.36
+**Version :** 8.37
 **Date :** 2026-12-13
-**Commit HEAD :** `aa22f8f` (feat(pcb): MGF 3 providers operationnels (groq+gemini+cloudflare), workflow sequentiel, sourcing)
+**Commit HEAD :** `e7f7c3c` (feat(pcb): A.7-bis - rotation multi-provider et backoff pour placement)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Dernière étape close :** **Roadmap Module 3 - 15 innovations de placement (2026-12-13)** — fusion des 10 + 5 innovations, 3 lots (A serveur 7 sous-étapes, B UI 5, C qualité 7), 11 dettes, 10 décisions (`ROADMAP_EVOLUTION.md` « Chantier 5 »).
-**Prochaine étape :** implémentation du **Lot A** (fondations serveur, A.1-A.7) après validation de la roadmap.
+**Dernière étape close :** **Lot A clos (2026-12-13)** — placement composant par composant : `AdoptedFlux`, schémas Zod, prompt placement, anchors, vérification, route complète, rotation multi-provider. 8 sous-étapes commitées (`205c23e` → `e7f7c3c`), test manuel 6/6 movables placés.
+**Prochaine étape :** **Lot B** (UI et validation) : brancher « Valider emplacement » sur `place-optimize`, compteur `#n/10` persisté, bouton appliquer, score incrémental par composant.
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -49,10 +49,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | --- | --- |
 | **Projet** | PartIVA |
 | **Version** | V7 close — V8 close (V8-B-6 intégralement clôturée) — V8-C-2a close — V8-D-4 close (dette requalifiée « résolution partielle ») — V8-D-5 / TÂCHE 1/2/3 closes — V8-D-7 PCB Design Studio close (a→g) — V8-D-8 → V8-D-13-b tracés (`DECISIONS.md` §14) — P5 (cartographie) close — **V8-D-14 close** — **P6.3 → P10 closes (2026-11-19)** — **Fast-Track P7 close (Phases A-E, V1-V44)** — **post-Fast-Track commité (SYNC-3)** — **fix chemin plateau KiCad (PR #143)** — **fix normalizeBoardPath platform-aware (PR #146)** — **bundle du plateau KiCad réel dans le build (PR #148)** — **clôture documentaire SYNC-1 → SYNC-4** |
-| **HEAD** | `aa22f8f` (feat(pcb): MGF 3 providers operationnels) |
-| **Dernière étape close** | **Roadmap Module 3 - placement** : Chantier 5, 15 innovations, 3 lots (A/B/C, 19 sous-étapes), 11 dettes, 10 décisions (2026-12-13) |
-| **Prochaine étape** | implémentation du **Lot A** (A.1-A.7) après validation |
-| **Commit HEAD** | `aa22f8f` (dernier commit) |
+| **HEAD** | `e7f7c3c` (feat(pcb): A.7-bis rotation multi-provider) |
+| **Dernière étape close** | **Lot A clos** : placement composant par composant (A.1-A.7-bis), 8 commits, test manuel 6/6 |
+| **Prochaine étape** | **Lot B** (UI et validation) : carte Valider emplacement, compteur persisté, appliquer, score incrémental |
+| **Commit HEAD** | `e7f7c3c` (dernier commit) |
 ### Dettes haute / moyenne / basse actives
 
 | ID | Sévérité | Objet |

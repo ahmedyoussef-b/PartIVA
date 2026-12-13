@@ -581,18 +581,18 @@ Les Modules 1-3 sont implémentés, mais pas dans les dossiers canoniques docume
 
 | # | Innovation | Priorité | Effort | Dépend de | Statut |
 |---|---|---|---|---|---|
-| 1 | Schéma JSON strict (Zod) | Haute | Faible | — | Lot A.2 |
-| 2 | Amorce initiale (flux adopté) | Haute | Faible | A.1 | Lot A.3 |
+| 1 | Schéma JSON strict (Zod) | Haute | Faible | - | Implémentée - A.2 |
+| 2 | Amorce initiale (flux adopté) | Haute | Faible | A.1 | Implémentée - A.3 |
 | 3 | RAG topologique | Moyenne | Élevé | C.2 (feedback) | **Reportée** (corpus absent) |
-| 4 | Vérification outil (measure → place → verify) | Haute | Moyen | A.1, A.2 | Lot A.5 |
-| 5 | Anchors (connecteurs, ICs figés) | Haute | Faible | A.1 | Lot A.4 |
+| 4 | Vérification outil (measure → place → verify) | Haute | Moyen | A.1, A.2 | Implémentée - A.5 |
+| 5 | Anchors (connecteurs, ICs figés) | Haute | Faible | A.1 | Implémentée - A.4 |
 | 6 | Consensus multi-agent (3 IA → cross-review) | Moyenne | Moyen | A.6 | Lot C.4 |
 | 7 | Score multi-critères | Moyenne | Moyen | A.6 | Lot B.3 |
 | 8 | Feedback loop (RLHF-like) | Moyenne | Élevé | C.4 | Lot C.2 |
 | 9 | Vérification routabilité (proxy) | Moyenne | Moyen | A.6 | Lot C.3 |
 | 10 | Cache d'optimisation | Basse | Faible | A.6 | Lot C.5 |
-| **11** | **Placement composant par composant** | **Haute** | Moyen | A.5 | **Lot A.7** |
-| **12** | **Anchors + movable dynamique** | **Haute** | Faible | A.4 | **Lot A.4bis** |
+| **11** | **Placement composant par composant** | **Haute** | Moyen | A.5 | **Implémentée - A.7** |
+| **12** | **Anchors + movable dynamique** | **Haute** | Faible | A.4 | **Implémentée - A.4** |
 | **13** | **Score incrémental (par composant)** | **Haute** | Moyen | A.6, A.7 | **Lot B.5** |
 | **14** | **Correction ciblée (composants fautifs)** | Moyenne | Moyen | B.5 | **Lot C.6** |
 | **15** | **Consensus multi-agent par composant** | Moyenne | Élevé | A.7, C.6 | **Lot C.7** |
