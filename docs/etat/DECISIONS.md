@@ -923,3 +923,73 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** `extractJsonObject` retire les fences markdown et le texte autour du JSON ; en cas d'échec, `rawContent` tronqué (500) est conservé sur le candidat et loggué `[MGF][PARSE][INVALID_JSON]`.
 - **Justification :** sortie groq non-JSON au run du 2026-12-13 16:02 (contenu brut perdu, diagnostic impossible) ; test 14 (14/14).
 - **Conséquences :** prochain échec de parsing directement diagnosticable.
+
+### `(cp)` - `AdoptedFlux` = référence unique du placement initial
+
+- **Date :** 2026-12-13
+- **Décision :** le flux adopté (`AdoptedFlux`) devient la référence du placement initial, à la place des sources concurrentes `DESIGN1` + `selectedId`.
+- **Justification :** rapport d'analyse 2026-12-13 (I1) ; `PROMPT_DE_REPRISE.md` §2.
+- **Conséquences :** nécessite une action d'adoption explicite (A.1).
+
+### `(cq)` - 1 clic = 1 proposition persistée et indexée
+
+- **Date :** 2026-12-13
+- **Décision :** « Valider emplacement » produit une proposition par clic, persistée et indexée (pas 10 variantes d'un coup).
+- **Justification :** clarification coordinateur du 2026-12-13.
+- **Conséquences :** `#n/10` devient un compteur d'itérations.
+
+### `(cr)` - `#n/10` = compteur d'itérations dérivé de l'index persisté
+
+- **Date :** 2026-12-13
+- **Décision :** le compteur est dérivé de l'historique persisté, plus de `localStorage` seul.
+- **Justification :** état client actuel non reconductible après rechargement.
+- **Conséquences :** dépend de A.6.
+
+### `(cs)` - Le RAG alimente le prompt LLM, pas l'optimiseur déterministe
+
+- **Date :** 2026-12-13
+- **Décision :** le RAG enrichit le prompt des IA ; `optimizePlacement` reste géométrique et reçoit la proposition LLM comme amorce.
+- **Justification :** `placement.ts` L.804 n'a aucune interface textuelle ; rapport d'analyse I2.
+- **Conséquences :** dette `D-MGF-PLACEMENT-RAG-SCOPE` statuée.
+
+### `(ct)` - Les `anchors` (connecteurs, ICs) sont figés
+
+- **Date :** 2026-12-13
+- **Décision :** les composants critiques (connecteurs, ICs) ne sont pas déplacés par l'optimisation.
+- **Justification :** contrainte mécanique/thermique ; connecteurs sur le bord.
+- **Conséquences :** A.4.
+
+### `(cu)` - La vérification (chevauchement/hors-cadre) est bloquante
+
+- **Date :** 2026-12-13
+- **Décision :** aucune proposition avec chevauchement ou hors-cadre n'est acceptée.
+- **Justification :** rapport d'analyse I5/A.5 ; charte §10.
+- **Conséquences :** A.5.
+
+### `(cv)` - Placement composant par composant (pas global)
+
+- **Date :** 2026-12-13
+- **Décision :** le MGF place un composant à la fois (les autres figés) et vérifie l'état après chaque mouvement.
+- **Justification :** Innovation #11 ; zéro chevauchement garanti, feedback précis en cas d'invalidité.
+- **Conséquences :** A.7 ; dette `D-MGF-PLACEMENT-GLOBAL-NON-COMPOSANT`.
+
+### `(cw)` - Score incrémental par composant
+
+- **Date :** 2026-12-13
+- **Décision :** un score local est calculé après chaque placement ; sous le seuil, le composant est rejeté et reproposé seul.
+- **Justification :** Innovation #13 ; identification des composants fautifs.
+- **Conséquences :** B.5 ; dette `D-MGF-SCORE-NON-INCREMENTAL`.
+
+### `(cx)` - Correction ciblée (ne régénérer que les fautifs)
+
+- **Date :** 2026-12-13
+- **Décision :** la correction ne relance le LLM que pour les composants au score local insuffisant.
+- **Justification :** Innovation #14 ; temps proportionnel au nombre de fautifs.
+- **Conséquences :** C.6 ; dette `D-MGF-CORRECTION-NON-CIBLEE`.
+
+### `(cy)` - Consensus par composant (3 LLM → médiane)
+
+- **Date :** 2026-12-13
+- **Décision :** pour un composant donné, 3 LLM proposent une position puis vote/médiane.
+- **Justification :** Innovation #15 ; robustesse aux hallucinations.
+- **Conséquences :** C.7 ; dette `D-MGF-CONSENSUS-NON-COMPOSANT`.

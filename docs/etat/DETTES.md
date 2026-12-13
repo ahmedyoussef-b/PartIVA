@@ -1211,3 +1211,93 @@ CREATE TABLE "rules" ( ... );
 - **Statut :** Active
 - **Cause (2026-12-13) :** OpenRouter ecarte du MGF (429/quota inconnu ; 402 credits insuffisants sur une requete de 2048 tokens). Cle conservee mais commentee dans `.env`/`.env.local`.
 - **Condition de resolution :** credits recharges et quota stable, puis re-test provider OK (et remise dans `PARTIVA_MGF_PROVIDERS`).
+
+### `D-MGF-GITHUB-MODELS-FORMAT-NON-STANDARD` - GitHub Models non integre (reponse text/plain)
+
+- **Statut :** Active - non planifiee (decision : non integre)
+- **Constat (2026-12-13) :** l'endpoint `https://models.github.ai/inference/chat/completions` renvoie `Content-Type: text/plain` et un corps texte (`OK`) au lieu du JSON standard OpenAI (`choices[0].message.content`), y compris sans header `Accept`. Incompatible avec `callGroq` sans exception de format dans le client LLM central.
+- **Decision :** non integre ; le pool MGF reste a 3 providers (groq, gemini, cloudflare). `GITHUB_TOKEN`/`GITHUB_MODELS_MODEL` commentes dans `.env`/`.env.local`.
+- **Condition de resolution :** endpoint conforme OpenAI, ou besoin metier explicite justifiant l'adaptation.
+
+---
+
+## Chantier 5 - placement M3 (ajout 2026-12-13)
+
+Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement » (`docs/roadmap/ROADMAP_EVOLUTION.md`). Aucune n'est resolue a ce jour.
+
+### `D-MGF-ADOPTED-FLUX-IMPLICITE` - Flux adopte non explicite
+
+- **Severite :** Haute
+- **Statut :** Active
+- **Cause (2026-12-13) :** aucun objet « flux adopte » persiste : l'adoption est implicite (`selectedId` du dernier run + `localStorage pcb-mgf-proposal` + `DESIGN1`).
+- **Condition de resolution :** sous-etape A.1 (`AdoptedFlux` + route `flux/adopt`).
+
+### `D-MGF-ANCHORS-ABSENTS` - Aucune contrainte sur les composants critiques
+
+- **Severite :** Haute
+- **Statut :** Active
+- **Cause (2026-12-13) :** connecteurs et ICs peuvent etre deplaces par l'optimisation sans contrainte.
+- **Condition de resolution :** sous-etape A.4 (`anchors[]` figes).
+
+### `D-MGF-VERIFICATION-SANS-OUTIL` - Pas de verification chevauchement/hors-cadre bloquante
+
+- **Severite :** Haute
+- **Statut :** Active
+- **Cause (2026-12-13) :** la proposition est clampee aux bornes mais les chevauchements ne sont pas verifies avant acceptation.
+- **Condition de resolution :** sous-etape A.5 (measure → place → verify).
+
+### `D-MGF-FEEDBACK-NON-INTEGRE` - Feedback utilisateur non memorise
+
+- **Severite :** Moyenne
+- **Statut :** Active
+- **Cause (2026-12-13) :** les rejets/applications de propositions ne sont pas stockes pour ameliorer le RAG.
+- **Condition de resolution :** sous-etape C.2 (`feedback.json` + injection RAG).
+
+### `D-MGF-PROPOSALS-NON-INDEXEES` - Propositions non indexees
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-13) :** le cycle `#n/10` est un etat client non persisté ; l'historique des propositions n'est pas indexé.
+- **Condition de resolution :** sous-etape A.6 (`proposals/<runId>.json` + `index.json`).
+
+### `D-MGF-PLACEMENT-RAG-SCOPE` - RAG dans le prompt LLM uniquement
+
+- **Severite :** Basse
+- **Statut :** Active - a statuer
+- **Cause (2026-12-13) :** le RAG est injecté dans le prompt des IA et du juge, pas dans l'optimiseur geometrique (`placement.ts`).
+- **Condition de resolution :** decision `(cs)` documentee (le RAG reste textuel, l'optimiseur geometrique).
+
+### `D-MGF-RAG-TOPOLOGIQUE-REPORTE` - RAG topologique reporte
+
+- **Severite :** Basse
+- **Statut :** Active - reportee
+- **Cause (2026-12-13) :** pas de corpus de paires placement initial → optimisé pour enrichir `rag_spec`.
+- **Condition de resolution :** corpus constitue apres C.2, puis sous-etape C.1.
+
+### `D-MGF-PLACEMENT-GLOBAL-NON-COMPOSANT` - Le LLM place tous les composants d'un coup
+
+- **Severite :** Haute
+- **Statut :** Active
+- **Cause (2026-12-13) :** le prompt demande une proposition globale (`placement[]` complet), sans verification intermediaire par composant.
+- **Condition de resolution :** sous-etape A.7 (placement composant par composant, verifie apres chaque mouvement).
+
+### `D-MGF-SCORE-NON-INCREMENTAL` - Score calcule en fin de parcours
+
+- **Severite :** Moyenne
+- **Statut :** Active
+- **Cause (2026-12-13) :** le score est global a la proposition ; aucun score local par composant n'identifie les fautifs.
+- **Condition de resolution :** sous-etape B.5 (score incremental par composant).
+
+### `D-MGF-CORRECTION-NON-CIBLEE` - Toute correction regenere tout le placement
+
+- **Severite :** Moyenne
+- **Statut :** Active
+- **Cause (2026-12-13) :** une proposition invalide relance l'ensemble du flux au lieu des seuls composants fautifs.
+- **Condition de resolution :** sous-etape C.6 (correction ciblee).
+
+### `D-MGF-CONSENSUS-NON-COMPOSANT` - Consensus global, pas par composant
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-13) :** le consensus multi-agent porte sur la proposition entiere, pas sur la position d'un composant donne.
+- **Condition de resolution :** sous-etape C.7 (consensus par composant).

@@ -568,3 +568,116 @@ Les Modules 1-3 sont implémentés, mais pas dans les dossiers canoniques docume
 ### Architecture BDD hybride
 - `src/lib/prisma-local.ts`, `prisma-web.ts`, `src/lib/db/mode.ts`, `src/lib/vector/*`, `scripts/generate-clients.mjs`, `prisma/schema.web.prisma`
 - Documentée dans `docs/ARCHITECTURE_BDD.md`
+
+---
+
+## Chantier 5 - Optimisation de placement (Module 3) : 15 innovations (2026-12-13)
+
+**Objectif :** transformer la validation d'emplacement MGF en une boucle d'optimisation fiable, persistante et mesurable.
+**Source :** 10 innovations de l'échange coordinateur du 2026-12-13 + 5 innovations de la seconde vague (même date), consolidées selon le rapport d'analyse du 2026-12-13 (Lot A serveur, Lot B UI, Lot C qualité).
+**Statut global :** planifié - **aucune innovation n'est implémentée** à la date de cette roadmap.
+
+### Tableau de synthèse
+
+| # | Innovation | Priorité | Effort | Dépend de | Statut |
+|---|---|---|---|---|---|
+| 1 | Schéma JSON strict (Zod) | Haute | Faible | — | Lot A.2 |
+| 2 | Amorce initiale (flux adopté) | Haute | Faible | A.1 | Lot A.3 |
+| 3 | RAG topologique | Moyenne | Élevé | C.2 (feedback) | **Reportée** (corpus absent) |
+| 4 | Vérification outil (measure → place → verify) | Haute | Moyen | A.1, A.2 | Lot A.5 |
+| 5 | Anchors (connecteurs, ICs figés) | Haute | Faible | A.1 | Lot A.4 |
+| 6 | Consensus multi-agent (3 IA → cross-review) | Moyenne | Moyen | A.6 | Lot C.4 |
+| 7 | Score multi-critères | Moyenne | Moyen | A.6 | Lot B.3 |
+| 8 | Feedback loop (RLHF-like) | Moyenne | Élevé | C.4 | Lot C.2 |
+| 9 | Vérification routabilité (proxy) | Moyenne | Moyen | A.6 | Lot C.3 |
+| 10 | Cache d'optimisation | Basse | Faible | A.6 | Lot C.5 |
+| **11** | **Placement composant par composant** | **Haute** | Moyen | A.5 | **Lot A.7** |
+| **12** | **Anchors + movable dynamique** | **Haute** | Faible | A.4 | **Lot A.4bis** |
+| **13** | **Score incrémental (par composant)** | **Haute** | Moyen | A.6, A.7 | **Lot B.5** |
+| **14** | **Correction ciblée (composants fautifs)** | Moyenne | Moyen | B.5 | **Lot C.6** |
+| **15** | **Consensus multi-agent par composant** | Moyenne | Élevé | A.7, C.6 | **Lot C.7** |
+
+Les innovations **11, 12, 13** sont critiques : elles transforment le MGF d'un générateur de placements globaux en **optimiseur composant par composant** avec vérification à chaque étape. Elles doivent être intégrées **avant** le Lot B (UI).
+
+### Lot A - Fondations serveur (testable sans UI)
+
+**Objectif :** rendre le flux adopté explicite et la génération de propositions persistante, avant toute modification UI.
+
+| Sous-étape | Innovation(s) | Contenu | Effort |
+|---|---|---|---|
+| **A.1** | — (prérequis) | `AdoptedFlux` (entité + `getAdoptedFlux`/`setAdoptedFlux`/`adoptFluxFromRun`) + route `POST /api/pcb/flux/adopt` | Faible |
+| **A.2** | #1 (schéma JSON strict) | Schéma Zod strict de la réponse LLM (`placement[]`, `rationale`). Rejet de toute proposition hors schéma. | Faible |
+| **A.3** | #2 (amorce initiale) | Le prompt LLM inclut le placement initial du flux adopté ; `optimizePlacement` le reçoit comme **amorce** (pas from scratch). | Faible |
+| **A.4** | #5 + #12 (anchors) | `anchors[]` (connecteurs, ICs) dans `AdoptedFlux` + movable dynamique ; le prompt interdit leur déplacement. | Faible |
+| **A.5** | #4 (vérification outil) | Boucle measure → place → verify : chevauchements, hors-cadre, présence de tous les composants. Rejet si échec. | Moyen |
+| **A.6** | — (persistance) | Route `POST /api/pcb/flux/place-optimize` (admin, `runtime='nodejs'`, `maxDuration=300`). Persistance `proposals/<runId>.json` + `index.json`. | Moyen |
+| **A.7** | #11 (composant par composant) | Le prompt LLM demande **un seul composant à la fois** (les autres figés), vérification après chaque placement, relance avec feedback précis si invalide. | Moyen |
+
+**Critère de succès Lot A :** `AdoptedFlux` lisible/écrivable ; 1 proposition par appel persistée et indexée ; 0 proposition acceptée avec chevauchement ou hors-cadre ; 100 % des références conservées ; **chaque composant est placé dans un état valide, vérifié après chaque mouvement**.
+
+### Lot B - UI et validation (testable en navigateur)
+
+**Objectif :** brancher l'UI sur le nouveau flux (1 clic = 1 proposition) et vérifier en runtime.
+
+| Sous-étape | Innovation(s) | Contenu | Effort |
+|---|---|---|---|
+| **B.1** | — | `workflow-steps.tsx` : « Valider emplacement » → `place-optimize`. Compteur `#n/10` dérivé de l'index persisté (plus de localStorage seul). | Faible |
+| **B.2** | — | Bouton « Appliquer cette proposition » → met à jour `AdoptedFlux` avec le nouveau placement. | Faible |
+| **B.3** | #7 (score multi-critères) | Score : `0.3*(1-chevauchements) + 0.3*(1-hpwl_normalisé) + 0.2*(1-hors_cadre) + 0.2*(préservation_relationnelle)`. | Moyen |
+| **B.4** | — | Vérification navigateur (3 largeurs) + capture d'écran. | Faible |
+| **B.5** | #13 (score incrémental) | Après chaque placement de composant, calculer un score local. Si < seuil : rejeter et relancer le LLM pour ce composant uniquement. | Moyen |
+
+**Critère de succès Lot B :** 1 clic = 1 proposition ; navigation #1/10 → #10/10 → #1 ; score corrélé à la qualité visuelle ; application met à jour le plateau ; **chaque composant a un score local et les composants fautifs sont identifiés**.
+
+### Lot C - Amélioration de la qualité (RAG et feedback)
+
+**Objectif :** améliorer la pertinence des propositions une fois le socle (A+B) stable.
+
+| Sous-étape | Innovation(s) | Contenu | Effort |
+|---|---|---|---|
+| **C.1** | #3 (RAG topologique) | Enrichir `rag_spec` avec des exemples de placement (paires initial → optimisé) et des violations. **Reportée** : le corpus ne contient aucune paire de placement ; il dépend de C.2 (feedback) pour être constitué. | Élevé |
+| **C.2** | #8 (feedback loop) | À chaque rejet/application, stocker la paire dans `feedback.json` et l'injecter dans le RAG. | Élevé |
+| **C.3** | #9 (routabilité) | Proxy de routage (Manhattan) avant acceptation ; rejeter si congestion > 80 %. | Moyen |
+| **C.4** | #6 (multi-agent consensus) | 3 propositions (groq, gemini, cloudflare) → cross-review → sélection par consensus. | Moyen |
+| **C.5** | #10 (cache) | Hasher l'entrée, cache dans `placement-cache.json`. | Faible |
+| **C.6** | #14 (correction ciblée) | Identifier les composants avec score local < seuil et relancer le LLM **uniquement** pour eux. | Moyen |
+| **C.7** | #15 (consensus par composant) | 3 LLM proposent une position pour un composant, vote/médiane. | Élevé |
+
+**Critère de succès Lot C :** juge > 7 systématique (RAG topologique) ; taux d'acceptation > 70 % après 5 itérations ; routage Freerouting réussi > 95 % ; temps de réponse < 1 s sur cache hit ; **correction ciblée : temps proportionnel au nombre de composants fautifs, pas au total**.
+
+### Dettes associées
+
+| ID | Sévérité | Objet | Résolution |
+|---|---|---|---|
+| `D-MGF-ADOPTED-FLUX-IMPLICITE` | Haute | Flux adopté non explicite | A.1 |
+| `D-MGF-ANCHORS-ABSENTS` | Haute | Aucune contrainte sur les composants critiques | A.4 |
+| `D-MGF-VERIFICATION-SANS-OUTIL` | Haute | Pas de vérification chevauchement/hors-cadre | A.5 |
+| `D-MGF-FEEDBACK-NON-INTEGRE` | Moyenne | Feedback utilisateur non mémorisé | C.2 |
+| `D-MGF-PROPOSALS-NON-INDEXEES` | Basse | Propositions non indexées | A.6 |
+| `D-MGF-PLACEMENT-RAG-SCOPE` | Basse | RAG dans le prompt LLM uniquement | À statuer (décision `(cs)`) |
+| `D-MGF-RAG-TOPOLOGIQUE-REPORTE` | Basse | RAG topologique reporté (corpus absent) | Après C.2 |
+| `D-MGF-PLACEMENT-GLOBAL-NON-COMPOSANT` | Haute | Le LLM place tous les composants d'un coup | A.7 |
+| `D-MGF-SCORE-NON-INCREMENTAL` | Moyenne | Score calculé en fin de parcours, pas par composant | B.5 |
+| `D-MGF-CORRECTION-NON-CIBLEE` | Moyenne | Toute correction régénère tout le placement | C.6 |
+| `D-MGF-CONSENSUS-NON-COMPOSANT` | Basse | Consensus global (3 IA), pas par composant | C.7 |
+
+### Décisions à acter
+
+| ID | Décision | Justification |
+|---|---|---|
+| `(cp)` | `AdoptedFlux` = référence unique du placement initial | Remplace les 2 sources concurrentes (`DESIGN1` + `selectedId`) |
+| `(cq)` | 1 clic = 1 proposition persistée et indexée | Pas 10 variantes d'un coup |
+| `(cr)` | `#n/10` = compteur d'itérations dérivé de l'index persisté | Plus de localStorage seul |
+| `(cs)` | Le RAG alimente le **prompt LLM**, pas l'optimiseur déterministe | L'optimiseur est géométrique, le RAG est textuel |
+| `(ct)` | Les `anchors` (connecteurs, ICs) sont **figés** | Contrainte mécanique/thermique |
+| `(cu)` | La vérification (chevauchement/hors-cadre) est **bloquante** | Pas de placement invalide accepté |
+| `(cv)` | **Placement composant par composant** (pas global) | Vérification à chaque étape, zéro chevauchement garanti (Innovation #11) |
+| `(cw)` | **Score incrémental** par composant | Identification précise des composants fautifs (Innovation #13) |
+| `(cx)` | **Correction ciblée** (ne régénérer que les fautifs) | Temps de correction proportionnel au nombre de fautifs (Innovation #14) |
+| `(cy)` | **Consensus par composant** (3 LLM → médiane) | Robustesse aux hallucinations (Innovation #15) |
+
+### Ordre d'exécution recommandé
+
+1. **Lot A** (serveur, testable sans UI) - commencer par A.1, puis A.2-A.5, finir par A.6.
+2. **Lot B** (UI, après A) - avec vérification navigateur.
+3. **Lot C** (qualité, après B) - C.1 reste reportée tant que C.2 n'a pas produit de corpus.
