@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
-import type { MfgGenerateResult } from '@/lib/pcb/mgf';
 
 const NEXT_LABELS: Record<string, { label: string; anchor: string }> = {
   components: { label: 'Générer les composants', anchor: 'card-sourcing' },
@@ -13,6 +12,23 @@ const NEXT_LABELS: Record<string, { label: string; anchor: string }> = {
   review: { label: 'Vérifications finales', anchor: 'card-review' },
   analyze: { label: 'Analyser le CDC', anchor: 'card-cdc' },
 };
+
+interface PlacementProposalView {
+  iteration: number;
+  runId: string;
+  components: Array<{
+    ref: string;
+    name: string;
+    footprint?: string;
+    value?: string;
+    xMm: number;
+    yMm: number;
+    rotationDeg: number;
+  }>;
+  score: number;
+  rationale: string;
+  ragHits: Array<{ title: string; section: string; score: number }>;
+}
 
 /**
  * Assistant séquentiel du volet droit (Bloc E).
@@ -30,10 +46,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [generating, setGenerating] = useState(false);
   const [mgfBusy, setMgfBusy] = useState(false);
   const [mgfError, setMgfError] = useState<string | null>(null);
-  const [mgfResult, setMgfResult] = useState<MfgGenerateResult | null>(null);
-  const [mgfApplied, setMgfApplied] = useState(false);
-  const [proposalIndex, setProposalIndex] = useState(0);
-  const MAX_PROPOSALS = 10;
+  const [placeProposal, setPlaceProposal] = useState<PlacementProposalView | null>(null);
   const [allComponentsValidated, setAllComponentsValidated] = useState(false);
 
   // La carte Valider emplacement n'apparait que si TOUTES les composantes du
@@ -49,33 +62,6 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     return () => window.removeEventListener('pcb:components-status', handler);
   }, []);
 
-  // Restaure la proposition affichee apres un rafraichissement : le run est
-  // persiste cote serveur et son id est conserve dans localStorage.
-  useEffect(() => {
-    const runId = window.localStorage.getItem(`pcb-mgf-proposal:${projectId}`);
-    if (!runId) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(
-          `/api/pcb/flux/generate?projectId=${encodeURIComponent(projectId)}&runId=${encodeURIComponent(runId)}`,
-          { cache: 'no-store' },
-        );
-        if (!res.ok) return;
-        const json = await res.json();
-        if (!cancelled && json.result) {
-          const restored = json.result as MfgGenerateResult;
-          setMgfResult(restored);
-          window.dispatchEvent(new CustomEvent('pcb:mgf-result', { detail: restored }));
-        }
-      } catch {
-        // Run illisible : la carte repart d'un etat vide, le plateau garde sa proposition.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [projectId]);
   const [generated, setGenerated] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1';
@@ -103,51 +89,34 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     }
   };
 
-  const runMgf = async () => {
+  const handleValidatePlacement = async () => {
     setMgfBusy(true);
     setMgfError(null);
-    setMgfApplied(false);
     try {
-      const res = await fetch('/api/pcb/flux/generate', {
+      const res = await fetch('/api/pcb/flux/place-optimize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ projectId }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
-      const result = json.result as MfgGenerateResult;
-      setMgfResult(result);
-      setProposalIndex((i) => (i >= MAX_PROPOSALS ? 1 : i + 1));
-      // Le volet resultat remplace les cartes composantes par le rapport MGF.
-      window.dispatchEvent(new CustomEvent('pcb:mgf-result', { detail: result }));
-      // Affiche sur le plateau uniquement les composantes du meilleur emplacement.
-      if (result.placement) {
-        window.localStorage.setItem(`pcb-mgf-proposal:${projectId}`, result.runId);
-        window.dispatchEvent(new Event('pcb:board-refresh'));
+      if (res.status === 409) {
+        throw new Error(json.error || 'Aucun flux adopté — veuillez d’abord adopter un flux.');
       }
-    } catch (e) {
-      setMgfError(e instanceof Error ? e.message : 'Generation MGF impossible');
-    } finally {
-      setMgfBusy(false);
-    }
-  };
-
-  const applyEmplacement = async () => {
-    if (!mgfResult) return;
-    setMgfBusy(true);
-    setMgfError(null);
-    try {
-      const res = await fetch('/api/pcb/flux/apply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, runId: mgfResult.runId }),
-      });
-      const json = await res.json().catch(() => ({}));
+      if (res.status === 422) {
+        throw new Error(
+          `${json.stage ?? 'validation'} : ${json.error ?? 'placement invalide'}${
+            Array.isArray(json.errors) && json.errors.length
+              ? ` (${json.errors.join('; ')})`
+              : ''
+          }`,
+        );
+      }
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
-      window.localStorage.removeItem(`pcb-mgf-proposal:${projectId}`);
+      const proposal = json.proposal as PlacementProposalView;
+      setPlaceProposal(proposal);
+      // Affiche sur le plateau uniquement les composantes de la proposition.
+      window.localStorage.setItem(`pcb-mgf-proposal:${projectId}`, proposal.runId);
       window.dispatchEvent(new Event('pcb:board-refresh'));
-      setMgfApplied(true);
-      router.refresh();
     } catch (e) {
       setMgfError(e instanceof Error ? e.message : 'Validation emplacement impossible');
     } finally {
@@ -262,34 +231,28 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
             type="button"
             data-testid="workflow-mgf-btn"
             disabled={mgfBusy}
-            onClick={() => (mgfResult && mgfResult.placement && !mgfApplied ? applyEmplacement() : runMgf())}
+            onClick={handleValidatePlacement}
             className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
           >
             {mgfBusy ? 'Validation…' : 'Valider emplacement'}
           </button>
-          {proposalIndex > 0 && (
-            <div className="mt-1 text-[11px] text-muted-foreground">
-              Proposition #{proposalIndex}/{MAX_PROPOSALS}
-            </div>
-          )}
-          {mgfResult && !mgfApplied && (
-            <button
-              type="button"
-              disabled={mgfBusy}
-              onClick={runMgf}
-              className="mt-1 w-full rounded border px-2 py-1 text-[11px] disabled:opacity-50"
-            >
-              Régénérer
-            </button>
-          )}
           {mgfError && (
             <div className="mt-2 rounded border border-red-200 bg-red-50 p-1.5 text-[11px] text-red-700">
               {mgfError}
             </div>
           )}
-          {mgfResult && (
-            <div className="mt-2 text-[11px] text-muted-foreground">
-              Rapport MGF affiche dans le volet resultat (a gauche).
+          {placeProposal && (
+            <div
+              className="mt-2 space-y-1 rounded border bg-background p-1.5 text-[11px]"
+              data-testid="workflow-placement-proposal"
+            >
+              <div className="font-medium">
+                Proposition #{placeProposal.iteration} · score {placeProposal.score}
+              </div>
+              <div>
+                {placeProposal.components.length} composante(s) · {placeProposal.ragHits.length} source(s) RAG
+              </div>
+              <div className="text-muted-foreground">{placeProposal.rationale}</div>
             </div>
           )}
         </div>
