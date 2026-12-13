@@ -2,6 +2,7 @@
 // Persistance fichier : data/pcb-flux/<projectId>/adopted.json (aucune migration Prisma).
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import type { MfgGenerateResult } from './mgf';
 import type { LocalScore } from './placement-verify';
 
@@ -202,4 +203,91 @@ export async function appendFeedback(
     'utf8',
   );
   return record;
+}
+
+export interface PlacementCacheEntry {
+  hash: string;
+  proposal: PlacementProposalRecord;
+  createdAt: string;
+}
+
+/**
+ * Hash deterministe de l'entree de placement (sha256 d'une forme canonique :
+ * composants tries par ref, regles triees, hits RAG tries).
+ */
+export function computePlacementInputHash(input: {
+  components: Array<{
+    ref: string;
+    name: string;
+    xMm: number;
+    yMm: number;
+    rotationDeg: number;
+    footprint?: string;
+  }>;
+  board: { originX: number; originY: number; widthMm: number; heightMm: number };
+  rules: string[];
+  ragHits: Array<{ title: string; section: string; score: number }>;
+}): string {
+  const canonical = {
+    components: [...input.components]
+      .map((c) => ({
+        ref: c.ref,
+        name: c.name,
+        xMm: c.xMm,
+        yMm: c.yMm,
+        rotationDeg: c.rotationDeg,
+        footprint: c.footprint ?? '',
+      }))
+      .sort((a, b) => a.ref.localeCompare(b.ref)),
+    board: {
+      originX: input.board.originX,
+      originY: input.board.originY,
+      widthMm: input.board.widthMm,
+      heightMm: input.board.heightMm,
+    },
+    rules: [...input.rules].sort(),
+    ragHits: [...input.ragHits]
+      .map((h) => ({ title: h.title, section: h.section, score: h.score }))
+      .sort((a, b) => `${a.title}|${a.section}|${a.score}`.localeCompare(`${b.title}|${b.section}|${b.score}`)),
+  };
+  return createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
+}
+
+function placementCacheFile(projectId: string): string {
+  return path.join(fluxDir(projectId), 'placement-cache.json');
+}
+
+/** Lit le cache de placement d'un projet ([] si absent). */
+export async function getPlacementCache(projectId: string): Promise<PlacementCacheEntry[]> {
+  try {
+    const raw = await fs.readFile(placementCacheFile(projectId), 'utf8');
+    const parsed = JSON.parse(raw) as { entries?: PlacementCacheEntry[] };
+    return Array.isArray(parsed.entries) ? parsed.entries : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Ajoute une entree au cache (append). */
+export async function appendPlacementCache(
+  projectId: string,
+  entry: PlacementCacheEntry,
+): Promise<void> {
+  const entries = await getPlacementCache(projectId);
+  if (entries.some((e) => e.hash === entry.hash)) return;
+  await fs.mkdir(fluxDir(projectId), { recursive: true });
+  await fs.writeFile(
+    placementCacheFile(projectId),
+    JSON.stringify({ projectId, entries: [...entries, entry] }, null, 2),
+    'utf8',
+  );
+}
+
+/** Cherche une entree par hash (null si absente). */
+export async function findPlacementCache(
+  projectId: string,
+  hash: string,
+): Promise<PlacementCacheEntry | null> {
+  const entries = await getPlacementCache(projectId);
+  return entries.find((e) => e.hash === hash) ?? null;
 }

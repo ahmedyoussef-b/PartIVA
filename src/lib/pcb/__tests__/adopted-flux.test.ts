@@ -5,7 +5,10 @@ import path from 'node:path';
 import {
   adoptFluxFromRun,
   appendFeedback,
+  appendPlacementCache,
   appendProposal,
+  computePlacementInputHash,
+  findPlacementCache,
   getAdoptedFlux,
   getFeedback,
   getProposals,
@@ -176,5 +179,66 @@ describe('feedback', () => {
     await appendFeedback(PROJECT, FB);
     await appendFeedback(PROJECT, { ...FB, rejectedRunId: 'run-3', appliedRunId: 'run-4' });
     expect((await getFeedback(PROJECT)).map((f) => f.appliedRunId)).toEqual(['run-2', 'run-4']);
+  });
+});
+
+describe('placement cache', () => {
+  const INPUT = {
+    components: [
+      { ref: 'U1', name: 'NE555', xMm: 10, yMm: 20, rotationDeg: 0, footprint: 'DIP-8' },
+      { ref: 'R1', name: 'Resistor', xMm: 30, yMm: 40, rotationDeg: 90 },
+    ],
+    board: { originX: 0, originY: 0, widthMm: 100, heightMm: 80 },
+    rules: ['regle B', 'regle A'],
+    ragHits: [{ title: 'IPC', section: 's', score: 1.2 }],
+  };
+  const PROPOSAL = {
+    iteration: 1,
+    runId: 'r1',
+    components: [{ ref: 'U1', name: 'NE555', xMm: 10, yMm: 20, rotationDeg: 0 }],
+    score: 90,
+    rationale: 'x',
+    ragHits: [],
+    createdAt: '2026-12-13T00:00:00.000Z',
+  };
+
+  it('14. hash identique pour entrees identiques (ordre regles/composants indifferent)', () => {
+    const a = computePlacementInputHash(INPUT);
+    const b = computePlacementInputHash({
+      ...INPUT,
+      rules: ['regle A', 'regle B'],
+      components: [...INPUT.components].reverse(),
+    });
+    expect(a).toBe(b);
+  });
+
+  it('15. hash different si entree differente', () => {
+    expect(computePlacementInputHash(INPUT)).not.toBe(
+      computePlacementInputHash({ ...INPUT, board: { ...INPUT.board, widthMm: 101 } }),
+    );
+  });
+
+  it('16. findPlacementCache sur cache vide -> null', async () => {
+    expect(await findPlacementCache(PROJECT, 'abc')).toBeNull();
+  });
+
+  it('17. append puis find -> entree retrouvee', async () => {
+    const hash = computePlacementInputHash(INPUT);
+    await appendPlacementCache(PROJECT, {
+      hash,
+      proposal: PROPOSAL,
+      createdAt: '2026-12-13T00:00:00.000Z',
+    });
+    const found = await findPlacementCache(PROJECT, hash);
+    expect(found?.proposal.runId).toBe('r1');
+  });
+
+  it('18. find hash inconnu -> null', async () => {
+    await appendPlacementCache(PROJECT, {
+      hash: 'h1',
+      proposal: PROPOSAL,
+      createdAt: '2026-12-13T00:00:00.000Z',
+    });
+    expect(await findPlacementCache(PROJECT, 'inconnu')).toBeNull();
   });
 });

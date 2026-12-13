@@ -2,7 +2,15 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
-import { appendProposal, getAdoptedFlux, getFeedback, type AdoptedFlux } from '@/lib/pcb/adopted-flux';
+import {
+  appendPlacementCache,
+  appendProposal,
+  computePlacementInputHash,
+  findPlacementCache,
+  getAdoptedFlux,
+  getFeedback,
+  type AdoptedFlux,
+} from '@/lib/pcb/adopted-flux';
 import { buildComponentPlacementPrompt, buildCrossReviewPrompt, buildGlobalRefinementPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement, parseCrossReview, parsePlacementProposal } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement, computeAllLocalScores, estimateRoutability } from '@/lib/pcb/placement-verify';
@@ -65,6 +73,24 @@ export async function POST(req: Request) {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+  // C.5 - cache : verifie AVANT tout appel LLM.
+  const inputHash = computePlacementInputHash({
+    components: adopted.components,
+    board: adopted.board,
+    rules: MGF_PLACEMENT_RULES,
+    ragHits: ragHits.map((h) => ({ title: h.document.title, section: h.chunk.section, score: h.score })),
+  });
+  const cached = await findPlacementCache(projectId, inputHash);
+  if (cached) {
+    console.info('[MGF][PLACE-OPTIMIZE][CACHE-HIT]', { projectId, hash: inputHash.slice(0, 12) });
+    return NextResponse.json({
+      ok: true,
+      proposal: cached.proposal,
+      reference: { runId: adopted.runId, components: adopted.components, board: adopted.board },
+      cached: true,
+    });
+  }
+
   const anchors = adopted.components.filter((c) => adopted.anchors.includes(c.ref));
   const movable = adopted.components.filter((c) => !adopted.anchors.includes(c.ref));
   // C.2 : 3 dernieres paires de preferences utilisateur injectees dans le prompt.
@@ -365,6 +391,11 @@ export async function POST(req: Request) {
       })),
       localScores,
     });
+    await appendPlacementCache(projectId, {
+      hash: inputHash,
+      proposal: record,
+      createdAt: new Date().toISOString(),
+    });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'Persistance impossible' },
@@ -396,5 +427,6 @@ export async function POST(req: Request) {
       components: adopted.components,
       board: adopted.board,
     },
+    cached: false,
   });
 }
