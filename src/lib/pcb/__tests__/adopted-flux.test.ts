@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { adoptFluxFromRun, getAdoptedFlux, isAnchor, setAdoptedFlux } from '../adopted-flux';
+import {
+  adoptFluxFromRun,
+  appendProposal,
+  getAdoptedFlux,
+  getProposals,
+  isAnchor,
+  setAdoptedFlux,
+} from '../adopted-flux';
 
 const ORIGINAL = process.env.PARTIVA_FLUX_DIR;
 let tmp: string;
@@ -92,5 +99,48 @@ describe('adopted-flux', () => {
 
   it('5. adoptFluxFromRun echoue explicitement si le run est introuvable', async () => {
     await expect(adoptFluxFromRun(PROJECT, 'absent')).rejects.toThrow(/introuvable/);
+  });
+});
+
+describe('propositions de placement', () => {
+  const PROPOSAL = {
+    runId: 'run-1',
+    components: [{ ref: 'U1', name: 'NE555', xMm: 10, yMm: 20, rotationDeg: 0 }],
+    score: 95,
+    rationale: 'regroupement',
+    ragHits: [{ title: 'IPC-2221', section: 'clearance', score: 1.2 }],
+  };
+
+  it('6. appendProposal sur projet vide -> iteration 1, fichier cree', async () => {
+    const record = await appendProposal(PROJECT, PROPOSAL);
+    expect(record.iteration).toBe(1);
+    expect(record.createdAt).toBeTruthy();
+    await expect(
+      fs.access(path.join(tmp, PROJECT, 'placement-proposals.json')),
+    ).resolves.toBeUndefined();
+  });
+
+  it('7. appendProposal deux fois -> iterations 1 puis 2', async () => {
+    const first = await appendProposal(PROJECT, PROPOSAL);
+    const second = await appendProposal(PROJECT, { ...PROPOSAL, runId: 'run-2' });
+    expect([first.iteration, second.iteration]).toEqual([1, 2]);
+  });
+
+  it('8. getProposals sur projet vide -> []', async () => {
+    expect(await getProposals(PROJECT)).toEqual([]);
+  });
+
+  it('9. getProposals apres 2 appels -> 2 propositions ordonnees', async () => {
+    await appendProposal(PROJECT, PROPOSAL);
+    await appendProposal(PROJECT, { ...PROPOSAL, runId: 'run-2' });
+    const all = await getProposals(PROJECT);
+    expect(all.map((p) => p.iteration)).toEqual([1, 2]);
+    expect(all.map((p) => p.runId)).toEqual(['run-1', 'run-2']);
+  });
+
+  it('10. proposition sans composant -> throw', async () => {
+    await expect(appendProposal(PROJECT, { ...PROPOSAL, components: [] })).rejects.toThrow(
+      /sans composant/,
+    );
   });
 });

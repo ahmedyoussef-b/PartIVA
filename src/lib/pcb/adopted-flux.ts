@@ -66,8 +66,7 @@ export function isAnchor(input: { ref: string; footprint?: string }): boolean {
  * Adopte un run MGF persiste : extrait le candidat selectionne et son placement
  * calcule, determine les anchors, puis ecrit adopted.json.
  */
-export async function adoptFluxFromRun(projectId: string, runId: string): Promise<AdoptedFlux> {
-  const runPath = path.join(fluxDir(projectId), `${runId}.json`);
+export async function adoptFluxFromRun(projectId: string, runId: string): Promise<AdoptedFlux> {  const runPath = path.join(fluxDir(projectId), `${runId}.json`);
   let run: MfgGenerateResult;
   try {
     run = JSON.parse(await fs.readFile(runPath, 'utf8')) as MfgGenerateResult;
@@ -106,4 +105,56 @@ export async function adoptFluxFromRun(projectId: string, runId: string): Promis
   };
   await setAdoptedFlux(flux);
   return flux;
+}
+
+export interface PlacementProposalRecord {
+  iteration: number;
+  runId: string;
+  components: AdoptedFluxComponent[];
+  score: number;
+  rationale: string;
+  ragHits: Array<{ title: string; section: string; score: number }>;
+  createdAt: string;
+}
+
+function proposalsFile(projectId: string): string {
+  return path.join(fluxDir(projectId), 'placement-proposals.json');
+}
+
+/** Lit toutes les propositions d'un projet (ordre croissant d'iteration). */
+export async function getProposals(projectId: string): Promise<PlacementProposalRecord[]> {
+  try {
+    const raw = await fs.readFile(proposalsFile(projectId), 'utf8');
+    const parsed = JSON.parse(raw) as { proposals?: PlacementProposalRecord[] };
+    return Array.isArray(parsed.proposals) ? parsed.proposals : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Ajoute une proposition a l'index du projet (append).
+ * Retourne l'enregistrement avec l'iteration attribuee (max existant + 1).
+ */
+export async function appendProposal(
+  projectId: string,
+  proposal: Omit<PlacementProposalRecord, 'iteration' | 'createdAt'>,
+): Promise<PlacementProposalRecord> {
+  if (!proposal.components || proposal.components.length === 0) {
+    throw new Error('Proposition sans composant refusee');
+  }
+  const existing = await getProposals(projectId);
+  const iteration = existing.reduce((max, p) => Math.max(max, p.iteration), 0) + 1;
+  const record: PlacementProposalRecord = {
+    ...proposal,
+    iteration,
+    createdAt: new Date().toISOString(),
+  };
+  await fs.mkdir(fluxDir(projectId), { recursive: true });
+  await fs.writeFile(
+    proposalsFile(projectId),
+    JSON.stringify({ projectId, proposals: [...existing, record] }, null, 2),
+    'utf8',
+  );
+  return record;
 }
