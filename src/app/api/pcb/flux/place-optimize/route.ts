@@ -11,7 +11,7 @@ import {
   getFeedback,
   type AdoptedFlux,
 } from '@/lib/pcb/adopted-flux';
-import { buildComponentPlacementPrompt, buildCrossReviewPrompt, buildGlobalRefinementPrompt } from '@/lib/pcb/mgf-prompts';
+import { buildComponentPlacementPrompt, buildCrossReviewPrompt, buildGlobalRefinementPrompt, buildTargetedCorrectionPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement, parseCrossReview, parsePlacementProposal } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement, computeAllLocalScores, estimateRoutability } from '@/lib/pcb/placement-verify';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
@@ -316,6 +316,102 @@ export async function POST(req: Request) {
       ...components.map((c) => {
         const p = selectedByRef.get(c.ref.toUpperCase());
         return p ? { ...c, xMm: p.xMm, yMm: p.yMm, rotationDeg: p.rotationDeg } : c;
+      }),
+    );
+  }
+
+  // C.6 - correction ciblee des composants fautifs (score local < 50, max 3 iterations).
+  {
+    const netsMapped = nets.map((n) => ({
+      ref: n.name,
+      connections: (Array.isArray(n.pins) ? (n.pins as string[]) : []).map((pin) => {
+        const [component, pinNumber] = String(pin).split('.');
+        return { component: component ?? '', pin: pinNumber ?? '' };
+      }),
+    }));
+    const toFaulty = (scores: ReturnType<typeof computeAllLocalScores>) =>
+      scores
+        .filter((ls) => ls.score < 50)
+        .map((ls) => {
+          const comp = adopted.components.find(
+            (c) => c.ref.toUpperCase() === ls.ref.toUpperCase(),
+          );
+          return {
+            ref: ls.ref,
+            name: comp?.name ?? ls.ref,
+            footprint: comp?.footprint,
+            value: comp?.value,
+            localScore: ls.score,
+            reasons: ls.reasons,
+          };
+        });
+
+    let current = components.map((c) => ({
+      ref: c.ref,
+      xMm: c.xMm,
+      yMm: c.yMm,
+      rotationDeg: c.rotationDeg,
+    }));
+    let best = current.map((c) => ({ ...c }));
+    let bestGood = computeAllLocalScores(best, adopted, netsMapped).filter((s) => s.score >= 50)
+      .length;
+    let remaining = toFaulty(computeAllLocalScores(current, adopted, netsMapped));
+    let iteration = 0;
+
+    while (remaining.length > 0 && iteration < 3) {
+      iteration++;
+      try {
+        const correctionPrompt = buildTargetedCorrectionPrompt({
+          adopted,
+          faultyComponents: remaining,
+          placedSoFar: current.filter(
+            (c) => !remaining.some((f) => f.ref.toUpperCase() === c.ref.toUpperCase()),
+          ),
+          ragHits: mappedRagHits,
+          rules: MGF_PLACEMENT_RULES,
+        });
+        const response = await callLlmWithRotation([{ role: 'user', content: correctionPrompt }], {
+          maxTokens: 2048,
+          temperature: 0,
+        });
+        const parsed = parsePlacementProposal(response.content);
+
+        const unexpected = parsed.placement.filter(
+          (p) => !remaining.some((f) => f.ref.toUpperCase() === p.ref.toUpperCase()),
+        );
+        if (unexpected.length > 0) {
+          throw new Error(
+            `Le LLM a modifie des composants non fautifs: ${unexpected.map((r) => r.ref).join(', ')}`,
+          );
+        }
+
+        current = current.map((c) => {
+          const corrected = parsed.placement.find(
+            (p) => p.ref.toUpperCase() === c.ref.toUpperCase(),
+          );
+          return corrected
+            ? { ...c, xMm: corrected.xMm, yMm: corrected.yMm, rotationDeg: corrected.rotationDeg }
+            : c;
+        });
+
+        const scores = computeAllLocalScores(current, adopted, netsMapped);
+        const good = scores.filter((s) => s.score >= 50).length;
+        if (good >= bestGood) {
+          best = current.map((c) => ({ ...c }));
+          bestGood = good;
+        }
+        remaining = toFaulty(scores);
+      } catch {
+        break; // echec ou garde violee : on garde le meilleur placement connu
+      }
+    }
+
+    components.splice(
+      0,
+      components.length,
+      ...components.map((c) => {
+        const b = best.find((p) => p.ref.toUpperCase() === c.ref.toUpperCase());
+        return b ? { ...c, xMm: b.xMm, yMm: b.yMm, rotationDeg: b.rotationDeg } : c;
       }),
     );
   }

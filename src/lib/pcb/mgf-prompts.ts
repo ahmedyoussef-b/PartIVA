@@ -310,3 +310,71 @@ export function buildCrossReviewPrompt(input: CrossReviewInput): string {
     '{ "scores": [ { "source": "assembled", "score": 8, "rationale": "..." } ], "selectedSource": "assembled", "overallRationale": "..." }',
   ].join('\n');
 }
+
+export interface TargetedCorrectionInput {
+  adopted: AdoptedFlux;
+  faultyComponents: Array<{
+    ref: string;
+    name: string;
+    footprint?: string;
+    value?: string;
+    localScore: number;
+    reasons: string[];
+  }>;
+  placedSoFar: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+  ragHits: PlacementRagHit[];
+  rules: string[];
+}
+
+/** Prompt de correction ciblee : seuls les composants fautifs peuvent bouger. */
+export function buildTargetedCorrectionPrompt(input: TargetedCorrectionInput): string {
+  const { adopted, faultyComponents, placedSoFar, ragHits, rules } = input;
+  if (faultyComponents.length === 0) {
+    throw new Error('Aucun composant fautif : pas de correction à faire');
+  }
+  return [
+    'Tu es un expert en placement de PCB. Tu dois corriger UNIQUEMENT les composants suivants.',
+    '',
+    '## COMPOSANTS FAUTIFS (à replacer)',
+    '| ref | name | localScore | raison |',
+    '|-----|------|------------|--------|',
+    ...faultyComponents.map(
+      (c) => `| ${c.ref} | ${c.name} | ${c.localScore} | ${c.reasons.join(' · ')} |`,
+    ),
+    '',
+    '## COMPOSANTS FIGÉS (NE PAS DÉPLACER)',
+    ...(placedSoFar.length > 0
+      ? [
+          '| ref | xMm | yMm | rotationDeg |',
+          '|-----|-----|-----|-------------|',
+          ...placedSoFar.map((p) => `| ${p.ref} | ${p.xMm} | ${p.yMm} | ${p.rotationDeg} |`),
+        ]
+      : ['(aucun)']),
+    '',
+    '## ANCHORS (NE PAS DÉPLACER)',
+    ...(adopted.anchors.length > 0 ? adopted.anchors.map((a) => `- ${a}`) : ['(aucun)']),
+    '',
+    "## RÈGLES D'ART",
+    ...rules.map((r, i) => `${i + 1}. ${r}`),
+    '',
+    '## RESSOURCES RAG',
+    ...(ragHits.length > 0
+      ? ragHits.map(
+          (h) =>
+            `- [${h.collection ?? 'rag'}] ${h.title} (${h.section}) — score: ${h.score}${h.content ? ` : ${h.content.slice(0, MGF_PROMPT_MAX_RAG_CONTENT)}` : ''}`,
+        )
+      : ['- (aucune)']),
+    '',
+    '## CONSIGNE',
+    '- Place UNIQUEMENT les composants listés dans « COMPOSANTS FAUTIFS ».',
+    '- Ne déplace PAS les composants figés.',
+    '- Ne déplace PAS les anchors.',
+    '- Pour chaque composant fautif, propose une nouvelle position qui améliore son score.',
+    '',
+    '## FORMAT DE RÉPONSE (JSON strict)',
+    '{',
+    '  "placement": [ { "ref": "R1", "xMm": 12, "yMm": 8, "rotationDeg": 0 } ],',
+    '  "rationale": "..."',
+    '}',
+  ].join('\n');
+}

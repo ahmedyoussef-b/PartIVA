@@ -4,6 +4,7 @@ import {
   buildCrossReviewPrompt,
   buildGlobalRefinementPrompt,
   buildPlacementPrompt,
+  buildTargetedCorrectionPrompt,
   type PlacementPromptInput,
 } from '../mgf-prompts';
 import type { AdoptedFlux } from '../adopted-flux';
@@ -170,6 +171,57 @@ describe('prompts C.4 (raffinement + cross-review)', () => {
       rules: RULES,
     });
     expect(prompt).toContain('PROPOSITION C (cloudflare)');
+  });
+});
+
+describe('buildTargetedCorrectionPrompt', () => {
+  const adopted = makeAdopted(3);
+  const faulty = [
+    { ref: 'U2', name: 'Composant 2', localScore: 45, reasons: ['trop loin de U1 (15mm)'] },
+    { ref: 'U3', name: 'Composant 3', localScore: 30, reasons: ['chevauchement avec U1'] },
+  ];
+  const placed = [
+    { ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0 },
+    { ref: 'R1', xMm: 20, yMm: 20, rotationDeg: 0 },
+    { ref: 'R2', xMm: 30, yMm: 30, rotationDeg: 0 },
+  ];
+
+  it('19. 2 fautifs + 3 figes', () => {
+    const prompt = buildTargetedCorrectionPrompt({
+      adopted,
+      faultyComponents: faulty,
+      placedSoFar: placed,
+      ragHits: [],
+      rules: RULES,
+    });
+    expect(prompt).toContain('| U2 | Composant 2 | 45 |');
+    expect(prompt).toContain('| U3 | Composant 3 | 30 |');
+    for (const p of placed) expect(prompt).toContain(`| ${p.ref} | ${p.xMm} | ${p.yMm} |`);
+    expect(prompt).toContain('Ne déplace PAS les composants figés');
+  });
+
+  it('20. 0 fautif -> throw', () => {
+    expect(() =>
+      buildTargetedCorrectionPrompt({
+        adopted,
+        faultyComponents: [],
+        placedSoFar: placed,
+        ragHits: [],
+        rules: RULES,
+      }),
+    ).toThrow(/Aucun composant fautif/);
+  });
+
+  it('21. 1 fautif, 0 fige', () => {
+    const prompt = buildTargetedCorrectionPrompt({
+      adopted,
+      faultyComponents: [faulty[0]!],
+      placedSoFar: [],
+      ragHits: [],
+      rules: RULES,
+    });
+    expect(prompt).toContain('| U2 |');
+    expect(prompt).toContain('(aucun)');
   });
 });
 
