@@ -1249,23 +1249,23 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-FEEDBACK-NON-INTEGRE` - Feedback utilisateur non memorise
 
 - **Severite :** Moyenne
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** les rejets/applications de propositions ne sont pas stockes pour ameliorer le RAG.
-- **Condition de resolution :** sous-etape C.2 (`feedback.json` + injection RAG).
+- **Preuve de resolution :** C.2 (`044c228`) - `appendFeedback`/`getFeedback` (`feedback.json`) + route `POST /api/pcb/flux/feedback` + injection dans les prompts ; tests 28/28.
 
 ### `D-MGF-PROPOSALS-NON-INDEXEES` - Propositions non indexees
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** le cycle `#n/10` est un etat client non persisté ; l'historique des propositions n'est pas indexé.
-- **Condition de resolution :** sous-etape A.6 (`proposals/<runId>.json` + `index.json`).
+- **Preuve de resolution :** A.6 (`d846ac3`) `appendProposal`/`getProposals` + B.3 (`d95fa96`) route `GET /api/pcb/flux/proposals` et compteur derive de l'index persisté.
 
 ### `D-MGF-PLACEMENT-RAG-SCOPE` - RAG dans le prompt LLM uniquement
 
 - **Severite :** Basse
-- **Statut :** Active - a statuer
+- **Statut :** Résolue (2026-12-13) - statuée par la décision `(cs)`
 - **Cause (2026-12-13) :** le RAG est injecté dans le prompt des IA et du juge, pas dans l'optimiseur geometrique (`placement.ts`).
-- **Condition de resolution :** decision `(cs)` documentee (le RAG reste textuel, l'optimiseur geometrique).
+- **Preuve de resolution :** décision `(cs)` (`DECISIONS.md` §17) : le RAG alimente le prompt LLM, l'optimiseur reste géométrique.
 
 ### `D-MGF-RAG-TOPOLOGIQUE-REPORTE` - RAG topologique reporte
 
@@ -1298,13 +1298,20 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-CORRECTION-NON-CIBLEE` - Toute correction regenere tout le placement
 
 - **Severite :** Moyenne
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** une proposition invalide relance l'ensemble du flux au lieu des seuls composants fautifs.
-- **Condition de resolution :** sous-etape C.6 (correction ciblee).
+- **Preuve de resolution :** C.6 (`26b28ea`) - boucle de correction ciblée (score local < 50, max 3 itérations, garde `unexpectedRefs`, meilleur placement conservé).
 
 ### `D-MGF-CONSENSUS-NON-COMPOSANT` - Consensus global, pas par composant
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Résolue (2026-12-13)
 - **Cause (2026-12-13) :** le consensus multi-agent porte sur la proposition entiere, pas sur la position d'un composant donne.
-- **Condition de resolution :** sous-etape C.7 (consensus par composant).
+- **Preuve de resolution :** C.7 (`6e05af4`) - consensus par composant (3 IA, médiane, relance contrainte si divergence > 10 mm) ; prompt testé 24/24.
+
+### `D-MGF-CONSENSUS-COUT-LLM` - Cout LLM du consensus par composant
+
+- **Severite :** Moyenne
+- **Statut :** Active
+- **Cause (2026-12-13) :** C.7 multiplie les appels LLM (~18 pour 8 composants par clic), en plus de A.7 et C.4.
+- **Condition de resolution :** optimiser (consensus conditionnel, cache C.5, ou réduction du nombre de providers) et mesurer le coût réel.

@@ -47,3 +47,25 @@ Pour reprendre le module :
 4. Ré-exécuter lot 2-bis (prompt disponible dans `PROMPT_DE_REPRISE.md` v8.34).
 
 Le dépôt reste stable à `2a1cc54` ; aucune dépendance runtime n'est nécessaire pour lire ou compiler le code existant.
+
+---
+
+## Chantier 5 - Optimisation de placement (Module 3) - clos le 2026-12-14
+
+### Bilan des 15 innovations
+- **Implémentées** (code + tests unitaires) : #1, #2, #4, #5, #6, #7, #8, #9, #10, #11, #12, #13, #14, #15 → **14**.
+- **Reportée** : #3 (RAG topologique) - corpus absent, dépend de C.2.
+- **Réserves** : validation runtime E2E/UI suspendue (`D-UI-B4-NON-TESTE`) ; coût LLM du consensus (`D-MGF-CONSENSUS-COUT-LLM`).
+
+### Lots
+- **Lot A** (serveur) : A.1 → A.7-bis, 8 commits (`205c23e` → `e7f7c3c`), test runtime 6/6 movables.
+- **Lot B** (UI) : B.1 → B.5, commits `92be7cb`, `bcea033`, `d95fa96`, `80db23b` (B.4 sans commit).
+- **Lot C** (qualité) : C.2 → C.7, commits `044c228`, `99e4ac2`, `0160685`, `09134c1`, `26b28ea`, `6e05af4` ; C.1 reportée.
+
+### Dettes restantes (Module 3 placement)
+`D-MGF-UI-NON-PILOTEE`, `D-MGF-ENV-MORTS-POOL`, `D-MGF-RAG-ENRICHISSEMENT-VECTORIEL`, `D-MGF-OPENROUTER-RATE-LIMIT`, `D-MGF-GITHUB-MODELS-FORMAT-NON-STANDARD`, `D-MGF-CONSENSUS-COUT-LLM`, `D-MGF-RAG-TOPOLOGIQUE-REPORTE`, `D-UI-B4-NON-TESTE`.
+
+### Conditions de reprise
+- Auth admin sur l'instance Tauri (ou flux adopté sur l'instance web) pour l'E2E UI.
+- Clé/crédits pour un 4e provider si souhaité.
+- Corpus de placements validés pour C.1.

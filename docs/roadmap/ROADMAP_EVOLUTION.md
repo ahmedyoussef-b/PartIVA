@@ -575,7 +575,7 @@ Les Modules 1-3 sont implémentés, mais pas dans les dossiers canoniques docume
 
 **Objectif :** transformer la validation d'emplacement MGF en une boucle d'optimisation fiable, persistante et mesurable.
 **Source :** 10 innovations de l'échange coordinateur du 2026-12-13 + 5 innovations de la seconde vague (même date), consolidées selon le rapport d'analyse du 2026-12-13 (Lot A serveur, Lot B UI, Lot C qualité).
-**Statut global (2026-12-13) :** Lot A **clos** (8 sous-étapes), Lot B **clos** (B.1-B.5), Lot C **en cours** (C.1 reportée, C.2-C.7 à faire).
+**Statut global (2026-12-14) :** Lot A **clos**, Lot B **clos**, Lot C **clos** (C.1 reportée).
 
 ### Tableau de synthèse
 
@@ -586,16 +586,16 @@ Les Modules 1-3 sont implémentés, mais pas dans les dossiers canoniques docume
 | 3 | RAG topologique | Moyenne | Élevé | C.2 (feedback) | **Reportée** (corpus absent) |
 | 4 | Vérification outil (measure → place → verify) | Haute | Moyen | A.1, A.2 | Implémentée - A.5 |
 | 5 | Anchors (connecteurs, ICs figés) | Haute | Faible | A.1 | Implémentée - A.4 |
-| 6 | Consensus multi-agent (3 IA → cross-review) | Moyenne | Moyen | A.6 | Lot C.4 |
+| 6 | Consensus multi-agent (3 IA → cross-review) | Moyenne | Moyen | A.6 | Implémentée - C.4 + C.7 |
 | 7 | Score multi-critères | Moyenne | Moyen | A.6 | Implémentée - B.5 |
-| 8 | Feedback loop (RLHF-like) | Moyenne | Élevé | C.4 | Lot C.2 |
-| 9 | Vérification routabilité (proxy) | Moyenne | Moyen | A.6 | Lot C.3 |
-| 10 | Cache d'optimisation | Basse | Faible | A.6 | Lot C.5 |
+| 8 | Feedback loop (RLHF-like) | Moyenne | Élevé | C.4 | Implémentée - C.2 |
+| 9 | Vérification routabilité (proxy) | Moyenne | Moyen | A.6 | Implémentée - C.3 |
+| 10 | Cache d'optimisation | Basse | Faible | A.6 | Implémentée - C.5 |
 | **11** | **Placement composant par composant** | **Haute** | Moyen | A.5 | **Implémentée - A.7** |
 | **12** | **Anchors + movable dynamique** | **Haute** | Faible | A.4 | **Implémentée - A.4** |
 | **13** | **Score incrémental (par composant)** | **Haute** | Moyen | A.6, A.7 | **Implémentée - B.5** |
-| **14** | **Correction ciblée (composants fautifs)** | Moyenne | Moyen | B.5 | **Lot C.6** |
-| **15** | **Consensus multi-agent par composant** | Moyenne | Élevé | A.7, C.6 | **Lot C.7** |
+| **14** | **Correction ciblée (composants fautifs)** | Moyenne | Moyen | B.5 | **Implémentée - C.6** |
+| **15** | **Consensus multi-agent par composant** | Moyenne | Élevé | A.7, C.6 | **Implémentée - C.7** |
 
 Les innovations **11, 12, 13** sont critiques : elles transforment le MGF d'un générateur de placements globaux en **optimiseur composant par composant** avec vérification à chaque étape. Elles doivent être intégrées **avant** le Lot B (UI).
 

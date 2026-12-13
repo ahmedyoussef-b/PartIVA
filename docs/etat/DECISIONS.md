@@ -993,3 +993,45 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** pour un composant donné, 3 LLM proposent une position puis vote/médiane.
 - **Justification :** Innovation #15 ; robustesse aux hallucinations.
 - **Conséquences :** C.7 ; dette `D-MGF-CONSENSUS-NON-COMPOSANT`.
+
+### `(cz)` - Feedback loop injecté dans le prompt
+
+- **Date :** 2026-12-13
+- **Décision :** les paires (rejetée, appliquée) sont stockées dans `feedback.json` et les 3 dernières sont injectées dans les prompts de placement.
+- **Justification :** C.2 (`044c228`), tests d'injection.
+- **Conséquences :** section « EXEMPLES DE PRÉFÉRENCES UTILISATEUR ».
+
+### `(da)` - Routabilité : proxy Manhattan, seuil 80 %
+
+- **Date :** 2026-12-13
+- **Décision :** estimation par HPWL réparti sur une grille 10×10, capacité 10 mm/cellule, rejet 422 si congestion > 0.8.
+- **Justification :** C.3 (`99e4ac2`), 22/22 tests.
+- **Conséquences :** rejet avant persistance.
+
+### `(db)` - Consensus additif : A.7 préservé
+
+- **Date :** 2026-12-13
+- **Décision :** les raffinements globaux + cross-review s'ajoutent au placement assemblé A.7 (jamais de remplacement) ; repli sur `assembled` si le cross-review échoue.
+- **Justification :** décision coordinateur (A) du 2026-12-13 ; C.4 (`0160685`).
+- **Conséquences :** `(cv)` respectée.
+
+### `(dc)` - Cache d'optimisation par hash d'entrée
+
+- **Date :** 2026-12-13
+- **Décision :** hash sha256 canonique (composants/règles/hits triés) vérifié avant tout appel LLM ; hit → retour immédiat `cached: true`.
+- **Justification :** C.5 (`09134c1`), 18/18 tests.
+- **Conséquences :** seules les propositions validées sont cachées.
+
+### `(dd)` - Correction ciblée (score local < 50)
+
+- **Date :** 2026-12-13
+- **Décision :** seuls les composants au score local < 50 sont replacés, max 3 itérations, garde contre la modification des non-fautifs, meilleur placement conservé.
+- **Justification :** C.6 (`26b28ea`), tests de prompt 21/21.
+- **Conséquences :** aucun placement dégradé accepté.
+
+### `(de)` - Consensus par composant (médiane)
+
+- **Date :** 2026-12-13
+- **Décision :** 3 IA proposent une position par composant, médiane retenue ; relance contrainte si divergence > 10 mm ; repli sur la position existante.
+- **Justification :** C.7 (`6e05af4`), tests 24/24.
+- **Conséquences :** coût LLM tracé (`D-MGF-CONSENSUS-COUT-LLM`).

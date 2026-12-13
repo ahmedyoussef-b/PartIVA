@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.38
-**Date :** 2026-12-13
-**Commit HEAD :** `80db23b` (feat(pcb): B.5 - score incremental par composant)
+**Version :** 8.39
+**Date :** 2026-12-14
+**Commit HEAD :** `6e05af4` (feat(pcb): C.7 - consensus par composant (3 IA + mediane))
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Dernière étape close :** **Lot B clos (2026-12-13)** — UI : bouton « Valider emplacement » branché sur `place-optimize`, appliquer via `flux/adopt`, compteur `#n/10` persisté, vérification navigateur (3 largeurs), score incrémental par composant. 5 sous-étapes (`92be7cb` → `80db23b`), 18/18 tests de vérification.
-**Prochaine étape :** **Lot C** (qualité, robustesse, feedback) : C.1 reportée, puis C.2 (feedback loop), C.3 (routabilité), C.4 (consensus), C.5 (cache), C.6 (correction ciblée), C.7 (consensus par composant).
+**Dernière étape close :** **Lot C clos (2026-12-14)** — 6 sous-étapes (C.2 feedback, C.3 routabilité, C.4 consensus additif, C.5 cache, C.6 correction ciblée, C.7 consensus par composant) ; C.1 (RAG topologique) reportée. Module 3 (placement) clos côté code.
+**Prochaine étape :** décision coordinateur (nouveau chantier : test dynamique board routé, outils de pose M3, ou autre).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -49,10 +49,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | --- | --- |
 | **Projet** | PartIVA |
 | **Version** | V7 close — V8 close (V8-B-6 intégralement clôturée) — V8-C-2a close — V8-D-4 close (dette requalifiée « résolution partielle ») — V8-D-5 / TÂCHE 1/2/3 closes — V8-D-7 PCB Design Studio close (a→g) — V8-D-8 → V8-D-13-b tracés (`DECISIONS.md` §14) — P5 (cartographie) close — **V8-D-14 close** — **P6.3 → P10 closes (2026-11-19)** — **Fast-Track P7 close (Phases A-E, V1-V44)** — **post-Fast-Track commité (SYNC-3)** — **fix chemin plateau KiCad (PR #143)** — **fix normalizeBoardPath platform-aware (PR #146)** — **bundle du plateau KiCad réel dans le build (PR #148)** — **clôture documentaire SYNC-1 → SYNC-4** |
-| **HEAD** | `80db23b` (feat(pcb): B.5 score incremental) |
-| **Dernière étape close** | **Lot B clos** : UI (B.1-B.5), 5 commits, 18/18 tests de vérification |
-| **Prochaine étape** | **Lot C** : C.1 reportée, C.2-C.7 (feedback, routabilité, consensus, cache, correction ciblée) |
-| **Commit HEAD** | `80db23b` (dernier commit) |
+| **HEAD** | `6e05af4` (feat(pcb): C.7 consensus par composant) |
+| **Dernière étape close** | **Lot C clos** : 6 sous-étapes (C.2-C.7), C.1 reportée ; Module 3 placement clos |
+| **Prochaine étape** | décision coordinateur (test dynamique board routé, outils de pose M3, ou autre) |
+| **Commit HEAD** | `6e05af4` (dernier commit) |
 ### Dettes haute / moyenne / basse actives
 
 | ID | Sévérité | Objet |
