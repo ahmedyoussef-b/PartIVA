@@ -47,6 +47,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [mgfBusy, setMgfBusy] = useState(false);
   const [mgfError, setMgfError] = useState<string | null>(null);
   const [placeProposal, setPlaceProposal] = useState<PlacementProposalView | null>(null);
+  const [proposalsCount, setProposalsCount] = useState(0);
+  // Cycle d'affichage : apres la 10e proposition, on repart a #1/10.
+  const proposalCycle = proposalsCount === 0 ? 0 : ((proposalsCount - 1) % 10) + 1;
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
   const [applySuccess, setApplySuccess] = useState<string | null>(null);
@@ -70,6 +73,27 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1';
   });
+
+  // Compteur #n/10 derive de l'index reellement persiste (placement-proposals.json).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/pcb/flux/proposals?projectId=${encodeURIComponent(projectId)}`,
+          { cache: 'no-store' },
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!cancelled) setProposalsCount(typeof json.count === 'number' ? json.count : 0);
+      } catch {
+        // silencieux : le compteur reste a 0
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
 
   const generateComponents = async () => {
     setGenerating(true);
@@ -118,6 +142,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       const proposal = json.proposal as PlacementProposalView;
       setPlaceProposal(proposal);
+      setProposalsCount((c) => c + 1);
       setApplyError(null);
       setApplySuccess(null);
       setAppliedRunId(null);
@@ -269,6 +294,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           >
             {mgfBusy ? 'Validation…' : 'Valider emplacement'}
           </button>
+          <div className="mt-1 text-[11px] text-muted-foreground" data-testid="workflow-proposals-counter">
+            {proposalsCount > 0 ? `Proposition #${proposalCycle}/10` : "Aucune proposition pour l'instant"}
+          </div>
           {mgfError && (
             <div className="mt-2 rounded border border-red-200 bg-red-50 p-1.5 text-[11px] text-red-700">
               {mgfError}
