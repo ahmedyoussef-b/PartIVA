@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
-import { appendProposal, getAdoptedFlux } from '@/lib/pcb/adopted-flux';
-import { buildPlacementPrompt } from '@/lib/pcb/mgf-prompts';
-import { parsePlacementProposal } from '@/lib/pcb/mgf-schemas';
+import { appendProposal, getAdoptedFlux, type AdoptedFlux } from '@/lib/pcb/adopted-flux';
+import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
+import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement } from '@/lib/pcb/placement-verify';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
@@ -14,11 +14,13 @@ import { searchRag } from '@/lib/rag/store';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
+const MAX_ATTEMPTS = 2;
+
 /**
- * A.6 - Optimisation du placement depuis le flux adopte :
- * prompt (amorce initiale + anchors + RAG + regles) -> LLM -> parsing strict ->
- * verification (chevauchement/cadre/anchors) -> optimizePlacement -> persistance.
- * Seules les propositions valides sont persistees.
+ * A.7 - Placement composant par composant :
+ * anchors figes -> pour chaque composant movable, LLM (1 composant) + verification
+ * de l'etat partiel + relance avec feedback (max 2 essais) -> optimisation locale
+ * (anchors re-epingles) -> verification finale -> persistance si valide.
  */
 export async function POST(req: Request) {
   try {
@@ -38,85 +40,130 @@ export async function POST(req: Request) {
   if (!adopted) {
     return NextResponse.json({ ok: false, error: 'Aucun flux adopté' }, { status: 409 });
   }
+  if (adopted.components.length === 0) {
+    return NextResponse.json({ ok: false, error: 'Flux adopté sans composant' }, { status: 409 });
+  }
 
-  let prompt: string;
   let ragHits: Awaited<ReturnType<typeof searchRag>>;
   try {
     ragHits = await searchRag('rag_spec', 'placement rules clearance grouping thermal', 5);
-    prompt = buildPlacementPrompt({
-      adopted,
-      ragHits: ragHits.map((h) => ({
-        collection: h.document.collection,
-        title: h.document.title,
-        section: h.chunk.section,
-        score: h.score,
-        content: h.chunk.content,
-      })),
-      rules: MGF_PLACEMENT_RULES,
-    });
   } catch (e) {
     return NextResponse.json(
-      { ok: false, error: e instanceof Error ? e.message : 'Prompt impossible' },
+      { ok: false, error: e instanceof Error ? e.message : 'RAG indisponible' },
       { status: 409 },
     );
   }
+  const mappedRagHits = ragHits.map((h) => ({
+    collection: h.document.collection,
+    title: h.document.title,
+    section: h.chunk.section,
+    score: h.score,
+    content: h.chunk.content,
+  }));
 
   const provider = process.env.PARTIVA_MGF_JUDGE_PROVIDER?.trim() || 'groq';
-  let llmContent: string;
-  try {
-    const llmResponse = await callGroq([{ role: 'user', content: prompt }], undefined, {
-      provider,
-      maxTokens: 4096,
-      temperature: 0,
-      responseFormat: 'json_object',
-      timeout: 120_000,
-    });
-    llmContent = llmResponse.content;
-  } catch (e) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: `LLM ${provider}: ${e instanceof Error ? e.message : String(e)}`,
-        stage: 'llm',
-      },
-      { status: 500 },
-    );
+  const anchors = adopted.components.filter((c) => adopted.anchors.includes(c.ref));
+  const movable = adopted.components.filter((c) => !adopted.anchors.includes(c.ref));
+
+  const placedSoFar = anchors.map((a) => ({
+    ref: a.ref,
+    xMm: a.xMm,
+    yMm: a.yMm,
+    rotationDeg: a.rotationDeg,
+  }));
+  const errors: string[] = [];
+  const rationales: string[] = [];
+
+  for (const component of movable) {
+    let placed = false;
+    let lastError: string | undefined;
+
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      const prompt = buildComponentPlacementPrompt({
+        adopted,
+        targetComponent: {
+          ref: component.ref,
+          name: component.name,
+          footprint: component.footprint,
+          value: component.value,
+        },
+        placedSoFar,
+        ragHits: mappedRagHits,
+        rules: MGF_PLACEMENT_RULES,
+        previousError: lastError,
+      });
+
+      let content: string;
+      try {
+        const llm = await callGroq([{ role: 'user', content: prompt }], undefined, {
+          provider,
+          // 512 mesuré insuffisant : "max completion tokens reached before generating
+          // a valid document" (json_validate_failed) sur un composant.
+          maxTokens: 1024,
+          temperature: 0,
+          responseFormat: 'json_object',
+          timeout: 90_000,
+        });
+        content = llm.content;
+      } catch (e) {
+        lastError = `LLM: ${e instanceof Error ? e.message : String(e)}`;
+        continue;
+      }
+
+      let parsed;
+      try {
+        parsed = parseComponentPlacement(content);
+      } catch (e) {
+        lastError = `Parsing échoué: ${e instanceof Error ? e.message : String(e)}`;
+        continue;
+      }
+      if (parsed.ref.toUpperCase() !== component.ref.toUpperCase()) {
+        lastError = `ref inattendue: ${parsed.ref} (attendu ${component.ref})`;
+        continue;
+      }
+
+      const candidate = [
+        ...placedSoFar,
+        { ref: parsed.ref, xMm: parsed.xMm, yMm: parsed.yMm, rotationDeg: parsed.rotationDeg },
+      ];
+      // Verification partielle : on ne compare qu'aux composants deja places.
+      const placedRefs = new Set(candidate.map((p) => p.ref.toUpperCase()));
+      const partialAdopted: AdoptedFlux = {
+        ...adopted,
+        components: adopted.components.filter((c) => placedRefs.has(c.ref.toUpperCase())),
+      };
+      const verification = verifyPlacement(candidate, partialAdopted);
+      if (verification.ok) {
+        placedSoFar.push(candidate[candidate.length - 1]!);
+        rationales.push(parsed.rationale);
+        placed = true;
+        break;
+      }
+      lastError = verification.errors.join('; ');
+    }
+
+    if (!placed) {
+      errors.push(`Composant ${component.ref} : échec après ${MAX_ATTEMPTS} tentatives (${lastError})`);
+    }
   }
 
-  let proposal;
-  try {
-    proposal = parsePlacementProposal(llmContent);
-  } catch (e) {
+  if (errors.length > 0) {
     return NextResponse.json(
-      {
-        ok: false,
-        error: `Parsing échoué: ${e instanceof Error ? e.message : String(e)}`,
-        stage: 'parse',
-      },
+      { ok: false, error: 'Placement incomplet', errors, stage: 'component-placement' },
       { status: 422 },
     );
   }
 
-  const verification = verifyPlacement(proposal.placement, adopted);
-  if (!verification.ok) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: `Placement invalide: ${verification.errors.join('; ')}`,
-        stage: 'validation',
-        errors: verification.errors,
-      },
-      { status: 422 },
-    );
-  }
-
-  // Optimisation locale : la proposition LLM sert d'amorce a l'algorithme deterministe.
+  // Optimisation locale des seuls movables, puis re-epinglage des anchors.
   const nets = await prisma.pcbNet.findMany({
     where: { projectId },
     select: { name: true, pins: true },
   });
   const byRef = new Map(adopted.components.map((c) => [c.ref.toUpperCase(), c]));
-  const inputs: PlacementComponent[] = proposal.placement.map((p) => {
+  const movablePlaced = placedSoFar.filter(
+    (p) => !adopted.anchors.some((a) => a.toUpperCase() === p.ref.toUpperCase()),
+  );
+  const inputs: PlacementComponent[] = movablePlaced.map((p) => {
     const base = byRef.get(p.ref.toUpperCase());
     return {
       reference: p.ref,
@@ -131,28 +178,56 @@ export async function POST(req: Request) {
     nets.map((n) => ({ name: n.name, pins: Array.isArray(n.pins) ? (n.pins as string[]) : [] })),
     adopted.board,
   );
-  const components = optimized.map((o) => {
-    const base = byRef.get(o.reference.toUpperCase());
-    return {
-      ref: o.reference,
-      name: base?.name ?? o.reference,
-      footprint: base?.footprint,
-      value: base?.value,
-      xMm: o.xMm,
-      yMm: o.yMm,
-      rotationDeg: o.rotation,
-    };
-  });
-  const score =
-    100 + Math.min(components.length, 25) + Math.min(adopted.components.length, 25);
 
+  const components = [
+    ...anchors.map((a) => ({
+      ref: a.ref,
+      name: a.name,
+      footprint: a.footprint,
+      value: a.value,
+      xMm: a.xMm,
+      yMm: a.yMm,
+      rotationDeg: a.rotationDeg,
+    })),
+    ...optimized.map((o) => {
+      const base = byRef.get(o.reference.toUpperCase());
+      return {
+        ref: o.reference,
+        name: base?.name ?? o.reference,
+        footprint: base?.footprint,
+        value: base?.value,
+        xMm: o.xMm,
+        yMm: o.yMm,
+        rotationDeg: o.rotation,
+      };
+    }),
+  ];
+
+  // Verification finale : le placement optimise doit rester valide.
+  const finalVerification = verifyPlacement(
+    components.map((c) => ({ ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg })),
+    adopted,
+  );
+  if (!finalVerification.ok) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Placement final invalide: ${finalVerification.errors.join('; ')}`,
+        stage: 'final-validation',
+        errors: finalVerification.errors,
+      },
+      { status: 422 },
+    );
+  }
+
+  const score = 100 + Math.min(components.length, 25) + Math.min(adopted.components.length, 25);
   let record;
   try {
     record = await appendProposal(adopted.projectId, {
       runId: randomUUID(),
       components,
       score,
-      rationale: proposal.rationale,
+      rationale: rationales.join(' | ').slice(0, 500) || 'Placement composant par composant.',
       ragHits: ragHits.map((h) => ({
         title: h.document.title,
         section: h.chunk.section,
@@ -170,6 +245,7 @@ export async function POST(req: Request) {
     projectId,
     iteration: record.iteration,
     components: record.components.length,
+    anchors: anchors.length,
     score: record.score,
     provider,
   });

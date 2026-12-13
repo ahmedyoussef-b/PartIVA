@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlacementPrompt, type PlacementPromptInput } from '../mgf-prompts';
+import { buildComponentPlacementPrompt, buildPlacementPrompt, type PlacementPromptInput } from '../mgf-prompts';
 import type { AdoptedFlux } from '../adopted-flux';
 
 const RULES = ['Connecteurs sur le bord', 'Découplage près des broches'];
@@ -94,5 +94,55 @@ describe('buildPlacementPrompt', () => {
     expect(buildPlacementPrompt(BASE)).toContain(
       'Tu ne dois PAS modifier les positions des anchors',
     );
+  });
+});
+
+describe('buildComponentPlacementPrompt', () => {
+  const adopted = { ...makeAdopted(2), anchors: ['U1'] };
+  const placedSoFar = [{ ref: 'U1', xMm: 10, yMm: 20, rotationDeg: 90 }];
+  const base = {
+    adopted,
+    placedSoFar,
+    ragHits: [{ collection: 'rag_spec', title: 'IPC-2221', section: 'clearance', score: 1 }],
+    rules: RULES,
+  };
+
+  it('10. contient la cible, les composants places et les anchors', () => {
+    const prompt = buildComponentPlacementPrompt({
+      ...base,
+      targetComponent: { ref: 'U2', name: 'Composant 2', footprint: 'Package_DIP:DIP-9' },
+    });
+    expect(prompt).toContain('## COMPOSANT À PLACER');
+    expect(prompt).toContain('ref: U2');
+    expect(prompt).toContain('| U1 | 10 | 20 | 90 |');
+    expect(prompt).toContain('## ANCHORS');
+    expect(prompt).toContain('- U1');
+  });
+
+  it('11. previousError -> section ERREUR PRÉCÉDENTE', () => {
+    const prompt = buildComponentPlacementPrompt({
+      ...base,
+      targetComponent: { ref: 'U2', name: 'x' },
+      previousError: 'Chevauchement : U2 et U1',
+    });
+    expect(prompt).toContain('## ERREUR PRÉCÉDENTE');
+    expect(prompt).toContain('Chevauchement : U2 et U1');
+  });
+
+  it('12. placedSoFar vide -> mention explicite', () => {
+    const prompt = buildComponentPlacementPrompt({
+      ...base,
+      placedSoFar: [],
+      targetComponent: { ref: 'U2', name: 'x' },
+    });
+    expect(prompt).toContain("(aucun composant placé pour l'instant)");
+  });
+
+  it('13. cible deja anchor -> signale dans le prompt', () => {
+    const prompt = buildComponentPlacementPrompt({
+      ...base,
+      targetComponent: { ref: 'U1', name: 'NE555' },
+    });
+    expect(prompt).toMatch(/anchor figé/);
   });
 });

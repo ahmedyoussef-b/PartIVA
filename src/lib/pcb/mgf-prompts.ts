@@ -18,6 +18,85 @@ export interface PlacementPromptInput {
 export const MGF_PROMPT_MAX_COMPONENTS = 50;
 export const MGF_PROMPT_MAX_RAG_CONTENT = 200;
 
+export interface ComponentPlacementPromptInput {
+  adopted: AdoptedFlux;
+  targetComponent: { ref: string; name: string; footprint?: string; value?: string };
+  placedSoFar: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+  ragHits: PlacementRagHit[];
+  rules: string[];
+  previousError?: string;
+}
+
+/** Prompt pour placer UN SEUL composant, les autres etant figes. */
+export function buildComponentPlacementPrompt(input: ComponentPlacementPromptInput): string {
+  const { adopted, targetComponent, placedSoFar, ragHits, rules, previousError } = input;
+  const components = adopted.components.slice(0, MGF_PROMPT_MAX_COMPONENTS);
+  const isAnchor = adopted.anchors.some(
+    (a) => a.toUpperCase() === targetComponent.ref.toUpperCase(),
+  );
+  return [
+    'Tu es un expert en placement de PCB. Tu dois placer UN SEUL composant.',
+    '',
+    '## COMPOSANTS (référence absolue : NE PAS MODIFIER)',
+    '| ref | name | footprint | value |',
+    '|-----|------|-----------|-------|',
+    ...components.map(
+      (c) => `| ${c.ref} | ${c.name} | ${c.footprint ?? '-'} | ${c.value ?? '-'} |`,
+    ),
+    '',
+    '## ÉTAT ACTUEL (composants déjà placés : NE PAS DÉPLACER)',
+    ...(placedSoFar.length > 0
+      ? [
+          '| ref | xMm | yMm | rotationDeg |',
+          '|-----|-----|-----|-------------|',
+          ...placedSoFar.map((p) => `| ${p.ref} | ${p.xMm} | ${p.yMm} | ${p.rotationDeg} |`),
+        ]
+      : ["(aucun composant placé pour l'instant)"]),
+    '',
+    '## ANCHORS (FIGÉS : NE JAMAIS DÉPLACER)',
+    ...(adopted.anchors.length > 0
+      ? adopted.anchors.map((a) => `- ${a}`)
+      : ['(aucun anchor pour ce projet)']),
+    '',
+    '## COMPOSANT À PLACER',
+    `ref: ${targetComponent.ref}`,
+    `name: ${targetComponent.name}`,
+    `footprint: ${targetComponent.footprint ?? '-'}`,
+    `value: ${targetComponent.value ?? '-'}`,
+    ...(isAnchor ? [`(attention : ${targetComponent.ref} est un anchor figé)`] : []),
+    '',
+    "## RÈGLES D'ART",
+    ...rules.map((r, i) => `${i + 1}. ${r}`),
+    '',
+    '## RESSOURCES RAG',
+    ...(ragHits.length > 0
+      ? ragHits.map(
+          (h) =>
+            `- [${h.collection ?? 'rag'}] ${h.title} (${h.section}) — score: ${h.score}${h.content ? ` : ${h.content.slice(0, MGF_PROMPT_MAX_RAG_CONTENT)}` : ''}`,
+        )
+      : ['- (aucune)']),
+    '',
+    ...(previousError
+      ? ['## ERREUR PRÉCÉDENTE', `Le dernier essai a échoué : ${previousError}`, 'Corrige cette erreur dans ta nouvelle proposition.', '']
+      : []),
+    '## CONSIGNE',
+    `- Place le composant ${targetComponent.ref} à une position optimale.`,
+    '- Ne déplace PAS les composants déjà placés.',
+    '- Ne déplace PAS les anchors.',
+    '- Ne modifie PAS la liste des composants.',
+    '- Si une position est invalide (chevauchement, hors-cadre), propose une autre.',
+    '',
+    '## FORMAT DE RÉPONSE (JSON strict)',
+    '{',
+    `  "ref": "${targetComponent.ref}",`,
+    '  "xMm": 0,',
+    '  "yMm": 0,',
+    '  "rotationDeg": 0,',
+    '  "rationale": "<explication concise>"',
+    '}',
+  ].join('\n');
+}
+
 /**
  * Prompt d'optimisation globale du placement.
  * Deterministe (aucune date, aucun alea) ; part du placement initial du flux adopte.
