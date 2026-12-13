@@ -1,0 +1,96 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { promises as fs } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { adoptFluxFromRun, getAdoptedFlux, isAnchor, setAdoptedFlux } from '../adopted-flux';
+
+const ORIGINAL = process.env.PARTIVA_FLUX_DIR;
+let tmp: string;
+const PROJECT = 'proj-1';
+
+beforeEach(async () => {
+  tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'adopted-flux-test-'));
+  process.env.PARTIVA_FLUX_DIR = tmp;
+});
+
+afterEach(async () => {
+  if (ORIGINAL === undefined) delete process.env.PARTIVA_FLUX_DIR;
+  else process.env.PARTIVA_FLUX_DIR = ORIGINAL;
+  await fs.rm(tmp, { recursive: true, force: true });
+});
+
+describe('adopted-flux', () => {
+  it('1. getAdoptedFlux retourne null si le fichier est absent', async () => {
+    expect(await getAdoptedFlux(PROJECT)).toBeNull();
+  });
+
+  it('2. setAdoptedFlux puis getAdoptedFlux retourne le meme flux', async () => {
+    const flux = {
+      projectId: PROJECT,
+      runId: 'mfg-1',
+      components: [],
+      board: { originX: 0, originY: 0, widthMm: 50, heightMm: 40 },
+      anchors: [],
+      adoptedAt: '2026-12-13T00:00:00.000Z',
+    };
+    await setAdoptedFlux(flux);
+    expect(await getAdoptedFlux(PROJECT)).toEqual(flux);
+  });
+
+  it('3. adoptFluxFromRun extrait composants + placement et determine les anchors', async () => {
+    const dir = path.join(tmp, PROJECT);
+    await fs.mkdir(dir, { recursive: true });
+    const run = {
+      runId: 'mfg-1',
+      projectId: PROJECT,
+      selectedId: 'cand-1',
+      candidates: [
+        {
+          id: 'cand-1',
+          netlist: {
+            components: [
+              { ref: 'U1', name: 'NE555', footprint: 'Package_DIP:DIP-8' },
+              { ref: 'J1', name: 'Connector', footprint: 'Connector_PinHeader:1x02' },
+              { ref: 'R1', name: 'Resistor', footprint: 'Resistor_SMD:R_0603' },
+            ],
+            nets: [],
+            connections: [],
+            notes: [],
+          },
+        },
+      ],
+      placement: {
+        board: { originX: 10, originY: 20, widthMm: 100, heightMm: 80 },
+        components: [
+          { ref: 'U1', xMm: 30, yMm: 40, rotationDeg: 0 },
+          { ref: 'J1', xMm: 15, yMm: 25, rotationDeg: 90 },
+        ],
+      },
+    };
+    await fs.writeFile(path.join(dir, 'mfg-1.json'), JSON.stringify(run), 'utf8');
+
+    const adopted = await adoptFluxFromRun(PROJECT, 'mfg-1');
+    expect(adopted.runId).toBe('mfg-1');
+    expect(adopted.board).toEqual({ originX: 10, originY: 20, widthMm: 100, heightMm: 80 });
+    expect(adopted.components).toHaveLength(3);
+    expect(adopted.components[0]).toMatchObject({ ref: 'U1', xMm: 30, yMm: 40 });
+    expect(adopted.components[2]).toMatchObject({ ref: 'R1', xMm: 0, yMm: 0 });
+    expect(adopted.anchors).toEqual(['U1', 'J1']);
+
+    const persisted = JSON.parse(
+      await fs.readFile(path.join(dir, 'adopted.json'), 'utf8'),
+    ) as { components: unknown[] };
+    expect(persisted.components).toHaveLength(3);
+  });
+
+  it('4. isAnchor : J*, U* et empreintes connecteur/boitier', () => {
+    expect(isAnchor({ ref: 'J1' })).toBe(true);
+    expect(isAnchor({ ref: 'U2' })).toBe(true);
+    expect(isAnchor({ ref: 'R1', footprint: 'Connector_PinHeader:1x02' })).toBe(true);
+    expect(isAnchor({ ref: 'R1', footprint: 'Resistor_SMD:R_0603' })).toBe(false);
+  });
+
+  it('5. adoptFluxFromRun echoue explicitement si le run est introuvable', async () => {
+    await expect(adoptFluxFromRun(PROJECT, 'absent')).rejects.toThrow(/introuvable/);
+  });
+});
