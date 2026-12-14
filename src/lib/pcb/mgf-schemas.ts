@@ -67,6 +67,28 @@ export const CrossReviewSchema = z.object({
 
 export type CrossReview = z.infer<typeof CrossReviewSchema>;
 
+// P2 - netlist : broches au format existant REF.PIN (ex. U1.4, D1.A, J1.VBUS).
+export const PinRefSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/, 'Format attendu : U1.4');
+
+export const NetSchema = z.object({
+  name: z.string().min(1),
+  pins: z.array(PinRefSchema).min(2),
+});
+
+export const NetsProposalSchema = z.object({
+  nets: z.array(NetSchema).min(1),
+  rationale: z.string(),
+});
+
+export type NetsProposal = z.infer<typeof NetsProposalSchema>;
+
+/** Parse strict d'une proposition de nets (P2). */
+export function parseNetsProposal(raw: string): NetsProposal {
+  return parseWithSchema(raw, NetsProposalSchema);
+}
+
 /** Parse strict du verdict de cross-review (C.4). */
 export function parseCrossReview(raw: string): CrossReview {
   return parseWithSchema(raw, CrossReviewSchema);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseComponentPlacement, parseCrossReview, parsePlacementProposal } from '../mgf-schemas';
+import { parseComponentPlacement, parseCrossReview, parseNetsProposal, parsePlacementProposal } from '../mgf-schemas';
 
 const VALID = {
   placement: [
@@ -101,5 +101,42 @@ describe('parseCrossReview', () => {
       ],
     });
     expect(() => parseCrossReview(bad)).toThrow(/Schéma invalide/);
+  });
+});
+
+describe('parseNetsProposal (P2)', () => {
+  const VALID_NETS = JSON.stringify({
+    nets: [{ name: 'GND', pins: ['U1.1', 'C1.2'] }],
+    rationale: 'plan de masse',
+  });
+
+  it('16. JSON valide -> parse OK', () => {
+    expect(parseNetsProposal(VALID_NETS)).toMatchObject({ nets: [{ name: 'GND' }] });
+  });
+
+  it('17. fences markdown -> parse OK', () => {
+    expect(parseNetsProposal('```json\n' + VALID_NETS + '\n```')).toMatchObject({
+      nets: [{ name: 'GND', pins: ['U1.1', 'C1.2'] }],
+    });
+  });
+
+  it('18. format de broche invalide -> throw', () => {
+    expect(() =>
+      parseNetsProposal(
+        JSON.stringify({ nets: [{ name: 'N', pins: ['U1-1', 'U1-2'] }], rationale: 'x' }),
+      ),
+    ).toThrow(/Schéma invalide/);
+  });
+
+  it('19. moins de 2 broches -> throw', () => {
+    expect(() =>
+      parseNetsProposal(JSON.stringify({ nets: [{ name: 'N', pins: ['U1.1'] }], rationale: 'x' })),
+    ).toThrow(/Schéma invalide/);
+  });
+
+  it('20. liste de nets vide -> throw', () => {
+    expect(() => parseNetsProposal(JSON.stringify({ nets: [], rationale: 'x' }))).toThrow(
+      /Schéma invalide/,
+    );
   });
 });

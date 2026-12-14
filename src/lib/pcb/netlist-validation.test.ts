@@ -156,3 +156,54 @@ describe('validateNetsAgainstFootprints', () => {
     expect(result.report.invalidPins).toEqual([]);
   });
 });
+
+describe('validateNetlist - mode strict (P2)', () => {
+  const COMPONENTS = [{ reference: 'R1' }, { reference: 'R2' }];
+
+  it('strict: court-circuit intra-composant detecte', () => {
+    const r = validateNetlist(
+      COMPONENTS,
+      [{ name: 'N1', pins: ['R1.1', 'R1.2', 'R2.1'] }],
+      { strict: true },
+    );
+    expect(r.errors.some((e) => e.code === 'SHORT_SAME_COMPONENT')).toBe(true);
+  });
+
+  it('strict: composant orphelin detecte', () => {
+    const r = validateNetlist(COMPONENTS, [{ name: 'N1', pins: ['R1.1', 'R1.2'] }], {
+      strict: true,
+    });
+    expect(r.errors.some((e) => e.code === 'ORPHAN_COMPONENT' && e.message.includes('R2'))).toBe(
+      true,
+    );
+  });
+
+  it('strict: noms de nets dupliques', () => {
+    const r = validateNetlist(
+      COMPONENTS,
+      [
+        { name: 'N1', pins: ['R1.1', 'R2.1'] },
+        { name: 'N1', pins: ['R1.2', 'R2.2'] },
+      ],
+      { strict: true },
+    );
+    expect(r.errors.some((e) => e.code === 'DUPLICATE_NET_NAME')).toBe(true);
+  });
+
+  it('strict: format de broche invalide', () => {
+    const r = validateNetlist(
+      [{ reference: 'U1-4' }, { reference: 'R2' }],
+      [{ name: 'N1', pins: ['U1-4.1', 'R2.1'] }],
+      { strict: true },
+    );
+    expect(r.errors.some((e) => e.code === 'BAD_PIN_FORMAT')).toBe(true);
+  });
+
+  it('defaut (non strict): aucune regle P2 ajoutee', () => {
+    const r = validateNetlist(COMPONENTS, [{ name: 'N1', pins: ['R1.1', 'R1.2', 'R2.1'] }]);
+    expect(r.errors.some((e) => e.code === 'SHORT_SAME_COMPONENT')).toBe(false);
+    expect(r.errors.some((e) => e.code === 'ORPHAN_COMPONENT')).toBe(false);
+    expect(r.errors.some((e) => e.code === 'DUPLICATE_NET_NAME')).toBe(false);
+    expect(r.errors.some((e) => e.code === 'BAD_PIN_FORMAT')).toBe(false);
+  });
+});

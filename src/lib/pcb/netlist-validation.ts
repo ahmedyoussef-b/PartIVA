@@ -40,9 +40,16 @@ function compOfPin(pin: string): string {
   return pin.split('.')[0] ?? pin;
 }
 
+export interface ValidateNetlistOptions {
+  /** Active les regles P2 : format des broches, court-circuit intra-composant,
+   *  noms de nets dupliques, composant orphelin. Defaut : false (comportement existant). */
+  strict?: boolean;
+}
+
 export function validateNetlist(
   components: NetlistComponent[],
   nets: NetlistNet[],
+  options: ValidateNetlistOptions = {},
 ): NetlistValidationResult {
   const errors: NetlistIssue[] = [];
   const warnings: NetlistIssue[] = [];
@@ -145,6 +152,62 @@ export function validateNetlist(
         code: 'RS485_NO_CONNECTOR',
         message: `Le net ${rsNet.name} ne connecte pas de connecteur (J*).`,
       });
+    }
+  }
+
+  if (options.strict) {
+    // Format des broches.
+    for (const net of nets) {
+      for (const pin of net.pins) {
+        if (!/^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/.test(pin)) {
+          errors.push({
+            severity: 'error',
+            code: 'BAD_PIN_FORMAT',
+            message: `La broche ${pin} du net ${net.name} n'a pas le format REF.PIN.`,
+          });
+        }
+      }
+    }
+    // Court-circuit intra-composant : deux broches du meme composant dans un net.
+    for (const net of nets) {
+      const seen = new Map<string, string>();
+      for (const pin of net.pins) {
+        const ref = compOfPin(pin);
+        const previous = seen.get(ref);
+        if (previous) {
+          errors.push({
+            severity: 'error',
+            code: 'SHORT_SAME_COMPONENT',
+            message: `Court-circuit potentiel : ${previous} et ${pin} du composant ${ref} sont dans le net ${net.name}.`,
+          });
+        } else {
+          seen.set(ref, pin);
+        }
+      }
+    }
+    // Noms de nets dupliques.
+    const names = new Set<string>();
+    for (const net of nets) {
+      const key = net.name.trim();
+      if (names.has(key)) {
+        errors.push({
+          severity: 'error',
+          code: 'DUPLICATE_NET_NAME',
+          message: `Le net ${net.name} est defini plusieurs fois.`,
+        });
+      }
+      names.add(key);
+    }
+    // Composant orphelin : aucune connexion.
+    const connectedRefs = new Set([...pinOwners.keys()].map(compOfPin));
+    for (const comp of components) {
+      if (!connectedRefs.has(comp.reference.trim())) {
+        errors.push({
+          severity: 'error',
+          code: 'ORPHAN_COMPONENT',
+          message: `Le composant ${comp.reference} n'est connecte a aucun net.`,
+        });
+      }
     }
   }
 
