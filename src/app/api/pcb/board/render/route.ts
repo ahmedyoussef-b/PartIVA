@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-admin';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
 import { parseKicadPcb } from '@/lib/pcb/kicad-file-reader';
+import { proposalBoardFrame } from '@/lib/pcb/mgf-board';
 
 export const runtime = 'nodejs';
 
@@ -196,13 +197,29 @@ export async function GET(req: Request) {
       footprint: string; libName: string; status: string; stock: number | null; catalogId: null;
       pads: never[]; graphics: Array<{ type: 'rect'; layer: string; x1: number; y1: number; x2: number; y2: number; width: number }>;
     }> = [];
+    // Une proposition MGF est exprimee dans l'espace du circuit reel (DESIGN1,
+    // 70 x 55, origine 0). Le plateau de travail Tauri (copie 292 x 120) ne doit
+    // pas servir de cadre : sinon les composants proposes sont hors ecran.
+    let proposalBoard: { originX: number; originY: number; widthMm: number; heightMm: number } | null = null;
     if (proposalRunId && /^[a-zA-Z0-9_-]+$/.test(proposalRunId)) {
       try {
         const file = path.join(process.cwd(), 'data', 'pcb-flux', projectId, `${proposalRunId}.json`);
         if (existsSync(file)) {
           const run = JSON.parse(readFileSync(file, 'utf8')) as {
-            placement?: { components?: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }> };
+            placement?: {
+              board?: { originX?: number; originY?: number; widthMm: number; heightMm: number };
+              components?: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+            };
           };
+          const b = run.placement?.board;
+          if (b && b.widthMm > 0 && b.heightMm > 0) {
+            proposalBoard = {
+              originX: b.originX ?? 0,
+              originY: b.originY ?? 0,
+              widthMm: b.widthMm,
+              heightMm: b.heightMm,
+            };
+          }
           for (const c of run.placement?.components ?? []) {
             proposalComponents.push({
               reference: c.ref,
@@ -293,21 +310,24 @@ export async function GET(req: Request) {
       );
     }
 
+    const frame = proposalBoardFrame(proposalBoard);
     return NextResponse.json(
       {
         ok: true,
         // Le plateau peut être réécrit par KiCad ou par le backend entre deux
         // rendus : jamais de cache HTTP sur cette lecture.
         board: {
-          origin: parsed.origin,
+          origin: frame ? frame.origin : parsed.origin,
           // Champs plats pour la vue 3D (l'origine KiCad est souvent 100,100).
-          originX: parsed.origin?.x ?? 0,
-          originY: parsed.origin?.y ?? 0,
-          dimensions: parsed.dimensions,
-          edges: parsed.edges ?? [],
-          tracks: parsed.tracks ?? [],
-          vias: parsed.vias ?? [],
-          zones: parsed.zones ?? [],
+          originX: frame ? frame.originX : (parsed.origin?.x ?? 0),
+          originY: frame ? frame.originY : (parsed.origin?.y ?? 0),
+          dimensions: frame ? frame.dimensions : parsed.dimensions,
+          // Le cadre et le cuivre appartiennent a l'ancien plateau (292 x 120) :
+          // en mode proposition on affiche le circuit reel et ses composants seuls.
+          edges: frame ? frame.edges : (parsed.edges ?? []),
+          tracks: frame ? frame.tracks : (parsed.tracks ?? []),
+          vias: frame ? frame.vias : (parsed.vias ?? []),
+          zones: frame ? frame.zones : (parsed.zones ?? []),
         },
         components: Array.from(mergedComponents.values()),
         nets: dbNets.map((n) => ({

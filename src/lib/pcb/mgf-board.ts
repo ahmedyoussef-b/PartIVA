@@ -74,6 +74,34 @@ export async function resolveMfgBoard(
   );
 }
 
+/**
+ * Cadre de rendu d'une proposition MGF : le circuit reel, jamais la copie de
+ * travail Tauri 292 x 120 (sinon les composants proposes sont hors ecran).
+ */
+export function proposalBoardFrame(board: MfgBoard | null) {
+  if (!board || !(board.widthMm > 0) || !(board.heightMm > 0)) return null;
+  return {
+    origin: { x: board.originX, y: board.originY },
+    originX: board.originX,
+    originY: board.originY,
+    dimensions: { width: board.widthMm, height: board.heightMm },
+    edges: [
+      {
+        type: 'rect' as const,
+        layer: 'Edge.Cuts',
+        x1: board.originX,
+        y1: board.originY,
+        x2: board.originX + board.widthMm,
+        y2: board.originY + board.heightMm,
+        width: 0.2,
+      },
+    ],
+    tracks: [],
+    vias: [],
+    zones: [],
+  };
+}
+
 export interface MfgPlacementSeed {
   ref: string;
   xMm: number;

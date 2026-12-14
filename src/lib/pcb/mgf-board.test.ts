@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildMfgPlacement,
   normalizeMfgBoard,
+  proposalBoardFrame,
   resolveMfgBoard,
   type MfgPlacementSeed,
 } from './mgf-board';
@@ -49,6 +50,21 @@ describe('resolveMfgBoard (Axe 1 - board reel MGF)', () => {
     expect(board.originX).toBe(0);
     expect(board.originY).toBe(0);
     expect(board.widthMm).toBe(292.1);
+  });
+});
+
+describe('proposalBoardFrame (rendu canvas ant-plateau-vide)', () => {
+  it('6. cadre la proposition sur 0..70 / 0..55, pas sur le plateau Tauri 292 x 120', () => {
+    const frame = proposalBoardFrame({ originX: 0, originY: 0, widthMm: 70, heightMm: 55 });
+    expect(frame).not.toBeNull();
+    expect(frame!.origin).toEqual({ x: 0, y: 0 });
+    expect(frame!.dimensions).toEqual({ width: 70, height: 55 });
+    expect(frame!.edges).toEqual([
+      { type: 'rect', layer: 'Edge.Cuts', x1: 0, y1: 0, x2: 70, y2: 55, width: 0.2 },
+    ]);
+    expect(frame!.tracks).toEqual([]);
+    expect(JSON.stringify(frame)).not.toContain('292.1');
+    expect(proposalBoardFrame(null)).toBeNull();
   });
 });
 
