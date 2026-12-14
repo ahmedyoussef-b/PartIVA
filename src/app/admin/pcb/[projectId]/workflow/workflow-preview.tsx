@@ -14,6 +14,76 @@ interface PlacementReportView {
   localScores?: Array<{ ref: string; score: number; reasons: string[] }>;
 }
 
+/** Decoupe le rationale en phrases (les '|' sont des concatenations de propositions). */
+function rationaleSegments(rationale: string): string[] {
+  const parts = rationale
+    .split('|')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length > 1) {
+    const last = parts[parts.length - 1];
+    // Artefact de troncature : dernier fragment court sans ponctuation finale.
+    if (last && !/[.!?…]$/.test(last) && last.length < 40) parts.pop();
+  }
+  return parts.length > 0 ? parts : [rationale.trim()];
+}
+
+/** Dedoublonne les sources RAG (titre+section), garde le score max et le nombre d'occurrences. */
+function dedupeRagHits(hits: Array<{ title: string; section: string; score: number }>) {
+  const map = new Map<string, { title: string; section: string; score: number; count: number }>();
+  for (const hit of hits) {
+    const key = `${hit.title}|${hit.section}`;
+    const previous = map.get(key);
+    if (previous) {
+      previous.count += 1;
+      previous.score = Math.max(previous.score, hit.score);
+    } else {
+      map.set(key, { ...hit, count: 1 });
+    }
+  }
+  return [...map.values()].sort((a, b) => b.score - a.score);
+}
+
+/** Titre RAG compact : groupe entre parentheses si le titre est long. */
+function shortRagTitle(title: string): string {
+  if (title.length <= 30) return title;
+  const groups = title.match(/\([^)]+\)/g);
+  if (groups && groups.length > 0) {
+    return (groups[groups.length - 1] ?? title).replace(/[()]/g, '');
+  }
+  return `${title.slice(0, 27)}…`;
+}
+
+/** Scores locaux : ligne synthetique si tout est parfait, sinon seulement les fautifs. */
+function renderLocalScores(scores: Array<{ ref: string; score: number; reasons: string[] }>) {
+  const noConstraint = (s: { reasons: string[] }) =>
+    s.reasons.every((r) => r === 'aucune contrainte locale');
+  if (scores.every((s) => s.score === 100) && scores.every(noConstraint)) {
+    return (
+      <div className="text-emerald-700">
+        {scores.length}/{scores.length} composants à 100/100 (aucune contrainte locale)
+      </div>
+    );
+  }
+  return [...scores]
+    .filter((s) => s.score < 100 || !noConstraint(s))
+    .sort((a, b) => a.score - b.score)
+    .map((s) => (
+      <div
+        key={s.ref}
+        className={`flex items-center justify-between gap-2 ${
+          s.score < 50 ? 'text-red-700' : s.score < 80 ? 'text-orange-600' : 'text-emerald-700'
+        }`}
+      >
+        <span className="shrink-0">{s.ref}</span>
+        <span className="shrink-0">{s.score}/100</span>
+        <span className="truncate text-muted-foreground" title={s.reasons.join(' · ')}>
+          {s.reasons.join(' · ')}
+        </span>
+      </div>
+    ));
+}
+
 type DesignComponent = { ref: string; name: string; value?: string; footprint?: string };
 type DesignPlacement = { ref: string; xMm: number; yMm: number; rotationDeg: number };
 type DesignLite = {
@@ -39,6 +109,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   const [mgfReport, setMgfReport] = useState<PlacementReportView | null>(null);
   const [mgfPhase, setMgfPhase] = useState<'cards' | 'fadingOut' | 'report'>('cards');
   const fadeTimer = useRef<number | null>(null);
+  const [rationaleExpanded, setRationaleExpanded] = useState(false);
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -100,6 +171,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       const detail = (event as CustomEvent<PlacementReportView>).detail;
       if (!detail) return;
       setMgfReport(detail);
+      setRationaleExpanded(false);
       setMgfPhase((phase) => (phase === 'report' ? 'report' : 'fadingOut'));
       if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
       fadeTimer.current = window.setTimeout(() => setMgfPhase('report'), 800);
@@ -215,46 +287,52 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
           <div className="mb-1 text-xs font-semibold text-emerald-700">
             Proposition #{mgfReport.iteration} · score {mgfReport.score}
           </div>
-          <div className="text-muted-foreground">
-            {mgfReport.components.length} composante(s) · {mgfReport.ragHits.length} source(s) RAG
+          <div className="text-[10px] text-muted-foreground">
+            {mgfReport.components.length} composant(s) · {mgfReport.ragHits.length} source(s) RAG
           </div>
-          <div className="mt-1">{mgfReport.rationale}</div>
-          {mgfReport.ragHits.length > 0 && (
-            <div className="mt-1">
-              {mgfReport.ragHits.map((h, i) => (
-                <div
-                  key={i}
-                  className="truncate text-muted-foreground"
-                  title={`${h.title} (${h.section})`}
-                >
-                  - {h.title} ({h.section}) · {h.score.toFixed(2)}
-                </div>
+
+          <div className="mt-1 border-t pt-1">
+            <div className={rationaleExpanded ? '' : 'line-clamp-3'}>
+              {rationaleSegments(mgfReport.rationale).map((sentence, i) => (
+                <p key={i} className="mb-0.5 last:mb-0">
+                  {sentence}
+                </p>
               ))}
             </div>
-          )}
-          {mgfReport.localScores && mgfReport.localScores.length > 0 && (
-            <div className="mt-2 space-y-0.5">
-              <div className="font-semibold">Scores par composant :</div>
-              {[...mgfReport.localScores]
-                .sort((a, b) => a.score - b.score)
-                .map((ls) => (
+            {rationaleSegments(mgfReport.rationale).length > 1 ||
+            mgfReport.rationale.length > 160 ? (
+              <button
+                type="button"
+                className="mt-0.5 text-[10px] text-primary"
+                onClick={() => setRationaleExpanded((v) => !v)}
+              >
+                {rationaleExpanded ? 'Voir moins' : 'Voir plus'}
+              </button>
+            ) : null}
+          </div>
+
+          {mgfReport.ragHits.length > 0 && (
+            <div className="mt-1 border-t pt-1">
+              <div className="font-semibold">Sources RAG :</div>
+              {dedupeRagHits(mgfReport.ragHits)
+                .slice(0, 3)
+                .map((h) => (
                   <div
-                    key={ls.ref}
-                    className={`flex items-center justify-between gap-2 ${
-                      ls.score < 50
-                        ? 'text-red-700'
-                        : ls.score < 80
-                          ? 'text-orange-600'
-                          : 'text-emerald-700'
-                    }`}
+                    key={`${h.title}-${h.section}`}
+                    className="truncate text-muted-foreground"
+                    title={`${h.title} (${h.section})`}
                   >
-                    <span className="shrink-0">{ls.ref}</span>
-                    <span className="shrink-0">{ls.score}/100</span>
-                    <span className="truncate text-muted-foreground" title={ls.reasons.join(' · ')}>
-                      {ls.reasons.join(' · ')}
-                    </span>
+                    - {shortRagTitle(h.title)} ({h.section}) · {h.score.toFixed(2)}
+                    {h.count > 1 ? ` ×${h.count}` : ''}
                   </div>
                 ))}
+            </div>
+          )}
+
+          {mgfReport.localScores && mgfReport.localScores.length > 0 && (
+            <div className="mt-1 border-t pt-1">
+              <div className="font-semibold">Scores par composant :</div>
+              {renderLocalScores(mgfReport.localScores)}
             </div>
           )}
         </div>
