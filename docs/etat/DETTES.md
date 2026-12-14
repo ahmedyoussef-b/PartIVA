@@ -1315,3 +1315,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Statut :** Active
 - **Cause (2026-12-13) :** C.7 multiplie les appels LLM (~18 pour 8 composants par clic), en plus de A.7 et C.4.
 - **Condition de resolution :** optimiser (consensus conditionnel, cache C.5, ou réduction du nombre de providers) et mesurer le coût réel.
+
+### `D-UI-P0-RUNTIME-NON-PROUVE` - Sequencement UI P0 non verifie en runtime
+
+- **Severite :** Moyenne
+- **Statut :** Active
+- **Cause (2026-12-14) :** le parcours complet (Valider emplacement → substitution du volet résultat → bouton nets masqué → Appliquer → bouton nets visible) n'a pas pu être exécuté faute d'instance authentifiable avec flux adopté (Tauri sans auth admin ; instance web sans flux adopté).
+- **Condition de resolution :** projet avec flux adopté + auth admin active, vérification Playwright du parcours complet.

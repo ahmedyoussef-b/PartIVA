@@ -1035,3 +1035,17 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** 3 IA proposent une position par composant, médiane retenue ; relance contrainte si divergence > 10 mm ; repli sur la position existante.
 - **Justification :** C.7 (`6e05af4`), tests 24/24.
 - **Conséquences :** coût LLM tracé (`D-MGF-CONSENSUS-COUT-LLM`).
+
+### `(df)` - P2 (MGF Netlist) : génération déterministe + validation
+
+- **Date :** 2026-12-14
+- **Décision :** la génération de netlist utilise une génération unique + validation déterministe (`validateNetlist`, route `nets-only`) ; le fan-out 3 IA est **rejeté par défaut** et réservé à l'**arbitrage de conflit** après échec de validation.
+- **Justification :** un net est une contrainte de connectivité (correct ou faux), pas un choix créatif ; coût LLM et risque d'incohérence réduits.
+- **Conséquences :** P2 simplifié (`PcbNet` existe déjà, `schema.prisma` L.274).
+
+### `(dg)` - C.4 (consensus global) déprécié au profit de C.7
+
+- **Date :** 2026-12-14
+- **Décision :** C.4 est déprécié ; C.7 (consensus par composant) est la référence. Le code C.4 est conservé mais **retiré du chemin par défaut après mesure du coût**.
+- **Justification :** redondance fonctionnelle et surcoût LLM (4 appels par proposition).
+- **Conséquences :** roadmap Chantier 5 - #6 requalifiée ; dette `D-MGF-CONSENSUS-COUT-LLM`.
