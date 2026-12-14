@@ -338,6 +338,21 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
     }
   };
 
+  useEffect(() => {
+    const onRequestApply = () => {
+      const ready =
+        !!netsReport?.runId &&
+        !!netsReport.validation?.ok &&
+        netsReport.nets.every((n) => n.status === 'validated');
+      if (ready) void applyNets();
+      else setNetsApplyMsg('Validez chaque net (✓) avant d’appliquer.');
+    };
+    window.addEventListener('pcb:request-apply-nets', onRequestApply);
+    return () => window.removeEventListener('pcb:request-apply-nets', onRequestApply);
+    // applyNets est recree a chaque rendu ; il depend de netsReport.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [netsReport]);
+
   const components = design?.netlist?.components ?? [];
   const placementByRef = new Map(
     (design?.placement?.components ?? []).map((p) => [p.ref.toUpperCase(), p]),

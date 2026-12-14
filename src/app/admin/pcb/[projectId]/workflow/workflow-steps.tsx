@@ -64,6 +64,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [netsBusy, setNetsBusy] = useState(false);
   const [netsStarted, setNetsStarted] = useState(false);
   const [netsApplied, setNetsApplied] = useState(false);
+  const netsPending = netsStarted && !netsApplied;
   const [placingBoard, setPlacingBoard] = useState(false);
   const [placeBoardMsg, setPlaceBoardMsg] = useState<string | null>(null);
   // Compactage progressif de la colonne droite : chaque etape declenchee compacte
@@ -108,6 +109,13 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       cancelled = true;
     };
   }, [projectId]);
+
+  // Les nets appliqués (depuis le volet résultat) font avancer la séquence.
+  useEffect(() => {
+    const handler = () => setNetsApplied(true);
+    window.addEventListener('pcb:nets-applied', handler);
+    return () => window.removeEventListener('pcb:nets-applied', handler);
+  }, []);
 
   const generateComponents = async () => {
     setGenerating(true);
@@ -479,9 +487,30 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         </div>
       )}
 
+      {netsPending && (
+        <div
+          className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3"
+          data-testid="workflow-card-validate-nets"
+        >
+          <div className="mb-1 text-xs font-semibold text-muted-foreground">Valider ces nets</div>
+          <div className="mb-2 text-[11px] text-muted-foreground">
+            Vérifie chaque net dans le volet résultat, puis applique la netlist.
+          </div>
+          <button
+            type="button"
+            data-testid="workflow-validate-nets-btn"
+            onClick={() => window.dispatchEvent(new Event('pcb:request-apply-nets'))}
+            className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground"
+          >
+            Valider ces nets
+          </button>
+        </div>
+      )}
+
       {cdcValidated &&
         (generated || state.nextActionId !== 'components') &&
         !(placeProposal && !appliedRunId) &&
+        !netsPending &&
         !(state.nextActionId === 'nets' && appliedRunId === null) && (
         <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-next">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">
