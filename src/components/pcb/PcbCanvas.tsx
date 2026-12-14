@@ -490,7 +490,8 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           py = sy(comp.y);
         const bw2 = m.width + 6,
           bh2 = Math.max(10, 1.25 * scale + 4);
-        ctx.fillStyle = 'rgba(var(--color-tech-body, 0, 0, 0, 0.45))';
+        // Couleur litterale : les var() CSS ne sont pas resolues par canvas.
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
         ctx.fillRect(px - bw2 / 2, py - bh2 / 2, bw2, bh2);
         ctx.fillStyle = '#ffffff';
         ctx.fillText(text, px, py);
