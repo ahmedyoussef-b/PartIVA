@@ -636,20 +636,13 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
               )}
             </div>
           ) : (
-            <button
-              type="button"
-              data-testid="workflow-next-btn"
-              onClick={() =>
-                router.push(
-                  `/admin/pcb/${projectId}#${
-                    state.nextActionId === 'components' ? 'card-sourcing' : next.anchor
-                  }`,
-                )
-              }
-              className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground"
+            <div
+              className="rounded border bg-background p-1.5 text-[11px] text-muted-foreground"
+              data-testid="workflow-next-info"
             >
-              {state.nextActionId === 'components' ? 'Mise à jour de l’étape…' : next.label}
-            </button>
+              Étape suivante : {next.label} — action native pas encore disponible dans ce
+              workflow (aucune redirection vers l’ancien layout).
+            </div>
           )}
         </div>
       )}
