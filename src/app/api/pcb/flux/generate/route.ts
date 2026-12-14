@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { runMfgGenerate, type MfgCurrentState, type MfgRagHit } from '@/lib/pcb/mgf';
 import { searchRag } from '@/lib/rag/store';
 import { resolveMfgBoard, buildMfgPlacement } from '@/lib/pcb/mgf-board';
+import { initPlacementState } from '@/lib/pcb/placement-state';
 import { getDesign } from '@/lib/pcb/design/design-store';
 
 export const runtime = 'nodejs';
@@ -98,6 +99,9 @@ export async function POST(req: Request) {
     });
     // Board reel du circuit (70 x 55), pas la copie de travail Tauri (292 x 120).
     const board = await resolveMfgBoard(projectId);
+    // Etat de placement persistant : cree au premier appel, rafraichi ensuite
+    // sans ecraser les statuts fixed/pending ni currentIndex (etape B).
+    await initPlacementState(projectId);
     const currentState: MfgCurrentState = {
       board,
       components: project.components.map((c) => ({

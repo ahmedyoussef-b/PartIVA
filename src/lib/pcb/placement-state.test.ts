@@ -8,6 +8,7 @@ import {
   getPlacementState,
   initPlacementState,
   placementStatePath,
+  refreshPlacementState,
   setPlacementState,
   type PlacementState,
 } from './placement-state';
@@ -122,5 +123,76 @@ describe('placement-state.json (A - persistance)', () => {
     // deuxieme appel : relecture du fichier deja persiste.
     const again = await initPlacementState(PROJECT_ID);
     expect(again).toEqual(state);
+  });
+
+  it('8. rafraichit board/order sans ecraser statuts, positions ni currentIndex', async () => {
+    const design = await design1();
+    const fresh = buildPlacementState(
+      design.netlist,
+      design.placement,
+      { originX: 0, originY: 0, widthMm: 70, heightMm: 55 },
+    );
+    const existing: PlacementState = {
+      ...fresh,
+      board: { originX: 0, originY: 0, widthMm: 292.1, heightMm: 120.65 },
+      order: ['J1', 'U1'],
+      currentIndex: 2,
+      components: fresh.components.map((c, i) =>
+        i === 0
+          ? {
+              ...c,
+              x: 33,
+              y: 27.5,
+              rotation: 90,
+              status: 'fixed' as const,
+              score: 95,
+              rationale: 'C2 a 3 mm de U1',
+            }
+          : c,
+      ),
+    };
+    const next = refreshPlacementState(existing, fresh);
+    expect(next.board).toEqual({ originX: 0, originY: 0, widthMm: 70, heightMm: 55 });
+    expect(next.order).toEqual(EXPECTED_ORDER);
+    expect(next.currentIndex).toBe(2);
+    expect(next.components[0]).toMatchObject({
+      x: 33,
+      y: 27.5,
+      rotation: 90,
+      status: 'fixed',
+      score: 95,
+      rationale: 'C2 a 3 mm de U1',
+    });
+    expect(next.components.slice(1).every((c) => c.status === 'pending')).toBe(true);
+  });
+
+  it('9. idempotence runtime : 2 appels apres fixation preservent fixed/currentIndex', async () => {
+    written.push(placementStatePath(PROJECT_ID));
+    const initial = await initPlacementState(PROJECT_ID);
+    expect(initial).not.toBeNull();
+    const mutated: PlacementState = {
+      ...initial!,
+      currentIndex: 1,
+      components: initial!.components.map((c, i) =>
+        i === 0 ? { ...c, status: 'fixed', score: 91 } : c,
+      ),
+    };
+    await setPlacementState(PROJECT_ID, mutated);
+    const after = await initPlacementState(PROJECT_ID);
+    expect(after!.currentIndex).toBe(1);
+    expect(after!.components[0]).toMatchObject({ status: 'fixed', score: 91 });
+    expect(after!.board).toEqual({ widthMm: 70, heightMm: 55, originX: 0, originY: 0 });
+    expect(after!.order).toEqual(EXPECTED_ORDER);
+  });
+
+  it('10. generate appelle initPlacementState apres resolveMfgBoard', async () => {
+    const source = await fs.readFile(
+      path.join(process.cwd(), 'src', 'app', 'api', 'pcb', 'flux', 'generate', 'route.ts'),
+      'utf8',
+    );
+    expect(source).toContain('initPlacementState(projectId)');
+    expect(source.indexOf('initPlacementState(projectId)')).toBeGreaterThan(
+      source.indexOf('resolveMfgBoard(projectId)'),
+    );
   });
 });

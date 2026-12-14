@@ -1056,3 +1056,10 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** `apply-nets` n'est proposé que si **tous** les nets sont validés (aucun rejeté). Un rejet exige une régénération complète.
 - **Justification :** `apply-nets` applique le fichier entier (pas de patch partiel) ; le gating évite d'appliquer un net rejeté.
 - **Conséquences :** limitation UX tracée (`D-UI-NETS-REJET-REGENERATION`) ; apply partiel possible dans une future itération.
+
+### `(dk)` - Ordre de placement par centralité (2026-12-14)
+
+- **Date :** 2026-12-14 (étape A du flux composant par composant).
+- **Décision :** ordre de placement = centralité (nombre de paires `(ref, pin)` distinctes dans la netlist, décroissant), départage **IC > connecteur > passif**, puis **ordre de déclaration DESIGN1** (pas alphabétique). Sur le projet de référence : `U1, J1, R1, R2, R3, C1, C2, D1`.
+- **Justification :** l'ordre de déclaration est déterministe, reproductible et cohérent avec la logique fonctionnelle du design ; le critère explicite du prompt primait sur la mention « alphabétique » (ambiguïté signalée par l'IA interne).
+- **Conséquences :** `computeOrderFromNetlist` (`src/lib/pcb/placement-state.ts`) ; état persistant `placement-state.json` avec statuts `fixed`/`pending` et `currentIndex`. Le départage alphabétique est écarté.

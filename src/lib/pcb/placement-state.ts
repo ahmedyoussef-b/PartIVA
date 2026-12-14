@@ -140,12 +140,48 @@ export async function getPlacementState(projectId: string): Promise<PlacementSta
   }
 }
 
-/** Initialise depuis DESIGN1 + board reel, puis persiste. */
+/**
+ * Rafraichit board/order depuis DESIGN1 sans toucher a la progression :
+ * statuts fixed/pending, positions, scores, rationales et currentIndex sont
+ * preservés. C'est ce qui evite de perdre le placement a chaque generation.
+ */
+export function refreshPlacementState(
+  existing: PlacementState,
+  fresh: PlacementState,
+): PlacementState {
+  const byRef = new Map(
+    existing.components.map((c) => [String(c.ref ?? '').toUpperCase(), c]),
+  );
+  const components = fresh.components.map((c) => {
+    const previous = byRef.get(c.ref.toUpperCase());
+    return previous
+      ? {
+          ...c,
+          x: previous.x,
+          y: previous.y,
+          rotation: previous.rotation,
+          status: previous.status,
+          score: previous.score,
+          rationale: previous.rationale,
+        }
+      : c;
+  });
+  const currentIndex = Math.max(
+    0,
+    Math.min(existing.currentIndex ?? 0, components.length),
+  );
+  return { ...fresh, components, currentIndex };
+}
+
+/** Initialise depuis DESIGN1 + board reel, puis persiste (idempotent). */
 export async function initPlacementState(projectId: string): Promise<PlacementState | null> {
   const design = await getDesign(projectId).catch(() => null);
   if (!design || !design.netlist || !design.placement) return null;
   const board = await resolveMfgBoard(projectId);
+  const fresh = buildPlacementState(design.netlist, design.placement, board);
   const existing = await getPlacementState(projectId);
-  if (existing) return existing;
-  return setPlacementState(projectId, buildPlacementState(design.netlist, design.placement, board));
+  if (!existing) return setPlacementState(projectId, fresh);
+  const next = refreshPlacementState(existing, fresh);
+  if (JSON.stringify(next) === JSON.stringify(existing)) return existing;
+  return setPlacementState(projectId, next);
 }
