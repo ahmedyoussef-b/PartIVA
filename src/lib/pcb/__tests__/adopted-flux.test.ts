@@ -148,6 +148,22 @@ describe('propositions de placement', () => {
       /sans composant/,
     );
   });
+
+  it('10b. adoptFluxFromRun accepte une proposition indexee', async () => {
+    await setAdoptedFlux({
+      projectId: PROJECT,
+      runId: 'old',
+      components: [],
+      board: { originX: 1, originY: 2, widthMm: 30, heightMm: 20 },
+      anchors: [],
+      adoptedAt: '2026-12-13T00:00:00.000Z',
+    });
+    const record = await appendProposal(PROJECT, PROPOSAL);
+    const adopted = await adoptFluxFromRun(PROJECT, record.runId);
+    expect(adopted.runId).toBe(record.runId);
+    expect(adopted.components).toHaveLength(1);
+    expect(adopted.board).toEqual({ originX: 1, originY: 2, widthMm: 30, heightMm: 20 });
+  });
 });
 
 describe('feedback', () => {

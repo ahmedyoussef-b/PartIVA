@@ -628,6 +628,7 @@ export async function POST(req: Request) {
         score: h.score,
       })),
       localScores,
+      board: adopted.board,
     });
     await appendPlacementCache(projectId, {
       hash: inputHash,

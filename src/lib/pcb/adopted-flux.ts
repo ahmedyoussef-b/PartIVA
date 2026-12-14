@@ -68,12 +68,34 @@ export function isAnchor(input: { ref: string; footprint?: string }): boolean {
  * Adopte un run MGF persiste : extrait le candidat selectionne et son placement
  * calcule, determine les anchors, puis ecrit adopted.json.
  */
-export async function adoptFluxFromRun(projectId: string, runId: string): Promise<AdoptedFlux> {  const runPath = path.join(fluxDir(projectId), `${runId}.json`);
-  let run: MfgGenerateResult;
+export async function adoptFluxFromRun(projectId: string, runId: string): Promise<AdoptedFlux> {
+  const runPath = path.join(fluxDir(projectId), `${runId}.json`);
+  let run: MfgGenerateResult | null = null;
   try {
     run = JSON.parse(await fs.readFile(runPath, 'utf8')) as MfgGenerateResult;
   } catch {
-    throw new Error(`Run MGF introuvable: ${runId}`);
+    run = null;
+  }
+
+  if (!run) {
+    // Pas un run MGF : peut etre une proposition de placement indexee (B.2).
+    const proposals = await getProposals(projectId);
+    const proposal = proposals.find((p) => p.runId === runId);
+    if (!proposal) throw new Error(`Run MGF introuvable: ${runId}`);
+    const current = await getAdoptedFlux(projectId);
+    const board = proposal.board ??
+      current?.board ?? { originX: 0, originY: 0, widthMm: 70, heightMm: 55 };
+    const anchors = proposal.components.filter((c) => isAnchor(c)).map((c) => c.ref);
+    const flux: AdoptedFlux = {
+      projectId,
+      runId,
+      components: proposal.components,
+      board,
+      anchors,
+      adoptedAt: new Date().toISOString(),
+    };
+    await setAdoptedFlux(flux);
+    return flux;
   }
 
   const selected = run.candidates?.find((c) => c.id === run.selectedId);
@@ -117,6 +139,7 @@ export interface PlacementProposalRecord {
   rationale: string;
   ragHits: Array<{ title: string; section: string; score: number }>;
   localScores?: LocalScore[];
+  board?: { originX: number; originY: number; widthMm: number; heightMm: number };
   createdAt: string;
 }
 
