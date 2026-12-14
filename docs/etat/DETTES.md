@@ -1362,6 +1362,13 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-14) :** `allComponentsValidated` depend de l'evenement `pcb:components-status` emis par `WorkflowPreview`, lui-meme dependant du fetch `/api/pcb/design` ; si le fetch est lent ou absent (profil neuf), la carte est masquee. Les rapports sont rendus independamment de `generated` depuis le 2026-12-14, mais le gating de la carte reste lie a ce fetch.
 - **Condition de resolution :** utiliser `persistedComponents` du `PcbWizardState` (serveur) au lieu du fetch design pour le gating.
 
+### `D-UI-TEST-AUTOMATISE-BOUTON-ABSENT` - Harnais de test sans verification du bouton
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** le script de test automatisé cliquait `workflow-generate-nets-btn` sans vérifier sa présence, ce qui a fait attribuer à tort l'échec au rapport nets (cas 2 : aucun bug applicatif).
+- **Condition de resolution :** verifier la presence du selecteur et capturer la requete reseau dans le harnais de test.
+
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
 - **Severite :** Basse

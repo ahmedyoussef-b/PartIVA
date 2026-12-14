@@ -364,3 +364,35 @@ Structure à mettre à jour :
 - **L59** : substituer tout placeholder `<hash>` / `<PR_NUMBER>` avant exécution.
 - **L60** : pas de backtick `` ` `` dans les chaînes à guillemets doubles — utiliser `[char]96`.
 - **L88** (à consigner en P7, proposition IA externe 2026-11-19) : `Select-String -Pattern '^## X'` sur `Get-Content -Raw` ne matche pas les débuts de ligne (mode `-Raw` = chaîne unique). Utiliser `Select-String -Path` (ligne par ligne) ou `(?m)^## X` (mode multiline). Preuve : Bloc 3 vs [5.1] de la session P6.3-a.
+
+---
+
+## État au 2026-12-14 (fin de session)
+
+### Dépôt
+- HEAD : `a029227`
+- Arbre : propre
+- Stashes : 3 intacts
+- Flag : `PARTIVA_MGF_AUTO_ADJUST` = **OFF**
+
+### Chantier 6 - Middlewares de jugement MGF
+| Phase | Statut | Commits |
+|---|---|---|
+| A - `ensureBoardFresh` | ✅ Clos | `68c11b2` |
+| B - correction séquentielle persistée | ✅ Clos | `a6c7a80` + `c94156f` |
+| C - `evaluate-move` + verrouillage + rapport | ✅ Clos (partiel) | `99d1ff2` + `b4e76c5` + `9d87f1b` + `0c63430` |
+| C-bis - flag + auto-adjust + audit | 🔄 En cours | `70da17f` + `a029227` |
+
+### C-bis - reste à faire (session fraîche)
+- Étape 3 (flag OFF) : provoquer un blocage spatial → `autoAdjustment` calculé, `applied:false`, badge, aucune application, audit `mgf-auto applied:false`.
+- Étape 4 (flag ON) : `PARTIVA_MGF_AUTO_ADJUST=true`, redémarrer le serveur, rejouer → `applied:true`, boutons Appliquer/Rejeter, application canvas (`place/batch`), audit `mgf-auto applied:true` ; rejet → rollback, audit `user-reject`.
+- Étape 5 : flag OFF restauré.
+
+### Conditions de reprise
+- Auth admin Tauri : session API ADMIN « ahmed » via `/api/auth/sign-in/email` (identifiants dans `.env.local`, `PARTIVA_LOCAL_ADMIN_*`).
+- Instance Tauri : `localhost:3100`, projet `cmxcgfelq00002ofc4sty18if`.
+- `appliedRunId` (localStorage `pcb-mgf-applied:<pid>`) : `e211977f-d4f6-44be-9f86-b33e39a62206` (proposition #6).
+- `adopted.json` : runId #6.
+
+### Dettes actives
+`D-MGF-CANVAS-MOVE-NO-UNIT-TEST`, `D-UI-P0-RUNTIME-NON-PROUVE`, `D-MGF-SHORT-FAUX-POSITIFS`, `D-UI-PLACEMENT-CARD-NONDETERMINISTE`, `D-MGF-MOVE-EMPREINTE-BBOX`, `D-UI-TEST-AUTOMATISE-BOUTON-ABSENT`.
