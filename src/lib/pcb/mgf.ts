@@ -325,25 +325,64 @@ export interface MfgJudgeVerdict {
   justification: string;
 }
 
+export interface MfgJudgePromptOptions {
+  /** Regles d'art DESIGN1 (mini-axe 2) : le juge doit pouvoir les verifier. */
+  rules?: string[];
+  /** Placement initial valide : reference a ne pas degrader. */
+  referencePlacement?: MfgPlacementPoint[];
+  board?: MfgCurrentState['board'];
+}
+
+/** Juge de PLACEMENT (Axe 3) : compare les positions, pas les netlists. */
 export function buildMfgJudgePrompt(
   cdcTechnique: string,
   candidates: MfgNetlistCandidate[],
   hits: MfgRagHit[],
+  options: MfgJudgePromptOptions = {},
 ): string {
   return [
-    'Tu es un juge technique. Compare les netlists candidates et la documentation RAG.',
+    'Tu es un juge de placement de PCB. Tu compares les PLACEMENTS candidats, pas les netlists.',
     `CDC technique:\n${cdcTechnique.slice(0, 2000)}`,
     '',
-    'CANDIDATS:',
-    ...candidates.map(
-      (c) =>
-        `- ${c.id} (${c.provider}): ${c.netlist.components.length} composants, ${c.netlist.nets.length} nets; composants: ${c.netlist.components
-          .map((x) => `${x.ref} ${x.name}`)
-          .join(', ')
-          .slice(0, 400)}`,
-    ),
+    '## PLACEMENTS CANDIDATS (criteres de jugement)',
+    ...candidates.flatMap((c) => {
+      const pts = c.proposedPlacement ?? [];
+      return [
+        `### ${c.id} (${c.provider})`,
+        `Composants: ${c.netlist.components.map((x) => x.ref).join(', ')}`,
+        ...(pts.length > 0
+          ? [
+              'Placement propose:',
+              '| ref | xMm | yMm | rotationDeg |',
+              '|-----|-----|-----|-------------|',
+              ...pts.map((p) => `| ${p.ref} | ${p.xMm} | ${p.yMm} | ${p.rotationDeg} |`),
+            ]
+          : ['Placement propose: (aucun)']),
+        '',
+      ];
+    }),
+    '## PLACEMENT INITIAL DE REFERENCE (a ameliorer, pas a degrader)',
+    ...(options.referencePlacement && options.referencePlacement.length > 0
+      ? [
+          '| ref | xMm | yMm | rotationDeg |',
+          '|-----|-----|-----|-------------|',
+          ...options.referencePlacement.map(
+            (p) => `| ${p.ref} | ${p.xMm} | ${p.yMm} | ${p.rotationDeg} |`,
+          ),
+        ]
+      : ['(aucun)']),
     '',
-    'RAG:',
+    ...(options.board
+      ? [
+          `Plateau reel: ${options.board.widthMm} x ${options.board.heightMm} mm, origine (${options.board.originX}, ${options.board.originY}).`,
+        ]
+      : []),
+    "## REGLES D'ART / DESIGN1",
+    ...(options.rules && options.rules.length > 0
+      ? options.rules.map((r, i) => `${i + 1}. ${r}`)
+      : ['(aucune)']),
+    '',
+    '## RESSOURCES RAG',
     ...(hits.length
       ? hits.map(
           (h) =>
@@ -352,7 +391,8 @@ export function buildMfgJudgePrompt(
       : ['(aucun)']),
     '',
     'Reponds UNIQUEMENT en JSON: {"scores":[{"candidateId":"cand-1","score":0,"rationale":"..."}],"selectedId":"cand-1","justification":"..."}',
-    '- Les champs rationale et justification doivent etre rediges en francais.',
+    '- Compare UNIQUEMENT les placements : chevauchements, regroupement fonctionnel, proximites (ex. C2 a <= 5 mm de U1.VCC), respect des regles, routabilite.',
+    '- Les champs rationale et justification doivent etre rediges en francais et parler de placement (positions, proximites, chevauchements), jamais de netlist.',
   ].join('\n');
 }
 
@@ -405,6 +445,8 @@ export async function runMfgGenerate(input: {
   currentState?: MfgCurrentState;
   /** Regles d optimisation ; defaut MGF_PLACEMENT_RULES si currentState fourni. */
   placementRules?: string[];
+  /** Regles DESIGN1 injectees dans le prompt du juge de placement (mini-axe 2). */
+  judgeRules?: string[];
   deps?: MfgDeps;
 }): Promise<MfgGenerateResult> {
   const callLlm = input.deps?.callLlm ?? defaultCallLlm;
@@ -538,7 +580,7 @@ export async function runMfgGenerate(input: {
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
   let selected = deterministic;
   let justification = deterministic
-    ? `Selection deterministe: ${deterministic.provider} (score ${deterministic.score}).`
+    ? `Juge en échec — score géométrique seul (${deterministic.provider}, score ${deterministic.score}).`
     : 'Aucun candidat valide.';
   let judgeError: string | undefined;
 
@@ -556,7 +598,14 @@ export async function runMfgGenerate(input: {
           providers[0];
         if (!judgeProvider) throw new Error('aucun fournisseur pour le juge');
         const raw = await callLlm(judgeProvider, [
-          { role: 'user', content: buildMfgJudgePrompt(input.cdcTechnique, validCandidates, ragHits) },
+          {
+            role: 'user',
+            content: buildMfgJudgePrompt(input.cdcTechnique, validCandidates, ragHits, {
+              rules: input.judgeRules ?? (input.currentState ? MGF_PLACEMENT_RULES : undefined),
+              referencePlacement: input.referencePlacement,
+              board: input.currentState?.board,
+            }),
+          },
         ]);
         const verdict = parseMfgJudgeVerdict(raw.content);
         if (!verdict) {

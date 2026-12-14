@@ -119,6 +119,15 @@ export async function POST(req: Request) {
       cdcTechnique,
       allowedRefs,
       currentState,
+      // Mini-axe 2 : le juge de placement recoit les regles DESIGN1 et la
+      // reference initiale, sinon il ne peut pas verifier C2 pres de U1.VCC.
+      judgeRules: design?.placement?.rules?.length ? design.placement.rules : undefined,
+      referencePlacement: design?.placement?.components?.map((c) => ({
+        ref: c.ref,
+        xMm: c.xMm,
+        yMm: c.yMm,
+        rotationDeg: c.rotationDeg,
+      })),
       deps: {
         searchRag: async (collection, query, limit) => {
           const hits = await searchRag(collection, query, limit);
