@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { Design1 } from './design/types';
 import { buildPlacementState } from './placement-state';
+import { evaluateCandidate } from './design-rules';
 import {
   fallbackPosition,
   getNextPending,
@@ -93,6 +94,27 @@ describe('place-component (Etape C - 1 clic = 1 composant)', () => {
     const c2 = s.components.find((c) => c.ref === 'C2')!;
     expect(Math.abs(c2.x - 35)).toBeLessThanOrEqual(5);
     expect(Math.abs(c2.y - 27.5)).toBeLessThanOrEqual(5);
+  });
+
+  it('9. repli C2 reste <= 5 mm de U1 meme avec un overlap a (u1.x+3, u1.y)', async () => {
+    const { state } = await freshState();
+    let s = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 95, 'IC', true);
+    s = markFixed(s, 'R3', { xMm: 53, yMm: 50, rotationDeg: 0 }, 70, 'overlap', true);
+    const p = fallbackPosition(s, 'C2');
+    expect(Math.hypot(p.xMm - 50, p.yMm - 50)).toBeLessThanOrEqual(5);
+  });
+
+  it('8. violation C2 > 5 mm -> repli fallbackPosition accepte, sans 2e appel LLM', async () => {
+    const { state, design } = await freshState();
+    const fixedState = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 95, 'IC', true);
+    const fixed = placedSoFar(fixedState);
+    const bad = evaluateCandidate('C2', { xMm: 58, yMm: 50, rotationDeg: 0 }, fixed, design);
+    expect(bad.accepted).toBe(false);
+    expect(bad.violations[0]?.code).toContain('C2 > 5 mm de U1');
+    const fallback = fallbackPosition(fixedState, 'C2');
+    const good = evaluateCandidate('C2', fallback, fixed, design);
+    expect(good.accepted).toBe(true);
+    expect(Math.hypot(fallback.xMm - 50, fallback.yMm - 50)).toBeLessThanOrEqual(5);
   });
 
   it('7. synthesizeAdopted : board 70x55, anchors vides (U1 re-optimisable)', async () => {

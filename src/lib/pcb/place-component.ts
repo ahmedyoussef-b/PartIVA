@@ -129,12 +129,33 @@ export function fallbackPosition(state: PlacementState, ref: string): Omit<Compo
   const clampY = (v: number) =>
     Math.min(Math.max(v, b.originY + 3), b.originY + b.heightMm - 3);
   const u1 = componentByRef(state, 'U1');
+  const fixed = placedSoFar(state, ref);
+  const collides = (x: number, y: number) =>
+    fixed.some((p) => Math.abs(p.xMm - x) < 2.5 && Math.abs(p.yMm - y) < 2.5);
+
+  // Decouplage : toutes les options restent a <= 5 mm de U1. Le repli ne doit
+  // jamais s'eloigner pour eviter un overlap (sinon C2 finit a 8 mm).
+  if (upper(ref).startsWith('C') && u1?.status === 'fixed') {
+    const options = [
+      { x: u1.x + 3, y: u1.y },
+      { x: u1.x, y: u1.y + 3 },
+      { x: u1.x - 3, y: u1.y },
+      { x: u1.x, y: u1.y - 3 },
+      { x: u1.x + 4, y: u1.y + 2 },
+      { x: u1.x - 4, y: u1.y - 2 },
+    ].map((p) => ({ xMm: clampX(p.x), yMm: clampY(p.y) }));
+    const chosen =
+      options.find((o) => !collides(o.xMm, o.yMm)) ??
+      [...options].sort(
+        (a, b) =>
+          Math.hypot(a.xMm - u1.x, a.yMm - u1.y) - Math.hypot(b.xMm - u1.x, b.yMm - u1.y),
+      )[0]!;
+    return { xMm: chosen.xMm, yMm: chosen.yMm, rotationDeg: 0 };
+  }
+
   let xMm: number;
   let yMm: number;
-  if (upper(ref).startsWith('C') && u1?.status === 'fixed') {
-    xMm = u1.x + 3;
-    yMm = u1.y;
-  } else if (upper(ref).startsWith('J')) {
+  if (upper(ref).startsWith('J')) {
     const i = state.order.indexOf(ref);
     xMm = b.originX + 3;
     yMm = b.originY + 3 + (i % 4) * 12;
@@ -145,12 +166,8 @@ export function fallbackPosition(state: PlacementState, ref: string): Omit<Compo
   }
   xMm = clampX(xMm);
   yMm = clampY(yMm);
-  // Evite un chevauchement avec les composants deja fixes.
-  const fixed = placedSoFar(state, ref);
   let guard = 0;
-  // Seuil 2,5 mm : garde C2 a 3 mm de U1 (regle de decouplage) tout en
-  // evitant une superposition franche avec un composant deja fixe.
-  while (fixed.some((p) => Math.abs(p.xMm - xMm) < 2.5 && Math.abs(p.yMm - yMm) < 2.5) && guard < 8) {
+  while (collides(xMm, yMm) && guard < 8) {
     xMm = clampX(xMm + 5);
     guard++;
   }

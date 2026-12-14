@@ -13,6 +13,7 @@ import {
 import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement } from '@/lib/pcb/placement-verify';
+import { evaluateCandidate } from '@/lib/pcb/design-rules';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
 import { searchRag } from '@/lib/rag/store';
@@ -101,6 +102,7 @@ export async function POST(req: Request) {
     let point: { xMm: number; yMm: number; rotationDeg: number } | null = null;
     let rationale = '';
     let source: 'llm' | 'fallback' = 'fallback';
+    let ruleViolation: string | null = null;
 
     try {
       const prompt = buildComponentPlacementPrompt({
@@ -128,9 +130,21 @@ export async function POST(req: Request) {
             : { ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg },
         );
         if (verifyPlacement(candidate, adopted).ok) {
-          point = { xMm: parsed.xMm, yMm: parsed.yMm, rotationDeg: parsed.rotationDeg };
-          rationale = parsed.rationale;
-          source = 'llm';
+          // Axe 2 : verification des regles DESIGN1 a cote de verifyPlacement
+          // (signature inchangee). Un seul appel LLM : pas de relance ici.
+          const rulesVerdict = evaluateCandidate(
+            ref,
+            { xMm: parsed.xMm, yMm: parsed.yMm, rotationDeg: parsed.rotationDeg },
+            fixed,
+            design,
+          );
+          if (rulesVerdict.accepted) {
+            point = { xMm: parsed.xMm, yMm: parsed.yMm, rotationDeg: parsed.rotationDeg };
+            rationale = parsed.rationale;
+            source = 'llm';
+          } else {
+            ruleViolation = rulesVerdict.violations.map((v) => v.code).join(' | ');
+          }
         }
       }
     } catch {
@@ -139,7 +153,9 @@ export async function POST(req: Request) {
 
     if (!point) {
       point = fallbackPosition(state, ref);
-      rationale = `Placement déterministe de repli (LLM indisponible) : ${ref} positionné dans le plateau 70 × 55 en fonction des composants déjà fixés.`;
+      rationale = ruleViolation
+        ? `${ruleViolation} — repli déterministe : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en respectant les composants déjà fixés.`
+        : `Placement déterministe de repli (LLM indisponible) : ${ref} positionné dans le plateau 70 × 55 en fonction des composants déjà fixés.`;
     }
 
     state = markFixed(state, ref, point, source === 'llm' ? 95 : 70, rationale, !body.ref);
