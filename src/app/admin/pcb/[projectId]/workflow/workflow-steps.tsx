@@ -412,6 +412,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       window.localStorage.removeItem(`pcb-mgf-proposal:${projectId}`);
       window.localStorage.removeItem(`pcb-mgf-applied:${projectId}`);
       setAppliedRunId(null);
+      setPlaceProposal(null);
       window.dispatchEvent(new Event('pcb:mgf-reset'));
       // Le compactage progressif retombe a zero apres reset.
       setNetsStarted(false);
