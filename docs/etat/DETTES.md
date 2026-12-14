@@ -1341,6 +1341,13 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-14) :** le score `evaluate-move` estime les tailles d'empreintes par bbox (`estimateFootprintSize`), ce qui limite la precision du chevauchement et de la clearance.
 - **Condition de resolution :** extraire les dimensions reelles des footprints KiCad pour un score exact.
 
+### `D-MGF-CANVAS-MOVE-NO-UNIT-TEST` - Canvas de deplacement non couvert par tests unitaires
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** `PcbCanvas` (drag/drop, evenements `move-report`, `apply-move-suggestion`) n'est pas couvert par des tests unitaires (RTL absent du projet).
+- **Condition de resolution :** ajouter RTL ou des tests d'integration canvas.
+
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
 - **Severite :** Basse

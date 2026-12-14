@@ -29,6 +29,20 @@ export const MANUAL_THRESHOLD = 70;
 export const AUTO_ADJUST_THRESHOLD = 80;
 export const AUTO_ADJUST_MAX_MM = 3;
 
+/** Entree d'audit d'un jugement de deplacement (C-bis : mgf-auto / user-reject). */
+export interface MoveAuditEntry {
+  ts: string;
+  actor: string;
+  componentRef: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  mode: 'manual' | 'auto-adjust';
+  score: number;
+  decision: 'validated' | 'rejected';
+  /** Qui a applique : utilisateur, MGF automatiquement, ou rejet utilisateur (C-bis). */
+  appliedBy?: 'user' | 'mgf-auto' | 'user-reject';
+}
+
 const CRITICAL_NET_RE = /(^|[_+\s-])(vcc|vdd|vbat|3v3|5v|gnd|vss|ground|clk|clock|osc|xtal|reset)(?:$|[_+\s-])/i;
 
 /** Distingue un blocage spatial (ajustable par micro-deplacement) d'une erreur logique. */

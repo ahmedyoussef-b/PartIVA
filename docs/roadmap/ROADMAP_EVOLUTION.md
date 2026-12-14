@@ -694,7 +694,8 @@ Module 3 (placement) clos à `d1da411`. P0/P2 (MGF Netlist déterministe) livré
 |---|---|---|---|---|
 | **A** | `ensureBoardFresh` + résolution `BOARD_CHANGED` | #1 | ✅ Clos | `68c11b2` |
 | **B** | Correction séquentielle des nets (persistée, non-régression, rollback) | #2, #3, #5 | ✅ Clos | `a6c7a80` + `c94156f` |
-| **C** | `evaluate-move` + verrouillage post-placement + ajustement auto MGF | #7, #8, #5 | 🔄 En cours | `99d1ff2` + suite |
+| **C** | `evaluate-move` + verrouillage post-placement + ajustement auto MGF | #7, #8, #5 | ✅ Clos (partiel) | `99d1ff2` + `b4e76c5` + `9d87f1b` ; application auto dans `correct-net` reportée en C-bis |
+| **C-bis** | Application auto MGF dans `correct-net` (chaîne `place/batch`, audit, rejet) | #8 | ⏳ Tour dédié (test réel requis) | — |
 | **D** | Décisions `(di)`/`(dj)` + dettes + rapport de clôture | — | ⏳ À venir | — |
 | Différé | File FIFO, cache, fantôme drag, feedback loop | #4, #6, #9, #10 | ⏸️ Différé | — |
 

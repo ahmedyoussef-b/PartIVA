@@ -14,6 +14,20 @@ import { searchRag } from '@/lib/rag/store';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
+/**
+ * C-bis : quand la correction echoue pour un blocage SPATIAL, activer
+ * findBestAutoAdjustCandidate + place/batch + audit `appliedBy: 'mgf-auto'`,
+ * et exposer le bouton « Rejeter l'ajustement » (`user-reject`).
+ * Pour l'instant le champ est toujours null (contrat d'API prepare).
+ */
+type AutoAdjustment = {
+  componentRef: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  score: number;
+  reason: string;
+} | null;
+
 interface AuditEntry {
   ts: string;
   actor: string;
@@ -61,6 +75,8 @@ export async function POST(req: Request) {
     const message = error instanceof Error ? error.message : 'Unauthorized';
     return NextResponse.json({ message }, { status: message === 'Forbidden' ? 403 : 401 });
   }
+
+  const autoAdjustment: AutoAdjustment = null; // C-bis : voir commentaire ci-dessus.
 
   const body = (await req.json().catch(() => null)) as {
     projectId?: string;
@@ -165,7 +181,7 @@ export async function POST(req: Request) {
       errors: [message],
     });
     return NextResponse.json(
-      { ok: false, reason: `LLM/parsing: ${message}`, errors: [message] },
+      { ok: false, reason: `LLM/parsing: ${message}`, errors: [message], autoAdjustment },
       { status: 422 },
     );
   }
@@ -180,7 +196,7 @@ export async function POST(req: Request) {
       decision: 'rejected',
       errors: [message],
     });
-    return NextResponse.json({ ok: false, reason: message, errors: [message] }, { status: 422 });
+    return NextResponse.json({ ok: false, reason: message, errors: [message], autoAdjustment }, { status: 422 });
   }
 
   // Non-regression : l'ensemble des nets (valides + corrige) doit rester conforme.
@@ -206,7 +222,7 @@ export async function POST(req: Request) {
       errors: newErrors.map((e) => e.message),
     });
     return NextResponse.json(
-      { ok: false, reason: message, regression: true, errors: newErrors.map((e) => e.message) },
+      { ok: false, reason: message, regression: true, errors: newErrors.map((e) => e.message), autoAdjustment },
       { status: 422 },
     );
   }
@@ -258,5 +274,6 @@ export async function POST(req: Request) {
     validation: { ok: after.ok, errors: after.errors },
     runId: netsRunId,
     rationale: corrected.rationale,
+    autoAdjustment,
   });
 }

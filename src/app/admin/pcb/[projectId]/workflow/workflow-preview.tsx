@@ -26,6 +26,14 @@ interface NetsReportView {
   error?: string;
 }
 
+interface AutoAdjustmentView {
+  componentRef: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  score: number;
+  reason: string;
+}
+
 /** Rapport de deplacement manuel envoye par le canvas (Phase C). */
 interface MoveReportView {
   ref: string;
@@ -140,6 +148,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   const [netBusy, setNetBusy] = useState<string | null>(null);
   const [netMsg, setNetMsg] = useState<string | null>(null);
   const [moveReport, setMoveReport] = useState<MoveReportView | null>(null);
+  const [autoAdjustment, setAutoAdjustment] = useState<AutoAdjustmentView | null>(null);
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -269,6 +278,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
     if (!net) return;
     setNetBusy(net.name);
     setNetMsg(null);
+    setAutoAdjustment(null);
     try {
       const res = await fetch('/api/pcb/flux/correct-net', {
         method: 'POST',
@@ -276,6 +286,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
         body: JSON.stringify({ projectId, netsRunId: netsReport.runId, targetNetName: net.name }),
       });
       const json = await res.json().catch(() => ({}));
+      setAutoAdjustment((json.autoAdjustment as AutoAdjustmentView | null) ?? null);
       if (!res.ok) throw new Error(json.reason || json.error || `Erreur ${res.status}`);
       setNetsReport((prev) =>
         prev
@@ -521,6 +532,31 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
           {netMsg && (
             <div className="mt-1 text-[11px] text-muted-foreground" data-testid="workflow-net-message">
               {netMsg}
+            </div>
+          )}
+          {autoAdjustment && (
+            <div
+              className="mt-1 rounded border border-amber-300 bg-amber-50 p-1.5 text-[11px]"
+              data-testid="workflow-auto-adjustment"
+            >
+              <div>
+                Ajustement automatique : {autoAdjustment.componentRef} ({autoAdjustment.from.x},{' '}
+                {autoAdjustment.from.y}) → ({autoAdjustment.to.x}, {autoAdjustment.to.y}) · score{' '}
+                {autoAdjustment.score}
+              </div>
+              <div className="text-muted-foreground">{autoAdjustment.reason}</div>
+              <button
+                type="button"
+                data-testid="workflow-reject-adjustment-btn"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent('pcb:reject-auto-adjust', { detail: autoAdjustment }),
+                  )
+                }
+                className="mt-1 w-full rounded border border-amber-600 px-2 py-1 text-amber-700"
+              >
+                Rejeter l’ajustement
+              </button>
             </div>
           )}
           <button
