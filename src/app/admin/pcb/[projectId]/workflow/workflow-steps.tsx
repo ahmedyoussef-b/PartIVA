@@ -366,11 +366,19 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           <button
             type="button"
             data-testid="workflow-mgf-btn"
-            disabled={mgfBusy}
+            disabled={mgfBusy || appliedRunId !== null}
             onClick={handleValidatePlacement}
-            className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
+            className={`w-full rounded px-2 py-1 text-xs font-medium ${
+              appliedRunId !== null
+                ? 'border border-emerald-300 bg-emerald-50 text-emerald-700 disabled:opacity-100'
+                : 'bg-primary text-primary-foreground disabled:opacity-50'
+            }`}
           >
-            {mgfBusy ? 'Validation…' : 'Valider emplacement'}
+            {appliedRunId !== null
+              ? 'Valider emplacement ✓'
+              : mgfBusy
+                ? 'Validation…'
+                : 'Valider emplacement'}
           </button>
           <div className="mt-1 text-[11px] text-muted-foreground" data-testid="workflow-proposals-counter">
             {proposalsCount > 0 ? `Proposition #${proposalCycle}/10` : "Aucune proposition pour l'instant"}
