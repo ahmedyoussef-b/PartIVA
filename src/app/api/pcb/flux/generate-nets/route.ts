@@ -1,0 +1,115 @@
+import { NextResponse } from 'next/server';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { requireAdmin } from '@/lib/auth-admin';
+import { getAdoptedFlux } from '@/lib/pcb/adopted-flux';
+import { generateNetsForComponents } from '@/lib/pcb/nets-generation';
+import { validateNetlist, type NetlistComponent } from '@/lib/pcb/netlist-validation';
+import { searchRag } from '@/lib/rag/store';
+
+export const runtime = 'nodejs';
+export const maxDuration = 300;
+
+/**
+ * P2.4 - generation netlist PURE depuis le flux adopte :
+ * aucune ecriture PcbNet, aucune assignation board (apply-nets s'en charge).
+ * Validation stricte ; arbitrage multi-IA uniquement si validation en echec.
+ */
+export async function POST(req: Request) {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unauthorized';
+    return NextResponse.json({ message }, { status: message === 'Forbidden' ? 403 : 401 });
+  }
+
+  const body = (await req.json().catch(() => null)) as {
+    projectId?: string;
+    adoptedRunId?: string;
+  } | null;
+  const projectId = typeof body?.projectId === 'string' ? body.projectId.trim() : '';
+  if (!projectId) {
+    return NextResponse.json({ ok: false, error: 'projectId requis' }, { status: 400 });
+  }
+
+  const adopted = await getAdoptedFlux(projectId);
+  if (!adopted) {
+    return NextResponse.json({ ok: false, error: 'Aucun flux adopté' }, { status: 404 });
+  }
+
+  const components: NetlistComponent[] = adopted.components.map((c) => ({
+    reference: c.ref,
+    name: c.name,
+    footprint: c.footprint ?? null,
+  }));
+
+  let ragContext = '';
+  try {
+    const hits = await searchRag('rag_spec', 'routing nets clearance grouping power ground', 5);
+    ragContext = hits
+      .map((h) => `- ${h.document.title} (${h.chunk.section}): ${h.chunk.content.slice(0, 200)}`)
+      .join('\n');
+  } catch {
+    ragContext = '';
+  }
+
+  let generation;
+  try {
+    generation = await generateNetsForComponents(components, {
+      source: 'adopted-flux',
+      persistPcbNet: false,
+      assignBoard: false,
+      projectId,
+      ragContext,
+    });
+  } catch (e) {
+    return NextResponse.json(
+      { ok: false, error: e instanceof Error ? e.message : 'Generation impossible' },
+      { status: 502 },
+    );
+  }
+
+  const validation = validateNetlist(components, generation.nets, { strict: true });
+  if (!validation.ok) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'Netlist invalide (validation stricte)',
+        stage: 'validation',
+        errors: validation.errors,
+        warnings: validation.warnings,
+        nets: generation.nets,
+      },
+      { status: 422 },
+    );
+  }
+
+  const runId = `nets-${Date.now()}-${randomUUID().slice(0, 8)}`;
+  const dir = path.join(process.cwd(), 'data', 'pcb-flux', projectId);
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(
+    path.join(dir, `${runId}.json`),
+    JSON.stringify(
+      {
+        runId,
+        projectId,
+        createdAt: new Date().toISOString(),
+        adoptedRunId: adopted.runId,
+        nets: generation.nets,
+        validation: { ok: validation.ok, errors: validation.errors, warnings: validation.warnings },
+      },
+      null,
+      2,
+    ),
+    'utf8',
+  );
+
+  console.info('[MGF][GENERATE-NETS]', { projectId, runId, count: generation.nets.length });
+  return NextResponse.json({
+    ok: true,
+    runId,
+    nets: generation.nets,
+    validation: { ok: validation.ok, errors: validation.errors, warnings: validation.warnings },
+  });
+}
