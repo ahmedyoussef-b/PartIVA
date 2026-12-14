@@ -20,15 +20,18 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: 'projectId requis' }, { status: 400 });
   }
 
+  const full = searchParams.get('full') === '1';
   const proposals = await getProposals(projectId);
   return NextResponse.json({
     ok: true,
     count: proposals.length,
-    proposals: proposals.map((p) => ({
-      iteration: p.iteration,
-      runId: p.runId,
-      score: p.score,
-      createdAt: p.createdAt,
-    })),
+    proposals: full
+      ? proposals
+      : proposals.map((p) => ({
+          iteration: p.iteration,
+          runId: p.runId,
+          score: p.score,
+          createdAt: p.createdAt,
+        })),
   });
 }

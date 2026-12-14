@@ -89,6 +89,32 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     return window.localStorage.getItem(`pcb-workflow-generated:${projectId}`) === '1';
   });
 
+  // Restaure le dernier rapport de proposition apres rafraichissement.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/pcb/flux/proposals?projectId=${encodeURIComponent(projectId)}&full=1`,
+          { cache: 'no-store' },
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        const list = Array.isArray(json.proposals) ? json.proposals : [];
+        const last = list[list.length - 1] ?? null;
+        if (!last || cancelled) return;
+        setPlaceProposal(last);
+        setProposalsCount(last.iteration);
+        window.dispatchEvent(new CustomEvent('pcb:mgf-proposal', { detail: last }));
+      } catch {
+        // best-effort : pas de restauration si l'index est illisible
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
+
   // Compteur #n/10 derive de l'index reellement persiste (placement-proposals.json).
   useEffect(() => {
     let cancelled = false;
