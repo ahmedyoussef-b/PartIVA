@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { Design1 } from './design/types';
 import { buildPlacementState } from './placement-state';
 import { evaluateCandidate } from './design-rules';
+import { buildPlacementVerdict } from './placement-judge';
 import {
   fallbackPosition,
   getNextPending,
@@ -94,6 +95,26 @@ describe('place-component (Etape C - 1 clic = 1 composant)', () => {
     const c2 = s.components.find((c) => c.ref === 'C2')!;
     expect(Math.abs(c2.x - 35)).toBeLessThanOrEqual(5);
     expect(Math.abs(c2.y - 27.5)).toBeLessThanOrEqual(5);
+  });
+
+  it('10. juge deterministe : C2 a 8 mm rejete, repli a 3 mm accepte avec rationale FR', async () => {
+    const { state, design } = await freshState();
+    const fixedState = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 95, 'IC', true);
+    const fixed = placedSoFar(fixedState);
+    const bad = buildPlacementVerdict(
+      { ref: 'C2', xMm: 58, yMm: 50, rotationDeg: 0 },
+      fixed,
+      design,
+      fixedState,
+    );
+    expect(bad.accepted).toBe(false);
+    expect(bad.rejectCode).toBe('design_rule_violated');
+    const p = fallbackPosition(fixedState, 'C2');
+    const good = buildPlacementVerdict({ ref: 'C2', ...p }, fixed, design, fixedState);
+    expect(good.accepted).toBe(true);
+    expect(good.rationale).toContain('C2');
+    expect(good.rationale).toContain('U1');
+    expect(good.rationale).toContain('découplage respecté');
   });
 
   it('9. repli C2 reste <= 5 mm de U1 meme avec un overlap a (u1.x+3, u1.y)', async () => {

@@ -1063,3 +1063,17 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** ordre de placement = centralité (nombre de paires `(ref, pin)` distinctes dans la netlist, décroissant), départage **IC > connecteur > passif**, puis **ordre de déclaration DESIGN1** (pas alphabétique). Sur le projet de référence : `U1, J1, R1, R2, R3, C1, C2, D1`.
 - **Justification :** l'ordre de déclaration est déterministe, reproductible et cohérent avec la logique fonctionnelle du design ; le critère explicite du prompt primait sur la mention « alphabétique » (ambiguïté signalée par l'IA interne).
 - **Conséquences :** `computeOrderFromNetlist` (`src/lib/pcb/placement-state.ts`) ; état persistant `placement-state.json` avec statuts `fixed`/`pending` et `currentIndex`. Le départage alphabétique est écarté.
+
+### `(dl)` - Portée des règles DESIGN1 et repli C2 (2026-12-15)
+
+- **Date :** 2026-12-15 (axe 2).
+- **Décision :** `validateDesignRules` est limitée aux règles concernant le candidat (`focusRef`) ; le repli C2 essaie 6 positions à ≤ 5 mm de U1 avant de choisir la plus proche.
+- **Justification :** une violation préexistante chez un composant fixé (ex. boucle LED de R3) ne doit pas rejeter le candidat courant (C2) ; le décalage anti-overlap seul éloignait C2 à 8 mm en runtime.
+- **Conséquences :** règle « C2 ≤ 5 mm de U1 » respectée en runtime (3 mm mesurés) ; `verifyPlacement` inchangé.
+
+### `(dm)` - Juge de placement déterministe (2026-12-15)
+
+- **Date :** 2026-12-15 (étape D).
+- **Décision :** juge de placement **déterministe** : `buildPlacementVerdict` (pur, aucun LLM) combine `computeAllLocalScores`, `estimateRoutability` et `validateDesignRules` → verdict `accepted/rejected`, score 0–100 et rationale française sur le placement. Le juge LLM est différé (Option 2, si budget arbitré et critère coût revisé à 2 appels/composant).
+- **Justification :** budget LLM épuisé sur groq/cloudflare, gemini proche du plafond ; préserver le critère « 1 appel LLM par composant » de l'étape C ; les briques déterministes existantes suffisent à juger qualité et règles.
+- **Conséquences :** rejet → `fallbackPosition` avec raison traçable (`design_rule_violated` / `quality_rejected`) ; `placement-judge.ts` n'appelle aucun LLM.
