@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
-import type { MfgGenerateResult } from '@/lib/pcb/mgf';
+
+/** Rapport de proposition MGF affiche a la place des cartes composantes. */
+interface PlacementReportView {
+  iteration: number;
+  runId: string;
+  components: Array<{ ref: string; name: string; xMm: number; yMm: number; rotationDeg: number }>;
+  score: number;
+  rationale: string;
+  ragHits: Array<{ title: string; section: string; score: number }>;
+  localScores?: Array<{ ref: string; score: number; reasons: string[] }>;
+}
 
 type DesignComponent = { ref: string; name: string; value?: string; footprint?: string };
 type DesignPlacement = { ref: string; xMm: number; yMm: number; rotationDeg: number };
@@ -26,7 +36,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   // Statut persisté par référence : un bouton Valider/Rejeter déjà actionné
   // ne reste pas fonctionnel (y compris après rechargement).
   const [statusByRef, setStatusByRef] = useState<Record<string, 'validated' | 'rejected'>>({});
-  const [mgfReport, setMgfReport] = useState<MfgGenerateResult | null>(null);
+  const [mgfReport, setMgfReport] = useState<PlacementReportView | null>(null);
   const [mgfPhase, setMgfPhase] = useState<'cards' | 'fadingOut' | 'report'>('cards');
   const fadeTimer = useRef<number | null>(null);
   const [busyRef, setBusyRef] = useState<string | null>(null);
@@ -87,7 +97,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   // Rapport MGF : fade out lent des cartes composantes puis fade in lent du rapport.
   useEffect(() => {
     const onResult = (event: Event) => {
-      const detail = (event as CustomEvent<MfgGenerateResult>).detail;
+      const detail = (event as CustomEvent<PlacementReportView>).detail;
       if (!detail) return;
       setMgfReport(detail);
       setMgfPhase((phase) => (phase === 'report' ? 'report' : 'fadingOut'));
@@ -99,10 +109,10 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       setMgfReport(null);
       setMgfPhase('cards');
     };
-    window.addEventListener('pcb:mgf-result', onResult);
+    window.addEventListener('pcb:mgf-proposal', onResult);
     window.addEventListener('pcb:mgf-reset', onReset);
     return () => {
-      window.removeEventListener('pcb:mgf-result', onResult);
+      window.removeEventListener('pcb:mgf-proposal', onResult);
       window.removeEventListener('pcb:mgf-reset', onReset);
       if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
     };
@@ -202,31 +212,51 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
           data-testid="workflow-mgf-report"
           className="animate-in fade-in duration-700 motion-reduce:animate-none min-h-0 flex-1 overflow-auto rounded border bg-background p-2 text-[11px]"
         >
-          <div className="mb-1 text-xs font-semibold text-emerald-700">Rapport MGF</div>
-          <div className="font-medium">
-            Selection : {mgfReport.selectedId ?? 'aucune'} - {mgfReport.justification}
+          <div className="mb-1 text-xs font-semibold text-emerald-700">
+            Proposition #{mgfReport.iteration} · score {mgfReport.score}
           </div>
-          {mgfReport.candidates.map((c) => (
-            <div key={c.id} className="flex items-center justify-between gap-2 border-b py-0.5">
-              <span>
-                {c.id} · {c.provider}
-              </span>
-              <span>
-                {c.valid ? 'valide' : 'invalide'}
-                {typeof c.judgeScore === 'number' ? ` · juge ${c.judgeScore}` : ''}
-              </span>
-            </div>
-          ))}
-          {mgfReport.degraded && (
-            <div className="mt-1 text-amber-700">
-              Mode degrade : {mgfReport.degradedReasons.join(' ; ')}
+          <div className="text-muted-foreground">
+            {mgfReport.components.length} composante(s) · {mgfReport.ragHits.length} source(s) RAG
+          </div>
+          <div className="mt-1">{mgfReport.rationale}</div>
+          {mgfReport.ragHits.length > 0 && (
+            <div className="mt-1">
+              {mgfReport.ragHits.map((h, i) => (
+                <div
+                  key={i}
+                  className="truncate text-muted-foreground"
+                  title={`${h.title} (${h.section})`}
+                >
+                  - {h.title} ({h.section}) · {h.score.toFixed(2)}
+                </div>
+              ))}
             </div>
           )}
-          <div className="mt-1 text-muted-foreground">
-            {mgfReport.placement
-              ? `Emplacement propose : ${mgfReport.placement.components.length} composante(s)`
-              : 'Aucun emplacement calcule (plateau indisponible).'}
-          </div>
+          {mgfReport.localScores && mgfReport.localScores.length > 0 && (
+            <div className="mt-2 space-y-0.5">
+              <div className="font-semibold">Scores par composant :</div>
+              {[...mgfReport.localScores]
+                .sort((a, b) => a.score - b.score)
+                .map((ls) => (
+                  <div
+                    key={ls.ref}
+                    className={`flex items-center justify-between gap-2 ${
+                      ls.score < 50
+                        ? 'text-red-700'
+                        : ls.score < 80
+                          ? 'text-orange-600'
+                          : 'text-emerald-700'
+                    }`}
+                  >
+                    <span className="shrink-0">{ls.ref}</span>
+                    <span className="shrink-0">{ls.score}/100</span>
+                    <span className="truncate text-muted-foreground" title={ls.reasons.join(' · ')}>
+                      {ls.reasons.join(' · ')}
+                    </span>
+                  </div>
+                ))}
+            </div>
+          )}
         </div>
       ) : (
         <div

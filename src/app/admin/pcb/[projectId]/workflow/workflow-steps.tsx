@@ -143,7 +143,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       const proposal = json.proposal as PlacementProposalView;
       setPlaceProposal(proposal);
-      setProposalsCount((c) => c + 1);
+      // Le volet resultat substitue les cartes composantes par la proposition.
+      window.dispatchEvent(new CustomEvent('pcb:mgf-proposal', { detail: proposal }));
+      setProposalsCount(proposal.iteration);
       setApplyError(null);
       setApplySuccess(null);
       setAppliedRunId(null);
@@ -308,41 +310,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
               className="mt-2 space-y-1 rounded border bg-background p-1.5 text-[11px]"
               data-testid="workflow-placement-proposal"
             >
-              <div className="font-medium">
-                Proposition #{placeProposal.iteration} · score {placeProposal.score}
+              <div className="text-muted-foreground">
+                Rapport et scores affiches dans le volet resultat (a gauche).
               </div>
-              <div>
-                {placeProposal.components.length} composante(s) · {placeProposal.ragHits.length} source(s) RAG
-              </div>
-              <div className="text-muted-foreground">{placeProposal.rationale}</div>
-              {placeProposal.localScores && placeProposal.localScores.length > 0 && (
-                <div className="space-y-0.5" data-testid="workflow-local-scores">
-                  <div className="font-semibold">Scores par composant :</div>
-                  {[...placeProposal.localScores]
-                    .sort((a, b) => a.score - b.score)
-                    .map((ls) => (
-                      <div
-                        key={ls.ref}
-                        className={`flex items-center justify-between gap-2 ${
-                          ls.score < 50
-                            ? 'text-red-700'
-                            : ls.score < 80
-                              ? 'text-orange-600'
-                              : 'text-emerald-700'
-                        }`}
-                      >
-                        <span className="shrink-0">{ls.ref}</span>
-                        <span className="shrink-0">{ls.score}/100</span>
-                        <span
-                          className="truncate text-muted-foreground"
-                          title={ls.reasons.join(' · ')}
-                        >
-                          {ls.reasons.join(' · ')}
-                        </span>
-                      </div>
-                    ))}
-                </div>
-              )}
               <button
                 type="button"
                 data-testid="workflow-apply-proposal-btn"
@@ -371,7 +341,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         </div>
       )}
 
-      {cdcValidated && (generated || state.nextActionId !== 'components') && (
+      {cdcValidated &&
+        (generated || state.nextActionId !== 'components') &&
+        !(placeProposal && !appliedRunId) && (
         <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-next">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">
             2. Étape suivante
