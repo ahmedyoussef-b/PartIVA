@@ -1,0 +1,126 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import type { Design1 } from './design/types';
+import {
+  buildPlacementState,
+  computeOrderFromNetlist,
+  getPlacementState,
+  initPlacementState,
+  placementStatePath,
+  setPlacementState,
+  type PlacementState,
+} from './placement-state';
+
+const PROJECT_ID = 'cmxcgfelq00002ofc4sty18if';
+const EXPECTED_ORDER = ['U1', 'J1', 'R1', 'R2', 'R3', 'C1', 'C2', 'D1'];
+
+async function design1(): Promise<Design1> {
+  const raw = await fs.readFile(
+    path.join(process.cwd(), 'data', 'pcb-designs', `${PROJECT_ID}.json`),
+    'utf8',
+  );
+  return JSON.parse(raw) as Design1;
+}
+
+const written: string[] = [];
+afterEach(async () => {
+  for (const file of written.splice(0)) {
+    await fs.unlink(file).catch(() => undefined);
+  }
+});
+
+describe('computeOrderFromNetlist (A - ordre par centralite)', () => {
+  it('1. DESIGN1 donne exactement U1, J1, R1, R2, R3, C1, C2, D1', async () => {
+    const design = await design1();
+    expect(computeOrderFromNetlist(design.netlist)).toEqual(EXPECTED_ORDER);
+  });
+
+  it('2. compte les paires (ref,pin) distinctes : R3.2 ne compte pas deux fois', async () => {
+    const design = await design1();
+    const withDuplicate = computeOrderFromNetlist(design.netlist);
+    const deduped: Design1['netlist'] = {
+      ...design.netlist,
+      nets: design.netlist.nets.map((net) => ({
+        ...net,
+        pins: Array.from(new Set(net.pins)),
+      })),
+    };
+    expect(computeOrderFromNetlist(deduped)).toEqual(withDuplicate);
+  });
+
+  it('3. departage a pins egales : IC > connecteur > passif, puis declaration', () => {
+    const netlist: Design1['netlist'] = {
+      components: [
+        { ref: 'R9', name: 'Resistor' },
+        { ref: 'J1', name: 'Connector' },
+        { ref: 'C9', name: 'Capacitor' },
+        { ref: 'U9', name: 'IC' },
+      ],
+      nets: [
+        { name: 'VCC', type: 'power', pins: ['R9.1', 'J1.1', 'C9.1', 'U9.1'] },
+        { name: 'GND', type: 'ground', pins: ['R9.2', 'J1.2', 'C9.2', 'U9.2'] },
+      ],
+      connections: [],
+      notes: [],
+    };
+    expect(computeOrderFromNetlist(netlist)).toEqual(['U9', 'J1', 'R9', 'C9']);
+  });
+
+  it('4. deterministe : deux appels identiques, et ref inconnue ignoree', async () => {
+    const design = await design1();
+    expect(computeOrderFromNetlist(design.netlist)).toEqual(
+      computeOrderFromNetlist(design.netlist),
+    );
+    const withGhost: Design1['netlist'] = {
+      ...design.netlist,
+      nets: [...design.netlist.nets, { name: 'GHOST', pins: ['ZZ9.1', 'ZZ9.2'] }],
+    };
+    expect(computeOrderFromNetlist(withGhost)).toEqual(EXPECTED_ORDER);
+  });
+});
+
+describe('placement-state.json (A - persistance)', () => {
+  const tempProject = `test-step-a-${Date.now()}`;
+
+  it('5. ecrit puis relit sans perte (board, statuts, order, currentIndex)', async () => {
+    const state: PlacementState = buildPlacementState(
+      { components: [{ ref: 'U1', name: 'IC' }, { ref: 'R1', name: 'Resistor' }], nets: [], connections: [], notes: [] },
+      {
+        board: { widthMm: 70, heightMm: 55, layers: 2, thicknessMm: 1.6 },
+        components: [
+          { ref: 'U1', name: 'IC', xMm: 20, yMm: 20, rotationDeg: 0, side: 'top' },
+          { ref: 'R1', name: 'R', xMm: 6, yMm: 6, rotationDeg: 0, side: 'top' },
+        ],
+        rules: [],
+      },
+      { originX: 0, originY: 0, widthMm: 70, heightMm: 55 },
+    );
+    written.push(placementStatePath(tempProject));
+    await setPlacementState(tempProject, state);
+    const read = await getPlacementState(tempProject);
+    expect(read).toEqual(state);
+    expect(read?.board).toEqual({ originX: 0, originY: 0, widthMm: 70, heightMm: 55 });
+    expect(read?.components.every((c) => c.status === 'pending')).toBe(true);
+    expect(read?.currentIndex).toBe(0);
+  });
+
+  it('6. getPlacementState renvoie null si le fichier est absent', async () => {
+    expect(await getPlacementState(`absent-${Date.now()}`)).toBeNull();
+  });
+
+  it('7. initPlacementState sur le projet reel : board 70x55, 8 pending, currentIndex 0', async () => {
+    written.push(placementStatePath(PROJECT_ID));
+    const state = await initPlacementState(PROJECT_ID);
+    expect(state).not.toBeNull();
+    expect(state!.board).toEqual({ widthMm: 70, heightMm: 55, originX: 0, originY: 0 });
+    expect(state!.components).toHaveLength(8);
+    expect(state!.components.every((c) => c.status === 'pending')).toBe(true);
+    expect(state!.components.every((c) => c.score === null && c.rationale === null)).toBe(true);
+    expect(state!.order).toEqual(EXPECTED_ORDER);
+    expect(state!.currentIndex).toBe(0);
+    // deuxieme appel : relecture du fichier deja persiste.
+    const again = await initPlacementState(PROJECT_ID);
+    expect(again).toEqual(state);
+  });
+});
