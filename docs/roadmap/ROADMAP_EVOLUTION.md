@@ -681,3 +681,28 @@ Les innovations **11, 12, 13** sont critiques : elles transforment le MGF d'un g
 1. **Lot A** (serveur, testable sans UI) - commencer par A.1, puis A.2-A.5, finir par A.6.
 2. **Lot B** (UI, après A) - avec vérification navigateur.
 3. **Lot C** (qualité, après B) - C.1 reste reportée tant que C.2 n'a pas produit de corpus.
+
+---
+
+## Chantier 6 - Middlewares de jugement MGF (Nets séquentiels + Déplacement MGF)
+
+### Contexte
+Module 3 (placement) clos à `d1da411`. P0/P2 (MGF Netlist déterministe) livrés (`b489290`, `4231f81`, `25d1668`, `c509e66`). Décisions `(df)` (netlist déterministe) et `(dg)` (C.4 déprécié) actées. La reconnaissance a identifié `BOARD_CHANGED` comme bloquant transverse, la non-persistance de l'état par net, et le hook de déplacement dans `PcbCanvas.tsx` L.652.
+
+### Phasage validé
+| Phase | Objet | Innovations | Statut | Commit |
+|---|---|---|---|---|
+| **A** | `ensureBoardFresh` + résolution `BOARD_CHANGED` | #1 | ✅ Clos | `68c11b2` |
+| **B** | Correction séquentielle des nets (persistée, non-régression, rollback) | #2, #3, #5 | 🔄 En cours (partie 1 livrée `a6c7a80`) | — |
+| **C** | `evaluate-move` + verrouillage post-placement + ajustement auto MGF | #7, #8, #5 | ⏳ À venir | — |
+| **D** | Décisions `(di)`/`(dj)` + dettes + rapport de clôture | — | ⏳ À venir | — |
+| Différé | File FIFO, cache, fantôme drag, feedback loop | #4, #6, #9, #10 | ⏸️ Différé | — |
+
+### Décisions attendues (Phase D)
+- `(di)` : Déplacement manuel autorisé uniquement avant `appliedRunId != null` ; bouton `Déplacer` désactivé après `Placement appliqué ✓`.
+- `(dj)` : En cas de blocage post-placement, MGF décide automatiquement d'un micro-déplacement borné (≤ 3 mm), scoré (≥ 80), journalisé, rejetable par l'utilisateur mais non modifiable manuellement.
+
+### Dettes associées
+- `D-MGF-BOARD-FRESHNESS-SYNC` : couverte par Phase A (résolue).
+- `D-MGF-NETS-PERSISTENCE` : levée en Phase B partie 1 (`a6c7a80`).
+- `D-MGF-MOVE-EMPREINTE-BBOX` : précision du score de déplacement (tailles d'empreintes estimées par bbox) - à tracer en Phase C.

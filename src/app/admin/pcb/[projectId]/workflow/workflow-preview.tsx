@@ -125,6 +125,8 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   const [netsReport, setNetsReport] = useState<NetsReportView | null>(null);
   const [netsApplyBusy, setNetsApplyBusy] = useState(false);
   const [netsApplyMsg, setNetsApplyMsg] = useState<string | null>(null);
+  const [netBusy, setNetBusy] = useState<string | null>(null);
+  const [netMsg, setNetMsg] = useState<string | null>(null);
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -216,12 +218,66 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
     };
   }, []);
 
-  const setNetStatus = (index: number, status: 'validated' | 'rejected') => {
-    setNetsReport((prev) =>
-      prev
-        ? { ...prev, nets: prev.nets.map((n, i) => (i === index ? { ...n, status } : n)) }
-        : prev,
-    );
+  const setNetStatus = async (index: number, status: 'validated' | 'rejected') => {
+    if (!netsReport?.runId) return;
+    const net = netsReport.nets[index];
+    if (!net) return;
+    setNetBusy(net.name);
+    setNetMsg(null);
+    try {
+      const res = await fetch('/api/pcb/flux/nets-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, netsRunId: netsReport.runId, netName: net.name, status }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      setNetsReport((prev) =>
+        prev
+          ? { ...prev, nets: prev.nets.map((n, i) => (i === index ? { ...n, status } : n)) }
+          : prev,
+      );
+    } catch (e) {
+      setNetMsg(e instanceof Error ? e.message : 'Mise à jour du statut impossible');
+    } finally {
+      setNetBusy(null);
+    }
+  };
+
+  const correctNet = async (index: number) => {
+    if (!netsReport?.runId) return;
+    const net = netsReport.nets[index];
+    if (!net) return;
+    setNetBusy(net.name);
+    setNetMsg(null);
+    try {
+      const res = await fetch('/api/pcb/flux/correct-net', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, netsRunId: netsReport.runId, targetNetName: net.name }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.reason || json.error || `Erreur ${res.status}`);
+      setNetsReport((prev) =>
+        prev
+          ? {
+              ...prev,
+              nets: prev.nets.map((n, i) =>
+                i === index ? { ...n, pins: json.net?.pins ?? n.pins, status: 'pending' } : n,
+              ),
+            }
+          : prev,
+      );
+      setNetMsg(
+        `Net ${net.name} corrigé : ${(json.net?.pins ?? []).join(', ')} - statut pending (à valider)`,
+      );
+    } catch (e) {
+      setNetMsg(
+        `Correction de ${net.name} rejetée : ${e instanceof Error ? e.message : 'échec'} - rollback effectué`,
+      );
+    } finally {
+      setNetBusy(null);
+    }
   };
 
   const applyNets = async () => {
@@ -359,12 +415,25 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
                 className="flex items-center justify-between gap-1 border-b py-0.5"
               >
                 <span className="truncate" title={`${n.name} : ${n.pins.join(', ')}`}>
-                  {n.name} : {n.pins.join(', ')}
+                  {n.name} : {n.pins.join(', ')}{' '}
+                  <span className="text-muted-foreground">({n.status ?? 'pending'})</span>
                 </span>
                 <span className="flex shrink-0 gap-1">
+                  {n.status !== 'validated' && (
+                    <button
+                      type="button"
+                      disabled={netBusy === n.name}
+                      onClick={() => correctNet(i)}
+                      title="Corriger ce net"
+                      data-testid={`workflow-correct-net-${n.name}`}
+                      className="rounded border border-primary px-1 text-primary disabled:opacity-50"
+                    >
+                      {netBusy === n.name ? '…' : '⟳'}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    disabled={n.status === 'validated'}
+                    disabled={n.status === 'validated' || netBusy === n.name}
                     onClick={() => setNetStatus(i, 'validated')}
                     className="rounded border border-emerald-600 px-1 text-emerald-700 disabled:opacity-50"
                   >
@@ -372,7 +441,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
                   </button>
                   <button
                     type="button"
-                    disabled={n.status === 'rejected'}
+                    disabled={n.status === 'rejected' || netBusy === n.name}
                     onClick={() => setNetStatus(i, 'rejected')}
                     className="rounded border border-red-600 px-1 text-red-700 disabled:opacity-50"
                   >
@@ -382,6 +451,11 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
               </div>
             ))}
           </div>
+          {netMsg && (
+            <div className="mt-1 text-[11px] text-muted-foreground" data-testid="workflow-net-message">
+              {netMsg}
+            </div>
+          )}
           <button
             type="button"
             data-testid="workflow-apply-nets-btn"
