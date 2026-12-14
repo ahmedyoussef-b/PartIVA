@@ -1322,3 +1322,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Statut :** Active
 - **Cause (2026-12-14) :** le parcours complet (Valider emplacement → substitution du volet résultat → bouton nets masqué → Appliquer → bouton nets visible) n'a pas pu être exécuté faute d'instance authentifiable avec flux adopté (Tauri sans auth admin ; instance web sans flux adopté).
 - **Condition de resolution :** projet avec flux adopté + auth admin active, vérification Playwright du parcours complet.
+
+### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** la route `src/app/api/pcb/flux/place-optimize/route.ts` (cache, consensus, correction ciblée, routabilité) n'a aucun test de route ; seuls les modules purs (prompts, schémas, vérification) sont testés.
+- **Condition de resolution :** tests d'intégration de la route (mocks LLM/prisma) couvrant cache hit/miss, rejet 422 et persistance.
