@@ -171,6 +171,13 @@ export default async function PcbProjectPage({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
           <WorkspaceBackButton />
+          <Link
+            href={`/admin/pcb/${projectId}/workflow`}
+            data-testid="open-new-workflow-link"
+            className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
+          >
+            Ouvrir le nouveau workflow
+          </Link>
           <KicadFileInput
             key={project.kicadFilePath ?? 'no-file'}
             projectId={projectId}
