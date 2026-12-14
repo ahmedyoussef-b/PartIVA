@@ -1049,3 +1049,10 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** C.4 est déprécié ; C.7 (consensus par composant) est la référence. Le code C.4 est conservé mais **retiré du chemin par défaut après mesure du coût**.
 - **Justification :** redondance fonctionnelle et surcoût LLM (4 appels par proposition).
 - **Conséquences :** roadmap Chantier 5 - #6 requalifiée ; dette `D-MGF-CONSENSUS-COUT-LLM`.
+
+### `(dh)` - UI nets : application seulement si tous les nets sont validés
+
+- **Date :** 2026-12-14
+- **Décision :** `apply-nets` n'est proposé que si **tous** les nets sont validés (aucun rejeté). Un rejet exige une régénération complète.
+- **Justification :** `apply-nets` applique le fichier entier (pas de patch partiel) ; le gating évite d'appliquer un net rejeté.
+- **Conséquences :** limitation UX tracée (`D-UI-NETS-REJET-REGENERATION`) ; apply partiel possible dans une future itération.

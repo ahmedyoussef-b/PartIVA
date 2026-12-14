@@ -1316,12 +1316,19 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-13) :** C.7 multiplie les appels LLM (~18 pour 8 composants par clic), en plus de A.7 et C.4.
 - **Condition de resolution :** optimiser (consensus conditionnel, cache C.5, ou réduction du nombre de providers) et mesurer le coût réel.
 
-### `D-UI-P0-RUNTIME-NON-PROUVE` - Sequencement UI P0 non verifie en runtime
+### `D-UI-P0-RUNTIME-NON-PROUVE` - Sequencement UI P0 + branchement UI nets P2.6 non verifies en runtime
 
 - **Severite :** Moyenne
 - **Statut :** Active
-- **Cause (2026-12-14) :** le parcours complet (Valider emplacement → substitution du volet résultat → bouton nets masqué → Appliquer → bouton nets visible) n'a pas pu être exécuté faute d'instance authentifiable avec flux adopté (Tauri sans auth admin ; instance web sans flux adopté).
+- **Cause (2026-12-14) :** le parcours complet (P0 : Valider emplacement → substitution du volet résultat → bouton nets masqué → Appliquer → bouton nets visible ; P2.6 : Générer les nets → liste → validation par net → Appliquer ces nets) n'a pas pu être exécuté faute d'instance authentifiable avec flux adopté (Tauri sans auth admin ; instance web arrêtée).
 - **Condition de resolution :** projet avec flux adopté + auth admin active, vérification Playwright du parcours complet.
+
+### `D-UI-NETS-REJET-REGENERATION` - Rejet d'un net = regeneration complete
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** `apply-nets` applique le fichier entier ; un net rejete impose donc de regenerer toute la liste (gating decision `(dh)`).
+- **Condition de resolution :** apply partiel (patch) ou edition manuelle des nets avant application.
 
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
