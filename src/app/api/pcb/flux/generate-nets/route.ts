@@ -5,7 +5,12 @@ import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '@/lib/auth-admin';
 import { getAdoptedFlux } from '@/lib/pcb/adopted-flux';
 import { generateNetsForComponents } from '@/lib/pcb/nets-generation';
-import { validateNetlist, type NetlistComponent } from '@/lib/pcb/netlist-validation';
+import {
+  validateNetlist,
+  validateNetlistCompleteness,
+  type NetlistComponent,
+} from '@/lib/pcb/netlist-validation';
+import { getFootprintPadNumbers } from '@/lib/pcb/kicad-footprints';
 import { searchRag } from '@/lib/rag/store';
 
 export const runtime = 'nodejs';
@@ -67,6 +72,27 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'Generation impossible' },
       { status: 502 },
+    );
+  }
+
+  // R1 - gate de completude : chaque broche reelle doit etre couverte par un seul net.
+  const padsByRef = new Map<string, string[]>();
+  for (const c of components) {
+    const fp = String(c.footprint ?? '');
+    const [lib, name] = fp.includes(':') ? fp.split(':', 2) : ['', fp];
+    padsByRef.set(c.reference, getFootprintPadNumbers(lib ?? '', name ?? ''));
+  }
+  const completeness = validateNetlistCompleteness(generation.nets, padsByRef);
+  if (completeness.length > 0) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'Netlist incomplete (broches orphelines ou multi-net)',
+        stage: 'completeness',
+        errors: completeness,
+        nets: generation.nets,
+      },
+      { status: 422 },
     );
   }
 

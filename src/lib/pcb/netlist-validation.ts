@@ -336,3 +336,56 @@ export function validateNetsAgainstFootprints(
     },
   };
 }
+
+// R1 - gate de completude : chaque broche reelle doit etre couverte par exactement un net.
+export interface CompletenessIssue {
+  code: 'PIN_ORPHELIN' | 'PIN_MULTI_NET' | 'NET_SINGLETON';
+  message: string;
+  ref?: string;
+  pin?: string;
+  net?: string;
+}
+
+export function validateNetlistCompleteness(
+  netlist: NetlistNet[],
+  padsByRef: Map<string, string[]>,
+  noConnectPins: Set<string> = new Set(),
+): CompletenessIssue[] {
+  const issues: CompletenessIssue[] = [];
+  const netsByPin = new Map<string, string[]>();
+  for (const net of netlist) {
+    for (const pin of net.pins) {
+      const key = pin.toUpperCase();
+      netsByPin.set(key, [...(netsByPin.get(key) ?? []), net.name]);
+    }
+  }
+
+  for (const [ref, pads] of padsByRef) {
+    for (const pad of pads) {
+      const pin = `${ref}.${pad}`;
+      if (noConnectPins.has(pin.toUpperCase())) continue;
+      const nets = netsByPin.get(pin.toUpperCase()) ?? [];
+      if (nets.length === 0) {
+        issues.push({ code: 'PIN_ORPHELIN', ref, pin: pad, message: `PIN_ORPHELIN: ${ref}.${pad}` });
+      } else if (nets.length > 1) {
+        issues.push({
+          code: 'PIN_MULTI_NET',
+          ref,
+          pin: pad,
+          message: `PIN_MULTI_NET: ${ref}.${pad} dans ${nets.join(', ')}`,
+        });
+      }
+    }
+  }
+
+  for (const net of netlist) {
+    if (net.pins.length < 2) {
+      issues.push({
+        code: 'NET_SINGLETON',
+        net: net.name,
+        message: `NET_SINGLETON: ${net.name} (${net.pins.length} pin)`,
+      });
+    }
+  }
+  return issues;
+}
