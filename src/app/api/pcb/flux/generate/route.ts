@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 import { runMfgGenerate, type MfgCurrentState, type MfgRagHit } from '@/lib/pcb/mgf';
 import { searchRag } from '@/lib/rag/store';
-import { optimizePlacement, tightenBoard, type PlacementComponent } from '@/lib/pcb/placement';
+import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { parseKicadPcb } from '@/lib/pcb/kicad-file-reader';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
 import { getDesign } from '@/lib/pcb/design/design-store';
@@ -198,13 +198,7 @@ export async function POST(req: Request) {
         const placed = optimizePlacement(
           inputs,
           selected.netlist.nets.map((n) => ({ name: n.name, pins: n.pins })),
-          // Zone bornee autour du placement initial valide (pas des propositions IA).
-          tightenBoard(
-            currentState.components
-              .filter((c) => c.xMm !== null && c.yMm !== null)
-              .map((c) => ({ reference: c.ref, xMm: c.xMm ?? 0, yMm: c.yMm ?? 0, rotation: 0 })),
-            board,
-          ),
+          board,
         );
         result.placement = {
           board,
