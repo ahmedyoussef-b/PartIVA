@@ -141,6 +141,8 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   // ne reste pas fonctionnel (y compris après rechargement).
   const [statusByRef, setStatusByRef] = useState<Record<string, 'validated' | 'rejected'>>({});
   const [mgfReport, setMgfReport] = useState<PlacementReportView | null>(null);
+  // Nets persistés en base (PcbNet) : affichés après rechargement à la place des cartes.
+  const [persistedNets, setPersistedNets] = useState<Array<{ name: string; pins: string[] }>>([]);
   const [mgfPhase, setMgfPhase] = useState<'cards' | 'fadingOut' | 'report'>('cards');
   const fadeTimer = useRef<number | null>(null);
   const [rationaleExpanded, setRationaleExpanded] = useState(false);
@@ -167,7 +169,9 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
         if (boardRes.ok) {
           const bj = (await boardRes.json()) as {
             components?: Array<{ reference: string; stock?: number | null; status?: string }>;
+            nets?: Array<{ name: string; pins: string[] }>;
           };
+          if (!cancelled) setPersistedNets(Array.isArray(bj.nets) ? bj.nets : []);
           const next: Record<string, number | null> = {};
           const nextStatus: Record<string, 'validated' | 'rejected'> = {};
           for (const c of bj.components ?? []) {
@@ -392,7 +396,11 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
     );
   }
 
-  const hasReport = !!netsReport || !!moveReport || (mgfPhase === 'report' && !!mgfReport);
+  const hasReport =
+    !!netsReport ||
+    !!moveReport ||
+    persistedNets.length > 0 ||
+    (mgfPhase === 'report' && !!mgfReport);
   if (!hasReport && (!generated || components.length === 0)) {
     return (
       <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
@@ -614,6 +622,26 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
             {netsApplyBusy ? 'Application…' : 'Appliquer ces nets'}
           </button>
           {netsApplyMsg && <div className="mt-1 text-muted-foreground">{netsApplyMsg}</div>}
+        </div>
+      ) : persistedNets.length > 0 ? (
+        <div
+          data-testid="workflow-persisted-nets"
+          className="min-h-0 flex-1 overflow-auto rounded border bg-background p-2 text-[11px]"
+        >
+          <div className="mb-1 text-xs font-semibold text-emerald-700">
+            Nets en base ({persistedNets.length})
+          </div>
+          {persistedNets.map((n, i) => (
+            <div
+              key={`${n.name}-${i}`}
+              className="flex items-center justify-between gap-1 border-b py-0.5"
+            >
+              <span className="truncate" title={`${n.name} : ${n.pins.join(', ')}`}>
+                {n.name} : {n.pins.join(', ')}
+              </span>
+              <span className="shrink-0 text-emerald-700">appliqué</span>
+            </div>
+          ))}
         </div>
       ) : mgfPhase === 'report' && mgfReport ? (
         <div
