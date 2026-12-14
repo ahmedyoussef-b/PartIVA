@@ -54,20 +54,18 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
   const [applySuccess, setApplySuccess] = useState<string | null>(null);
-  const [appliedRunId, setAppliedRunId] = useState<string | null>(null);
+  const [appliedRunId, setAppliedRunId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    // Persiste pour survivre au rechargement (le placement applique reste applique).
+    return window.localStorage.getItem(`pcb-mgf-applied:${projectId}`);
+  });
   const [allComponentsValidated, setAllComponentsValidated] = useState(false);
   // P2.6 - nets : generation, affichage, validation/rejet par net, application.
   const [netsBusy, setNetsBusy] = useState(false);
-  const [netsError, setNetsError] = useState<string | null>(null);
-  const [netsRunId, setNetsRunId] = useState<string | null>(null);
-  const [netsValidation, setNetsValidation] = useState<{ ok: boolean; errors: string[] } | null>(null);
-  const [netsList, setNetsList] = useState<
-    Array<{ name: string; pins: string[]; status: 'pending' | 'validated' | 'rejected' }>
-  >([]);
+  const [netsStarted, setNetsStarted] = useState(false);
   const [netsApplied, setNetsApplied] = useState(false);
   // Compactage progressif de la colonne droite : chaque etape declenchee compacte
   // une carte de plus depuis le haut (titre + texte masques, bouton d'etat garde).
-  const netsStarted = netsBusy || netsRunId !== null;
   const compactionLevel = (netsStarted ? 1 : 0) + (netsApplied ? 1 : 0);
 
   // La carte Valider emplacement n'apparait que si TOUTES les composantes du
@@ -156,6 +154,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       const proposal = json.proposal as PlacementProposalView;
       setPlaceProposal(proposal);
+      // Nouvelle proposition = non appliquee : l'etat applique est remis a zero.
+      setAppliedRunId(null);
+      window.localStorage.removeItem(`pcb-mgf-applied:${projectId}`);
       // Le volet resultat substitue les cartes composantes par la proposition.
       window.dispatchEvent(new CustomEvent('pcb:mgf-proposal', { detail: proposal }));
       setProposalsCount(proposal.iteration);
@@ -189,6 +190,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       }
       // La proposition reste affichee pour montrer le message de succes.
       setAppliedRunId(placeProposal.runId);
+      window.localStorage.setItem(`pcb-mgf-applied:${projectId}`, placeProposal.runId);
       setApplySuccess('Placement appliqué avec succès.');
       window.dispatchEvent(new Event('pcb:board-refresh'));
     } catch (e) {
@@ -200,7 +202,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
 
   const handleGenerateNets = async () => {
     setNetsBusy(true);
-    setNetsError(null);
+    setNetsStarted(true);
     setNetsApplied(false);
     try {
       const res = await fetch('/api/pcb/flux/generate-nets', {
@@ -209,56 +211,35 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         body: JSON.stringify({ projectId, adoptedRunId: placeProposal?.runId }),
       });
       const json = await res.json().catch(() => ({}));
-      if (res.status === 422) {
-        const detail = Array.isArray(json.errors)
-          ? json.errors
-              .map((e: { code?: string; message?: string } | string) =>
-                typeof e === 'string' ? e : `${e.code ?? 'erreur'}: ${e.message ?? ''}`,
-              )
-              .join('; ')
-          : '';
-        setNetsError(`${json.stage ?? 'validation'} : ${json.error ?? 'netlist invalide'}${detail ? ` (${detail})` : ''}`);
-        if (Array.isArray(json.nets)) {
-          setNetsList(
-            json.nets.map((n: { name: string; pins: string[] }) => ({ ...n, status: 'pending' as const })),
-          );
-        }
-        setNetsValidation({ ok: false, errors: json.errors ?? [] });
-        return;
-      }
-      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
-      setNetsRunId(json.runId as string);
-      setNetsValidation(json.validation ?? null);
-      setNetsList(
-        (json.nets ?? []).map((n: { name: string; pins: string[] }) => ({
-          ...n,
-          status: 'pending' as const,
-        })),
+      const validation =
+        json.validation ??
+        (Array.isArray(json.errors) && json.errors.length > 0
+          ? { ok: false, errors: json.errors }
+          : null);
+      // Le rapport (nets, validation, erreur) est rendu dans le volet gauche bas.
+      window.dispatchEvent(
+        new CustomEvent('pcb:nets-proposal', {
+          detail: {
+            runId: typeof json.runId === 'string' ? json.runId : null,
+            nets: Array.isArray(json.nets) ? json.nets : [],
+            validation,
+            error: res.ok
+              ? undefined
+              : `${json.stage ?? ''} ${json.error ?? `Erreur ${res.status}`}`.trim(),
+          },
+        }),
       );
     } catch (e) {
-      setNetsError(e instanceof Error ? e.message : 'Génération des nets impossible');
-    } finally {
-      setNetsBusy(false);
-    }
-  };
-
-  const handleApplyNets = async () => {
-    if (!netsRunId) return;
-    setNetsBusy(true);
-    setNetsError(null);
-    try {
-      const res = await fetch('/api/pcb/flux/apply-nets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, netsRunId }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
-      setNetsApplied(true);
-      window.dispatchEvent(new Event('pcb:board-refresh'));
-      router.refresh();
-    } catch (e) {
-      setNetsError(e instanceof Error ? e.message : 'Application des nets impossible');
+      window.dispatchEvent(
+        new CustomEvent('pcb:nets-proposal', {
+          detail: {
+            runId: null,
+            nets: [],
+            validation: null,
+            error: e instanceof Error ? e.message : 'Génération des nets impossible',
+          },
+        }),
+      );
     } finally {
       setNetsBusy(false);
     }
@@ -284,13 +265,12 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       window.localStorage.removeItem(`pcb-workflow-generated:${projectId}`);
       window.localStorage.removeItem(`pcb-mgf-proposal:${projectId}`);
+      window.localStorage.removeItem(`pcb-mgf-applied:${projectId}`);
+      setAppliedRunId(null);
       window.dispatchEvent(new Event('pcb:mgf-reset'));
       // Le compactage progressif retombe a zero apres reset.
-      setNetsRunId(null);
-      setNetsList([]);
-      setNetsValidation(null);
+      setNetsStarted(false);
       setNetsApplied(false);
-      setNetsError(null);
       setGenerated(false);
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
@@ -444,7 +424,8 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
 
       {cdcValidated &&
         (generated || state.nextActionId !== 'components') &&
-        !(placeProposal && !appliedRunId) && (
+        !(placeProposal && !appliedRunId) &&
+        !(state.nextActionId === 'nets' && appliedRunId === null) && (
         <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-next">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">
             2. Étape suivante
@@ -461,71 +442,11 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
                 onClick={handleGenerateNets}
                 className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
               >
-                {netsBusy ? 'Traitement…' : netsRunId ? 'Regénérer les nets' : 'Générer les nets'}
+                {netsBusy ? 'Traitement…' : netsStarted ? 'Regénérer les nets' : 'Générer les nets'}
               </button>
-              {netsError && (
-                <div
-                  className="rounded border border-red-200 bg-red-50 p-1.5 text-[11px] text-red-700"
-                  data-testid="workflow-nets-error"
-                >
-                  {netsError}
-                </div>
-              )}
-              {netsList.length > 0 && (
-                <div className="space-y-0.5 text-[11px]" data-testid="workflow-nets-list">
-                  {netsList.map((n, i) => (
-                    <div
-                      key={`${n.name}-${i}`}
-                      className="flex items-center justify-between gap-1 border-b py-0.5"
-                    >
-                      <span className="truncate" title={`${n.name} : ${n.pins.join(', ')}`}>
-                        {n.name} : {n.pins.join(', ')}
-                      </span>
-                      <span className="flex shrink-0 gap-1">
-                        <button
-                          type="button"
-                          disabled={n.status === 'validated'}
-                          onClick={() =>
-                            setNetsList((prev) =>
-                              prev.map((x, j) => (j === i ? { ...x, status: 'validated' } : x)),
-                            )
-                          }
-                          className="rounded border border-emerald-600 px-1 text-emerald-700 disabled:opacity-50"
-                        >
-                          ✓
-                        </button>
-                        <button
-                          type="button"
-                          disabled={n.status === 'rejected'}
-                          onClick={() =>
-                            setNetsList((prev) =>
-                              prev.map((x, j) => (j === i ? { ...x, status: 'rejected' } : x)),
-                            )
-                          }
-                          className="rounded border border-red-600 px-1 text-red-700 disabled:opacity-50"
-                        >
-                          ✗
-                        </button>
-                      </span>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    data-testid="workflow-apply-nets-btn"
-                    disabled={
-                      netsBusy ||
-                      netsApplied ||
-                      !netsRunId ||
-                      !netsValidation?.ok ||
-                      !netsList.every((n) => n.status === 'validated')
-                    }
-                    onClick={handleApplyNets}
-                    className="mt-1 w-full rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50"
-                  >
-                    {netsApplied ? 'Nets appliqués ✓' : 'Appliquer ces nets'}
-                  </button>
-                </div>
-              )}
+              <div className="text-[11px] text-muted-foreground">
+                Rapport des nets affiché dans le volet résultat (à gauche).
+              </div>
             </div>
           ) : (
             <button

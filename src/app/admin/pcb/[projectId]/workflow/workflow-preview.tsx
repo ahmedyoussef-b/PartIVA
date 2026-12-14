@@ -14,6 +14,18 @@ interface PlacementReportView {
   localScores?: Array<{ ref: string; score: number; reasons: string[] }>;
 }
 
+/** Rapport nets envoye par la carte de droite (P2.6). */
+interface NetsReportView {
+  runId: string | null;
+  nets: Array<{
+    name: string;
+    pins: string[];
+    status?: 'pending' | 'validated' | 'rejected';
+  }>;
+  validation: { ok: boolean; errors: string[] } | null;
+  error?: string;
+}
+
 /** Decoupe le rationale en phrases (les '|' sont des concatenations de propositions). */
 function rationaleSegments(rationale: string): string[] {
   const parts = rationale
@@ -110,6 +122,9 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   const [mgfPhase, setMgfPhase] = useState<'cards' | 'fadingOut' | 'report'>('cards');
   const fadeTimer = useRef<number | null>(null);
   const [rationaleExpanded, setRationaleExpanded] = useState(false);
+  const [netsReport, setNetsReport] = useState<NetsReportView | null>(null);
+  const [netsApplyBusy, setNetsApplyBusy] = useState(false);
+  const [netsApplyMsg, setNetsApplyMsg] = useState<string | null>(null);
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -181,14 +196,55 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       setMgfReport(null);
       setMgfPhase('cards');
     };
+    const onNets = (event: Event) => {
+      const detail = (event as CustomEvent<NetsReportView>).detail;
+      if (!detail) return;
+      setNetsReport({
+        ...detail,
+        nets: (detail.nets ?? []).map((n) => ({ ...n, status: 'pending' as const })),
+      });
+      setNetsApplyMsg(null);
+    };
     window.addEventListener('pcb:mgf-proposal', onResult);
     window.addEventListener('pcb:mgf-reset', onReset);
+    window.addEventListener('pcb:nets-proposal', onNets);
     return () => {
       window.removeEventListener('pcb:mgf-proposal', onResult);
       window.removeEventListener('pcb:mgf-reset', onReset);
+      window.removeEventListener('pcb:nets-proposal', onNets);
       if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
     };
   }, []);
+
+  const setNetStatus = (index: number, status: 'validated' | 'rejected') => {
+    setNetsReport((prev) =>
+      prev
+        ? { ...prev, nets: prev.nets.map((n, i) => (i === index ? { ...n, status } : n)) }
+        : prev,
+    );
+  };
+
+  const applyNets = async () => {
+    if (!netsReport?.runId) return;
+    setNetsApplyBusy(true);
+    setNetsApplyMsg(null);
+    try {
+      const res = await fetch('/api/pcb/flux/apply-nets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, netsRunId: netsReport.runId }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      setNetsApplyMsg(`Nets appliqués (${json.count ?? 0}) ✓`);
+      window.dispatchEvent(new Event('pcb:nets-applied'));
+      window.dispatchEvent(new Event('pcb:board-refresh'));
+    } catch (e) {
+      setNetsApplyMsg(e instanceof Error ? e.message : 'Application impossible');
+    } finally {
+      setNetsApplyBusy(false);
+    }
+  };
 
   const components = design?.netlist?.components ?? [];
   const placementByRef = new Map(
@@ -279,7 +335,70 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
 
   return (
     <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
-      {mgfPhase === 'report' && mgfReport ? (
+      {netsReport ? (
+        <div
+          data-testid="workflow-nets-report"
+          className="animate-in fade-in duration-700 motion-reduce:animate-none min-h-0 flex-1 overflow-auto rounded border bg-background p-2 text-[11px]"
+        >
+          <div className="mb-1 text-xs font-semibold text-emerald-700">
+            Nets générés{netsReport.runId ? ` · ${netsReport.runId.slice(0, 12)}` : ''}
+          </div>
+          {netsReport.error && <div className="text-red-700">{netsReport.error}</div>}
+          {netsReport.validation && (
+            <div className={netsReport.validation.ok ? 'text-emerald-700' : 'text-red-700'}>
+              Validation :{' '}
+              {netsReport.validation.ok
+                ? 'ok'
+                : `${netsReport.validation.errors.length} erreur(s)`}
+            </div>
+          )}
+          <div className="mt-1 space-y-0.5">
+            {netsReport.nets.map((n, i) => (
+              <div
+                key={`${n.name}-${i}`}
+                className="flex items-center justify-between gap-1 border-b py-0.5"
+              >
+                <span className="truncate" title={`${n.name} : ${n.pins.join(', ')}`}>
+                  {n.name} : {n.pins.join(', ')}
+                </span>
+                <span className="flex shrink-0 gap-1">
+                  <button
+                    type="button"
+                    disabled={n.status === 'validated'}
+                    onClick={() => setNetStatus(i, 'validated')}
+                    className="rounded border border-emerald-600 px-1 text-emerald-700 disabled:opacity-50"
+                  >
+                    ✓
+                  </button>
+                  <button
+                    type="button"
+                    disabled={n.status === 'rejected'}
+                    onClick={() => setNetStatus(i, 'rejected')}
+                    className="rounded border border-red-600 px-1 text-red-700 disabled:opacity-50"
+                  >
+                    ✗
+                  </button>
+                </span>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            data-testid="workflow-apply-nets-btn"
+            disabled={
+              netsApplyBusy ||
+              !netsReport.runId ||
+              !netsReport.validation?.ok ||
+              !netsReport.nets.every((n) => n.status === 'validated')
+            }
+            onClick={applyNets}
+            className="mt-1 w-full rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50"
+          >
+            {netsApplyBusy ? 'Application…' : 'Appliquer ces nets'}
+          </button>
+          {netsApplyMsg && <div className="mt-1 text-muted-foreground">{netsApplyMsg}</div>}
+        </div>
+      ) : mgfPhase === 'report' && mgfReport ? (
         <div
           data-testid="workflow-mgf-report"
           className="animate-in fade-in duration-700 motion-reduce:animate-none min-h-0 flex-1 overflow-auto rounded border bg-background p-2 text-[11px]"
