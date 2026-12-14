@@ -26,6 +26,18 @@ interface NetsReportView {
   error?: string;
 }
 
+/** Rapport de deplacement manuel envoye par le canvas (Phase C). */
+interface MoveReportView {
+  ref: string;
+  from: { x: number; y: number } | null;
+  to: { x: number; y: number };
+  score: number;
+  criteria: Array<{ id: string; label: string; score: number; explanation: string }>;
+  decision: 'validated' | 'rejected';
+  suggestion?: { x: number; y: number; score: number };
+  mode: 'manual' | 'auto-adjust';
+}
+
 /** Decoupe le rationale en phrases (les '|' sont des concatenations de propositions). */
 function rationaleSegments(rationale: string): string[] {
   const parts = rationale
@@ -127,6 +139,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   const [netsApplyMsg, setNetsApplyMsg] = useState<string | null>(null);
   const [netBusy, setNetBusy] = useState<string | null>(null);
   const [netMsg, setNetMsg] = useState<string | null>(null);
+  const [moveReport, setMoveReport] = useState<MoveReportView | null>(null);
   const [busyRef, setBusyRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -207,13 +220,19 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       });
       setNetsApplyMsg(null);
     };
+    const onMoveReport = (event: Event) => {
+      const detail = (event as CustomEvent<MoveReportView>).detail;
+      if (detail) setMoveReport(detail);
+    };
     window.addEventListener('pcb:mgf-proposal', onResult);
     window.addEventListener('pcb:mgf-reset', onReset);
     window.addEventListener('pcb:nets-proposal', onNets);
+    window.addEventListener('pcb:move-report', onMoveReport);
     return () => {
       window.removeEventListener('pcb:mgf-proposal', onResult);
       window.removeEventListener('pcb:mgf-reset', onReset);
       window.removeEventListener('pcb:nets-proposal', onNets);
+      window.removeEventListener('pcb:move-report', onMoveReport);
       if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
     };
   }, []);
@@ -391,7 +410,44 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
 
   return (
     <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
-      {netsReport ? (
+      {moveReport ? (
+        <div
+          data-testid="workflow-move-report"
+          className="animate-in fade-in duration-700 motion-reduce:animate-none min-h-0 flex-1 overflow-auto rounded border bg-background p-2 text-[11px]"
+        >
+          <div className="mb-1 text-xs font-semibold text-emerald-700">
+            Déplacement {moveReport.ref} · score {moveReport.score}/100 ·{' '}
+            {moveReport.decision === 'validated' ? 'validé' : 'rejeté'}
+          </div>
+          <div className="text-muted-foreground">
+            {moveReport.from ? `(${moveReport.from.x}, ${moveReport.from.y}) → ` : ''}
+            ({moveReport.to.x}, {moveReport.to.y}) mm · mode {moveReport.mode}
+          </div>
+          <div className="mt-1 space-y-0.5">
+            {moveReport.criteria.map((c) => (
+              <div key={c.id} className="flex items-center justify-between gap-2">
+                <span className="shrink-0">{c.label}</span>
+                <span
+                  className={
+                    c.score < 50 ? 'text-red-700' : c.score < 80 ? 'text-orange-600' : 'text-emerald-700'
+                  }
+                >
+                  {c.score}/100
+                </span>
+                <span className="truncate text-muted-foreground" title={c.explanation}>
+                  {c.explanation}
+                </span>
+              </div>
+            ))}
+          </div>
+          {moveReport.suggestion && (
+            <div className="mt-1 text-muted-foreground">
+              Suggestion : ({moveReport.suggestion.x}, {moveReport.suggestion.y}) mm · score{' '}
+              {moveReport.suggestion.score}
+            </div>
+          )}
+        </div>
+      ) : netsReport ? (
         <div
           data-testid="workflow-nets-report"
           className="animate-in fade-in duration-700 motion-reduce:animate-none min-h-0 flex-1 overflow-auto rounded border bg-background p-2 text-[11px]"

@@ -233,6 +233,12 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   const [regenerating, setRegenerating] = React.useState(false);
   const dragRef = React.useRef<{ sx: number; sy: number; px: number; py: number } | null>(null);
   const dragPosRef = React.useRef<{ x: number; y: number } | null>(null);
+  const dragOriginRef = React.useRef<{ x: number; y: number } | null>(null);
+  // Verrou post-placement (proxy client ; le serveur garde la verite via evaluate-move 409).
+  const placementLocked =
+    typeof window !== 'undefined' && projectId
+      ? !!window.localStorage.getItem(`pcb-mgf-applied:${projectId}`)
+      : false;
 
   const fetchBoard = React.useCallback(async () => {
     if (!projectId) return;
@@ -592,9 +598,10 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   const onMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
     const mm = screenToMm(e.clientX, e.clientY);
-    if (mode === 'move' && mm) {
+    if (mode === 'move' && mm && !placementLocked) {
       const comp = findCompAt(mm.x, mm.y);
       if (comp) {
+        dragOriginRef.current = { x: comp.x, y: comp.y };
         setDragComp({
           ref: comp.reference,
           offsetX: comp.x - mm.x,
@@ -648,7 +655,46 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         : ['', footprint];
       const libName = libFromFootprint || fallbackLibName;
       setBusyRef(ref);
+      const origin = dragOriginRef.current;
       try {
+        // Phase C : jugement MGF avant toute ecriture du plateau.
+        const evalRes = await fetch('/api/pcb/flux/evaluate-move', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            projectId,
+            componentRef: ref,
+            newPosition: { x: xMm, y: yMm },
+            mode: 'manual',
+          }),
+        });
+        const evaluation = await evalRes.json().catch(() => ({}));
+        if (evalRes.status === 409) {
+          throw new Error(
+            evaluation.error || 'Déplacement bloqué (placement verrouillé ou plateau modifié)',
+          );
+        }
+        if (!evalRes.ok) throw new Error(evaluation.error || `Évaluation impossible (${evalRes.status})`);
+
+        if (evaluation.decision !== 'validated') {
+          await fetchBoard(); // rollback visuel a la position precedente
+          window.dispatchEvent(
+            new CustomEvent('pcb:move-report', {
+              detail: {
+                ref,
+                from: origin,
+                to: { x: xMm, y: yMm },
+                score: evaluation.score,
+                criteria: evaluation.criteria ?? [],
+                decision: evaluation.decision,
+                suggestion: evaluation.suggestion,
+                mode: 'manual',
+              },
+            }),
+          );
+          return;
+        }
+
         const res = await fetch('/api/pcb/place/batch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -662,6 +708,19 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error || 'Erreur ' + res.status);
         await fetchBoard();
+        window.dispatchEvent(
+          new CustomEvent('pcb:move-report', {
+            detail: {
+              ref,
+              from: origin,
+              to: { x: xMm, y: yMm },
+              score: evaluation.score,
+              criteria: evaluation.criteria ?? [],
+              decision: 'validated',
+              mode: 'manual',
+            },
+          }),
+        );
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Erreur déplacement';
         // fetchBoard() remet `error` à null : on réaffiche le message après.
@@ -746,9 +805,15 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
             Pan
           </Btn>
           <Btn
-            active={mode === 'move'}
-            onClick={() => setMode('move')}
-            title="Déplacer un composant"
+            active={mode === 'move' && !placementLocked}
+            onClick={() => {
+              if (!placementLocked) setMode('move');
+            }}
+            title={
+              placementLocked
+                ? 'Placement verrouillé - déplacement manuel désactivé'
+                : 'Déplacer un composant'
+            }
           >
             Déplacer
           </Btn>

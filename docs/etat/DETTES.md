@@ -1330,6 +1330,17 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-14) :** `apply-nets` applique le fichier entier ; un net rejete impose donc de regenerer toute la liste (gating decision `(dh)`).
 - **Condition de resolution :** apply partiel (patch) ou edition manuelle des nets avant application.
 
+---
+
+## Chantier 6 - middlewares MGF (ajout 2026-12-14)
+
+### `D-MGF-MOVE-EMPREINTE-BBOX` - Precision du score de deplacement
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** le score `evaluate-move` estime les tailles d'empreintes par bbox (`estimateFootprintSize`), ce qui limite la precision du chevauchement et de la clearance.
+- **Condition de resolution :** extraire les dimensions reelles des footprints KiCad pour un score exact.
+
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
 - **Severite :** Basse

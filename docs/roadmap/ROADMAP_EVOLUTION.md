@@ -693,8 +693,8 @@ Module 3 (placement) clos à `d1da411`. P0/P2 (MGF Netlist déterministe) livré
 | Phase | Objet | Innovations | Statut | Commit |
 |---|---|---|---|---|
 | **A** | `ensureBoardFresh` + résolution `BOARD_CHANGED` | #1 | ✅ Clos | `68c11b2` |
-| **B** | Correction séquentielle des nets (persistée, non-régression, rollback) | #2, #3, #5 | 🔄 En cours (partie 1 livrée `a6c7a80`) | — |
-| **C** | `evaluate-move` + verrouillage post-placement + ajustement auto MGF | #7, #8, #5 | ⏳ À venir | — |
+| **B** | Correction séquentielle des nets (persistée, non-régression, rollback) | #2, #3, #5 | ✅ Clos | `a6c7a80` + `c94156f` |
+| **C** | `evaluate-move` + verrouillage post-placement + ajustement auto MGF | #7, #8, #5 | 🔄 En cours | `99d1ff2` + suite |
 | **D** | Décisions `(di)`/`(dj)` + dettes + rapport de clôture | — | ⏳ À venir | — |
 | Différé | File FIFO, cache, fantôme drag, feedback loop | #4, #6, #9, #10 | ⏸️ Différé | — |
 
@@ -706,3 +706,6 @@ Module 3 (placement) clos à `d1da411`. P0/P2 (MGF Netlist déterministe) livré
 - `D-MGF-BOARD-FRESHNESS-SYNC` : couverte par Phase A (résolue).
 - `D-MGF-NETS-PERSISTENCE` : levée en Phase B partie 1 (`a6c7a80`).
 - `D-MGF-MOVE-EMPREINTE-BBOX` : précision du score de déplacement (tailles d'empreintes estimées par bbox) - à tracer en Phase C.
+
+### Progression
+- Phase A close (`68c11b2`) ; Phase B close (`a6c7a80` + `c94156f`) ; Phase C en cours (`99d1ff2` + canvas/verrouillage/rapport).
