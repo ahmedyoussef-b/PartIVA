@@ -1369,6 +1369,13 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-14) :** le script de test automatisé cliquait `workflow-generate-nets-btn` sans vérifier sa présence, ce qui a fait attribuer à tort l'échec au rapport nets (cas 2 : aucun bug applicatif).
 - **Condition de resolution :** verifier la presence du selecteur et capturer la requete reseau dans le harnais de test.
 
+### `D-UI-REJET-COMPOSANT-NON-TRAITE` - Rejet d'une composante non specifie
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** le bouton « Rejeter » d'une carte composant est actif mais son comportement n'est ni specifie ni couvert par la sequence de test (que devient DESIGN1 ? la composante est-elle retiree de la netlist ? le compteur `8 comp.` passe-t-il a 7 ? le flux MGF est-il bloque tant qu'une composante est rejetee ?).
+- **Condition de resolution :** specifier le comportement (chantier UI dedie ou Chantier 6 Phase D) puis tester.
+
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
 - **Severite :** Basse
