@@ -17,6 +17,7 @@ import { verifyPlacement, computeAllLocalScores, estimateRoutability } from '@/l
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
+import { ensureBoardFresh } from '@/lib/pcb/board-lock';
 import { searchRag } from '@/lib/rag/store';
 
 export const runtime = 'nodejs';
@@ -50,6 +51,21 @@ export async function POST(req: Request) {
   }
   if (adopted.components.length === 0) {
     return NextResponse.json({ ok: false, error: 'Flux adopté sans composant' }, { status: 409 });
+  }
+
+  // Phase A - etat du plateau verifie avant tout jugement MGF.
+  const boardProject = await prisma.pcbProject.findUnique({
+    where: { id: projectId },
+    select: { kicadFilePath: true },
+  });
+  const freshness = ensureBoardFresh(
+    process.env.PARTIVA_KICAD_BOARD?.trim() || boardProject?.kicadFilePath || null,
+  );
+  if (!freshness.ok) {
+    return NextResponse.json(
+      { ok: false, error: freshness.reason ?? 'Plateau indisponible', stage: 'board-freshness' },
+      { status: 409 },
+    );
   }
 
   let ragHits: Awaited<ReturnType<typeof searchRag>>;

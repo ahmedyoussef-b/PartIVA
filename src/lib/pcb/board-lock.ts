@@ -2,7 +2,8 @@
 // Le mutex du bridge ne couvre qu'un processus Node : ce verrou fichier
 // sérialise aussi les sidecars Tauri et les instances parallèles.
 
-import { closeSync, openSync, readFileSync, statSync, unlinkSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, statSync, unlinkSync, writeSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
 
 const LOCK_SUFFIX = '.partiva.lock';
 const STALE_MS = 5 * 60 * 1000;
@@ -67,6 +68,44 @@ export function assertBoardStamp(boardPath: string, expected: BoardStamp | null)
   if (current.mtimeMs !== expected.mtimeMs || current.size !== expected.size) {
     throw new BoardChangedError('Le plateau a été modifié pendant l’opération.');
   }
+}
+
+export interface BoardFreshness {
+  ok: boolean;
+  stamp: BoardStamp | null;
+  /** true si `expected` est fourni et diffère de l'empreinte courante. */
+  changed: boolean;
+  reason?: string;
+}
+
+/**
+ * Verifie que le plateau est lisible et non verrouille avant un jugement MGF.
+ * Re-lit l'empreinte courante (equivalent serveur de l'action read-only `sync` :
+ * la route board ne fait aucune ecriture, elle relit le fichier).
+ */
+export function ensureBoardFresh(
+  boardPath: string | null | undefined,
+  expected?: BoardStamp | null,
+): BoardFreshness {
+  const raw = boardPath?.trim();
+  if (!raw) return { ok: false, stamp: null, changed: false, reason: 'Aucun fichier plateau' };
+  const abs = isAbsolute(raw) ? raw : join(process.cwd(), raw);
+  if (!existsSync(abs)) {
+    return { ok: false, stamp: null, changed: false, reason: `Plateau introuvable : ${abs}` };
+  }
+  const stamp = readBoardStamp(abs);
+  if (!stamp) return { ok: false, stamp: null, changed: false, reason: 'Plateau illisible' };
+  const changed =
+    !!expected && (stamp.mtimeMs !== expected.mtimeMs || stamp.size !== expected.size);
+  if (existsSync(lockPathFor(abs))) {
+    return {
+      ok: false,
+      stamp,
+      changed,
+      reason: 'Plateau en cours d’écriture (verrou actif) : réessayez dans un instant.',
+    };
+  }
+  return { ok: true, stamp, changed };
 }
 
 function isPidAlive(pid: number): boolean {
