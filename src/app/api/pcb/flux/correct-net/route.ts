@@ -4,10 +4,15 @@ import path from 'node:path';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 import { ensureBoardFresh } from '@/lib/pcb/board-lock';
-import { readNetsRun, writeNetsRun } from '@/lib/pcb/adopted-flux';
+import { appendMoveAudit, getAdoptedFlux, readNetsRun, writeNetsRun } from '@/lib/pcb/adopted-flux';
 import { buildSingleNetCorrectionPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseSingleNetCorrection } from '@/lib/pcb/mgf-schemas';
 import { validateNetlist, type NetlistComponent } from '@/lib/pcb/netlist-validation';
+import {
+  findBestAutoAdjustCandidate,
+  isAutoAdjustEnabled,
+  isSpatialBlock,
+} from '@/lib/pcb/move-evaluation';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
 import { searchRag } from '@/lib/rag/store';
 
@@ -26,6 +31,8 @@ type AutoAdjustment = {
   to: { x: number; y: number };
   score: number;
   reason: string;
+  /** true = le canvas est autorise a appliquer (flag PARTIVA_MGF_AUTO_ADJUST). */
+  applied?: boolean;
 } | null;
 
 interface AuditEntry {
@@ -76,7 +83,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ message }, { status: message === 'Forbidden' ? 403 : 401 });
   }
 
-  const autoAdjustment: AutoAdjustment = null; // C-bis : voir commentaire ci-dessus.
+  let autoAdjustment: AutoAdjustment = null; // C-bis : rempli sur blocage spatial uniquement.
 
   const body = (await req.json().catch(() => null)) as {
     projectId?: string;
@@ -213,16 +220,86 @@ export async function POST(req: Request) {
   const newErrors = after.errors.filter((e) => !beforeKeys.has(`${e.code}|${e.message}`));
   if (newErrors.length > 0) {
     const message = `Régression détectée : ${newErrors.map((e) => e.message).join('; ')}`;
+    const errorMessages = newErrors.map((e) => e.message);
+
+    // C-bis : sur blocage spatial, proposer un micro-deplacement (jamais applique ici).
+    if (isSpatialBlock(errorMessages)) {
+      const adopted = await getAdoptedFlux(projectId);
+      if (adopted) {
+        const involvedRefs = Array.from(
+          new Set(target.pins.map((p) => p.split('.')[0]?.toUpperCase() ?? '').filter(Boolean)),
+        );
+        const netsForEval = run.nets.map((n) => ({ name: n.name, pins: n.pins }));
+        let best: {
+          componentRef: string;
+          from: { x: number; y: number };
+          to: { x: number; y: number };
+          score: number;
+        } | null = null;
+        for (const ref of involvedRefs) {
+          const current = adopted.components.find((c) => c.ref.toUpperCase() === ref);
+          if (!current) continue;
+          const candidate = findBestAutoAdjustCandidate({
+            componentRef: current.ref,
+            components: adopted.components.map((c) => ({
+              ref: c.ref,
+              xMm: c.xMm,
+              yMm: c.yMm,
+              rotationDeg: c.rotationDeg,
+            })),
+            adopted,
+            nets: netsForEval,
+          });
+          if (candidate && (!best || candidate.score > best.score)) {
+            best = {
+              componentRef: current.ref,
+              from: { x: current.xMm, y: current.yMm },
+              to: candidate.position,
+              score: candidate.score,
+            };
+          }
+        }
+        if (best) {
+          const enabled = isAutoAdjustEnabled();
+          autoAdjustment = {
+            componentRef: best.componentRef,
+            from: best.from,
+            to: best.to,
+            score: best.score,
+            reason: `blocage spatial sur le net ${target.name}`,
+            applied: enabled,
+          };
+          await appendMoveAudit(projectId, netsRunId, {
+            componentRef: best.componentRef,
+            from: best.from,
+            to: best.to,
+            mode: 'auto-adjust',
+            score: best.score,
+            decision: 'validated',
+            appliedBy: 'mgf-auto',
+            applied: enabled,
+          });
+        }
+      }
+    }
+
     await appendAudit(projectId, netsRunId, {
       targetNetName,
       from: target.pins,
       to: corrected.net.pins,
       regression: true,
       decision: 'rejected',
-      errors: newErrors.map((e) => e.message),
+      errors: errorMessages,
     });
     return NextResponse.json(
-      { ok: false, reason: message, regression: true, errors: newErrors.map((e) => e.message), autoAdjustment },
+      {
+        ok: false,
+        reason: message,
+        regression: true,
+        errors: errorMessages,
+        autoAdjustment,
+        autoAdjustPending: autoAdjustment?.applied === true,
+      },
       { status: 422 },
     );
   }

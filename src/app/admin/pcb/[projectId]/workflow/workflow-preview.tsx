@@ -32,6 +32,7 @@ interface AutoAdjustmentView {
   to: { x: number; y: number };
   score: number;
   reason: string;
+  applied?: boolean;
 }
 
 /** Rapport de deplacement manuel envoye par le canvas (Phase C). */
@@ -545,18 +546,50 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
                 {autoAdjustment.score}
               </div>
               <div className="text-muted-foreground">{autoAdjustment.reason}</div>
-              <button
-                type="button"
-                data-testid="workflow-reject-adjustment-btn"
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent('pcb:reject-auto-adjust', { detail: autoAdjustment }),
-                  )
-                }
-                className="mt-1 w-full rounded border border-amber-600 px-2 py-1 text-amber-700"
-              >
-                Rejeter l’ajustement
-              </button>
+              {autoAdjustment.applied ? (
+                <div className="mt-1 flex gap-1">
+                  <button
+                    type="button"
+                    data-testid="workflow-apply-adjustment-btn"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent('pcb:apply-auto-adjust', {
+                          detail: {
+                            componentRef: autoAdjustment.componentRef,
+                            to: autoAdjustment.to,
+                            runId: netsReport?.runId,
+                          },
+                        }),
+                      )
+                    }
+                    className="flex-1 rounded border border-emerald-600 px-2 py-1 text-emerald-700"
+                  >
+                    Appliquer l’ajustement
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="workflow-reject-adjustment-btn"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent('pcb:reject-auto-adjust', {
+                          detail: {
+                            componentRef: autoAdjustment.componentRef,
+                            from: autoAdjustment.from,
+                            runId: netsReport?.runId,
+                          },
+                        }),
+                      )
+                    }
+                    className="flex-1 rounded border border-amber-600 px-2 py-1 text-amber-700"
+                  >
+                    Rejeter l’ajustement
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-1 text-amber-700" data-testid="workflow-auto-adjustment-disabled">
+                  Non appliqué (flag désactivé)
+                </div>
+              )}
             </div>
           )}
           <button

@@ -385,3 +385,22 @@ export async function updateNetStatus(
   await writeNetsRun(projectId, data);
   return net;
 }
+
+/** Journalise un jugement de deplacement dans audit-moves-<runId>.json (append). */
+export async function appendMoveAudit(
+  projectId: string,
+  runId: string,
+  entry: Record<string, unknown>,
+): Promise<void> {
+  const file = path.join(fluxDir(projectId), `audit-moves-${runId}.json`);
+  let entries: unknown[] = [];
+  try {
+    const parsed = JSON.parse(await fs.readFile(file, 'utf8')) as unknown;
+    if (Array.isArray(parsed)) entries = parsed;
+  } catch {
+    entries = [];
+  }
+  entries.push({ ts: new Date().toISOString(), actor: 'admin', ...entry });
+  await fs.mkdir(fluxDir(projectId), { recursive: true });
+  await fs.writeFile(file, JSON.stringify(entries, null, 2), 'utf8');
+}

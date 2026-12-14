@@ -648,6 +648,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       value: string,
       rotation: number,
       fallbackLibName: string,
+      mode: 'manual' | 'auto-adjust' = 'manual',
     ) => {
       if (!projectId) return;
       const [libFromFootprint, footprintName] = footprint.includes(':')
@@ -665,7 +666,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
             projectId,
             componentRef: ref,
             newPosition: { x: xMm, y: yMm },
-            mode: 'manual',
+            mode,
           }),
         });
         const evaluation = await evalRes.json().catch(() => ({}));
@@ -758,8 +759,84 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       );
     };
     window.addEventListener('pcb:apply-move-suggestion', handler);
-    return () => window.removeEventListener('pcb:apply-move-suggestion', handler);
-  }, [data, finishDragComp]);
+
+    // C-bis : application / rejet d'un ajustement automatique (flag ON cote serveur).
+    const onApplyAuto = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          componentRef: string;
+          to: { x: number; y: number };
+        }>
+      ).detail;
+      if (!detail?.componentRef || !detail.to) return;
+      const comp = (data?.components ?? []).find(
+        (c) => c.reference.toUpperCase() === detail.componentRef.toUpperCase(),
+      );
+      if (!comp) return;
+      void finishDragComp(
+        comp.reference,
+        detail.to.x,
+        detail.to.y,
+        comp.footprint,
+        comp.value,
+        comp.rotation,
+        comp.libName ?? '',
+        'auto-adjust',
+      );
+    };
+    const onRejectAuto = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          componentRef: string;
+          from: { x: number; y: number };
+          runId?: string;
+        }>
+      ).detail;
+      if (!detail?.componentRef || !detail.from) return;
+      const comp = (data?.components ?? []).find(
+        (c) => c.reference.toUpperCase() === detail.componentRef.toUpperCase(),
+      );
+      if (!comp) return;
+      void (async () => {
+        // Rollback via le meme chemin (jugement auto-adjust puis batch).
+        await finishDragComp(
+          comp.reference,
+          detail.from.x,
+          detail.from.y,
+          comp.footprint,
+          comp.value,
+          comp.rotation,
+          comp.libName ?? '',
+          'auto-adjust',
+        );
+        if (detail.runId) {
+          await fetch('/api/pcb/flux/audit-move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              projectId,
+              runId: detail.runId,
+              entry: {
+                componentRef: detail.componentRef,
+                from: detail.from,
+                to: detail.from,
+                mode: 'auto-adjust',
+                appliedBy: 'user-reject',
+              },
+            }),
+          }).catch(() => {});
+        }
+      })();
+    };
+    window.addEventListener('pcb:apply-auto-adjust', onApplyAuto);
+    window.addEventListener('pcb:reject-auto-adjust', onRejectAuto);
+
+    return () => {
+      window.removeEventListener('pcb:apply-move-suggestion', handler);
+      window.removeEventListener('pcb:apply-auto-adjust', onApplyAuto);
+      window.removeEventListener('pcb:reject-auto-adjust', onRejectAuto);
+    };
+  }, [data, finishDragComp, projectId]);
 
   const onMouseUp = () => {
     if (dragComp) {

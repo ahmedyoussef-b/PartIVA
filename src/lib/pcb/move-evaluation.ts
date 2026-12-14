@@ -29,6 +29,14 @@ export const MANUAL_THRESHOLD = 70;
 export const AUTO_ADJUST_THRESHOLD = 80;
 export const AUTO_ADJUST_MAX_MM = 3;
 
+/**
+ * Feature flag C-bis : l'application automatique n'est autorisee qu'apres un
+ * test reel (desactive par defaut). Le serveur juge, le canvas applique.
+ */
+export function isAutoAdjustEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.PARTIVA_MGF_AUTO_ADJUST === 'true';
+}
+
 /** Entree d'audit d'un jugement de deplacement (C-bis : mgf-auto / user-reject). */
 export interface MoveAuditEntry {
   ts: string;

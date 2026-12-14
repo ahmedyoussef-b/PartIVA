@@ -4,6 +4,7 @@ import {
   evaluateMove,
   findBestAutoAdjustCandidate,
   generateCandidates,
+  isAutoAdjustEnabled,
   isSpatialBlock,
   MANUAL_THRESHOLD,
 } from '../move-evaluation';
@@ -180,5 +181,11 @@ describe('helpers Phase C (correction auto)', () => {
       expect(result.score).toBeGreaterThanOrEqual(AUTO_ADJUST_THRESHOLD);
       expect(Math.hypot(result.position.x - 20, result.position.y - 20)).toBeLessThanOrEqual(3 + 1e-9);
     }
+  });
+
+  it('12. isAutoAdjustEnabled : flag OFF par defaut, ON seulement si "true"', () => {
+    expect(isAutoAdjustEnabled({} as NodeJS.ProcessEnv)).toBe(false);
+    expect(isAutoAdjustEnabled({ PARTIVA_MGF_AUTO_ADJUST: 'true' } as NodeJS.ProcessEnv)).toBe(true);
+    expect(isAutoAdjustEnabled({ PARTIVA_MGF_AUTO_ADJUST: '1' } as NodeJS.ProcessEnv)).toBe(false);
   });
 });
