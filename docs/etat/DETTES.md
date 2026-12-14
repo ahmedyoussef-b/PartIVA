@@ -1348,6 +1348,20 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-14) :** `PcbCanvas` (drag/drop, evenements `move-report`, `apply-move-suggestion`) n'est pas couvert par des tests unitaires (RTL absent du projet).
 - **Condition de resolution :** ajouter RTL ou des tests d'integration canvas.
 
+### `D-MGF-SHORT-FAUX-POSITIFS` - Detection de court-circuit approximative
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** `SHORT_SAME_COMPONENT` (warning) signale deux broches du meme composant dans un net ; des liaisons legitimes (NE555 astable : RESET sur VCC, TRIG/THRESH relies) declenchent le warning. Detection fine impossible sans pinout/datasheet.
+- **Condition de resolution :** integrer le pinout des composants (roles) pour distinguer court-circuit et liaison volontaire.
+
+### `D-UI-PLACEMENT-CARD-NONDETERMINISTE` - Carte Valider emplacement dependante d'un fetch
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** `allComponentsValidated` depend de l'evenement `pcb:components-status` emis par `WorkflowPreview`, lui-meme dependant du fetch `/api/pcb/design` ; si le fetch est lent ou absent (profil neuf), la carte est masquee. Les rapports sont rendus independamment de `generated` depuis le 2026-12-14, mais le gating de la carte reste lie a ce fetch.
+- **Condition de resolution :** utiliser `persistedComponents` du `PcbWizardState` (serveur) au lieu du fetch design pour le gating.
+
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
 - **Severite :** Basse

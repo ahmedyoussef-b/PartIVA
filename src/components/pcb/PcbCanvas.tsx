@@ -911,6 +911,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           </Btn>
           <Btn
             active={mode === 'move' && !placementLocked}
+            disabled={placementLocked}
             onClick={() => {
               if (!placementLocked) setMode('move');
             }}

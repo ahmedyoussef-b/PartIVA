@@ -169,16 +169,18 @@ export function validateNetlist(
       }
     }
     // Court-circuit intra-composant : deux broches du meme composant dans un net.
+    // WARNING seulement : des liaisons legitimes existent (NE555 astable : RESET sur VCC,
+    // TRIG/THRESH relies). La detection fine exigerait le pinout du composant.
     for (const net of nets) {
       const seen = new Map<string, string>();
       for (const pin of net.pins) {
         const ref = compOfPin(pin);
         const previous = seen.get(ref);
         if (previous) {
-          errors.push({
-            severity: 'error',
+          warnings.push({
+            severity: 'warning',
             code: 'SHORT_SAME_COMPONENT',
-            message: `Court-circuit potentiel : ${previous} et ${pin} du composant ${ref} sont dans le net ${net.name}.`,
+            message: `Liaison directe : ${previous} et ${pin} du composant ${ref} sont dans le net ${net.name} (a verifier).`,
           });
         } else {
           seen.set(ref, pin);

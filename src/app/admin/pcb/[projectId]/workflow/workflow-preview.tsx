@@ -391,7 +391,8 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
     );
   }
 
-  if (!generated || components.length === 0) {
+  const hasReport = !!netsReport || !!moveReport || (mgfPhase === 'report' && !!mgfReport);
+  if (!hasReport && (!generated || components.length === 0)) {
     return (
       <div data-testid="workflow-preview" className="flex h-full min-h-0 w-full flex-col">
         {s.cdcValidated && (

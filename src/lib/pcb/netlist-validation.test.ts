@@ -166,7 +166,9 @@ describe('validateNetlist - mode strict (P2)', () => {
       [{ name: 'N1', pins: ['R1.1', 'R1.2', 'R2.1'] }],
       { strict: true },
     );
-    expect(r.errors.some((e) => e.code === 'SHORT_SAME_COMPONENT')).toBe(true);
+    // Warning seulement : liaisons legitimes possibles (pas de blocage).
+    expect(r.warnings.some((e) => e.code === 'SHORT_SAME_COMPONENT')).toBe(true);
+    expect(r.errors.some((e) => e.code === 'SHORT_SAME_COMPONENT')).toBe(false);
   });
 
   it('strict: composant orphelin detecte', () => {
