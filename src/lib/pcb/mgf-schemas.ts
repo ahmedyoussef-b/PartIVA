@@ -97,6 +97,19 @@ export function parseSingleNetCorrection(raw: string): SingleNetCorrection {
   return parseWithSchema(raw, SingleNetCorrectionSchema);
 }
 
+// Phase C - verdict IA sur un deplacement manuel.
+export const MoveVerdictSchema = z.object({
+  decision: z.enum(['validated', 'rejected']),
+  score: z.number().min(0).max(100),
+  rationale: z.string().min(1),
+});
+
+export type MoveVerdict = z.infer<typeof MoveVerdictSchema>;
+
+export function parseMoveVerdict(raw: string): MoveVerdict {
+  return parseWithSchema(raw, MoveVerdictSchema);
+}
+
 /** Parse strict d'une proposition de nets (P2). */
 export function parseNetsProposal(raw: string): NetsProposal {
   return parseWithSchema(raw, NetsProposalSchema);

@@ -7,6 +7,7 @@ import {
   buildPlacementPrompt,
   buildSingleNetCorrectionPrompt,
   buildTargetedCorrectionPrompt,
+  buildMoveEvaluationPrompt,
   type PlacementPromptInput,
 } from '../mgf-prompts';
 import type { AdoptedFlux } from '../adopted-flux';
@@ -264,6 +265,26 @@ describe('buildConstrainedPlacementPrompt', () => {
       rules: RULES,
     });
     expect(prompt).toMatch(/anchor figé/);
+  });
+
+  it('27. buildMoveEvaluationPrompt : etat du flux + score geometrique + RAG', () => {
+    const prompt = buildMoveEvaluationPrompt({
+      adopted,
+      componentRef: 'U1',
+      from: { x: 10, y: 20 },
+      to: { x: 15, y: 25 },
+      geometric: {
+        score: 72,
+        criteria: [{ label: 'Clearance bord', score: 100, explanation: 'OK' }],
+      },
+      ragHits: [{ title: 'IPC-2221', section: 'clearance', score: 1.1, content: 'x' }],
+      rules: RULES,
+    });
+    expect(prompt).toContain('ETAT INITIAL DU FLUX ADOPTE');
+    expect(prompt).toContain('position initiale : (10, 20) mm -> nouvelle position : (15, 25) mm');
+    expect(prompt).toContain('SCORE GEOMETRIQUE (algorithme) : 72/100');
+    expect(prompt).toContain('IPC-2221');
+    expect(prompt).toContain('"decision": "validated" | "rejected"');
   });
 });
 

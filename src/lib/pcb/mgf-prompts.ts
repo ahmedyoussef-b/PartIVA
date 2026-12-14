@@ -457,6 +457,60 @@ export function buildConstrainedPlacementPrompt(input: ConstrainedPlacementInput
   ].join('\n');
 }
 
+export interface MoveEvaluationPromptInput {
+  adopted: AdoptedFlux;
+  componentRef: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  geometric: {
+    score: number;
+    criteria: Array<{ label: string; score: number; explanation: string }>;
+  };
+  ragHits: PlacementRagHit[];
+  rules: string[];
+}
+
+/** Prompt de jugement MGF d'un deplacement manuel (IA + RAG + etat initial du flux). */
+export function buildMoveEvaluationPrompt(input: MoveEvaluationPromptInput): string {
+  const { adopted, componentRef, from, to, geometric, ragHits, rules } = input;
+  const base = adopted.components.find((c) => c.ref.toUpperCase() === componentRef.toUpperCase());
+  return [
+    'Tu es un expert en placement de PCB. Tu dois juger un DEPLACEMENT MANUEL de composant.',
+    '',
+    '## COMPOSANT DEPLACE',
+    `${componentRef} (${base?.name ?? '-'}, ${base?.footprint ?? '-'})`,
+    `position initiale : (${from.x}, ${from.y}) mm -> nouvelle position : (${to.x}, ${to.y}) mm`,
+    '',
+    '## ETAT INITIAL DU FLUX ADOPTE (placement de reference)',
+    '| ref | xMm | yMm | rotationDeg |',
+    '|-----|-----|-----|-------------|',
+    ...adopted.components.map((c) => `| ${c.ref} | ${c.xMm} | ${c.yMm} | ${c.rotationDeg} |`),
+    `Plateau : ${adopted.board.widthMm} x ${adopted.board.heightMm} mm, origine (${adopted.board.originX}, ${adopted.board.originY}).`,
+    '',
+    `## SCORE GEOMETRIQUE (algorithme) : ${geometric.score}/100`,
+    ...geometric.criteria.map((c) => `- ${c.label} : ${c.score}/100 - ${c.explanation}`),
+    '',
+    "## REGLES D'ART",
+    ...rules.map((r, i) => `${i + 1}. ${r}`),
+    '',
+    '## RESSOURCES RAG',
+    ...(ragHits.length > 0
+      ? ragHits.map(
+          (h) =>
+            `- [${h.collection ?? 'rag'}] ${h.title} (${h.section}) : ${(h.content ?? '').slice(0, MGF_PROMPT_MAX_RAG_CONTENT)}`,
+        )
+      : ['- (aucune)']),
+    '',
+    '## CONSIGNE',
+    '- Juge si la nouvelle position est acceptable (electricite, mecanique, routabilite, regles d art, RAG).',
+    '- Tu peux confirmer ou rejeter le score geometrique, avec justification.',
+    '- Réponds en français.',
+    '',
+    '## FORMAT DE REPONSE (JSON strict)',
+    '{ "decision": "validated" | "rejected", "score": 0, "rationale": "..." }',
+  ].join('\n');
+}
+
 export interface SingleNetCorrectionPromptInput {
   net: { name: string; pins: string[] };
   components: Array<{ reference: string; name?: string | null; footprint?: string | null }>;

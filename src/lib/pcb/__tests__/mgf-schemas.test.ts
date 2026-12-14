@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   parseComponentPlacement,
   parseCrossReview,
+  parseMoveVerdict,
   parseNetsProposal,
   parsePlacementProposal,
   parseSingleNetCorrection,
@@ -144,6 +145,23 @@ describe('parseNetsProposal (P2)', () => {
     expect(() => parseNetsProposal(JSON.stringify({ nets: [], rationale: 'x' }))).toThrow(
       /Schéma invalide/,
     );
+  });
+});
+
+describe('parseMoveVerdict (Phase C MGF)', () => {
+  it('24. verdict valide -> parse OK', () => {
+    expect(
+      parseMoveVerdict(JSON.stringify({ decision: 'validated', score: 88, rationale: 'ok' })),
+    ).toMatchObject({ decision: 'validated', score: 88 });
+  });
+
+  it('25. decision invalide ou score hors bornes -> throw', () => {
+    expect(() =>
+      parseMoveVerdict(JSON.stringify({ decision: 'peut-etre', score: 50, rationale: 'x' })),
+    ).toThrow(/Schéma invalide/);
+    expect(() =>
+      parseMoveVerdict(JSON.stringify({ decision: 'validated', score: 101, rationale: 'x' })),
+    ).toThrow(/Schéma invalide/);
   });
 });
 

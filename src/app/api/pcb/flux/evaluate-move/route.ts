@@ -6,6 +6,11 @@ import { prisma } from '@/lib/prisma';
 import { ensureBoardFresh } from '@/lib/pcb/board-lock';
 import { getAdoptedFlux } from '@/lib/pcb/adopted-flux';
 import { AUTO_ADJUST_MAX_MM, evaluateMove } from '@/lib/pcb/move-evaluation';
+import { buildMoveEvaluationPrompt } from '@/lib/pcb/mgf-prompts';
+import { parseMoveVerdict } from '@/lib/pcb/mgf-schemas';
+import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
+import { callLlmWithRotation } from '@/lib/ai/groq-client';
+import { searchRag } from '@/lib/rag/store';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -164,15 +169,61 @@ export async function POST(req: Request) {
     mode,
   });
 
+  // Jugement MGF : IA + RAG + etat initial du flux (le geometrique est un critere).
+  let aiVerdict: { decision: 'validated' | 'rejected'; score: number; rationale: string } | null =
+    null;
+  let aiError: string | undefined;
+  try {
+    const ragHits = (await searchRag('rag_spec', `${componentRef} placement clearance routing`, 5)).map(
+      (h) => ({
+        collection: h.document.collection,
+        title: h.document.title,
+        section: h.chunk.section,
+        score: h.score,
+        content: h.chunk.content,
+      }),
+    );
+    const prompt = buildMoveEvaluationPrompt({
+      adopted,
+      componentRef,
+      from: { x: current.xMm, y: current.yMm },
+      to: { x, y },
+      geometric: { score: evaluation.score, criteria: evaluation.criteria },
+      ragHits,
+      rules: MGF_PLACEMENT_RULES,
+    });
+    const response = await callLlmWithRotation([{ role: 'user', content: prompt }], {
+      maxTokens: 1024,
+      temperature: 0,
+    });
+    aiVerdict = parseMoveVerdict(response.content);
+  } catch (e) {
+    aiError = e instanceof Error ? e.message : String(e);
+  }
+
+  // Garde geometrique disqualifiante bloquante ; sinon l'IA tranche (repli geometrique).
+  const geometricBlocking = evaluation.criteria.some(
+    (c) => (c.id === 'overlap' || c.id === 'anchors') && c.score === 0,
+  );
+  const finalDecision = geometricBlocking
+    ? 'rejected'
+    : aiVerdict
+      ? aiVerdict.decision
+      : evaluation.decision;
+  const finalScore = aiVerdict ? aiVerdict.score : evaluation.score;
+
   try {
     await appendMoveAudit(projectId, adopted.runId, {
       componentRef,
       from: { x: current.xMm, y: current.yMm },
       to: { x, y },
       mode,
-      score: evaluation.score,
+      score: finalScore,
+      geometricScore: evaluation.score,
       criteria: evaluation.criteria,
-      decision: evaluation.decision,
+      decision: finalDecision,
+      ai: aiVerdict,
+      aiError,
       suggestion: evaluation.suggestion,
       appliedBy: mode === 'auto-adjust' ? 'mgf-auto' : 'user',
     });
@@ -190,9 +241,12 @@ export async function POST(req: Request) {
   return NextResponse.json({
     ok: true,
     mode,
-    decision: evaluation.decision,
-    score: evaluation.score,
+    decision: finalDecision,
+    score: finalScore,
+    geometricScore: evaluation.score,
     criteria: evaluation.criteria,
+    ai: aiVerdict,
+    aiError,
     suggestion: evaluation.suggestion,
   });
 }

@@ -44,6 +44,7 @@ interface MoveReportView {
   criteria: Array<{ id: string; label: string; score: number; explanation: string }>;
   decision: 'validated' | 'rejected';
   suggestion?: { x: number; y: number; score: number };
+  ai?: { decision: 'validated' | 'rejected'; score: number; rationale: string } | null;
   mode: 'manual' | 'auto-adjust';
 }
 
@@ -453,6 +454,11 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
               </div>
             ))}
           </div>
+          {moveReport.ai && (
+            <div className="mt-1 text-muted-foreground" data-testid="workflow-move-ai">
+              Avis IA : {moveReport.ai.decision} · {moveReport.ai.score}/100 - {moveReport.ai.rationale}
+            </div>
+          )}
           {moveReport.suggestion && (
             <button
               type="button"
