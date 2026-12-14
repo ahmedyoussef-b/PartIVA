@@ -801,6 +801,33 @@ function resolveOverlaps(components: PlacementComponent[], board: PlacementBoard
   }
 }
 
+/**
+ * Borne la zone d'optimisation a l'emprise des composants (+ marge), clampee au
+ * plateau reel : evite la dispersion des composants sur un gabarit surdimensionne.
+ */
+export function tightenBoard(
+  components: PlacementComponent[],
+  board: PlacementBoard,
+  marginMm = 20,
+): PlacementBoard {
+  if (components.length === 0) return board;
+  const xs = components.map((c) => c.xMm);
+  const ys = components.map((c) => c.yMm);
+  const boardX = board.originX ?? 0;
+  const boardY = board.originY ?? 0;
+  const originX = Math.max(boardX, Math.min(...xs) - marginMm);
+  const originY = Math.max(boardY, Math.min(...ys) - marginMm);
+  const widthMm = Math.max(
+    10,
+    Math.min(boardX + board.widthMm, Math.max(...xs) + marginMm) - originX,
+  );
+  const heightMm = Math.max(
+    10,
+    Math.min(boardY + board.heightMm, Math.max(...ys) + marginMm) - originY,
+  );
+  return { widthMm, heightMm, originX, originY };
+}
+
 export function optimizePlacement(
   components: PlacementComponent[],
   nets: PlacementNet[],

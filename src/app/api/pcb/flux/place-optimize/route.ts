@@ -14,7 +14,7 @@ import {
 import { buildComponentPlacementPrompt, buildConstrainedPlacementPrompt, buildCrossReviewPrompt, buildGlobalRefinementPrompt, buildTargetedCorrectionPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement, parseCrossReview, parsePlacementProposal } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement, computeAllLocalScores, estimateRoutability } from '@/lib/pcb/placement-verify';
-import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
+import { optimizePlacement, tightenBoard, type PlacementComponent } from '@/lib/pcb/placement';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
 import { ensureBoardFresh } from '@/lib/pcb/board-lock';
@@ -225,7 +225,7 @@ export async function POST(req: Request) {
   const optimized = optimizePlacement(
     inputs,
     nets.map((n) => ({ name: n.name, pins: Array.isArray(n.pins) ? (n.pins as string[]) : [] })),
-    adopted.board,
+    tightenBoard(inputs, adopted.board),
   );
 
   const components = [
