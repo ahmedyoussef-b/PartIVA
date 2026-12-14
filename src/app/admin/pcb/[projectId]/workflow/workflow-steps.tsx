@@ -252,7 +252,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     setPlaceBoardMsg(null);
     try {
       const adoptedRes = await fetch(
-        `/api/pcb/flux/adopt?projectId=${encodeURIComponent(projectId)}`,
+        `/api/pcb/flux/adopt?projectId=${encodeURIComponent(projectId)}&resolve=1`,
         { cache: 'no-store' },
       );
       const adoptedJson = await adoptedRes.json().catch(() => ({}));
@@ -261,25 +261,24 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         ref: string;
         name: string;
         footprint?: string;
+        libName?: string;
+        footprintName?: string;
         value?: string;
         xMm: number;
         yMm: number;
         rotationDeg: number;
       }>;
       const payload = components
-        .filter((c) => String(c.footprint ?? '').includes(':'))
-        .map((c) => {
-          const [libName, footprintName] = String(c.footprint).split(':', 2);
-          return {
-            libName,
-            footprintName,
-            reference: c.ref,
-            value: c.value || c.name,
-            xMm: c.xMm,
-            yMm: c.yMm,
-            rotation: c.rotationDeg,
-          };
-        });
+        .filter((c) => c.libName && c.footprintName)
+        .map((c) => ({
+          libName: c.libName,
+          footprintName: c.footprintName,
+          reference: c.ref,
+          value: c.value || c.name,
+          xMm: c.xMm,
+          yMm: c.yMm,
+          rotation: c.rotationDeg,
+        }));
       const skipped = components.length - payload.length;
       if (payload.length === 0) {
         throw new Error('Aucune empreinte exploitable (format Lib:Named requis)');

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 import { adoptFluxFromRun, getAdoptedFlux } from '@/lib/pcb/adopted-flux';
+import { resolveKicadFootprint } from '@/lib/pcb/kicad-footprints';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -22,6 +23,24 @@ export async function GET(req: Request) {
   const adopted = await getAdoptedFlux(projectId);
   if (!adopted) {
     return NextResponse.json({ ok: false, error: 'Aucun flux adopté' }, { status: 404 });
+  }
+  // resolve=1 : empreintes resolues (Lib:Nom) via le resolveur de l'ancien layout.
+  if (searchParams.get('resolve') === '1') {
+    const root =
+      process.env.PARTIVA_KICAD_FOOTPRINTS_ROOT?.trim() ||
+      'C:/Program Files/KiCad/10.0/share/kicad/footprints';
+    const components = adopted.components.map((c) => {
+      const fp = String(c.footprint ?? '').trim();
+      const [lib, name] = fp.includes(':') ? fp.split(':', 2) : ['', fp];
+      const resolved = resolveKicadFootprint(lib ?? '', name ?? '', c.ref, root);
+      return {
+        ...c,
+        libName: resolved.libName,
+        footprintName: resolved.footprintName,
+        footprint: `${resolved.libName}:${resolved.footprintName}`,
+      };
+    });
+    return NextResponse.json({ ok: true, adopted: { ...adopted, components } });
   }
   return NextResponse.json({ ok: true, adopted });
 }
