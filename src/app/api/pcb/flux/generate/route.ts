@@ -198,7 +198,13 @@ export async function POST(req: Request) {
         const placed = optimizePlacement(
           inputs,
           selected.netlist.nets.map((n) => ({ name: n.name, pins: n.pins })),
-          tightenBoard(inputs, board),
+          // Zone bornee autour du placement initial valide (pas des propositions IA).
+          tightenBoard(
+            currentState.components
+              .filter((c) => c.xMm !== null && c.yMm !== null)
+              .map((c) => ({ reference: c.ref, xMm: c.xMm ?? 0, yMm: c.yMm ?? 0, rotation: 0 })),
+            board,
+          ),
         );
         result.placement = {
           board,

@@ -225,7 +225,16 @@ export async function POST(req: Request) {
   const optimized = optimizePlacement(
     inputs,
     nets.map((n) => ({ name: n.name, pins: Array.isArray(n.pins) ? (n.pins as string[]) : [] })),
-    tightenBoard(inputs, adopted.board),
+    // Zone bornee autour du flux adopte (reference initiale), pas des propositions IA.
+    tightenBoard(
+      adopted.components.map((c) => ({
+        reference: c.ref,
+        xMm: c.xMm,
+        yMm: c.yMm,
+        rotation: c.rotationDeg,
+      })),
+      adopted.board,
+    ),
   );
 
   const components = [
