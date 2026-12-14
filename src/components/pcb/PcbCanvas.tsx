@@ -229,6 +229,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     rotation: number;
   } | null>(null);
   const [busyRef, setBusyRef] = React.useState<string | null>(null);
+  const [moveError, setMoveError] = React.useState<string | null>(null);
   const [cursorMm, setCursorMm] = React.useState<{ x: number; y: number } | null>(null);
   const [regenerating, setRegenerating] = React.useState(false);
   const dragRef = React.useRef<{ sx: number; sy: number; px: number; py: number } | null>(null);
@@ -603,6 +604,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       const comp = findCompAt(mm.x, mm.y);
       if (comp) {
         dragOriginRef.current = { x: comp.x, y: comp.y };
+        setMoveError(null);
         setDragComp({
           ref: comp.reference,
           offsetX: comp.x - mm.x,
@@ -725,9 +727,10 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         );
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Erreur déplacement';
-        // fetchBoard() remet `error` à null : on réaffiche le message après.
+        // fetchBoard() remet `error` à null : le refus de déplacement est un
+        // message distinct (ne pas afficher « Board non chargé »).
         await fetchBoard();
-        setError(message);
+        setMoveError(message);
       } finally {
         setBusyRef(null);
       }
@@ -969,10 +972,11 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           %
         </span>
       </div>
-      {(busyRef || error) && (
+      {(busyRef || error || moveError) && (
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           {busyRef && <span className="text-blue-500">Déplacement {busyRef}…</span>}
           {error && <span className="text-red-500">{error}</span>}
+          {moveError && <span className="text-amber-600">{moveError}</span>}
         </div>
       )}
       {Boolean(error || (data && data.components.length === 0)) && (
