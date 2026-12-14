@@ -352,6 +352,7 @@ export function buildMfgJudgePrompt(
       : ['(aucun)']),
     '',
     'Reponds UNIQUEMENT en JSON: {"scores":[{"candidateId":"cand-1","score":0,"rationale":"..."}],"selectedId":"cand-1","justification":"..."}',
+    '- Les champs rationale et justification doivent etre rediges en francais.',
   ].join('\n');
 }
 
