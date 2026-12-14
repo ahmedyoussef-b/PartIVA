@@ -64,6 +64,8 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const [netsBusy, setNetsBusy] = useState(false);
   const [netsStarted, setNetsStarted] = useState(false);
   const [netsApplied, setNetsApplied] = useState(false);
+  const [placingBoard, setPlacingBoard] = useState(false);
+  const [placeBoardMsg, setPlaceBoardMsg] = useState<string | null>(null);
   // Compactage progressif de la colonne droite : chaque etape declenchee compacte
   // une carte de plus depuis le haut (titre + texte masques, bouton d'etat garde).
   const compactionLevel = (netsStarted ? 1 : 0) + (netsApplied ? 1 : 0);
@@ -242,6 +244,62 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       );
     } finally {
       setNetsBusy(false);
+    }
+  };
+
+  const handlePlaceOnBoard = async () => {
+    setPlacingBoard(true);
+    setPlaceBoardMsg(null);
+    try {
+      const adoptedRes = await fetch(
+        `/api/pcb/flux/adopt?projectId=${encodeURIComponent(projectId)}`,
+        { cache: 'no-store' },
+      );
+      const adoptedJson = await adoptedRes.json().catch(() => ({}));
+      if (!adoptedRes.ok) throw new Error(adoptedJson.error || `Erreur ${adoptedRes.status}`);
+      const components = (adoptedJson.adopted?.components ?? []) as Array<{
+        ref: string;
+        name: string;
+        footprint?: string;
+        value?: string;
+        xMm: number;
+        yMm: number;
+        rotationDeg: number;
+      }>;
+      const payload = components
+        .filter((c) => String(c.footprint ?? '').includes(':'))
+        .map((c) => {
+          const [libName, footprintName] = String(c.footprint).split(':', 2);
+          return {
+            libName,
+            footprintName,
+            reference: c.ref,
+            value: c.value || c.name,
+            xMm: c.xMm,
+            yMm: c.yMm,
+            rotation: c.rotationDeg,
+          };
+        });
+      const skipped = components.length - payload.length;
+      if (payload.length === 0) {
+        throw new Error('Aucune empreinte exploitable (format Lib:Named requis)');
+      }
+      const res = await fetch('/api/pcb/place/batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, dryRun: false, force: true, components: payload }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      setPlaceBoardMsg(
+        `${json.placed ?? payload.length} composant(s) placé(s) sur le plateau${skipped > 0 ? ` · ${skipped} ignoré(s) sans empreinte` : ''}.`,
+      );
+      window.dispatchEvent(new Event('pcb:board-refresh'));
+      router.refresh();
+    } catch (e) {
+      setPlaceBoardMsg(e instanceof Error ? e.message : 'Placement impossible');
+    } finally {
+      setPlacingBoard(false);
     }
   };
 
@@ -447,6 +505,26 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
               <div className="text-[11px] text-muted-foreground">
                 Rapport des nets affiché dans le volet résultat (à gauche).
               </div>
+            </div>
+          ) : state.nextActionId === 'place' ? (
+            <div className="space-y-1">
+              <button
+                type="button"
+                data-testid="workflow-place-board-btn"
+                disabled={placingBoard}
+                onClick={handlePlaceOnBoard}
+                className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
+              >
+                {placingBoard ? 'Placement…' : 'Placer les composants sur le plateau'}
+              </button>
+              {placeBoardMsg && (
+                <div
+                  className="rounded border bg-background p-1.5 text-[11px]"
+                  data-testid="workflow-place-board-message"
+                >
+                  {placeBoardMsg}
+                </div>
+              )}
             </div>
           ) : (
             <button

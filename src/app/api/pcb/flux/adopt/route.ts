@@ -1,10 +1,30 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
-import { adoptFluxFromRun } from '@/lib/pcb/adopted-flux';
+import { adoptFluxFromRun, getAdoptedFlux } from '@/lib/pcb/adopted-flux';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
+
+/** Lit le flux adopté courant (utilisé par le placement depuis la page workflow). */
+export async function GET(req: Request) {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unauthorized';
+    return NextResponse.json({ message }, { status: message === 'Forbidden' ? 403 : 401 });
+  }
+  const { searchParams } = new URL(req.url);
+  const projectId = (searchParams.get('projectId') ?? '').trim();
+  if (!projectId) {
+    return NextResponse.json({ ok: false, error: 'projectId requis' }, { status: 400 });
+  }
+  const adopted = await getAdoptedFlux(projectId);
+  if (!adopted) {
+    return NextResponse.json({ ok: false, error: 'Aucun flux adopté' }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true, adopted });
+}
 
 /** Adopte un run MGF comme flux de reference (placement initial explicite). */
 export async function POST(req: Request) {
