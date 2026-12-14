@@ -1,0 +1,156 @@
+// Etape C - placement d'UN seul composant a la fois (1 appel LLM par composant).
+import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth-admin';
+import { getDesign } from '@/lib/pcb/design/design-store';
+import { getPlacementState, initPlacementState, setPlacementState } from '@/lib/pcb/placement-state';
+import {
+  fallbackPosition,
+  markFixed,
+  placedSoFar,
+  synthesizeAdopted,
+  targetsForRequest,
+} from '@/lib/pcb/place-component';
+import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
+import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
+import { verifyPlacement } from '@/lib/pcb/placement-verify';
+import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
+import { callLlmWithRotation } from '@/lib/ai/groq-client';
+import { searchRag } from '@/lib/rag/store';
+
+export const runtime = 'nodejs';
+export const maxDuration = 300;
+
+export async function GET(req: Request) {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unauthorized';
+    return NextResponse.json({ message }, { status: message === 'Forbidden' ? 403 : 401 });
+  }
+  const { searchParams } = new URL(req.url);
+  const projectId = (searchParams.get('projectId') ?? '').trim();
+  if (!projectId) return NextResponse.json({ ok: false, error: 'projectId requis' }, { status: 400 });
+  const state = (await getPlacementState(projectId)) ?? (await initPlacementState(projectId));
+  return NextResponse.json({ ok: true, state });
+}
+
+export async function POST(req: Request) {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unauthorized';
+    return NextResponse.json({ message }, { status: message === 'Forbidden' ? 403 : 401 });
+  }
+
+  const body = (await req.json().catch(() => ({}))) as {
+    projectId?: string;
+    ref?: string;
+    all?: boolean;
+  };
+  const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
+  if (!projectId) {
+    return NextResponse.json({ ok: false, error: 'projectId requis' }, { status: 400 });
+  }
+
+  const design = await getDesign(projectId).catch(() => null);
+  if (!design) {
+    return NextResponse.json({ ok: false, error: 'DESIGN1 introuvable' }, { status: 404 });
+  }
+  let state = (await getPlacementState(projectId)) ?? (await initPlacementState(projectId));
+  if (!state) {
+    return NextResponse.json({ ok: false, error: 'Etat de placement indisponible' }, { status: 500 });
+  }
+
+  const refs = targetsForRequest(state, { ref: body.ref, all: body.all === true });
+  if (refs.length === 0) {
+    return NextResponse.json({ ok: true, state, placed: [], done: true });
+  }
+
+  const rules = design.placement.rules?.length ? design.placement.rules : MGF_PLACEMENT_RULES;
+  let ragHits: Awaited<ReturnType<typeof searchRag>> = [];
+  try {
+    ragHits = await searchRag('rag_spec', 'placement règles d art clearance regroupement', 5);
+  } catch {
+    // RAG non bloquant : le placement reste deterministe.
+  }
+  const mappedRagHits = ragHits.map((h) => ({
+    collection: h.document.collection,
+    title: h.document.title,
+    section: h.chunk.section,
+    score: h.score,
+    content: h.chunk.content,
+  }));
+
+  const placed: Array<{
+    ref: string;
+    xMm: number;
+    yMm: number;
+    rotationDeg: number;
+    score: number;
+    rationale: string;
+    source: 'llm' | 'fallback';
+  }> = [];
+
+  for (const ref of refs) {
+    const initial = design.placement.components.find(
+      (c) => c.ref.trim().toUpperCase() === ref.trim().toUpperCase(),
+    );
+    const adopted = synthesizeAdopted(state, design);
+    const fixed = placedSoFar(state, ref);
+
+    let point: { xMm: number; yMm: number; rotationDeg: number } | null = null;
+    let rationale = '';
+    let source: 'llm' | 'fallback' = 'fallback';
+
+    try {
+      const prompt = buildComponentPlacementPrompt({
+        adopted,
+        targetComponent: {
+          ref,
+          name: initial?.name ?? ref,
+          footprint: initial?.name,
+        },
+        placedSoFar: fixed,
+        ragHits: mappedRagHits,
+        rules,
+      });
+      // UN seul appel LLM par composant (pas de fan-out 3 IA ni de juge global).
+      const llm = await callLlmWithRotation([{ role: 'user', content: prompt }], {
+        providers: ['gemini', 'groq', 'cloudflare'],
+        maxTokens: 512,
+        temperature: 0,
+      });
+      const parsed = parseComponentPlacement(llm.content);
+      if (parsed.ref.trim().toUpperCase() === ref.trim().toUpperCase()) {
+        const candidate = adopted.components.map((c) =>
+          c.ref.trim().toUpperCase() === ref.trim().toUpperCase()
+            ? { ...c, xMm: parsed.xMm, yMm: parsed.yMm, rotationDeg: parsed.rotationDeg }
+            : { ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg },
+        );
+        if (verifyPlacement(candidate, adopted).ok) {
+          point = { xMm: parsed.xMm, yMm: parsed.yMm, rotationDeg: parsed.rotationDeg };
+          rationale = parsed.rationale;
+          source = 'llm';
+        }
+      }
+    } catch {
+      // Budget LLM epuise ou provider indisponible : repli deterministe.
+    }
+
+    if (!point) {
+      point = fallbackPosition(state, ref);
+      rationale = `Placement déterministe de repli (LLM indisponible) : ${ref} positionné dans le plateau 70 × 55 en fonction des composants déjà fixés.`;
+    }
+
+    state = markFixed(state, ref, point, source === 'llm' ? 95 : 70, rationale, !body.ref);
+    await setPlacementState(projectId, state);
+    placed.push({ ref, ...point, score: source === 'llm' ? 95 : 70, rationale, source });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    state,
+    placed,
+    done: placed.every((p) => state!.components.find((c) => c.ref === p.ref)?.status === 'fixed'),
+  });
+}

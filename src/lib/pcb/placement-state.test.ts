@@ -112,6 +112,7 @@ describe('placement-state.json (A - persistance)', () => {
 
   it('7. initPlacementState sur le projet reel : board 70x55, 8 pending, currentIndex 0', async () => {
     written.push(placementStatePath(PROJECT_ID));
+    await fs.unlink(placementStatePath(PROJECT_ID)).catch(() => undefined);
     const state = await initPlacementState(PROJECT_ID);
     expect(state).not.toBeNull();
     expect(state!.board).toEqual({ widthMm: 70, heightMm: 55, originX: 0, originY: 0 });

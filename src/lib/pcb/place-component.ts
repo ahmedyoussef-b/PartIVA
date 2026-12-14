@@ -1,0 +1,158 @@
+// Etape C - helpers purs du placement d'un seul composant a la fois.
+import type { AdoptedFlux } from './adopted-flux';
+import type { Design1 } from './design/types';
+import type { PlacementState, PlacementStateComponent } from './placement-state';
+
+export interface ComponentPoint {
+  ref: string;
+  xMm: number;
+  yMm: number;
+  rotationDeg: number;
+}
+
+const upper = (ref: string) => ref.trim().toUpperCase();
+
+export function componentByRef(
+  state: PlacementState,
+  ref: string,
+): PlacementStateComponent | undefined {
+  return state.components.find((c) => upper(c.ref) === upper(ref));
+}
+
+/** Prochain composant pending dans l'ordre determine (null si tout est fixe). */
+export function getNextPending(state: PlacementState): string | null {
+  for (const ref of state.order) {
+    const c = componentByRef(state, ref);
+    if (c && c.status === 'pending') return c.ref;
+  }
+  return null;
+}
+
+export function targetsForRequest(
+  state: PlacementState,
+  opts: { ref?: string | null; all?: boolean },
+): string[] {
+  if (opts.ref) return [opts.ref];
+  if (opts.all) {
+    return state.order
+      .map((ref) => componentByRef(state, ref))
+      .filter((c): c is PlacementStateComponent => !!c && c.status === 'pending')
+      .map((c) => c.ref);
+  }
+  const next = getNextPending(state);
+  return next ? [next] : [];
+}
+
+/** Fixe un composant et fait avancer currentIndex (sauf re-optimisation). */
+export function markFixed(
+  state: PlacementState,
+  ref: string,
+  point: Omit<ComponentPoint, 'ref'>,
+  score: number,
+  rationale: string,
+  advance: boolean,
+): PlacementState {
+  return {
+    ...state,
+    components: state.components.map((c) =>
+      upper(c.ref) === upper(ref)
+        ? {
+            ...c,
+            x: point.xMm,
+            y: point.yMm,
+            rotation: point.rotationDeg,
+            status: 'fixed' as const,
+            score,
+            rationale,
+          }
+        : c,
+    ),
+    currentIndex: advance
+      ? Math.min(state.order.length, state.currentIndex + 1)
+      : state.currentIndex,
+  };
+}
+
+/** Repasse un composant en pending sans toucher aux autres ni a currentIndex. */
+export function markPending(state: PlacementState, ref: string): PlacementState {
+  return {
+    ...state,
+    components: state.components.map((c) =>
+      upper(c.ref) === upper(ref)
+        ? { ...c, status: 'pending' as const, score: null, rationale: null }
+        : c,
+    ),
+  };
+}
+
+/** Composants deja fixes, fournis comme contraintes au prompt du composant courant. */
+export function placedSoFar(state: PlacementState, excludeRef?: string): ComponentPoint[] {
+  return state.components
+    .filter((c) => c.status === 'fixed' && upper(c.ref) !== upper(excludeRef ?? ''))
+    .map((c) => ({
+      ref: c.ref,
+      xMm: c.x,
+      yMm: c.y,
+      rotationDeg: c.rotation,
+    }));
+}
+
+/** Adaptateur pour buildComponentPlacementPrompt / verifyPlacement. */
+export function synthesizeAdopted(state: PlacementState, design: Design1): AdoptedFlux {
+  return {
+    projectId: design.projectId,
+    runId: 'placement-state',
+    components: state.components.map((c) => {
+      const initial = design.placement.components.find((p) => upper(p.ref) === upper(c.ref));
+      return {
+        ref: c.ref,
+        name: initial?.name ?? c.ref,
+        footprint: initial?.name,
+        xMm: c.x,
+        yMm: c.y,
+        rotationDeg: c.rotation,
+      };
+    }),
+    board: state.board,
+    // La progression fixed/pending remplace les anchors automatiques : sinon
+    // U1/J1 seraient figes et "Re-optimiser U1" ne pourrait jamais bouger.
+    anchors: [],
+    adoptedAt: new Date().toISOString(),
+  };
+}
+
+/** Position deterministe de repli quand aucun LLM n'est disponible. */
+export function fallbackPosition(state: PlacementState, ref: string): Omit<ComponentPoint, 'ref'> {
+  const b = state.board;
+  const clampX = (v: number) =>
+    Math.min(Math.max(v, b.originX + 3), b.originX + b.widthMm - 3);
+  const clampY = (v: number) =>
+    Math.min(Math.max(v, b.originY + 3), b.originY + b.heightMm - 3);
+  const u1 = componentByRef(state, 'U1');
+  let xMm: number;
+  let yMm: number;
+  if (upper(ref).startsWith('C') && u1?.status === 'fixed') {
+    xMm = u1.x + 3;
+    yMm = u1.y;
+  } else if (upper(ref).startsWith('J')) {
+    const i = state.order.indexOf(ref);
+    xMm = b.originX + 3;
+    yMm = b.originY + 3 + (i % 4) * 12;
+  } else {
+    const i = Math.max(0, state.order.indexOf(ref));
+    xMm = b.originX + 8 + (i % 4) * 15;
+    yMm = b.originY + 8 + Math.floor(i / 4) * 14;
+  }
+  xMm = clampX(xMm);
+  yMm = clampY(yMm);
+  // Evite un chevauchement avec les composants deja fixes.
+  const fixed = placedSoFar(state, ref);
+  let guard = 0;
+  // Seuil 2,5 mm : garde C2 a 3 mm de U1 (regle de decouplage) tout en
+  // evitant une superposition franche avec un composant deja fixe.
+  while (fixed.some((p) => Math.abs(p.xMm - xMm) < 2.5 && Math.abs(p.yMm - yMm) < 2.5) && guard < 8) {
+    xMm = clampX(xMm + 5);
+    guard++;
+  }
+  return { xMm, yMm, rotationDeg: 0 };
+}

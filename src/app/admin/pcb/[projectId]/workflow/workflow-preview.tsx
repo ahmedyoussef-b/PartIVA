@@ -832,6 +832,19 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
                       ? 'Rejeté'
                       : 'Rejeter'}
                 </button>
+                <button
+                  type="button"
+                  data-testid={`component-reoptimize-${c.ref}`}
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent('pcb:reoptimize', { detail: { ref: c.ref } }),
+                    )
+                  }
+                  title="Re-optimiser ce composant seul"
+                  className="flex-1 rounded border px-1 py-0.5 text-[10px] font-medium text-primary"
+                >
+                  Re-optimiser
+                </button>
               </div>
             </div>
           );
