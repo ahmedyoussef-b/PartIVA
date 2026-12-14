@@ -65,6 +65,10 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     Array<{ name: string; pins: string[]; status: 'pending' | 'validated' | 'rejected' }>
   >([]);
   const [netsApplied, setNetsApplied] = useState(false);
+  // Compactage progressif de la colonne droite : chaque etape declenchee compacte
+  // une carte de plus depuis le haut (titre + texte masques, bouton d'etat garde).
+  const netsStarted = netsBusy || netsRunId !== null;
+  const compactionLevel = (netsStarted ? 1 : 0) + (netsApplied ? 1 : 0);
 
   // La carte Valider emplacement n'apparait que si TOUTES les composantes du
   // volet resultat ont ete validees par leur bouton Valider.
@@ -281,6 +285,12 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       window.localStorage.removeItem(`pcb-workflow-generated:${projectId}`);
       window.localStorage.removeItem(`pcb-mgf-proposal:${projectId}`);
       window.dispatchEvent(new Event('pcb:mgf-reset'));
+      // Le compactage progressif retombe a zero apres reset.
+      setNetsRunId(null);
+      setNetsList([]);
+      setNetsValidation(null);
+      setNetsApplied(false);
+      setNetsError(null);
       setGenerated(false);
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
@@ -307,12 +317,16 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       </div>
       {resetError && <div className="rounded border border-red-200 bg-red-50 p-1.5 text-[11px] text-red-700">{resetError}</div>}
       <div className="rounded-lg border bg-card p-3" data-testid="workflow-card-cdc">
-        <div className="mb-1 text-xs font-semibold text-muted-foreground">
-          1. Cahier des charges
-        </div>
-        <div className="mb-2 text-[11px] text-muted-foreground">
-          {cdcValidated ? 'CDC validé.' : 'CDC non validé : complétez-le pour continuer.'}
-        </div>
+        {compactionLevel < 1 && (
+          <>
+            <div className="mb-1 text-xs font-semibold text-muted-foreground">
+              1. Cahier des charges
+            </div>
+            <div className="mb-2 text-[11px] text-muted-foreground">
+              {cdcValidated ? 'CDC validé.' : 'CDC non validé : complétez-le pour continuer.'}
+            </div>
+          </>
+        )}
         {cdcValidated ? (
           <button
             type="button"
@@ -336,10 +350,14 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
 
       {cdcValidated && (
         <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-components">
-          <div className="mb-1 text-xs font-semibold text-muted-foreground">2. Générer les composants</div>
-          <div className="mb-2 text-[11px] text-muted-foreground">
-            Générer les composants du board (LLM).
-          </div>
+          {compactionLevel < 2 && (
+            <>
+              <div className="mb-1 text-xs font-semibold text-muted-foreground">2. Générer les composants</div>
+              <div className="mb-2 text-[11px] text-muted-foreground">
+                Générer les composants du board (LLM).
+              </div>
+            </>
+          )}
           <button
             type="button"
             data-testid="workflow-components-btn"
