@@ -1376,6 +1376,13 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-14) :** le bouton « Rejeter » d'une carte composant est actif mais son comportement n'est ni specifie ni couvert par la sequence de test (que devient DESIGN1 ? la composante est-elle retiree de la netlist ? le compteur `8 comp.` passe-t-il a 7 ? le flux MGF est-il bloque tant qu'une composante est rejetee ?).
 - **Condition de resolution :** specifier le comportement (chantier UI dedie ou Chantier 6 Phase D) puis tester.
 
+### `D-UI-RESET-INCOMPLET` - Reset UI partiel (localStorage vs data/pcb-flux)
+
+- **Severite :** Basse
+- **Statut :** Active
+- **Cause (2026-12-14) :** « Réinitialiser » vide la BDD et les cles localStorage (`pcb-mgf-applied`, `pcb-mgf-proposal`, ...) mais **pas** `data/pcb-flux/<pid>/` (`adopted.json`, propositions, caches). L'UI redevient donc déverrouillée alors que la garde serveur (`evaluate-move` -> 409 `placement-locked`) reste active : manifesté par le drag de D1 autorisé puis refusé.
+- **Condition de resolution :** ajouter un reset serveur du repertoire `data/pcb-flux/<pid>` (ou aligner l'UI sur `adopted.json`) et rejouer le test.
+
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
 - **Severite :** Basse
