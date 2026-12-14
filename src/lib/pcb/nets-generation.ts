@@ -195,6 +195,50 @@ function footprintsForComponents(components: NetlistComponent[]): Map<string, st
   return map;
 }
 
+/** Description d'un composant pour le prompt : ref (nom, empreinte) - role deduit. */
+export function describeComponent(c: NetlistComponent): string {
+  const role = inferPlacementRole({
+    reference: c.reference,
+    value: c.name,
+    footprint: c.footprint,
+  });
+  const detail = [c.name, c.footprint].filter(Boolean).join(', ');
+  return `- ${c.reference}${detail ? ` (${detail})` : ''}${role ? ` — ${role}` : ''}`;
+}
+
+/** P2.4-bis - prompt nets exhaustif : chaque composant doit etre connecte. */
+export function buildNetsPrompt(components: NetlistComponent[], ragContext?: string): string {
+  const refsList = components.map((c) => c.reference).join(', ');
+  return `Tu es un ingénieur en électronique. Voici les composants d'une carte PCB.
+
+RÈGLE ABSOLUE : chaque composant doit apparaître dans au moins un net.
+Un composant orphelin (non connecté) invalide la proposition.
+Vérifie explicitement que ${refsList} sont tous connectés avant de répondre.
+
+Composants à connecter (${components.length}) :
+${components.map(describeComponent).join('\n')}
+
+Génère UNIQUEMENT un objet JSON avec la clé "nets". Organise ta réflexion par blocs fonctionnels :
+1. ALIMENTATION : relie le régulateur à ses condensateurs et au connecteur d'entrée. Inclus le net GND.
+2. MICROCONTRÔLEUR / MINUTERIE : relie le CI à son cristal, ses condensateurs et ses résistances. Inclus le net GND.
+3. COMMUNICATION : relie le transceiver à son connecteur. Inclus le net GND.
+4. SIGNAL / SORTIE : relie chaque résistance, LED, bouton ou sortie à ses broches réelles.
+
+Exemple de net de signal :
+{ "name": "RESET", "pins": ["U1.4", "R1.1"] }
+- R1 est une résistance de tirage sur la broche reset de U1 (pin 4).
+${ragContext ? `\nCONTEXTE RAG (règles de routage) :\n${ragContext}\n` : ''}
+RÈGLES STRICTES :
+- Tu DOIS inclure un net nommé "GND" qui relie TOUS les composants ayant une broche de masse.
+- Tu DOIS inclure au moins un net d'alimentation (ex. "VCC_5V").
+- Chaque référence de la liste doit être utilisée dans au moins un net.
+- Utilise EXACTEMENT le format "REF.PIN" (ex. "U1.1", "C1.2").
+- Ne génère AUCUN texte, commentaire ou explication en dehors du JSON.
+
+Format attendu :
+{"nets":[{"name":"GND","pins":["U1.2","C1.2","U2.16"]},{"name":"VCC_5V","pins":["U1.1","C1.1","U2.4"]}]}`;
+}
+
 export async function generateNetsForComponents(
   components: NetlistComponent[],
   options: NetsGenerationOptions,
@@ -205,7 +249,8 @@ export async function generateNetsForComponents(
     .map((c) => `${c.reference} (${String(c.name || '').slice(0, 40)})`)
     .join(', ')
     .slice(0, 2500);
-  const cacheKey = `pcb:nets-only:v2:${hashKey(`${projectId ?? options.source}|${componentList}|${projectDescription}`)}`;
+  // v3 : prompt exhaustif (P2.4-bis) - invalide les nets en cache generes par l'ancien prompt.
+  const cacheKey = `pcb:nets-only:v3:${hashKey(`${projectId ?? options.source}|${componentList}|${projectDescription}`)}`;
 
   const cached = await getLlmCacheAsync<NetsOnlyResult>(cacheKey);
   if (cached) {
@@ -279,25 +324,7 @@ export async function generateNetsForComponents(
   }
 
   try {
-    const prompt = `Tu es un ingénieur en électronique. Voici la liste des composants d'une carte PCB :
-[${componentList}]
-
-Génère UNIQUEMENT un objet JSON avec la clé "nets". Organise ta réflexion par blocs fonctionnels :
-1. ALIMENTATION : relie le régulateur à ses condensateurs et au connecteur d'entrée (ex. U1, C1, C2, J1). Inclus le net GND.
-2. MICROCONTRÔLEUR : relie le MCU à son cristal et à ses condensateurs de découplage (ex. U2, Y1, C3). Inclus le net GND.
-3. COMMUNICATION : relie le transceiver RS-485 à son connecteur (ex. U3, J4). Inclus le net GND.
-4. ANALOGIQUE : si une sortie analogique existe, relie-la au MCU et à son connecteur.
-
-Adapte ces exemples de références à la liste réelle fournie ci-dessus.
-${options.ragContext ? `\nCONTEXTE RAG (règles de routage) :\n${options.ragContext}\n` : ''}
-RÈGLES STRICTES :
-- Tu DOIS inclure un net nommé "GND" qui relie TOUS les composants ayant une broche de masse.
-- Tu DOIS inclure au moins un net d'alimentation (ex. "VCC_5V").
-- Utilise EXACTEMENT le format "REF.PIN" (ex. "U1.1", "C1.2").
-- Ne génère AUCUN texte, commentaire ou explication en dehors du JSON.
-
-Format attendu :
-{"nets":[{"name":"GND","pins":["U1.2","C1.2","U2.16"]},{"name":"VCC_5V","pins":["U1.1","C1.1","U2.4"]}]}`;
+    const prompt = buildNetsPrompt(components, options.ragContext);
 
     const response = await callGroq([{ role: 'user', content: prompt }], undefined, {
       temperature: 0,
