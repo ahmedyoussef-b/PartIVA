@@ -710,10 +710,16 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
           className="animate-in fade-in duration-700 motion-reduce:animate-none min-h-0 flex-1 overflow-auto rounded border bg-background p-2 text-[11px]"
         >
           <div className="mb-1 text-xs font-semibold text-emerald-700">
-            Proposition #{mgfReport.iteration} · score {mgfReport.score}
+            {mgfReport.iteration > 0
+              ? `Proposition #${mgfReport.iteration}`
+              : 'Proposition initiale (multi-IA)'}{' '}
+            · score {mgfReport.score}
           </div>
           <div className="text-[10px] text-muted-foreground">
-            {mgfReport.components.length} composant(s) · {mgfReport.ragHits.length} source(s) RAG
+            {mgfReport.components.length} composant(s) ·{' '}
+            {mgfReport.iteration > 0
+              ? `${mgfReport.ragHits.length} source(s) RAG`
+              : 'RAG : non attaché au run'}
           </div>
 
           <div className="mt-1 border-t pt-1">

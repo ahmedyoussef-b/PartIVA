@@ -192,13 +192,17 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         if (!gen.ok) throw new Error(genJson.error || `Erreur ${gen.status}`);
         const result = genJson.result as {
           runId: string;
+          selectedId?: string | null;
           justification?: string;
+          candidates?: Array<{ id: string; provider: string; score?: number }>;
           placement?: {
             components: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
           };
         };
+        const selected = result.candidates?.find((c) => c.id === result.selectedId);
         const proposal: PlacementProposalView = {
-          iteration: proposalsCount + 1,
+          // iteration 0 = proposition initiale non persistee (pas de #n/10 trompeur).
+          iteration: 0,
           runId: result.runId,
           components: (result.placement?.components ?? []).map((p) => ({
             ref: p.ref,
@@ -207,13 +211,17 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
             yMm: p.yMm,
             rotationDeg: p.rotationDeg,
           })),
-          score: 0,
-          rationale: result.justification ?? 'Proposition initiale multi-IA.',
+          score: selected?.score ?? 0,
+          rationale: `${
+            selected
+              ? `${selected.id} (${selected.provider}) · score ${selected.score ?? '-'} - `
+              : ''
+          }${result.justification ?? 'Proposition initiale multi-IA.'}`,
           ragHits: [],
           localScores: [],
         };
         setPlaceProposal(proposal);
-        setProposalsCount(proposal.iteration);
+        // Aucune proposition n'est persistee : le compteur #n/10 ne progresse pas.
         window.dispatchEvent(new CustomEvent('pcb:mgf-proposal', { detail: proposal }));
         if (result.placement) {
           window.localStorage.setItem(`pcb-mgf-proposal:${projectId}`, result.runId);
