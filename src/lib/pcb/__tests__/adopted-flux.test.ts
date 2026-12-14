@@ -13,7 +13,10 @@ import {
   getFeedback,
   getProposals,
   isAnchor,
+  readNetsRun,
   setAdoptedFlux,
+  updateNetStatus,
+  writeNetsRun,
 } from '../adopted-flux';
 
 const ORIGINAL = process.env.PARTIVA_FLUX_DIR;
@@ -256,5 +259,38 @@ describe('placement cache', () => {
       createdAt: '2026-12-13T00:00:00.000Z',
     });
     expect(await findPlacementCache(PROJECT, 'inconnu')).toBeNull();
+  });
+});
+
+describe('persistance des nets', () => {
+  it('19. readNetsRun normalise un statut absent en pending', async () => {
+    const dir = path.join(tmp, PROJECT);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(
+      path.join(dir, 'nets-1.json'),
+      JSON.stringify({ runId: 'nets-1', nets: [{ name: 'GND', pins: ['U1.1', 'C1.2'] }] }),
+      'utf8',
+    );
+    const data = await readNetsRun(PROJECT, 'nets-1');
+    expect(data?.nets[0]?.status).toBe('pending');
+  });
+
+  it('20. updateNetStatus persiste puis relit', async () => {
+    await writeNetsRun(PROJECT, {
+      runId: 'nets-2',
+      nets: [{ name: 'RESET', pins: ['U1.4', 'R1.2'], status: 'pending' }],
+    });
+    const updated = await updateNetStatus(PROJECT, 'nets-2', 'reset', 'validated');
+    expect(updated?.status).toBe('validated');
+    const reread = await readNetsRun(PROJECT, 'nets-2');
+    expect(reread?.nets[0]?.status).toBe('validated');
+  });
+
+  it('21. updateNetStatus net inconnu -> null', async () => {
+    await writeNetsRun(PROJECT, {
+      runId: 'nets-3',
+      nets: [{ name: 'GND', pins: ['U1.1', 'C1.2'], status: 'pending' }],
+    });
+    expect(await updateNetStatus(PROJECT, 'nets-3', 'ABSENT', 'validated')).toBeNull();
   });
 });

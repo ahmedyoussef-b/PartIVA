@@ -456,3 +456,53 @@ export function buildConstrainedPlacementPrompt(input: ConstrainedPlacementInput
     '}',
   ].join('\n');
 }
+
+export interface SingleNetCorrectionPromptInput {
+  net: { name: string; pins: string[] };
+  components: Array<{ reference: string; name?: string | null; footprint?: string | null }>;
+  ragHits: PlacementRagHit[];
+  validationError?: string;
+}
+
+/** Prompt de correction d'UN SEUL net : isolation stricte (aucun autre net fourni). */
+export function buildSingleNetCorrectionPrompt(input: SingleNetCorrectionPromptInput): string {
+  const { net, components, ragHits, validationError } = input;
+  const involved = new Set(net.pins.map((p) => p.split('.')[0]?.toUpperCase() ?? ''));
+  return [
+    'Tu es un ingénieur en électronique. Tu dois corriger UN SEUL net.',
+    '',
+    '## NET À CORRIGER',
+    `name: ${net.name}`,
+    `pins: ${net.pins.join(', ')}`,
+    '',
+    '## COMPOSANTS CONCERNÉS',
+    '| ref | name | footprint |',
+    '|-----|------|-----------|',
+    ...components
+      .filter((c) => involved.has(c.reference.toUpperCase()))
+      .map((c) => `| ${c.reference} | ${c.name ?? '-'} | ${c.footprint ?? '-'} |`),
+    '',
+    "## RÈGLES D'ART / RAG",
+    ...(ragHits.length > 0
+      ? ragHits
+          .slice(0, 5)
+          .map(
+            (h) =>
+              `- [${h.collection ?? 'rag'}] ${h.title} (${h.section}) : ${(h.content ?? '').slice(0, MGF_PROMPT_MAX_RAG_CONTENT)}`,
+          )
+      : ['- (aucune)']),
+    ...(validationError ? ['', '## ERREUR DE VALIDATION À CORRIGER', validationError] : []),
+    '',
+    '## CONSIGNE',
+    '- Corrige UNIQUEMENT ce net (mêmes composants concernés, pins cohérentes avec les empreintes).',
+    '- Ne modifie pas les autres nets (ils ne te sont volontairement pas fournis).',
+    '- Réponds avec un seul net au format { "net": { "name", "pins" }, "rationale" }.',
+    '- Le rationale doit être rédigé en français.',
+    '',
+    '## FORMAT DE RÉPONSE (JSON strict)',
+    '{',
+    '  "net": { "name": "RESET", "pins": ["U1.4", "R1.2"] },',
+    '  "rationale": "..."',
+    '}',
+  ].join('\n');
+}

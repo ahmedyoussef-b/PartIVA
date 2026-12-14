@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseComponentPlacement, parseCrossReview, parseNetsProposal, parsePlacementProposal } from '../mgf-schemas';
+import {
+  parseComponentPlacement,
+  parseCrossReview,
+  parseNetsProposal,
+  parsePlacementProposal,
+  parseSingleNetCorrection,
+} from '../mgf-schemas';
 
 const VALID = {
   placement: [
@@ -138,5 +144,34 @@ describe('parseNetsProposal (P2)', () => {
     expect(() => parseNetsProposal(JSON.stringify({ nets: [], rationale: 'x' }))).toThrow(
       /Schéma invalide/,
     );
+  });
+});
+
+describe('parseSingleNetCorrection (Phase B)', () => {
+  const VALID = JSON.stringify({
+    net: { name: 'RESET', pins: ['U1.4', 'R1.2'] },
+    rationale: 'correction du pin',
+  });
+
+  it('21. 1 net accepte', () => {
+    expect(parseSingleNetCorrection(VALID)).toMatchObject({ net: { name: 'RESET' } });
+  });
+
+  it('22. 0 net rejete', () => {
+    expect(() =>
+      parseSingleNetCorrection(JSON.stringify({ net: { name: 'X', pins: [] }, rationale: 'x' })),
+    ).toThrow(/Schéma invalide/);
+  });
+
+  it('23. plusieurs nets rejetes (objet strict)', () => {
+    expect(() =>
+      parseSingleNetCorrection(
+        JSON.stringify({
+          net: { name: 'RESET', pins: ['U1.4', 'R1.2'] },
+          nets: [{ name: 'GND', pins: ['U1.1', 'C1.2'] }],
+          rationale: 'x',
+        }),
+      ),
+    ).toThrow(/Schéma invalide/);
   });
 });

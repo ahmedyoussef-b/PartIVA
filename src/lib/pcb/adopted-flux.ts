@@ -314,3 +314,74 @@ export async function findPlacementCache(
   const entries = await getPlacementCache(projectId);
   return entries.find((e) => e.hash === hash) ?? null;
 }
+
+export type NetStatus = 'pending' | 'validated' | 'rejected';
+
+export interface NetsRunNet {
+  name: string;
+  pins: string[];
+  status: NetStatus;
+  corrections?: unknown[];
+}
+
+export interface NetsRunFile {
+  runId: string;
+  projectId?: string;
+  createdAt?: string;
+  nets: NetsRunNet[];
+  rationale?: string;
+  validation?: { ok: boolean; errors?: unknown[]; warnings?: unknown[] };
+}
+
+function netsRunFile(projectId: string, netsRunId: string): string {
+  return path.join(fluxDir(projectId), `${netsRunId}.json`);
+}
+
+/** Lit une generation de nets ; normalise un statut absent en 'pending' (compatibilite). */
+export async function readNetsRun(
+  projectId: string,
+  netsRunId: string,
+): Promise<NetsRunFile | null> {
+  try {
+    const raw = await fs.readFile(netsRunFile(projectId, netsRunId), 'utf8');
+    const parsed = JSON.parse(raw) as NetsRunFile;
+    if (!parsed || !Array.isArray(parsed.nets)) return null;
+    return {
+      ...parsed,
+      nets: parsed.nets.map((n) => ({
+        ...n,
+        pins: Array.isArray(n.pins) ? n.pins : [],
+        status:
+          n.status === 'validated' || n.status === 'rejected' ? n.status : ('pending' as NetStatus),
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Ecriture atomique du fichier de nets (temp + rename). */
+export async function writeNetsRun(projectId: string, data: NetsRunFile): Promise<void> {
+  const file = netsRunFile(projectId, data.runId);
+  await fs.mkdir(fluxDir(projectId), { recursive: true });
+  const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
+  await fs.writeFile(tmp, JSON.stringify(data, null, 2), 'utf8');
+  await fs.rename(tmp, file);
+}
+
+/** Met a jour le statut d'un net (null si la generation ou le net est absent). */
+export async function updateNetStatus(
+  projectId: string,
+  netsRunId: string,
+  netName: string,
+  status: NetStatus,
+): Promise<NetsRunNet | null> {
+  const data = await readNetsRun(projectId, netsRunId);
+  if (!data) return null;
+  const index = data.nets.findIndex((n) => n.name.toUpperCase() === netName.toUpperCase());
+  if (index < 0) return null;
+  const net = { ...data.nets[index]!, status };
+  data.nets[index] = net;
+  await writeNetsRun(projectId, data);
+  return net;
+}

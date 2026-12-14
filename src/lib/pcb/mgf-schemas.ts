@@ -84,6 +84,19 @@ export const NetsProposalSchema = z.object({
 
 export type NetsProposal = z.infer<typeof NetsProposalSchema>;
 
+// Phase B - correction d'UN SEUL net (isolation stricte : aucune cle en trop).
+export const SingleNetCorrectionSchema = z.strictObject({
+  net: NetSchema,
+  rationale: z.string(),
+});
+
+export type SingleNetCorrection = z.infer<typeof SingleNetCorrectionSchema>;
+
+/** Parse strict d'une correction d'un seul net (0 ou 2+ nets -> throw). */
+export function parseSingleNetCorrection(raw: string): SingleNetCorrection {
+  return parseWithSchema(raw, SingleNetCorrectionSchema);
+}
+
 /** Parse strict d'une proposition de nets (P2). */
 export function parseNetsProposal(raw: string): NetsProposal {
   return parseWithSchema(raw, NetsProposalSchema);

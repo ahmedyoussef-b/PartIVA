@@ -5,6 +5,7 @@ import {
   buildCrossReviewPrompt,
   buildGlobalRefinementPrompt,
   buildPlacementPrompt,
+  buildSingleNetCorrectionPrompt,
   buildTargetedCorrectionPrompt,
   type PlacementPromptInput,
 } from '../mgf-prompts';
@@ -263,6 +264,36 @@ describe('buildConstrainedPlacementPrompt', () => {
       rules: RULES,
     });
     expect(prompt).toMatch(/anchor figé/);
+  });
+});
+
+describe('buildSingleNetCorrectionPrompt', () => {
+  it('25. contient le net cible, ses composants et l erreur', () => {
+    const prompt = buildSingleNetCorrectionPrompt({
+      net: { name: 'RESET', pins: ['U1.4', 'R1.2'] },
+      components: [
+        { reference: 'U1', name: 'NE555', footprint: 'DIP-8' },
+        { reference: 'R1', name: 'Resistor' },
+        { reference: 'R9', name: 'Hors net' },
+      ],
+      ragHits: [{ title: 'IPC', section: 'clearance', score: 1 }],
+      validationError: 'R1.2 inconnu',
+    });
+    expect(prompt).toContain('name: RESET');
+    expect(prompt).toContain('| U1 | NE555 | DIP-8 |');
+    expect(prompt).toContain('| R1 |');
+    expect(prompt).not.toContain('| R9 |');
+    expect(prompt).toContain('R1.2 inconnu');
+  });
+
+  it('26. isolation : aucun autre net dans le prompt', () => {
+    const prompt = buildSingleNetCorrectionPrompt({
+      net: { name: 'RESET', pins: ['U1.4', 'R1.2'] },
+      components: [{ reference: 'U1' }, { reference: 'R1' }],
+      ragHits: [],
+    });
+    expect(prompt).not.toContain('GND');
+    expect(prompt).toContain('Ne modifie pas les autres nets');
   });
 });
 
