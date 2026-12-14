@@ -733,6 +733,34 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     [projectId, fetchBoard],
   );
 
+  // Application d'une suggestion de deplacement emise par le rapport (volet gauche).
+  React.useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          componentRef: string;
+          suggestion: { x: number; y: number };
+        }>
+      ).detail;
+      if (!detail?.componentRef || !detail.suggestion) return;
+      const comp = (data?.components ?? []).find(
+        (c) => c.reference.toUpperCase() === detail.componentRef.toUpperCase(),
+      );
+      if (!comp) return;
+      void finishDragComp(
+        comp.reference,
+        detail.suggestion.x,
+        detail.suggestion.y,
+        comp.footprint,
+        comp.value,
+        comp.rotation,
+        comp.libName ?? '',
+      );
+    };
+    window.addEventListener('pcb:apply-move-suggestion', handler);
+    return () => window.removeEventListener('pcb:apply-move-suggestion', handler);
+  }, [data, finishDragComp]);
+
   const onMouseUp = () => {
     if (dragComp) {
       const pos = dragPosRef.current;

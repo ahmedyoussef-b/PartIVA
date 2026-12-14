@@ -441,10 +441,21 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
             ))}
           </div>
           {moveReport.suggestion && (
-            <div className="mt-1 text-muted-foreground">
-              Suggestion : ({moveReport.suggestion.x}, {moveReport.suggestion.y}) mm · score{' '}
+            <button
+              type="button"
+              data-testid="workflow-apply-suggestion-btn"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent('pcb:apply-move-suggestion', {
+                    detail: { componentRef: moveReport.ref, suggestion: moveReport.suggestion },
+                  }),
+                )
+              }
+              className="mt-1 w-full rounded border border-primary px-2 py-1 text-primary"
+            >
+              Appliquer la suggestion ({moveReport.suggestion.x}, {moveReport.suggestion.y}) · score{' '}
               {moveReport.suggestion.score}
-            </div>
+            </button>
           )}
         </div>
       ) : netsReport ? (

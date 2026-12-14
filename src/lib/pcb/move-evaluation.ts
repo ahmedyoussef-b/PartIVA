@@ -31,6 +31,72 @@ export const AUTO_ADJUST_MAX_MM = 3;
 
 const CRITICAL_NET_RE = /(^|[_+\s-])(vcc|vdd|vbat|3v3|5v|gnd|vss|ground|clk|clock|osc|xtal|reset)(?:$|[_+\s-])/i;
 
+/** Distingue un blocage spatial (ajustable par micro-deplacement) d'une erreur logique. */
+export function isSpatialBlock(errors: string[]): boolean {
+  const text = errors.join(' ').toLowerCase();
+  if (!text.trim()) return false;
+  // Erreurs logiques : jamais d'ajustement automatique.
+  if (/parsing|json|inattendue|introuvable|régression|regression|different|différent/.test(text)) {
+    return false;
+  }
+  return /clearance|chevauchement|overlap|routabilit|congestion|anchor|hors.?cadre/.test(text);
+}
+
+export const AUTO_ADJUST_GRID_MM = 0.25;
+export const AUTO_ADJUST_MAX_CANDIDATES = 200;
+
+/** Positions candidates dans un rayon borne (grille fine, bornees au plateau, plafonnees). */
+export function generateCandidates(
+  center: { x: number; y: number },
+  board: { originX: number; originY: number; widthMm: number; heightMm: number },
+  options: { radiusMm?: number; stepMm?: number; maxCandidates?: number } = {},
+): Array<{ x: number; y: number }> {
+  const radius = options.radiusMm ?? AUTO_ADJUST_MAX_MM;
+  const step = options.stepMm ?? AUTO_ADJUST_GRID_MM;
+  const max = options.maxCandidates ?? AUTO_ADJUST_MAX_CANDIDATES;
+  const steps = Math.floor(radius / step);
+  const out: Array<{ x: number; y: number }> = [];
+  for (let dx = -steps; dx <= steps && out.length < max; dx++) {
+    for (let dy = -steps; dy <= steps && out.length < max; dy++) {
+      if (dx === 0 && dy === 0) continue;
+      const x = Math.round((center.x + dx * step) * 100) / 100;
+      const y = Math.round((center.y + dy * step) * 100) / 100;
+      if (Math.hypot(x - center.x, y - center.y) > radius + 1e-9) continue;
+      if (
+        x < board.originX ||
+        x > board.originX + board.widthMm ||
+        y < board.originY ||
+        y > board.originY + board.heightMm
+      ) {
+        continue;
+      }
+      out.push({ x, y });
+    }
+  }
+  return out;
+}
+
+/** Meilleur candidat auto-adjust (score maximal valide) dans un rayon borne. */
+export function findBestAutoAdjustCandidate(
+  input: Omit<EvaluateMoveInput, 'newPosition' | 'mode'>,
+): { position: { x: number; y: number }; score: number } | null {
+  const current = input.components.find(
+    (c) => c.ref.toUpperCase() === input.componentRef.toUpperCase(),
+  );
+  if (!current) return null;
+  const candidates = generateCandidates(
+    { x: current.xMm, y: current.yMm },
+    input.adopted.board,
+  );
+  let best: { position: { x: number; y: number }; score: number } | null = null;
+  for (const position of candidates) {
+    const evaluation = scoreMove({ ...input, newPosition: position, mode: 'auto-adjust' });
+    if (evaluation.decision !== 'validated') continue;
+    if (!best || evaluation.score > best.score) best = { position, score: evaluation.score };
+  }
+  return best;
+}
+
 function clamp100(v: number): number {
   return Math.max(0, Math.min(100, Math.round(v)));
 }
