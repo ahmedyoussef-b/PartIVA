@@ -330,6 +330,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       throw e;
     }
 
+    // Reset : archive le repertoire de flux (adopted, propositions, nets, caches)
+    // pour que l'UI revienne coherente apres rafraichissement (reversible).
+    if (action === 'reset') {
+      try {
+        const fluxRoot = process.env.PARTIVA_FLUX_DIR?.trim() || path.join(process.cwd(), 'data', 'pcb-flux');
+        const fluxDir = path.join(fluxRoot, id);
+        if (existsSync(fluxDir)) {
+          const archiveBase = path.join(fluxRoot, '_reset-archive');
+          mkdirSync(archiveBase, { recursive: true });
+          renameSync(fluxDir, path.join(archiveBase, `${id}-${Date.now()}`));
+        }
+      } catch (e) {
+        console.warn('[PCB:BOARD] Archivage du flux impossible', e);
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       action,
