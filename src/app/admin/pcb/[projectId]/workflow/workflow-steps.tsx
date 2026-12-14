@@ -180,6 +180,47 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         body: JSON.stringify({ projectId }),
       });
       const json = await res.json().catch(() => ({}));
+      if (res.status === 409 && !json.stage) {
+        // Aucun flux adopté (projet vierge) : premiere proposition via la generation
+        // multi-IA existante, puis adoption par le bouton « Appliquer cette proposition ».
+        const gen = await fetch('/api/pcb/flux/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projectId }),
+        });
+        const genJson = await gen.json().catch(() => ({}));
+        if (!gen.ok) throw new Error(genJson.error || `Erreur ${gen.status}`);
+        const result = genJson.result as {
+          runId: string;
+          justification?: string;
+          placement?: {
+            components: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }>;
+          };
+        };
+        const proposal: PlacementProposalView = {
+          iteration: proposalsCount + 1,
+          runId: result.runId,
+          components: (result.placement?.components ?? []).map((p) => ({
+            ref: p.ref,
+            name: p.ref,
+            xMm: p.xMm,
+            yMm: p.yMm,
+            rotationDeg: p.rotationDeg,
+          })),
+          score: 0,
+          rationale: result.justification ?? 'Proposition initiale multi-IA.',
+          ragHits: [],
+          localScores: [],
+        };
+        setPlaceProposal(proposal);
+        setProposalsCount(proposal.iteration);
+        window.dispatchEvent(new CustomEvent('pcb:mgf-proposal', { detail: proposal }));
+        if (result.placement) {
+          window.localStorage.setItem(`pcb-mgf-proposal:${projectId}`, result.runId);
+        }
+        window.dispatchEvent(new Event('pcb:board-refresh'));
+        return;
+      }
       if (res.status === 409) {
         throw new Error(json.error || 'Aucun flux adopté — veuillez d’abord adopter un flux.');
       }
