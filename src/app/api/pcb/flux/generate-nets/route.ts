@@ -16,6 +16,38 @@ import { searchRag } from '@/lib/rag/store';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
+/** Dernière generation de nets persistee (restauration apres rafraichissement). */
+export async function GET(req: Request) {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unauthorized';
+    return NextResponse.json({ message }, { status: message === 'Forbidden' ? 403 : 401 });
+  }
+  const { searchParams } = new URL(req.url);
+  const projectId = (searchParams.get('projectId') ?? '').trim();
+  if (!projectId) {
+    return NextResponse.json({ ok: false, error: 'projectId requis' }, { status: 400 });
+  }
+  const dir = path.join(process.cwd(), 'data', 'pcb-flux', projectId);
+  let files: string[] = [];
+  try {
+    files = (await fs.readdir(dir))
+      .filter((f) => f.startsWith('nets-') && f.endsWith('.json') && !f.includes('.tmp-'))
+      .sort();
+  } catch {
+    files = [];
+  }
+  const latest = files[files.length - 1];
+  if (!latest) return NextResponse.json({ ok: true, run: null });
+  try {
+    const run = JSON.parse(await fs.readFile(path.join(dir, latest), 'utf8')) as unknown;
+    return NextResponse.json({ ok: true, run });
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Generation de nets illisible' }, { status: 400 });
+  }
+}
+
 /**
  * P2.4 - generation netlist PURE depuis le flux adopte :
  * aucune ecriture PcbNet, aucune assignation board (apply-nets s'en charge).

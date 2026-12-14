@@ -149,6 +149,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
   const [netsReport, setNetsReport] = useState<NetsReportView | null>(null);
   const [netsApplyBusy, setNetsApplyBusy] = useState(false);
   const [netsApplyMsg, setNetsApplyMsg] = useState<string | null>(null);
+  const netsRestoreRef = useRef(false);
   const [netBusy, setNetBusy] = useState<string | null>(null);
   const [netMsg, setNetMsg] = useState<string | null>(null);
   const [moveReport, setMoveReport] = useState<MoveReportView | null>(null);
@@ -172,6 +173,50 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
             nets?: Array<{ name: string; pins: string[] }>;
           };
           if (!cancelled) setPersistedNets(Array.isArray(bj.nets) ? bj.nets : []);
+          // Restaure une generation de nets non appliquee (une seule fois).
+          if (!netsRestoreRef.current) {
+            netsRestoreRef.current = true;
+            try {
+              const netsRes = await fetch(
+                `/api/pcb/flux/generate-nets?projectId=${encodeURIComponent(projectId)}`,
+                { cache: 'no-store' },
+              );
+              if (netsRes.ok) {
+                const nj = (await netsRes.json()) as {
+                  run?: {
+                    runId: string;
+                    nets: Array<{
+                      name: string;
+                      pins: string[];
+                      status?: 'pending' | 'validated' | 'rejected';
+                    }>;
+                    validation?: { ok: boolean; errors: string[] } | null;
+                  } | null;
+                };
+                const run = nj.run;
+                if (run?.nets?.length) {
+                  const applied = new Set(
+                    (Array.isArray(bj.nets) ? bj.nets : []).map(
+                      (n) => `${n.name}|${n.pins.join(',')}`,
+                    ),
+                  );
+                  const same =
+                    applied.size === run.nets.length &&
+                    run.nets.every((n) => applied.has(`${n.name}|${n.pins.join(',')}`));
+                  if (!same && !cancelled) {
+                    setNetsReport({
+                      runId: run.runId,
+                      nets: run.nets.map((n) => ({ ...n, status: n.status ?? 'pending' })),
+                      validation: run.validation ?? null,
+                    });
+                    window.dispatchEvent(new Event('pcb:nets-pending'));
+                  }
+                }
+              }
+            } catch {
+              // restauration best-effort
+            }
+          }
           const next: Record<string, number | null> = {};
           const nextStatus: Record<string, 'validated' | 'rejected'> = {};
           for (const c of bj.components ?? []) {
@@ -329,6 +374,7 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       setNetsApplyMsg(`Nets appliqués (${json.count ?? 0}) ✓`);
+      setNetsReport(null);
       window.dispatchEvent(new Event('pcb:nets-applied'));
       window.dispatchEvent(new Event('pcb:board-refresh'));
     } catch (e) {

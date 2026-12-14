@@ -112,9 +112,14 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
 
   // Les nets appliqués (depuis le volet résultat) font avancer la séquence.
   useEffect(() => {
-    const handler = () => setNetsApplied(true);
-    window.addEventListener('pcb:nets-applied', handler);
-    return () => window.removeEventListener('pcb:nets-applied', handler);
+    const applied = () => setNetsApplied(true);
+    const pending = () => setNetsStarted(true);
+    window.addEventListener('pcb:nets-applied', applied);
+    window.addEventListener('pcb:nets-pending', pending);
+    return () => {
+      window.removeEventListener('pcb:nets-applied', applied);
+      window.removeEventListener('pcb:nets-pending', pending);
+    };
   }, []);
 
   const generateComponents = async () => {
