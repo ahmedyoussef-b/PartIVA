@@ -1,9 +1,9 @@
 # État courant du projet
 
 **Date de mise à jour :** 2026-12-15
-**Dernière sous-étape :** **CDC-2 (Branchement RAG M1/M2)** — `searchRag('rag_cdc')` branché en M1 (`analyze/route.ts`) et `searchRag('rag_spec')` en M2 (`requirements/compile/route.ts`), additif, non bloquant. Preuve runtime directe : 5 hits rag_cdc (top 0.5218) + 5 hits rag_spec (top 0.7996). Tests CDC-2 5/5 PASS. Non-duplication M3/M4 vérifiée (`git diff --stat` vide).
+**Dernière sous-étape :** **O3 (Spécification RAG/Electrical Knowledge + pont)** — docs `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md` et `docs/roadmap/PONT_APPROVISIONNEMENT.md` rédigées (spec uniquement, pas de code). ROADMAP/DETTES mises à jour (`D-RAG-ELK-SPEC-NON-EMIS`, `D-RAG-PONT-NON-EMIS`).
 **Branche courante :** `master` — HEAD à vérifier avec `git log --oneline -1` (dernier commit : `9611508` CDC-1 ; commit CDC-2 à venir)
-**Prochaine étape :** O3 (spécification RAG/Electrical Knowledge + pont) puis O4 (remontée `D-NET-DECOUPLING-DISTANCE` au MGF) puis O8-a/b (documentation dettes Basse NET) puis CDC-3 (Functional IR) — séquentiel R2.
+**Prochaine étape :** O4 (remontée `D-NET-DECOUPLING-DISTANCE` au MGF) puis O8-a/b (documentation dettes Basse NET) puis CDC-3 (Functional IR) puis RAG-ELK-LOT1 (après validation spec/pont) — séquentiel R2.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 

@@ -736,6 +736,12 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Dettes** : `D-CDC-SEMANTIC-IR-NON-PROUVE` (Moyenne), `D-CDC-IR-FILE-ONLY` (Basse), `D-CDC-RAG-M1-ABSENT` (Moyenne).
 - **Limites** : RAG M1 non branché (CDC-7), pas d'UI, A1/A6 non validés.
 
+## RAG / Electrical Knowledge — Spécification (O3, 2026-12-15)
+
+- **Spec rédigée** : `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md` (objectif, sources v8.40 référencées, format pin, pipeline RAG-ELK-LOT1..5, dépendances, risques, critères). Cible: débloquer `D-NET-PIN-DATA-ABSENT` (Haute) sans valeurs inventées.
+- **Spec pont rédigée** : `docs/roadmap/PONT_APPROVISIONNEMENT.md` (5 couches Collecteur→Normaliseur→Enrichisseur→Routeur→Indexeur, 17 sources v8.40/ETAT_COURANT, tables Prisma cibles, scripts cibles, format règle structurée).
+- **Dettes** : `D-RAG-ELK-SPEC-NON-EMIS` (Moyenne) ajoutée ; `D-RAG-PONT-NON-EMIS` (Moyenne) ajoutée. Aucune table Prisma créée (A6 non validé). Aucun endpoint créé (A1 non validé).
+
 ## CDC Intelligence Engine — CDC-2 (2026-12-15)
 
 - **Branchement RAG M1/M2** : `searchRag('rag_cdc',...)` en M1 (`src/app/api/pcb/analyze/route.ts`, contexte injecté prompt, `ragCdcHits`) ; `searchRag('rag_spec',...)` en M2 (`src/app/api/pcb/requirements/compile/route.ts`, contexte injecté prompt global + delta, log RAG M2). Additif, non bloquant, budget/guard existant.

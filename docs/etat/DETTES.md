@@ -1628,3 +1628,15 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Statut :** Active
 - **Cause (2026-12-15, CDC-2) :** `src/app/api/pcb/requirements/compile/route.test.ts` échoue 5/15 (attend "CONTRAINTES D'EXCLUSION FORMELLES" vs prompt actuel "INTERDICTIONS ABSOLUES...", attend cache key `pcb:compile:v5:` vs `v7`, et 3 assertions de forme/comportement désalignées). CDC-2 a seulement ajouté mock `searchRag`; échecs non causés par CDC-2 mais préexistants/desync.
 - **Condition de résolution :** aligner tests ou code sur un contrat confirmé, puis revalider 15/15.
+
+### `D-RAG-ELK-SPEC-NON-EMIS` — Spécification RAG/Electrical Knowledge rédigée, lots code non émis (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, O3) :** Spec `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md` rédigée (pipeline RAG-ELK-LOT1..5) pour débloquer `D-NET-PIN-DATA-ABSENT`. Aucun lot code exécuté.
+- **Condition de résolution :** émettre/exécuter les lots RAG-ELK avec preuves brutes (U1/C1/D1 pins enrichis ou needs_review sourcé).
+
+### `D-RAG-PONT-NON-EMIS` — Pont d'approvisionnement spécifié, lots non émis (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, O3) :** Spec `docs/roadmap/PONT_APPROVISIONNEMENT.md` rédigée (5 couches, 17 sources v8.40/ETAT_COURANT, tables/scripts cibles). Aucun script/table créé (A6 non validé).
+- **Condition de résolution :** émettre lots par couche/tranche verticale avec preuves; toute création table Prisma soumise à validation A6.
