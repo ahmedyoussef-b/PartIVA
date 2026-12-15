@@ -5,12 +5,12 @@ import { NetDecisionPanel } from '@/components/pcb/NetDecisionPanel';
 export const dynamic = 'force-dynamic';
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: Promise<{ projectId: string }>;
 }
 
 export default async function NetProposalsPage({ params }: Props) {
-  const { id } = await params;
-  const state = await getProposalState(id);
+  const { projectId } = await params;
+  const state = await getProposalState(projectId);
   if (!state) notFound();
 
   return (
