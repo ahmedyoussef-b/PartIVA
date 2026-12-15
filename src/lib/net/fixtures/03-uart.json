@@ -1,0 +1,11 @@
+{
+  "name": "uart_cross",
+  "components": [{"ref":"U1","name":"MCU","footprint":"QFN-32"},{"ref":"U2","name":"USB-UART","footprint":"SSOP-16"},{"ref":"C1","name":"Decoupling","footprint":"0402"}],
+  "nets": [
+    {"name":"VCC_3V3","type":"power","pins":["U1.1","U2.4","C1.1"]},
+    {"name":"GND","type":"ground","pins":["U1.8","U2.1","C1.2"]},
+    {"name":"UART_TX","type":"signal","pins":["U1.2","U2.3"]},
+    {"name":"UART_RX","type":"signal","pins":["U1.3","U2.2"]}
+  ],
+  "expected": {"valid": true, "conflict": false, "missingPower": false}
+}

@@ -1,0 +1,11 @@
+{
+  "name": "broche_incompatible",
+  "components": [{"ref":"U1","name":"MCU","footprint":"QFN-32"},{"ref":"R1","name":"R","footprint":"0402"}],
+  "nets": [
+    {"name":"VCC_3V3","type":"power","pins":["U1.1","R1.1"]},
+    {"name":"GND","type":"ground","pins":["U1.4"]},
+    {"name":"SIG_A","type":"signal","pins":["U1.2","R1.2"]},
+    {"name":"SIG_B","type":"signal","pins":["U1.3","R1.2"]}
+  ],
+  "expected": {"valid": false, "conflict": true, "missingPower": false}
+}

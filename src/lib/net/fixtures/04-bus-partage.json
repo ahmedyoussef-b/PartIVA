@@ -1,0 +1,11 @@
+{
+  "name": "bus_partage_i2c",
+  "components": [{"ref":"U1","name":"MCU","footprint":"QFN-32"},{"ref":"U2","name":"SensorA","footprint":"SOIC-8"},{"ref":"U3","name":"SensorB","footprint":"SOIC-8"},{"ref":"R1","name":"Pullup","footprint":"0402"},{"ref":"R2","name":"Pullup","footprint":"0402"}],
+  "nets": [
+    {"name":"VCC_3V3","type":"power","pins":["U1.1","U2.8","U3.8","R1.1","R2.1"]},
+    {"name":"GND","type":"ground","pins":["U1.4","U2.4","U3.4"]},
+    {"name":"SDA","type":"signal","pins":["U1.2","U2.1","U3.1","R1.2"]},
+    {"name":"SCL","type":"signal","pins":["U1.3","U2.2","U3.2","R2.2"]}
+  ],
+  "expected": {"valid": true, "conflict": false, "missingPower": false}
+}

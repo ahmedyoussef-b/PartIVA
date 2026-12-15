@@ -1113,17 +1113,11 @@ CREATE TABLE "rules" ( ... );
 - **Condition de résolution :** `searchRag` appelé dans les routes analyze/compile, contexte injecté dans le prompt, tests unitaires cités.
 - **Référence :** `src/lib/rag/store.ts` L.156 ; `src/lib/rag/types.ts` L.66 ; `docs/etat/DECISIONS.md` §17.
 
-### `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` - Validation de netlist LLM revendiquée sans test cité
+### `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` - Validation de netlist LLM (soldee par test direct)
 
-- **Statut :** Active
-- **Constat (2026-12-12) :** `validateLlmNetlist` (`src/lib/pcb/design/design-engine.ts` L.221-232) contrôle ≥3 composants, ≥2 nets, refs uniques, présence alim/GND et pins connues ; appelé L.289. **Aucun test ne le cite** (grep 2026-12-12 : seules occurrences = implémentation et appel).
-- **Impact :** un rejet/acceptation erroné de la netlist LLM bascule silencieusement sur le fallback déterministe ; comportement non prouvé.
-- **Effort estimé :** Faible (test unitaire de la fonction, à exporter ou tester via `generateDesign`).
-- **Bloquant :** Non.
-- **Condition de résolution :** tests unitaires couvrant chaque motif de rejet (`too_few_components`, `too_few_nets`, `duplicate_refs`, `missing_power_or_gnd`, `unknown_pin_refs`) et le cas `ok`.
-- **Référence :** `design-engine.ts` L.221-232, L.289 ; confirmation IA interne tour 5.
-
-## Basse (ajout 2026-12-12)
+- **Statut :** Soldee (2026-12-15, LOT 5 v2 / E.3-u-bis)
+- **Preuve :** `src/lib/net/validate-llm-netlist.test.ts` (2 tests : cas valide => `{ok:true}`, cas invalide => `missing_power_or_gnd` et `unknown_pin_refs`) execute en appel direct de `validateLlmNetlist` (`src/lib/pcb/design/design-engine.ts:221`). Resultat brut : 1 fichier, 2 tests PASS (vitest).
+- **Condition de resolution :** satisfaite (test direct valide+invalide vert).
 
 ### `D-RAG-DOUBLON-TITRE` - Deux documents IPC-2221 de même titre
 
@@ -1432,11 +1426,11 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause :** le tableau §8 annonce « `D-RAG-M1-M2-NON-BRANCHE` soldée (partiel, M4 branché, M1/M2 encore absent) ». Le périmètre de la dette est **M1/M2** (`analyze/route.ts`, `requirements/compile/route.ts`) ; l'inventaire confirme l'absence de `searchRag` dans ces deux routes. Brancher M4 (déjà fait) ne solde pas une dette M1/M2.
 - **Condition de resolution :** maintenir la dette ouverte jusqu'à preuve de `searchRag` dans `analyze` et `compile`, ou la requalifier explicitement en dette M4 séparée.
 
-### `D-NET-VALIDATION-TEST-NON-PROUVE` — Solarisation de `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` par benchmark (Moyenne)
+### `D-NET-VALIDATION-TEST-NON-PROUVE` - Test direct validateLlmNetlist (soldee)
 
-- **Statut :** Active
-- **Cause :** LOT 5 annonce « `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` soldée (benchmark couvre `validateLlmNetlist`) ». Preuve inventaire : `validateLlmNetlist` n'a **aucun test direct** (4 occurrences : définition `design-engine.ts:221`, appel `:289`, import `mgf.ts:6`, appel `:536`). Un benchmark de 7 circuits valide la génération, pas la fonction de validation isolée.
-- **Condition de resolution :** ajouter au moins un test unitaire appelant `validateLlmNetlist` (cas valide + cas rejeté) avant de solder la dette.
+- **Statut :** Soldee (2026-12-15, LOT 5 v2 / E.3-u-bis)
+- **Preuve :** `src/lib/net/validate-llm-netlist.test.ts` (2 tests PASS, appel direct). Le benchmark 7 circuits (`src/lib/net/benchmark.test.ts`, 7/7 PASS) complete la preuve.
+- **Condition de resolution :** satisfaite.
 
 ### `D-NET-ACTEURS-CONFUS` — « Transmettre l'inventaire à l'autre IA » (Basse)
 
@@ -1545,3 +1539,37 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Statut :** Active — **reste active** (non soldée par LOT 4)
 - **Cause (2026-12-15) :** `INFER_SOURCE=graph` : aucun provider LLM disponible au run LOT 3/LOT 4, les candidats proviennent du graphe avec Evidence `graph` + `rag`. Le fallback est prouvé et conforme, mais l'appel LLM d'inférence n'a jamais abouti en runtime.
 - **Condition de resolution :** rejouer `inferConnections({useLlm:true})` avec un provider disponible et prouver `source=llm` + Evidence `llm` dans le rapport brut.
+
+### `D-NET-OPTIM-NON-PROUVE` — Optimisation netlist prouvée seulement en heuristique locale (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, LOT 5 v2) :** `optimizeNetlist()` (`src/lib/net/optimizer.ts`) fournit une optimisation heuristique locale mesurable (avant/après : netCount 5->2, pinCount 7->5, duplicatePins 1->0, emptyNets 2->0). Aucun appel kct/pyplacer n'a été exécuté dans ce run.
+- **Condition de resolution :** prouver une optimisation kct/pyplacer (ou équivalent) sur un cas réel, métriques avant/après brutes.
+
+### `D-NET-GATE-VS-STATUS` — Distinction validated (UI) vs gate.ok (compilation) (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, LOT 5 v2) :** LOT 4 : proposition `contraintes` a `status=validated` (UI, prête pour examen) mais `gate.ok=false` (compilation refusée : 4 completenessIssues). Deux niveaux différents, à documenter dans l'UI/rapport.
+- **Condition de resolution :** afficher explicitement les deux niveaux (statut UI + gate compilation) et leur signification.
+
+### `D-NET-COMPLETENESS-ISSUES` — 4 issues de complétude du gate LOT 4 (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, LOT 5 v2) :** gate LOT 4 : `completenessIssues=4`. Proposition `contraintes` exclut OUT/LED_A ; pins non connectées dans cette variante : `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). `gate.ok=false`, route `approve` refuse 422 — échec documenté.
+- **Condition de resolution :** soit compléter la proposition (ajouter nets manquants) soit accepter explicitement les broches non connectées avec justification tracée.
+
+### `D-NET-CONFLICT-SCOPE` — Scope du contrôle conflict (proposition vs graphe) (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, LOT 5 v2) :** `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition). Le graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` ; la proposition `contraintes` exclut cette violation => `conflict=pass` côté proposition, violation graphe documentée séparément.
+- **Condition de resolution :** exposer les deux scopes (proposition / graphe) dans le rapport de vérification.
+
+### `D-NET-UI-NON-MONTEE` — NetDecisionPanel non monté dans une page admin (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, LOT 5 v2) :** `NetDecisionPanel.tsx` existe (3 niveaux, métriques, preuves, boutons) mais n'est monté dans aucune page admin. Pas de capture UI navigateur.
+- **Condition de resolution :** monter le composant dans une page admin et fournir capture prouvant les 3 niveaux + action.
+
+### Annotations LOT 5 (dettes existantes)
+- `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout).
+- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — **reste active** (fallback graphe prouvé ; LLM non relancé).

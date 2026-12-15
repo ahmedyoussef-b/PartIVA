@@ -1,0 +1,10 @@
+{
+  "name": "alim_regulateur",
+  "components": [{"ref":"U1","name":"LDO","footprint":"SOT-223"},{"ref":"C1","name":"Cin","footprint":"0805"},{"ref":"C2","name":"Cout","footprint":"0805"},{"ref":"J1","name":"Conn","footprint":"HDR-1x2"}],
+  "nets": [
+    {"name":"VIN","type":"power","pins":["J1.1","U1.1","C1.1"]},
+    {"name":"VOUT_3V3","type":"power","pins":["U1.2","C2.1"]},
+    {"name":"GND","type":"ground","pins":["J1.2","U1.3","C1.2","C2.2"]}
+  ],
+  "expected": {"valid": true, "conflict": false, "missingPower": false}
+}
