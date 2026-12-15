@@ -728,6 +728,10 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 
 ---
 
+## NET Intelligence Engine — CLOS (LOTS 1-6-c, 2026-12-15)
+
+Bilan : 8 lots, 8 commits (`e5da1bd`, `63ac123`, `daf5c56`, `6049c32`, `461d1a3`, `c0ea196`, `2f326a4`, `c8bddf9`), 118 tests cumul verts (dernier run), 13 dettes soldées, 12 dettes NET actives. Détail et limites : voir `docs/etat/ETAT_COURANT.md` (section "Chantier NET Intelligence Engine — CLOS").
+
 ## NET Intelligence Engine — LOT 1 (2026-12-15)
 
 Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `(do)`, `(dp)` Phase E ; 9 contradictions du plan tracées dans `DETTES.md` (commit `e963a55`).

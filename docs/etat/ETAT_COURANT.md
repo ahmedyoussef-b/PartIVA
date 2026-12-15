@@ -1,9 +1,33 @@
 # État courant du projet
 
 **Date de mise à jour :** 2026-12-15
-**Dernière sous-étape :** NET Intelligence Engine **LOT 6-c** (preuve runtime UI optimisation) — section optimisation ajoutée à `src/app/admin/pcb/[id]/net-proposals/diagnostics/page.tsx` (Server Component, pas d'endpoint). Preuve HTML persistée `docs/sessions/preuves/2026-12-15/lot6c-net-optimization.html` : before {5,7,1,2} -> after {2,5,0,0}, actions merge:GND/drop, method=heuristic-local, contrainte dure (pas de fusion inter-nets).
-**Branche courante :** `master` — HEAD à vérifier avec `git log --oneline -1` (dernier commit : `2f326a4` LOT 6-b ; commit LOT 6-c à venir)
-**Prochaine étape :** accusé/validation coordinateur LOT 6-c, puis LOT 8-a (documentation dettes Basse) ou LOT 7-a (extraction tensions RAG) ou LOT 6-a-bis (capture PNG optionnelle).
+**Dernière sous-étape :** **Clôture formelle chantier NET Intelligence Engine (LOTS 1-6-c)** — bilan documentaire, dettes annotées post-clôture.
+**Branche courante :** `master` — HEAD à vérifier avec `git log --oneline -1` (dernier commit : `c8bddf9` LOT 6-c)
+**Prochaine étape :** O1 (CDC Intelligence Engine CDC-1 Semantic IR) puis O3 (chantier séparé RAG/Electrical Knowledge, spécification/lots) puis O4 (remontée `D-NET-DECOUPLING-DISTANCE` au chantier MGF) puis O8-a/b (documentation dettes Basse NET) — séquentiel R2.
+
+## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
+
+| Lot | Commit | Étapes | Dettes soldées |
+|---|---|---|---|
+| LOT 1 v2 | `e5da1bd` | E.3-a, E.3-k | `D-NET-DECOMPOSITION-DUP` |
+| LOT 2 v2 | `63ac123` | E.3-n, E.3-f | — |
+| LOT 3 v2 | `daf5c56` | E.3-m, E.3-h, E.3-l | — |
+| LOT 4 v2 | `6049c32` | E.3-p, E.3-q, E.3-r, E.3-i, E.3-j | — |
+| LOT 5 v2 | `461d1a3` | E.3-u-bis, E.3-u, E.3-t, E.3-s | `D-LLM-NETLIST-VALIDATION-NON-PROUVEE`, `D-NET-VALIDATION-TEST-NON-PROUVE` |
+| LOT 6-a | `c0ea196` | UI décision montée | `D-NET-UI-NON-MONTEE`, `D-NET-PROPOSALS-NON-PROUVE`, `D-NET-VERIF-NON-PROUVE` |
+| LOT 6-b | `2f326a4` | Preuve runtime UI 6 sections | `D-NET-GRAPH-NON-PROUVE`, `D-NET-PIN-NON-PROUVE`, `D-NET-COMPAT-NON-PROUVE`, `D-NET-CONFLICT-NON-PROUVE`, `D-NET-VALID-NON-PROUVE`, `D-NET-INFERENCE-NON-PROUVE` |
+| LOT 6-c | `c8bddf9` | Preuve runtime UI optimisation | `D-NET-OPTIM-NON-PROUVE` |
+
+**Cumul :** 8 lots, 8 commits, 118 tests cumul verts (dernier run), 13 dettes soldées, 12 dettes NET actives.
+
+**Limites actives tracées (post-clôture) :**
+- `D-NET-PIN-DATA-ABSENT` (Haute) — `voltage_limits`/`current_limits` null partout ; bloque compatibilité électrique réelle.
+- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — fallback graphe prouvé, LLM non relancé.
+- `D-NET-UI-CAPTURE-NON-BROWSER` (Basse) — preuve HTML persistée, pas de capture PNG navigateur/Tauri.
+- A1/A6 non validés (`D-NET-A1-A7-NON-VALIDES`) — pas d’endpoints NET supplémentaires, pas de table Prisma NET.
+- `D-NET-DECOUPLING-DISTANCE` (Moyenne) — écart placement (C2↔U1 21.63 mm > 5 mm), à remonter au chantier MGF (O4).
+
+**Prochaine étape (séquentiel R2) :** O1 CDC Intelligence Engine CDC-1 (Semantic IR) ; O3 chantier séparé RAG/Electrical Knowledge ; O4 remontée `D-NET-DECOUPLING-DISTANCE` au MGF ; O8-a/b documentation dettes Basse NET.
 **Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (tous fichiers) · validation Playwright responsive admin sur 3 formats (mobile 390×844, tablette 768×1024, desktop 1440×900) — 0 overflow horizontal · 0 erreur console · tiroir mobile ouvert/fermé · captures ×2 clair/sombre.
 **Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130). **Design system « atelier PCB » appliqué (2026-12-03)** — correctif racine des tokens HSL, composants décoratifs partagés et refonte de toutes les surfaces (public, auth, client, admin) ; cf. session dédiée ci-dessous.
 

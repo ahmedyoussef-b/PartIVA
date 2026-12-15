@@ -1405,6 +1405,7 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-NET-PIN-DATA-ABSENT` — Pin Intelligence : données électriques indisponibles (Haute)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause :** LOT 1/E.3-k exige `electrical_type`, `voltage_limits`, `current_limits`, `functions`, `source_references` sur U1 (≥ 3 pins) et C1, avec source datasheet/RAG, tout en interdisant les valeurs par défaut arbitraires. Preuve inventaire : `pcb_pins` = **0 ligne** pour le projet (et colonnes `id, componentId, number, name, type, createdAt, syncedAt` — **aucune coordonnée ni limite électrique**) ; **0 bibliothèque `.pretty`** installée ; `pin-offsets.ts` ne contient que des offsets géométriques statiques.
 - **Condition de resolution :** fournir une source réelle (datasheet injectée dans le RAG, `ComponentCatalog` enrichi ou table `pcb_pins` alimentée) ou accepter explicitement le statut `UNKNOWN` pour ces champs.
 
@@ -1444,6 +1445,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause :** LOT 1 demande « créer `src/lib/net/graph.ts` … `buildElectricalGraph` » et en même temps « ne pas dupliquer `nets-generation.ts` — enrichir ». Les deux instructions peuvent produire deux représentations concurrentes du graphe nets.
 - **Condition de resolution :** spécifier que `graph.ts` est la source unique et que `nets-generation.ts` la consomme (ou l'inverse) avant LOT 1. **Résolue en LOT 1** : `graph.ts` source unique, `nets-generation.ts` l'importe via `withGraph`.
 
+## Note de synthèse NET (post-clôture 2026-12-15)
+
+Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests cumul verts, 13 dettes soldées). 12 dettes NET actives annotées "Chantier NET clos — dette active post-clôture" : 1 Haute (`D-NET-PIN-DATA-ABSENT`), 5 Moyenne (`D-NET-COMPAT-NEEDS-REVIEW`, `D-NET-LED-PIN-MAPPING`, `D-NET-LDO-ABSENT-GRAPH`, `D-NET-PROJECTCONTEXT-ABSENT`, `D-NET-INFERENCE-LLM-NON-PROUVE`), 6 Basse (`D-NET-UI-CAPTURE-NON-BROWSER`, `D-NET-GRAPH-FILE-ONLY`, `D-NET-ERC-TODO`, `D-NET-GATE-VS-STATUS`, `D-NET-COMPLETENESS-ISSUES`, `D-NET-CONFLICT-SCOPE`) + `D-NET-DECOUPLING-DISTANCE` (Moyenne, remontée MGF à tracer O4). Les dettes restent actives.
+
 ### `D-NET-GRAPH-NON-PROUVE` — Graphe pin-level prouvé (rendu HTML diagnostics) (soldee)
 
 - **Statut :** Soldee (2026-12-15, LOT 6-b)
@@ -1471,18 +1476,21 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-NET-COMPAT-NEEDS-REVIEW` — Compatibilité en needs_review tant que tensions non extraites (Moyenne)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `voltage_limits`/`current_limits` sont `null` sur les 22 pins (LOT 1) ; `D-NET-PIN-DATA-ABSENT` reste Haute. Le verdict de compatibilité est donc `needs_review` partout, y compris pour U1/VCC_5V et D1/LED_A. Aucune valeur 3.3V/5V n'est inventée, conformément à L50/R9.
 - **Condition de resolution :** extraire les plages de tension/courant depuis une datasheet sourcée (RAG ou `ComponentCatalog`) puis rejouer `checkElectricalCompatibility` avec des verdicts `valid`/`invalid`.
 
 ### `D-NET-PROJECTCONTEXT-ABSENT` — ProjectContext absent, fallback DESIGN1 (Moyenne)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `cdc_documents = 0` pour le projet testé ; `CdcDocument.projectContextJson` absent. `integrateProject()` applique le fallback Source B (DESIGN1) seul, `source_requirements = []` sur tous les nets, et le trace dans `MissingInformationReport` + `unknowns` du graphe.
 - **Condition de resolution :** persister un `ProjectContext` réel (CDC2/SPEC1) via `/api/cdc/validation-state` et prouver que `integrateProject()` le consomme en priorité.
 
 ### `D-NET-GRAPH-FILE-ONLY` — Graphe en JSON, pas en table Prisma (Basse)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `pcb_pins = 0` ; le graphe vit dans `data/pcb-flux/<pid>/placement-graph.json` (16 863 octets), pas dans une table Prisma. LOT 2 consomme le fichier, sans migration.
 - **Condition de resolution :** décider d'une migration Prisma (table Pin/Component/Net) dans une étape dédiée ou acter formellement le fichier JSON comme source de vérité.
 
@@ -1495,12 +1503,14 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-NET-LED-PIN-MAPPING` — Mapping D1.K/D1.A vs 1/2 non résolu (Moyenne)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** DESIGN1 référence les broches LED par `D1.K` / `D1.A`, alors que `LED_THT/LED_D5.0mm.kicad_mod` fournit `1` / `2`. `inferConnections()` trace `needs_review` (aucune correspondance inventée) ; les broches D1 restent non rattachées aux nets.
 - **Condition de resolution :** établir une table de mapping symbole↔numéro sourcée (symbole KiCad ou documentation) puis rejouer l'inférence et la compatibilité.
 
 ### `D-NET-LDO-ABSENT-GRAPH` — LDO absent du graphe (Moyenne)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** le projet contient 8 composants (U1, R1-R3, C1-C2, D1, J1) et aucun LDO, alors que la description de test en mentionne un. `inferConnections()` trace `needs_review : composant absent du graphe` ; aucun net LDO inféré.
 - **Condition de resolution :** clarifier si le LDO doit être ajouté à DESIGN1/`placement-state.json` (alors régénérer le graphe) ou retiré de la description de test.
 
@@ -1525,18 +1535,21 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-NET-ERC-TODO` — 2 items ERC todo à documenter (Basse)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `ERC_SUMMARY` = `pass=5 fail=0 todo=2`. Les 2 items sont identifiés et tracés : `DRC-002` (clearance fabricant à vérifier avec le profil JLCPCB/PCBWay) et `DRC-003` (largeur piste/courant à calculer via IPC-2221).
 - **Condition de resolution :** lever les 2 todo par une vérification fabricant réelle (profil + IPC-2221) ou acter formellement qu'ils restent hors périmètre prototype.
 
 ### `D-NET-DECOUPLING-DISTANCE` — C2 à 21,63 mm de U1 (> 5 mm, règle DESIGN1) (Moyenne)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** la distance centre-à-centre C2↔U1 mesurée depuis `DESIGN1.placement` est 21,63 mm, alors que la règle DESIGN1 exige ≤ 5 mm. Écart de **placement** (chantier MGF), pas de netlist ; tracé dans le rapport de vérification LOT 4 sans correction inventée.
 - **Condition de resolution :** corriger le placement MGF (C2 près de U1) puis rejouer la mesure dans le rapport de vérification.
 
 ### `D-NET-INFERENCE-LLM-NON-PROUVE` — Inférence LLM non prouvée en runtime (Moyenne)
 
 - **Statut :** Active — **reste active** (non soldée par LOT 4)
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `INFER_SOURCE=graph` : aucun provider LLM disponible au run LOT 3/LOT 4, les candidats proviennent du graphe avec Evidence `graph` + `rag`. Le fallback est prouvé et conforme, mais l'appel LLM d'inférence n'a jamais abouti en runtime.
 - **Condition de resolution :** rejouer `inferConnections({useLlm:true})` avec un provider disponible et prouver `source=llm` + Evidence `llm` dans le rapport brut.
 
@@ -1549,6 +1562,7 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-NET-GATE-VS-STATUS` — Distinction validated (UI) vs gate.ok (compilation) (Basse)
 
 - **Statut :** Active (documentée LOT 6-a)
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15, LOT 5 v2) :** LOT 4 : proposition `contraintes` a `status=validated` (UI, prête pour examen) mais `gate.ok=false` (compilation refusée : 4 completenessIssues).
 - **Preuve LOT 6-a :** `docs/sessions/preuves/2026-12-15/lot6a-runtime-proof.txt` => `APPROVE_CONTRAINTES_READY_TO_COMPILE=true` mais `gate.ok=false`, `completenessIssues=4`, `APPROVE_CONTRAINTES_EXPECTED_HTTP=422`. La route refuse la compilation.
 - **Condition de resolution :** afficher explicitement les deux niveaux (statut UI + gate compilation) dans l'UI.
@@ -1556,12 +1570,14 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-NET-COMPLETENESS-ISSUES` — 4 issues de complétude du gate LOT 4 (Basse)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15, LOT 5 v2) :** gate LOT 4 : `completenessIssues=4`. Proposition `contraintes` exclut OUT/LED_A ; pins non connectées dans cette variante : `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). `gate.ok=false`, route `approve` refuse 422 — échec documenté.
 - **Condition de resolution :** soit compléter la proposition (ajouter nets manquants) soit accepter explicitement les broches non connectées avec justification tracée.
 
 ### `D-NET-CONFLICT-SCOPE` — Scope du contrôle conflict (proposition vs graphe) (Basse)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15, LOT 5 v2) :** `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition). Le graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` ; la proposition `contraintes` exclut cette violation => `conflict=pass` côté proposition, violation graphe documentée séparément.
 - **Condition de resolution :** exposer les deux scopes (proposition / graphe) dans le rapport de vérification.
 
@@ -1574,6 +1590,7 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-NET-UI-CAPTURE-NON-BROWSER` — Preuve UI sans capture PNG navigateur (Basse)
 
 - **Statut :** Active
+- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15, LOT 6-a) :** preuve UI fournie par rendu HTML statique persisté + preuve runtime route-logic ; ni Tauri ni navigateur web lancé pour capture PNG. Fallback web non utilisé (non nécessaire pour rendu serveur).
 - **Condition de resolution :** fournir capture PNG navigateur (Tauri ou web) des 3 niveaux sur `/admin/pcb/cmxcgfelq00002ofc4sty18if/net-proposals`.
 
