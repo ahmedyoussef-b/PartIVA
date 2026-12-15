@@ -1510,17 +1510,17 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-15) :** LOT 3 produit 7 candidats avec Evidence (graph + RAG) et les prouve en runtime API (`source=graph` faute de provider LLM disponible), mais aucune UI n'affiche les candidats ni leurs preuves.
 - **Condition de resolution :** afficher les candidats d'inférence et leurs Evidence dans l'UI, puis prouver le parcours utilisateur (acceptation/rejet).
 
-### `D-NET-PROPOSALS-NON-PROUVE` — Propositions non prouvées en runtime UI (Moyenne)
+### `D-NET-PROPOSALS-NON-PROUVE` — Propositions prouvées (rendu serveur/HTML) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15) :** LOT 4 produit 4 propositions (1 validée, 1 à examiner, 2 rejetées) et les prouve en runtime API + arborescence `net-proposals.json`, mais le composant `NetDecisionPanel.tsx` n'est pas monté dans une page admin : aucune capture UI du parcours决策 n'est fournie.
-- **Condition de resolution :** monter le panneau dans une page admin et fournir une capture prouvant les 3 niveaux et l'action Approuver/Rejeter.
+- **Statut :** Soldee (2026-12-15, LOT 6-a)
+- **Preuve :** page admin `src/app/admin/pcb/[id]/net-proposals/page.tsx` monte `NetDecisionPanel` (Server Component lit `proposal-store.ts`, Option 3 sans endpoint). Rendu HTML statique persiste `docs/sessions/preuves/2026-12-15/lot6a-net-decision-panel.html` contient `net-level-validated/review/rejected` + 4 propositions + boutons Approuver/Rejeter (4/4).
+- **Limite :** pas de capture PNG navigateur (Tauri/web non lancé) — preuve par rendu HTML complet.
 
-### `D-NET-VERIF-NON-PROUVE` — Vérification indépendante non prouvée en runtime UI (Moyenne)
+### `D-NET-VERIF-NON-PROUVE` — Vérification indépendante affichée (rendu HTML) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15) :** LOT 4 exécute 10 contrôles indépendants et les trace en API, sans affichage UI des statuts de contrôle.
-- **Condition de resolution :** afficher les 10 contrôles (statut + détail) dans l'UI et fournir capture ou sortie console prouvant l'affichage.
+- **Statut :** Soldee (2026-12-15, LOT 6-a)
+- **Preuve :** le rendu HTML persiste `lot6a-net-decision-panel.html` inclut les blocs `net-verification-*` avec les 10 contrôles (Pin/Electrical/Power/Signal/Connectivity/Conflict/Completeness/Traceability/ERC/Netlist) rendus par `NetDecisionPanel`.
+- **Limite :** pas de capture PNG navigateur ; preuve par rendu HTML complet.
 
 ### `D-NET-ERC-TODO` — 2 items ERC todo à documenter (Basse)
 
@@ -1548,9 +1548,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-GATE-VS-STATUS` — Distinction validated (UI) vs gate.ok (compilation) (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-15, LOT 5 v2) :** LOT 4 : proposition `contraintes` a `status=validated` (UI, prête pour examen) mais `gate.ok=false` (compilation refusée : 4 completenessIssues). Deux niveaux différents, à documenter dans l'UI/rapport.
-- **Condition de resolution :** afficher explicitement les deux niveaux (statut UI + gate compilation) et leur signification.
+- **Statut :** Active (documentée LOT 6-a)
+- **Cause (2026-12-15, LOT 5 v2) :** LOT 4 : proposition `contraintes` a `status=validated` (UI, prête pour examen) mais `gate.ok=false` (compilation refusée : 4 completenessIssues).
+- **Preuve LOT 6-a :** `docs/sessions/preuves/2026-12-15/lot6a-runtime-proof.txt` => `APPROVE_CONTRAINTES_READY_TO_COMPILE=true` mais `gate.ok=false`, `completenessIssues=4`, `APPROVE_CONTRAINTES_EXPECTED_HTTP=422`. La route refuse la compilation.
+- **Condition de resolution :** afficher explicitement les deux niveaux (statut UI + gate compilation) dans l'UI.
 
 ### `D-NET-COMPLETENESS-ISSUES` — 4 issues de complétude du gate LOT 4 (Basse)
 
@@ -1564,11 +1565,17 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-15, LOT 5 v2) :** `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition). Le graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` ; la proposition `contraintes` exclut cette violation => `conflict=pass` côté proposition, violation graphe documentée séparément.
 - **Condition de resolution :** exposer les deux scopes (proposition / graphe) dans le rapport de vérification.
 
-### `D-NET-UI-NON-MONTEE` — NetDecisionPanel non monté dans une page admin (Moyenne)
+### `D-NET-UI-NON-MONTEE` — NetDecisionPanel monté (preuve rendu HTML) (soldee)
+
+- **Statut :** Soldee (2026-12-15, LOT 6-a)
+- **Preuve :** page admin créée `src/app/admin/pcb/[id]/net-proposals/page.tsx` (Server Component, lecture `proposal-store.ts` sans endpoint). Rendu HTML statique persiste `docs/sessions/preuves/2026-12-15/lot6a-net-decision-panel.html` (3 niveaux + 4 propositions).
+- **Limite :** Tauri/web non lancé dans ce run ; pas de capture PNG navigateur. Trace `D-NET-UI-CAPTURE-NON-BROWSER`.
+
+### `D-NET-UI-CAPTURE-NON-BROWSER` — Preuve UI sans capture PNG navigateur (Basse)
 
 - **Statut :** Active
-- **Cause (2026-12-15, LOT 5 v2) :** `NetDecisionPanel.tsx` existe (3 niveaux, métriques, preuves, boutons) mais n'est monté dans aucune page admin. Pas de capture UI navigateur.
-- **Condition de resolution :** monter le composant dans une page admin et fournir capture prouvant les 3 niveaux + action.
+- **Cause (2026-12-15, LOT 6-a) :** preuve UI fournie par rendu HTML statique persisté + preuve runtime route-logic ; ni Tauri ni navigateur web lancé pour capture PNG. Fallback web non utilisé (non nécessaire pour rendu serveur).
+- **Condition de resolution :** fournir capture PNG navigateur (Tauri ou web) des 3 niveaux sur `/admin/pcb/cmxcgfelq00002ofc4sty18if/net-proposals`.
 
 ### Annotations LOT 5 (dettes existantes)
 - `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout).
