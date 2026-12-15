@@ -725,3 +725,25 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 
 ### Progression
 - Phase A close (`68c11b2`) ; Phase B close (`a6c7a80` + `c94156f`) ; Phase C en cours (`99d1ff2` + canvas/verrouillage/rapport).
+
+---
+
+## NET Intelligence Engine — LOT 1 (2026-12-15)
+
+Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `(do)`, `(dp)` Phase E ; 9 contradictions du plan tracées dans `DETTES.md` (commit `e963a55`).
+
+| Lot | Étapes | Statut | Preuve | Dettes |
+|---|---|---|---|---|
+| **LOT 1 v2** | E.3-a (graphe pin-level), E.3-k (Pin Intelligence) | ✅ **clos code + runtime API** | `placement-graph.json` : 8 components / 22 pins / 7 nets / 4 constraints ; 7 tests `graph.test.ts` verts ; 89 tests MGF+NET verts ; typecheck/lint OK | `D-NET-GRAPH-NON-PROUVE`, `D-NET-PIN-NON-PROUVE` (créées) ; `D-NET-PIN-DATA-ABSENT` maintenue (Haute) |
+| LOT 2 | E.3-n, E.3-f | ⏳ à émettre | — | — |
+| LOT 3 | E.3-m, E.3-h, E.3-l | ⏳ à émettre | — | A3/A5 non validés |
+| LOT 4 | E.3-p, E.3-q, E.3-r, E.3-i, E.3-j | ⏳ à émettre | — | A1/A6 non validés |
+| LOT 5 | E.3-u, E.3-t, E.3-s | ⏳ à émettre | — | `D-NET-VALIDATION-TEST-NON-PROUVE` |
+
+**LOT 1 — détail :**
+- `src/lib/net/graph.ts` = **source unique** du graphe (Component / Pin / Net / NetConstraint) ; `validation_status = needs_review` et champs électriques `null` tant que la donnée n'existe pas (aucune valeur inventée).
+- `src/lib/pcb/nets-generation.ts` **importe** `graph.ts` et attache `graph` au résultat (`withGraph`) — pas de duplication.
+- `src/lib/net/graph-input.ts` charge DESIGN1 + `placement-state.json` + `nets-*.json` + `CdcDocument.projectContextJson`.
+- Numéros de broches réels issus des empreintes KiCad installées (`C:/Program Files/KiCad/10.0/share/kicad/footprints`) : U1/DIP-8 = 8 pins, C1/C_Disc = 2 pins.
+- RAG : 5 hits (dont `NE555 Timer Datasheet (TI)`) → `source_references = ['rag_spec']`, mais tensions/courants restent `needs_review` (donnée non extraite). `projectContext` absent (0 `cdc_documents`) → tracé dans `unknowns`.
+- Correctifs intégrés : E.2 retiré des prérequis, `graph.ts` source unique, `null` + `needs_review` avant enrichissement, A1-A7 non mentionnés comme validés.

@@ -1448,4 +1448,16 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 - **Statut :** Active
 - **Cause :** LOT 1 demande « créer `src/lib/net/graph.ts` … `buildElectricalGraph` » et en même temps « ne pas dupliquer `nets-generation.ts` — enrichir ». Les deux instructions peuvent produire deux représentations concurrentes du graphe nets.
-- **Condition de resolution :** spécifier que `graph.ts` est la source unique et que `nets-generation.ts` la consomme (ou l'inverse) avant LOT 1.
+- **Condition de resolution :** spécifier que `graph.ts` est la source unique et que `nets-generation.ts` la consomme (ou l'inverse) avant LOT 1. **Résolue en LOT 1** : `graph.ts` source unique, `nets-generation.ts` l'importe via `withGraph`.
+
+### `D-NET-GRAPH-NON-PROUVE` — Graphe pin-level non prouvé en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** LOT 1 produit `placement-graph.json` (8 components / 22 pins / 7 nets / 4 constraints) et le prouve en runtime API (`gen-graph-rag.ts`), mais aucune interface utilisateur n'affiche encore le graphe ; la preuve UI manque.
+- **Condition de resolution :** expose le graphe dans une page/composant admin et fournir une capture ou une sortie console prouvant l'affichage des 4 types (Component, Pin, Net, NetConstraint).
+
+### `D-NET-PIN-NON-PROUVE` — Pin Intelligence non prouvé sur U1/C1 en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** LOT 1 crée les pins avec numéros réels issue des empreintes KiCad (U1 = 8, C1 = 2), `source_references = ['rag_spec']` (5 hits dont `NE555 Timer Datasheet (TI)`) et `validation_status = needs_review`. Les champs `electrical_type` / `voltage_limits` / `current_limits` restent `null` : aucune valeur de datasheet extraite, conformément à `D-NET-PIN-DATA-ABSENT`.
+- **Condition de resolution :** afficher les pins U1/C1 dans l'UI avec leur statut, et/ou extraire les limites électriques depuis une datasheet sourcée (sans inventer de valeur) puis passer `validation_status` à `validated`.

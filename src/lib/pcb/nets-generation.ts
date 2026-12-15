@@ -12,6 +12,8 @@ import { assignBoardNets } from '@/lib/pcb/kicad-bridge';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
 import { inferPlacementRole } from '@/lib/pcb/placement';
 import { ensurePowerNets } from '@/lib/pcb/netlist-guidance';
+// LOT 1 / D-NET-DECOMPOSITION-DUP : graph.ts est la source unique du graphe.
+import { buildElectricalGraph, type ElectricalGraph } from '@/lib/net/graph';
 import {
   validateNetsAgainstFootprints,
   type NetlistComponent,
@@ -54,6 +56,8 @@ export interface NetsGenerationResult {
   powerFixCount: number;
   warnings: string[];
   droppedPins: number;
+  /** Graphe pin-level (LOT 1) — optionnel pour les appels sans projectId. */
+  graph?: ElectricalGraph;
 }
 
 /** Erreur portant le statut HTTP attendu par la route appelante. */
@@ -239,6 +243,29 @@ Format attendu :
 {"nets":[{"name":"GND","pins":["U1.2","C1.2","U2.16"]},{"name":"VCC_5V","pins":["U1.1","C1.1","U2.4"]}]}`;
 }
 
+/** Attache le graphe pin-level au résultat, sans dupliquer le module graph.ts. */
+function withGraph(
+  result: NetsGenerationResult,
+  components: NetlistComponent[],
+  options: NetsGenerationOptions,
+): NetsGenerationResult {
+  if (!options.projectId) return result;
+  return {
+    ...result,
+    graph: buildElectricalGraph({
+      projectId: options.projectId,
+      components: components.map((c) => ({
+        ref: c.reference,
+        name: c.name,
+        footprint: c.footprint,
+      })),
+      nets: result.nets.map((n) => ({ name: n.name, pins: n.pins, type: n.source })),
+      ragContext: options.ragContext,
+      source: 'nets-generation',
+    }),
+  };
+}
+
 export async function generateNetsForComponents(
   components: NetlistComponent[],
   options: NetsGenerationOptions,
@@ -304,18 +331,22 @@ export async function generateNetsForComponents(
     const board = options.assignBoard
       ? await assignNetsOnBoard(options.kicadFilePath, nets)
       : { assigned: false };
-    return {
-      nets,
-      netlistReport,
-      cached: true,
-      boardAssigned: board.assigned,
-      boardPads: 'pads' in board ? board.pads : undefined,
-      boardError: 'error' in board ? board.error : undefined,
-      heuristicCount: 0,
-      powerFixCount: fix.fixedRefs.length,
-      warnings: fix.warnings,
-      droppedPins: 0,
-    };
+    return withGraph(
+      {
+        nets,
+        netlistReport,
+        cached: true,
+        boardAssigned: board.assigned,
+        boardPads: 'pads' in board ? board.pads : undefined,
+        boardError: 'error' in board ? board.error : undefined,
+        heuristicCount: 0,
+        powerFixCount: fix.fixedRefs.length,
+        warnings: fix.warnings,
+        droppedPins: 0,
+      },
+      components,
+      options,
+    );
   }
 
   const guard = acquireLlmGuard(cacheKey);
@@ -402,18 +433,22 @@ export async function generateNetsForComponents(
       boardAssigned: board.assigned,
       persisted: options.persistPcbNet,
     });
-    return {
-      nets,
-      netlistReport,
-      cached: false,
-      boardAssigned: board.assigned,
-      boardPads: 'pads' in board ? board.pads : undefined,
-      boardError: 'error' in board ? board.error : undefined,
-      heuristicCount: heuristicNets.length,
-      powerFixCount: powerFix.fixedRefs.length,
-      warnings: powerFix.warnings,
-      droppedPins,
-    };
+    return withGraph(
+      {
+        nets,
+        netlistReport,
+        cached: false,
+        boardAssigned: board.assigned,
+        boardPads: 'pads' in board ? board.pads : undefined,
+        boardError: 'error' in board ? board.error : undefined,
+        heuristicCount: heuristicNets.length,
+        powerFixCount: powerFix.fixedRefs.length,
+        warnings: powerFix.warnings,
+        droppedPins,
+      },
+      components,
+      options,
+    );
   } finally {
     guard.release();
   }
