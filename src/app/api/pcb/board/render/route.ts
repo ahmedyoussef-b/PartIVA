@@ -5,7 +5,12 @@ import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth-admin';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
 import { parseKicadPcb } from '@/lib/pcb/kicad-file-reader';
-import { proposalBoardFrame } from '@/lib/pcb/mgf-board';
+import { getPlacementState } from '@/lib/pcb/placement-state';
+import {
+  applyPlacementState,
+  chooseRenderFrame,
+  shouldUsePlacementState,
+} from '@/lib/pcb/board-render-state';
 
 export const runtime = 'nodejs';
 
@@ -243,6 +248,12 @@ export async function GET(req: Request) {
       }
     }
 
+    // Etat de placement (etape C) : lu apres une proposition explicite
+    // uniquement. Le canvas doit afficher les positions choisies, pas la BDD.
+    const placementState = shouldUsePlacementState(proposalComponents.length)
+      ? await getPlacementState(projectId).catch(() => null)
+      : null;
+
     // Fusion par reference : la proposition MGF met a jour la position d'un
     // composant existant au lieu de le dupliquer sur le plateau.
     type CanvasComponent = {
@@ -310,7 +321,31 @@ export async function GET(req: Request) {
       );
     }
 
-    const frame = proposalBoardFrame(proposalBoard);
+    let merged = Array.from(mergedComponents.values());
+    if (placementState) {
+      merged = applyPlacementState(merged, placementState);
+      const known = new Set(merged.map((c) => c.reference.toUpperCase()));
+      for (const c of placementState.components) {
+        if (known.has(c.ref.toUpperCase())) continue;
+        merged.push({
+          reference: c.ref,
+          value: c.ref,
+          x: c.x,
+          y: c.y,
+          rotation: c.rotation,
+          layer: 'F.Cu',
+          footprint: '',
+          libName: '',
+          status: c.status,
+          stock: null,
+          catalogId: null,
+          pads: [],
+          graphics: [],
+        });
+      }
+    }
+
+    const frame = chooseRenderFrame(proposalBoard, placementState?.board ?? null);
     return NextResponse.json(
       {
         ok: true,
@@ -329,7 +364,7 @@ export async function GET(req: Request) {
           vias: frame ? frame.vias : (parsed.vias ?? []),
           zones: frame ? frame.zones : (parsed.zones ?? []),
         },
-        components: Array.from(mergedComponents.values()),
+        components: merged,
         nets: dbNets.map((n) => ({
           name: n.name,
           pins: Array.isArray(n.pins) ? (n.pins as string[]) : [],
