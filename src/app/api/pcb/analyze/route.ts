@@ -9,6 +9,7 @@ import { buildSemanticIR } from '@/lib/cdc/semantic-ir';
 import { buildFunctionalIR } from '@/lib/cdc/functional-ir';
 import { buildRequirementsStructure } from '@/lib/cdc/requirements-struct';
 import { buildFeasibilityAnalysis } from '@/lib/cdc/feasibility';
+import { buildParameterEngineering } from '@/lib/cdc/parameters';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -405,6 +406,20 @@ Règles :
       console.warn('[PCB:ANALYZE] Feasibility non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-6 (additif) : Parameter Engineering persisté en fichier (pas Prisma, A6 non validé).
+    let parametersEngineering: Awaited<ReturnType<typeof buildParameterEngineering>> | null = null;
+    try {
+      if (semanticIr && functionalIr && requirementsStructure && feasibility) {
+        parametersEngineering = await buildParameterEngineering(requirementsStructure, feasibility, semanticIr, functionalIr, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'parameters.json'), JSON.stringify(parametersEngineering, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] ParameterEngineering', { projectId, status: parametersEngineering.validation_status, count: parametersEngineering.parameters.length, ragHits: parametersEngineering.ragHitsCount, unknowns: parametersEngineering.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] ParameterEngineering non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -441,6 +456,7 @@ Règles :
       functionalIr,
       requirementsStructure,
       feasibility,
+      parametersEngineering,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {

@@ -761,6 +761,15 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Tests** : `src/lib/cdc/feasibility.test.ts` 5/5 PASS (assessments + RAG injecté, requirements vide => incomplete, no => infeasible, JSON invalide => unknown, feasible inconnu normalisé en uncertain).
 - **Dettes** : `D-CDC-FEASIBILITY-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-FEASIBILITY-FILE-ONLY` (Basse) ajoutée.
 
+## CDC Intelligence Engine — CDC-6 (2026-12-15)
+
+- **Parameter Engineering (E.1-CDC-e)** : `src/lib/cdc/parameters.ts` (types `ParameterEngineering` = paramètres id/name/category/value/unit/min/max/tolerance/appliesTo/status/source/derivedFrom/validation_status + unknowns ; `buildParameterEngineeringPrompt`, `parseParameterEngineering`, `buildParameterEngineering`). Entrées = RequirementsStructure (CDC-4) + Feasibility (CDC-5) + SemanticIR + FunctionalIR. RAG `rag_spec` additif/non bloquant. Aucune valeur inventée (null/to_define/needs_review + unknowns).
+- **Intégration** : `src/app/api/pcb/analyze/route.ts` (additif, après Feasibility) génère/persiste `data/pcb-cdc/<projectId>/parameters.json` et expose `parametersEngineering`. Pas Prisma (A6 non validé), pas nouvel endpoint (A1 non validé).
+- **Preuve runtime (code-path direct, CDC1 absent)** : `data/pcb-cdc/cmxcgfelq00002ofc4sty18if/parameters.json` => status `incomplete`, count 0, ragHitsCount 0 (early return car IR/requirements vides), unknown explicite. Aucune valeur inventée.
+- **Preuve RAG directe (rag_spec)** : 5 hits (top 0.6038 PCB DFM Checklist — AtlasPCB ; 0.5590 PCB Design Rules — AtlasPCB ; 0.5556 PCB Design Rules — AtlasPCB ; 0.5468 manufacturing-export.md ; 0.5324 PCB Design Rules — AtlasPCB). Non-duplication M3/M4 : `git diff --stat` vide sur `generate-nets/route.ts` et `design-engine.ts`.
+- **Tests** : `src/lib/cdc/parameters.test.ts` 5/5 PASS (paramètre confirmé explicite conservé, sans valeur prouvée => null/to_define+unknown, CDC1/IR vides => incomplete+unknown, normalisation catégories/statuts, JSON invalide => unknown sans invention).
+- **Dettes** : `D-CDC-PARAMETERS-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-PARAMETERS-FILE-ONLY` (Basse) ajoutée.
+
 ## NET LOT 8-a/b — Documentation 4 dettes Basse (2026-12-15)
 
 - **Périmètre docs uniquement** (pas de code). Dettes documentées (preuves existantes référencées), restent actives (Basse).
