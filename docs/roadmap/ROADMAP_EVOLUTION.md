@@ -744,6 +744,14 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Tests** : `src/lib/cdc/functional-ir.test.ts` 5/5 PASS (SemanticIR valide/LLM injecté, CDC1+SemanticIR vides, sous-fonctions manquantes => needs_review, JSON invalide => unknown, normalisation dépendances/source).
 - **Dettes** : `D-CDC-FUNCTIONAL-IR-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-FUNCTIONAL-IR-FILE-ONLY` (Basse) ajoutée.
 
+## CDC Intelligence Engine — CDC-4 (2026-12-15)
+
+- **Requirements Structuring (E.1-CDC-c)** : `src/lib/cdc/requirements-struct.ts` (types `RequirementsStructure` = exigences FR/PR/NFR atomiques numérotées + counts + unknowns + source + validation_status ; `buildRequirementsStructurePrompt`, `parseRequirementsStructure`, `buildRequirementsStructure`). Entrées = Semantic IR (CDC-1) + Functional IR (CDC-3) + CDC1. Garde LLM `acquireLlmGuard`/`hashKey`, pas d'invention.
+- **Intégration** : `src/app/api/pcb/analyze/route.ts` (additif, après FunctionalIR) génère/persiste `data/pcb-cdc/<projectId>/requirements-structure.json` et expose `requirementsStructure`. Pas Prisma (A6 non validé), pas nouvel endpoint (A1 non validé).
+- **Preuve runtime (code-path direct, CDC1 absent)** : `data/pcb-cdc/cmxcgfelq00002ofc4sty18if/requirements-structure.json` => status `incomplete`, counts 0/0/0, unknown explicite "CDC1 vide et IR incomplets..." (aucune exigence inventée).
+- **Tests** : `src/lib/cdc/requirements-struct.test.ts` 5/5 PASS (FR/PR/NFR numérotées+traçabilité, CDC1/IR vides => incomplete+unknown, statuts to_define/needs_review normalisés, JSON invalide => unknown, renumérotation/filtrage).
+- **Dettes** : `D-CDC-REQUIREMENTS-STRUCT-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-REQUIREMENTS-STRUCT-FILE-ONLY` (Basse) ajoutée.
+
 ## NET LOT 8-a/b — Documentation 4 dettes Basse (2026-12-15)
 
 - **Périmètre docs uniquement** (pas de code). Dettes documentées (preuves existantes référencées), restent actives (Basse).

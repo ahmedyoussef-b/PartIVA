@@ -7,6 +7,7 @@ import { normalizeRequirements, type NormalizedRequirement } from '@/lib/pcb/ana
 import { assessCdcQuality } from '@/lib/pcb/cdc-quality';
 import { buildSemanticIR } from '@/lib/cdc/semantic-ir';
 import { buildFunctionalIR } from '@/lib/cdc/functional-ir';
+import { buildRequirementsStructure } from '@/lib/cdc/requirements-struct';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -375,6 +376,20 @@ Règles :
       console.warn('[PCB:ANALYZE] FunctionalIR non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-4 (additif) : Requirements Structure persistée en fichier (pas Prisma, A6 non validé).
+    let requirementsStructure: Awaited<ReturnType<typeof buildRequirementsStructure>> | null = null;
+    try {
+      if (semanticIr && functionalIr) {
+        requirementsStructure = await buildRequirementsStructure(semanticIr, functionalIr, cdc, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'requirements-structure.json'), JSON.stringify(requirementsStructure, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] RequirementsStructure', { projectId, status: requirementsStructure.validation_status, counts: requirementsStructure.counts, unknowns: requirementsStructure.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] RequirementsStructure non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -409,6 +424,7 @@ Règles :
       selectedCandidateIds: selected.map((c) => c.id),
       semanticIr,
       functionalIr,
+      requirementsStructure,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {

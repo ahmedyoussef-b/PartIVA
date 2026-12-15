@@ -1,9 +1,9 @@
 # État courant du projet
 
 **Date de mise à jour :** 2026-12-15
-**Dernière sous-étape :** **CDC-3 (Functional IR, E.1-CDC-b)** — `src/lib/cdc/functional-ir.ts` + intégration additive `analyze/route.ts` + persistance `data/pcb-cdc/<projectId>/functional-ir.json` (pas Prisma). Tests 5/5 PASS. Preuve runtime `cmxcgfelq00002ofc4sty18if` (CDC1 vide => `incomplete`, unknown explicite, aucune fonction inventée).
+**Dernière sous-étape :** **CDC-4 (Requirements Structuring, E.1-CDC-c)** — `src/lib/cdc/requirements-struct.ts` + intégration additive `analyze/route.ts` + persistance `data/pcb-cdc/<projectId>/requirements-structure.json` (pas Prisma). Tests 5/5 PASS. Preuve runtime `cmxcgfelq00002ofc4sty18if` (CDC1 vide => `incomplete`, counts 0/0/0, unknown explicite, aucune exigence inventée).
 **Branche courante :** `master` — HEAD `16c6bb9` (O3) ; commit O4 à venir
-**Prochaine étape :** CDC-4 (Requirements Structuring, E.1-CDC-c) puis RAG-ELK-LOT1 (après validation spec/pont) — séquentiel R2.
+**Prochaine étape :** CDC-5 (Engineering Feasibility, E.1-CDC-d) puis RAG-ELK-LOT1 (après validation spec/pont) — séquentiel R2.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
@@ -29,7 +29,7 @@
 - A1/A6 non validés (`D-NET-A1-A7-NON-VALIDES`) — pas d’endpoints NET supplémentaires, pas de table Prisma NET.
 - `D-NET-DECOUPLING-DISTANCE` (Moyenne) — écart placement (C2↔U1 21.63 mm > 5 mm), remontée MGF faite (O4) via `D-MGF-DECOUPLING-DISTANCE` (active côté MGF ; trace NET conservée).
 
-**Prochaine étape (séquentiel R2) :** CDC-4 Requirements Structuring ; RAG-ELK-LOT1 (après validation spec/pont). (O1/CDC-2/O3/O4/O8-a/b/CDC-3 clos.)
+**Prochaine étape (séquentiel R2) :** CDC-5 Engineering Feasibility ; RAG-ELK-LOT1 (après validation spec/pont). (O1/CDC-2/O3/O4/O8-a/b/CDC-3/CDC-4 clos.)
 **Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (tous fichiers) · validation Playwright responsive admin sur 3 formats (mobile 390×844, tablette 768×1024, desktop 1440×900) — 0 overflow horizontal · 0 erreur console · tiroir mobile ouvert/fermé · captures ×2 clair/sombre.
 **Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130). **Design system « atelier PCB » appliqué (2026-12-03)** — correctif racine des tokens HSL, composants décoratifs partagés et refonte de toutes les surfaces (public, auth, client, admin) ; cf. session dédiée ci-dessous.
 

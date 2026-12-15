@@ -1664,3 +1664,15 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Statut :** Active
 - **Cause (2026-12-15, CDC-3) :** persistance `data/pcb-cdc/<projectId>/functional-ir.json` (choix CDC-1 conservé ; A6 non validé).
 - **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
+
+### `D-CDC-REQUIREMENTS-STRUCT-NON-PROUVE` — Requirements Structure non prouvée en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-4) :** `buildRequirementsStructure` intégré dans `analyze/route.ts` et requirements-structure.json généré pour `cmxcgfelq00002ofc4sty18if` (code-path direct). CDC1 absent en DB locale => `incomplete` avec unknown explicite. Pas de preuve route HTTP/UI sur CDC1 réel.
+- **Condition de résolution :** exécuter analyze sur un CDC1 réel et capturer requirements-structure.json non vide ou unknowns justifiés.
+
+### `D-CDC-REQUIREMENTS-STRUCT-FILE-ONLY` — Requirements Structure en JSON fichier, pas Prisma (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-4) :** persistance `data/pcb-cdc/<projectId>/requirements-structure.json` (choix CDC-1 conservé ; A6 non validé).
+- **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
