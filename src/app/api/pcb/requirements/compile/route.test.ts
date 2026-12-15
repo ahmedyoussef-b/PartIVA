@@ -8,6 +8,7 @@ const setCache = vi.fn();
 const acquireGuard = vi.fn();
 const releaseGuard = vi.fn();
 const hashKey = vi.fn();
+const searchRagMock = vi.fn();
 
 vi.mock('@/lib/auth-admin', () => ({
   requireAdmin: (...a: unknown[]) => requireAdminMock(...a),
@@ -23,6 +24,9 @@ vi.mock('@/lib/utils/llm-cache', () => ({
 vi.mock('@/lib/utils/llm-guard', () => ({
   acquireLlmGuard: (...a: unknown[]) => acquireGuard(...a),
   hashKey: (...a: unknown[]) => hashKey(...a),
+}));
+vi.mock('@/lib/rag/store', () => ({
+  searchRag: (...a: unknown[]) => searchRagMock(...a),
 }));
 
 import { POST } from './route';
@@ -49,6 +53,7 @@ describe('POST /api/pcb/requirements/compile - M1 extraction structurée', () =>
     getCache.mockResolvedValue(null);
     setCache.mockResolvedValue(undefined);
     acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    searchRagMock.mockResolvedValue([]);
     releaseGuard.mockReturnValue(undefined);
     hashKey.mockReturnValue('hash');
     callGroq.mockResolvedValue(
@@ -192,6 +197,7 @@ describe('C.1-C.6 answers injection', () => {
     getCache.mockResolvedValue(null);
     setCache.mockResolvedValue(undefined);
     acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    searchRagMock.mockResolvedValue([]);
     releaseGuard.mockReturnValue(undefined);
     // hashKey returns a deterministic string based on input to allow key comparison
     hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
@@ -274,6 +280,7 @@ describe("M1 suspect-links", () => {
     getCache.mockResolvedValue(null);
     setCache.mockResolvedValue(undefined);
     acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    searchRagMock.mockResolvedValue([]);
     releaseGuard.mockReturnValue(undefined);
     hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
     callGroq.mockResolvedValue({
@@ -359,6 +366,7 @@ describe('M2.2 cache-delta route integration', () => {
     getCache.mockResolvedValue(null);
     setCache.mockResolvedValue(undefined);
     acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    searchRagMock.mockResolvedValue([]);
     releaseGuard.mockReturnValue(undefined);
     hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
   });
@@ -479,6 +487,7 @@ describe('M2.4 cross-block contradictions integration', () => {
     getCache.mockResolvedValue(null);
     setCache.mockResolvedValue(undefined);
     acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    searchRagMock.mockResolvedValue([]);
     releaseGuard.mockReturnValue(undefined);
     hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
   });
@@ -531,6 +540,7 @@ describe('C6 global path reinjection', () => {
     getCache.mockResolvedValue(null);
     setCache.mockResolvedValue(undefined);
     acquireGuard.mockReturnValue({ ok: true, release: releaseGuard });
+    searchRagMock.mockResolvedValue([]);
     releaseGuard.mockReturnValue(undefined);
     hashKey.mockImplementation((input: unknown) => 'h(' + String(input) + ')');
   });

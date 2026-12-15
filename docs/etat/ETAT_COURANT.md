@@ -1,9 +1,9 @@
 # État courant du projet
 
 **Date de mise à jour :** 2026-12-15
-**Dernière sous-étape :** **CDC Intelligence Engine CDC-1 (Semantic IR, E.1-CDC-a)** — `src/lib/cdc/semantic-ir.ts` + intégration additive `src/app/api/pcb/analyze/route.ts` + persistance `data/pcb-cdc/<projectId>/semantic-ir.json` (pas Prisma). Tests 6/6 PASS. Preuve runtime `cmxcgfelq00002ofc4sty18if` (CDC1 vide => `incomplete`, unknown explicite).
-**Branche courante :** `master` — HEAD à vérifier avec `git log --oneline -1` (dernier commit : `e648ac4` O5)
-**Prochaine étape :** O3 (spécification RAG/Electrical Knowledge + pont) puis O4 (remontée `D-NET-DECOUPLING-DISTANCE` au MGF) puis O8-a/b (documentation dettes Basse NET) puis CDC-2 (Functional IR) — séquentiel R2.
+**Dernière sous-étape :** **CDC-2 (Branchement RAG M1/M2)** — `searchRag('rag_cdc')` branché en M1 (`analyze/route.ts`) et `searchRag('rag_spec')` en M2 (`requirements/compile/route.ts`), additif, non bloquant. Preuve runtime directe : 5 hits rag_cdc (top 0.5218) + 5 hits rag_spec (top 0.7996). Tests CDC-2 5/5 PASS. Non-duplication M3/M4 vérifiée (`git diff --stat` vide).
+**Branche courante :** `master` — HEAD à vérifier avec `git log --oneline -1` (dernier commit : `9611508` CDC-1 ; commit CDC-2 à venir)
+**Prochaine étape :** O3 (spécification RAG/Electrical Knowledge + pont) puis O4 (remontée `D-NET-DECOUPLING-DISTANCE` au MGF) puis O8-a/b (documentation dettes Basse NET) puis CDC-3 (Functional IR) — séquentiel R2.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 

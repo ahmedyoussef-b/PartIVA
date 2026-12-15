@@ -1103,15 +1103,11 @@ CREATE TABLE "rules" ( ... );
 
 ## Moyenne (ajout 2026-12-12)
 
-### `D-RAG-M1-M2-NON-BRANCHE` - `searchRag` absent des routes analyze et compile
+### `D-RAG-M1-M2-NON-BRANCHE` — RAG M1/M2 branché (soldee)
 
-- **Statut :** Active
-- **Constat (2026-12-12) :** `searchRag` est utilisé dans `src/app/api/pcb/requirements/source-components/route.ts` L.375, `src/lib/pcb/design/design-engine.ts` L.254-255 et `src/lib/pcb/fab/fab-engine.ts` L.80-81 ; il est **absent** de `src/app/api/pcb/analyze/route.ts` et `src/app/api/pcb/requirements/compile/route.ts` (grep 2026-12-12 : aucune occurrence).
-- **Impact :** les Modules 1-2 (CDC2, SPEC1) ne reçoivent pas de contexte RAG ; seuls DESIGN1 (M3), la fabrication (M4) et le sourcing composants en bénéficient.
-- **Effort estimé :** Moyen (branchement + construction de contexte + tests).
-- **Bloquant :** Non.
-- **Condition de résolution :** `searchRag` appelé dans les routes analyze/compile, contexte injecté dans le prompt, tests unitaires cités.
-- **Référence :** `src/lib/rag/store.ts` L.156 ; `src/lib/rag/types.ts` L.66 ; `docs/etat/DECISIONS.md` §17.
+- **Statut :** Soldee (2026-12-15, CDC-2)
+- **Preuve :** `searchRag('rag_cdc',...)` branché en M1 (`src/app/api/pcb/analyze/route.ts`, additif, contexte injecté au prompt + `ragCdcHits`). `searchRag('rag_spec',...)` branché en M2 (`src/app/api/pcb/requirements/compile/route.ts`, additif, contexte injecté prompt global + delta block + `ragSpecHitsCount`). Hits runtime réels : rag_cdc 5 hits (top score 0.5218), rag_spec 5 hits (top score 0.7996). Non-duplication M3/M4 vérifiée (`generate-nets/route.ts`, `design-engine.ts` inchangés).
+- **Limite :** preuve route end-to-end sur CDC1 réel non faite (CDC1 absent DB locale) ; preuve searchRag directe + intégration code/tests.
 
 ### `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` - Validation de netlist LLM (soldee par test direct)
 
@@ -1615,8 +1611,20 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-15, CDC-1) :** Semantic IR persisté en fichier JSON (`data/pcb-cdc/<projectId>/semantic-ir.json`). A6 non validé ; pas de table Prisma.
 - **Condition de resolution :** décider migration Prisma (si A6 validé) ou acter le fichier comme source canonique.
 
-### `D-CDC-RAG-M1-ABSENT` — RAG M1 absent pour CDC-1 (Moyenne)
+### `D-CDC-RAG-M1-ABSENT` — RAG M1 branché (soldee)
+
+- **Statut :** Soldee (2026-12-15, CDC-2)
+- **Preuve :** voir `D-RAG-M1-M2-NON-BRANCHE`. M1 (`analyze/route.ts`) appelle `searchRag('rag_cdc',...)` avec 5 hits runtime.
+- **Condition de resolution :** satisfaite.
+
+### `D-CDC-RAG-NON-PROUVE` — Preuve RAG M1/M2 route end-to-end incomplète (Basse)
 
 - **Statut :** Active
-- **Cause (2026-12-15, CDC-1) :** CDC-1 n'appelle pas `searchRag` (M1). `D-RAG-M1-M2-NON-BRANCHE` reste active. Contexte RAG CDC non branché dans buildSemanticIR.
-- **Condition de resolution :** brancher `searchRag('rag_cdc', ...)` dans buildSemanticIR (CDC-7) avec preuve runtime.
+- **Cause (2026-12-15, CDC-2) :** searchRag prouvé en runtime direct (5 hits rag_cdc, 5 hits rag_spec) et branché en M1/M2. Pas de preuve end-to-end via route HTTP avec CDC1 réel (CDC1 absent DB locale). Tests compile existants nécessitent mock searchRag (adaptation mineure).
+- **Condition de resolution :** exécuter analyze/compile sur un CDC1 réel et capturer logs/RAG hits en réponse.
+
+### `D-COMPILE-TEST-DESYNC` — Tests compile/route.test.ts désalignés du code (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-2) :** `src/app/api/pcb/requirements/compile/route.test.ts` échoue 5/15 (attend "CONTRAINTES D'EXCLUSION FORMELLES" vs prompt actuel "INTERDICTIONS ABSOLUES...", attend cache key `pcb:compile:v5:` vs `v7`, et 3 assertions de forme/comportement désalignées). CDC-2 a seulement ajouté mock `searchRag`; échecs non causés par CDC-2 mais préexistants/desync.
+- **Condition de résolution :** aligner tests ou code sur un contrat confirmé, puis revalider 15/15.

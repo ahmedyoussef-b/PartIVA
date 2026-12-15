@@ -9,6 +9,7 @@ import { buildSemanticIR } from '@/lib/cdc/semantic-ir';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
+import { searchRag } from '@/lib/rag/store';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -182,6 +183,23 @@ export async function POST(req: Request) {
 
     console.info('[PCB:ANALYZE] Classement', { ranked: rankedStatus, selected: selected.length });
 
+    // CDC-2 (additif) : RAG M1 (rag_cdc) pour enrichir l'analyse CDC1->CDC2.
+    let ragCdcContext = '';
+    let ragCdcHitsCount = 0;
+    try {
+      const ragQuery = [cdc, clientRequest?.partFunction ?? '', project.name].filter(Boolean).join(' ').slice(0, 1200);
+      const ragHits = await searchRag('rag_cdc', ragQuery, 5);
+      ragCdcHitsCount = ragHits.length;
+      if (ragHits.length > 0) {
+        ragCdcContext = `\nContexte RAG (sources rag_cdc, à utiliser comme références, ne pas inventer) :\n${ragHits
+          .map((h, i) => `- [RAG${i + 1}] ${((h.chunk?.content || (h as any).content || '') as string).slice(0, 350)}`)
+          .join('\n')}\n`;
+      }
+      console.info('[PCB:ANALYZE] RAG M1', { hits: ragCdcHitsCount, queryLen: ragQuery.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] RAG M1 non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     const candidateBlock =
       selected.length > 0
         ? `\nComposants disponibles dans le catalogue (utilise-les si pertinents, sinon propose des composants génériques) :\n${selected
@@ -198,7 +216,7 @@ Analyse le cahier des charges client suivant et produis une liste d'exigences te
 
 Cahier des charges :
 ${cdc}
-${candidateBlock}
+${candidateBlock}${ragCdcContext}
 
 Fonction principale : ${clientRequest?.partFunction ?? 'non précisée'}
 Matériau suspecté : ${clientRequest?.suspectedMaterial ?? 'non précisé'}
@@ -353,6 +371,7 @@ Règles :
       doublePass: doublePassStatus,
       ranked: rankedStatus,
       selected: selected.length,
+      ragCdcHits: ragCdcHitsCount,
     });
 
     // 7. Relire et renvoyer
@@ -374,6 +393,7 @@ Règles :
       ranked: rankedStatus,
       selectedCandidateIds: selected.map((c) => c.id),
       semanticIr,
+      ragCdcHits: ragCdcHitsCount,
     });
   } finally {
     guard.release();

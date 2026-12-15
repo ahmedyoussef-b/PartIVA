@@ -16,6 +16,7 @@ import { impactedBlocksForChangedAnswers } from '@/lib/pcb/answer-block-impact';
 import { buildBlockPrompt, blockCacheKey, extractBlocks, globalDeltaKey, initDeltaKey, spliceBlock } from '@/lib/pcb/compile-delta';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
 import { getLlmCacheAsync, setLlmCacheAsync } from '@/lib/utils/llm-cache';
+import { searchRag } from '@/lib/rag/store';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -101,6 +102,7 @@ function buildPrompt(
   questionList: string,
   constraints: string[],
   userAnswers: RequirementAnswer[],
+  ragContext = '',
 ): string {
   const constraintBlock = constraints.length
     ? `INTERDICTIONS ABSOLUES (extraites mot pour mot du texte du client) :\n${constraints
@@ -131,7 +133,7 @@ ${questionList}
 ${constraintBlock}
 
 ${userAnswersBlock}
-
+${ragContext ? `\nCONTEXTE RAG (sources rag_spec/rag_cdc, références uniquement ; ne pas inventer) :\n${ragContext}\n` : ''}
 OBJECTIF : produire une description technique compilée (CDC2) structurée en 7 blocs, en séparant STRICTEMENT ce que le client a dit de ce que tu proposes.
 
 FORMAT "compiled" (markdown, 7 blocs obligatoires) :
@@ -221,11 +223,11 @@ export async function POST(req: Request) {
   }
 
   const constraints = extractNegativeConstraints(description);
-  const prompt = buildPrompt(projectName, description, buildQuestionList(), constraints, userAnswers);
 
   // v7 : inclut les answers utilisateur (canonicalis?s) dans prompt + cl? de cache.
   const answersHash = hashKey(JSON.stringify(userAnswers));
   const cacheKey = `pcb:compile:v7:${hashKey(`${projectName}|${description}|${answersHash}`)}`;
+  let prompt = buildPrompt(projectName, description, buildQuestionList(), constraints, userAnswers);
   const cached = await getLlmCacheAsync<CompileResult>(cacheKey);
   if (cached) {
     console.info('[PCB:COMPILE] Cache hit');
@@ -257,6 +259,21 @@ export async function POST(req: Request) {
   }
 
   try {
+    // CDC-2 (additif) : RAG M2 (rag_spec) pour enrichir CDC2->SPEC1.
+    let ragSpecContext = '';
+    let ragSpecHitsCount = 0;
+    try {
+      const ragQuery = [projectName, description, ...userAnswers.slice(0, 8).map((a) => `${a.questionId}:${a.answer}`)].filter(Boolean).join(' ').slice(0, 1200);
+      const ragHits = await searchRag('rag_spec', ragQuery, 5);
+      ragSpecHitsCount = ragHits.length;
+      if (ragHits.length > 0) {
+        ragSpecContext = ragHits.map((h, i) => `- [RAG${i + 1}] ${((h.chunk?.content || (h as any).content || '') as string).slice(0, 350)}`).join('\n');
+        prompt = buildPrompt(projectName, description, buildQuestionList(), constraints, userAnswers, ragSpecContext);
+      }
+      console.info('[PCB:COMPILE] RAG M2', { hits: ragSpecHitsCount, queryLen: ragQuery.length });
+    } catch (e) {
+      console.warn('[PCB:COMPILE] RAG M2 non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
     const toDt = (text: string): string =>
       text
         .replace(/€/g, ' DT')
@@ -360,7 +377,8 @@ export async function POST(req: Request) {
         let blockAnswersOut = bCached?.answers ?? [];
         let blockConflicts = bCached?.conflicts ?? [];
         if (!blockRaw) {
-          const promptBlock = buildBlockPrompt(n, projectName, description, buildQuestionList(), constraints, userAnswers);
+          const basePromptBlock = buildBlockPrompt(n, projectName, description, buildQuestionList(), constraints, userAnswers);
+          const promptBlock = ragSpecContext ? `${basePromptBlock}\n\nCONTEXTE RAG (rag_spec) :\n${ragSpecContext}` : basePromptBlock;
           const llmResB = await callGroq([{ role: 'user', content: promptBlock }], apiKey, {
             model: process.env.GROQ_MODEL,
             temperature: 0,

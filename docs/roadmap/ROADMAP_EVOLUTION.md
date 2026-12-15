@@ -736,6 +736,15 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Dettes** : `D-CDC-SEMANTIC-IR-NON-PROUVE` (Moyenne), `D-CDC-IR-FILE-ONLY` (Basse), `D-CDC-RAG-M1-ABSENT` (Moyenne).
 - **Limites** : RAG M1 non branché (CDC-7), pas d'UI, A1/A6 non validés.
 
+## CDC Intelligence Engine — CDC-2 (2026-12-15)
+
+- **Branchement RAG M1/M2** : `searchRag('rag_cdc',...)` en M1 (`src/app/api/pcb/analyze/route.ts`, contexte injecté prompt, `ragCdcHits`) ; `searchRag('rag_spec',...)` en M2 (`src/app/api/pcb/requirements/compile/route.ts`, contexte injecté prompt global + delta, log RAG M2). Additif, non bloquant, budget/guard existant.
+- **Preuve runtime directe searchRag** : rag_cdc 5 hits (top 0.5218, README.md) ; rag_spec 5 hits (top 0.7996, PCB DFM Checklist — AtlasPCB / PCB Design Rules — AtlasPCB / FABRICATION_SPEC.md).
+- **Non-duplication** : `git diff --stat -- src/app/api/pcb/flux/generate-nets/route.ts src/lib/pcb/design/design-engine.ts` = vide (M3/M4 inchangés).
+- **Tests** : `src/lib/cdc/cdc-rag-branch.test.ts` 5/5 PASS.
+- **Dettes** : `D-RAG-M1-M2-NON-BRANCHE` soldée ; `D-CDC-RAG-M1-ABSENT` soldée ; `D-RAG-DUP` annotée respectée ; `D-CDC-RAG-NON-PROUVE` (Basse) ajoutée (preuve end-to-end route HTTP CDC1 réel non faite).
+- **Limite** : CDC1 réel absent DB locale ; tests compile existants mockent `searchRag` (adaptation nécessaire) — 5 échecs préexistants/texte désaligné observés dans `compile/route.test.ts` (hors CDC-2), à tracer séparément.
+
 ## NET Intelligence Engine — CLOS (LOTS 1-6-c, 2026-12-15)
 
 Bilan : 8 lots, 8 commits (`e5da1bd`, `63ac123`, `daf5c56`, `6049c32`, `461d1a3`, `c0ea196`, `2f326a4`, `c8bddf9`), 118 tests cumul verts (dernier run), 13 dettes soldées, 12 dettes NET actives. Détail et limites : voir `docs/etat/ETAT_COURANT.md` (section "Chantier NET Intelligence Engine — CLOS").
