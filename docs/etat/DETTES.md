@@ -1515,3 +1515,33 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Statut :** Active
 - **Cause (2026-12-15) :** LOT 3 produit 7 candidats avec Evidence (graph + RAG) et les prouve en runtime API (`source=graph` faute de provider LLM disponible), mais aucune UI n'affiche les candidats ni leurs preuves.
 - **Condition de resolution :** afficher les candidats d'inférence et leurs Evidence dans l'UI, puis prouver le parcours utilisateur (acceptation/rejet).
+
+### `D-NET-PROPOSALS-NON-PROUVE` — Propositions non prouvées en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** LOT 4 produit 4 propositions (1 validée, 1 à examiner, 2 rejetées) et les prouve en runtime API + arborescence `net-proposals.json`, mais le composant `NetDecisionPanel.tsx` n'est pas monté dans une page admin : aucune capture UI du parcours决策 n'est fournie.
+- **Condition de resolution :** monter le panneau dans une page admin et fournir une capture prouvant les 3 niveaux et l'action Approuver/Rejeter.
+
+### `D-NET-VERIF-NON-PROUVE` — Vérification indépendante non prouvée en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** LOT 4 exécute 10 contrôles indépendants et les trace en API, sans affichage UI des statuts de contrôle.
+- **Condition de resolution :** afficher les 10 contrôles (statut + détail) dans l'UI et fournir capture ou sortie console prouvant l'affichage.
+
+### `D-NET-ERC-TODO` — 2 items ERC todo à documenter (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** `ERC_SUMMARY` = `pass=5 fail=0 todo=2`. Les 2 items sont identifiés et tracés : `DRC-002` (clearance fabricant à vérifier avec le profil JLCPCB/PCBWay) et `DRC-003` (largeur piste/courant à calculer via IPC-2221).
+- **Condition de resolution :** lever les 2 todo par une vérification fabricant réelle (profil + IPC-2221) ou acter formellement qu'ils restent hors périmètre prototype.
+
+### `D-NET-DECOUPLING-DISTANCE` — C2 à 21,63 mm de U1 (> 5 mm, règle DESIGN1) (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** la distance centre-à-centre C2↔U1 mesurée depuis `DESIGN1.placement` est 21,63 mm, alors que la règle DESIGN1 exige ≤ 5 mm. Écart de **placement** (chantier MGF), pas de netlist ; tracé dans le rapport de vérification LOT 4 sans correction inventée.
+- **Condition de resolution :** corriger le placement MGF (C2 près de U1) puis rejouer la mesure dans le rapport de vérification.
+
+### `D-NET-INFERENCE-LLM-NON-PROUVE` — Inférence LLM non prouvée en runtime (Moyenne)
+
+- **Statut :** Active — **reste active** (non soldée par LOT 4)
+- **Cause (2026-12-15) :** `INFER_SOURCE=graph` : aucun provider LLM disponible au run LOT 3/LOT 4, les candidats proviennent du graphe avec Evidence `graph` + `rag`. Le fallback est prouvé et conforme, mais l'appel LLM d'inférence n'a jamais abouti en runtime.
+- **Condition de resolution :** rejouer `inferConnections({useLlm:true})` avec un provider disponible et prouver `source=llm` + Evidence `llm` dans le rapport brut.
