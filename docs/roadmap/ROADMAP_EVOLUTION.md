@@ -736,6 +736,15 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Dettes** : `D-CDC-SEMANTIC-IR-NON-PROUVE` (Moyenne), `D-CDC-IR-FILE-ONLY` (Basse), `D-CDC-RAG-M1-ABSENT` (Moyenne).
 - **Limites** : RAG M1 non branché (CDC-7), pas d'UI, A1/A6 non validés.
 
+## NET LOT 8-a/b — Documentation 4 dettes Basse (2026-12-15)
+
+- **Périmètre docs uniquement** (pas de code). Dettes documentées (preuves existantes référencées), restent actives (Basse).
+- `D-NET-COMPLETENESS-ISSUES` : 4 issues gate LOT 4 mesurées — pins non connectées variante `contraintes` = `U1.3`, `R3.2`, `D1.A`, `D1.K` (proposition exclut OUT/LED_A) ; `gate.ok=false`, `approve` refuse 422.
+- `D-NET-CONFLICT-SCOPE` : `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition) ; graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` exclue par la proposition `contraintes` => `conflict=pass` côté proposition, violation graphe documentée séparément.
+- `D-NET-GATE-VS-STATUS` : `validated` (UI) != `gate.ok` (compilation). Cas LOT 4 : `contraintes` validée UI mais `gate.ok=false` (4 completeness issues), `approve` 422 (preuve `lot6a-runtime-proof.txt`).
+- `D-NET-ERC-TODO` : 2 items ERC todo tracés — `DRC-002` clearance fabricant (JLCPCB/PCBWay, non vérifié runtime), `DRC-003` largeur piste/courant (IPC-2221/outils KiCad, non calculé runtime).
+- **Statut** : 4 dettes annotées "Documentée en LOT 8-a/b — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite". Aucune dette soldée.
+
 ## RAG / Electrical Knowledge — Spécification (O3, 2026-12-15)
 
 - **Spec rédigée** : `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md` (objectif, sources v8.40 référencées, format pin, pipeline RAG-ELK-LOT1..5, dépendances, risques, critères). Cible: débloquer `D-NET-PIN-DATA-ABSENT` (Haute) sans valeurs inventées.

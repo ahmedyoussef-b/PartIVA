@@ -1539,6 +1539,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Active
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
+- **Documentation LOT 8-a/b (2026-12-15) :** 2 items ERC todo identifiés et tracés (mesurés LOT 4/5) : `DRC-002` = clearance fabricant à vérifier avec le profil JLCPCB/PCBWay (non vérifié en runtime) ; `DRC-003` = largeur piste/courant à calculer via IPC-2221 ou outil KiCad (non calculé en runtime). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
 - **Cause (2026-12-15) :** `ERC_SUMMARY` = `pass=5 fail=0 todo=2`. Les 2 items sont identifiés et tracés : `DRC-002` (clearance fabricant à vérifier avec le profil JLCPCB/PCBWay) et `DRC-003` (largeur piste/courant à calculer via IPC-2221).
 - **Condition de resolution :** lever les 2 todo par une vérification fabricant réelle (profil + IPC-2221) ou acter formellement qu'ils restent hors périmètre prototype.
 
@@ -1567,6 +1568,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Active (documentée LOT 6-a)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
+- **Documentation LOT 8-a/b (2026-12-15) :** distinction prouvée : `validated` (UI, prêt pour examen utilisateur) != `gate.ok` (compilation). Cas LOT 4 : proposition `contraintes` = `validated` côté UI mais `gate.ok=false` (4 completeness issues) ; route `approve` refuse 422 (`lot6a-runtime-proof.txt` : `APPROVE_CONTRAINTES_READY_TO_COMPILE=true`, `gate.ok=false`, `completenessIssues=4`, `APPROVE_CONTRAINTES_EXPECTED_HTTP=422`). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
 - **Cause (2026-12-15, LOT 5 v2) :** LOT 4 : proposition `contraintes` a `status=validated` (UI, prête pour examen) mais `gate.ok=false` (compilation refusée : 4 completenessIssues).
 - **Preuve LOT 6-a :** `docs/sessions/preuves/2026-12-15/lot6a-runtime-proof.txt` => `APPROVE_CONTRAINTES_READY_TO_COMPILE=true` mais `gate.ok=false`, `completenessIssues=4`, `APPROVE_CONTRAINTES_EXPECTED_HTTP=422`. La route refuse la compilation.
 - **Condition de resolution :** afficher explicitement les deux niveaux (statut UI + gate compilation) dans l'UI.
@@ -1575,6 +1577,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Active
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
+- **Documentation LOT 8-a/b (2026-12-15) :** 4 issues de complétude du gate LOT 4 (mesurées) : pins non connectées dans la variante `contraintes` = `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). Cause : la proposition `contraintes` exclut OUT/LED_A, donc ces pins restent non connectées ; `gate.ok=false` et `approve` refuse 422 (échec documenté, pas masqué). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
 - **Cause (2026-12-15, LOT 5 v2) :** gate LOT 4 : `completenessIssues=4`. Proposition `contraintes` exclut OUT/LED_A ; pins non connectées dans cette variante : `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). `gate.ok=false`, route `approve` refuse 422 — échec documenté.
 - **Condition de resolution :** soit compléter la proposition (ajouter nets manquants) soit accepter explicitement les broches non connectées avec justification tracée.
 
@@ -1582,6 +1585,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Active
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
+- **Documentation LOT 8-a/b (2026-12-15) :** scope prouvé : `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition), pas le graphe global. Le graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` ; la proposition `contraintes` exclut cette violation => `conflict=pass` côté proposition, violation graphe documentée séparément. Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
 - **Cause (2026-12-15, LOT 5 v2) :** `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition). Le graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` ; la proposition `contraintes` exclut cette violation => `conflict=pass` côté proposition, violation graphe documentée séparément.
 - **Condition de resolution :** exposer les deux scopes (proposition / graphe) dans le rapport de vérification.
 
