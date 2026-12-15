@@ -1389,3 +1389,63 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Statut :** Active
 - **Cause (2026-12-14) :** la route `src/app/api/pcb/flux/place-optimize/route.ts` (cache, consensus, correction ciblée, routabilité) n'a aucun test de route ; seuls les modules purs (prompts, schémas, vérification) sont testés.
 - **Condition de resolution :** tests d'intégration de la route (mocks LLM/prisma) couvrant cache hit/miss, rejet 422 et persistance.
+
+---
+
+## Contradictions du plan « NET Intelligence Engine » (2026-12-15)
+
+> Source : accusé `V8-FLUX-ENGINES-INVENTORY` + message IA externe « Passage en mode prompts par lots ». Ces dettes ne valident **aucune** des étapes LOT 1-5 ; elles signalent des incohérences internes au plan avant émission des prompts.
+
+### `D-NET-A1-A7-NON-VALIDES` — Amendements A1-A7 : validés ou à valider ? (Moyenne)
+
+- **Statut :** Active
+- **Cause :** le CONTEXTE de LOT 1 affirme « CDC v1.1, amendements A1-A7 validés » alors que le §9 demande « les valides-tu ? Sans validation, LOT 1 peut être émis mais LOT 3 (A3/A4/A5) et LOT 4 (A1) seront bloqués ».
+- **Condition de resolution :** décision coordinateur explicite sur A1-A7 avant émission de LOT 3 et LOT 4 ; LOT 1 reste émissible sans cette décision.
+
+### `D-NET-LOT1-PREREQUIS-E2` — Prérequis LOT 1 contradictoire avec la roadmap Phase E (Moyenne)
+
+- **Statut :** Active
+- **Cause :** LOT 1 exige « vérifier E.1 clos (2d85f1d) et E.2 clos (ou dire si non clos) ». Or `ROADMAP_EVOLUTION.md` §Phase E marque **E.2 (règles d'assemblage) à faire** ; seul E.1 est clos. Le prérequis ne peut pas être satisfait.
+- **Condition de resolution :** retirer E.2 des prérequis LOT 1 ou exécuter E.2 d'abord ; trancher par le coordinateur.
+
+### `D-NET-PIN-DATA-ABSENT` — Pin Intelligence : données électriques indisponibles (Haute)
+
+- **Statut :** Active
+- **Cause :** LOT 1/E.3-k exige `electrical_type`, `voltage_limits`, `current_limits`, `functions`, `source_references` sur U1 (≥ 3 pins) et C1, avec source datasheet/RAG, tout en interdisant les valeurs par défaut arbitraires. Preuve inventaire : `pcb_pins` = **0 ligne** pour le projet (et colonnes `id, componentId, number, name, type, createdAt, syncedAt` — **aucune coordonnée ni limite électrique**) ; **0 bibliothèque `.pretty`** installée ; `pin-offsets.ts` ne contient que des offsets géométriques statiques.
+- **Condition de resolution :** fournir une source réelle (datasheet injectée dans le RAG, `ComponentCatalog` enrichi ou table `pcb_pins` alimentée) ou accepter explicitement le statut `UNKNOWN` pour ces champs.
+
+### `D-NET-RAG-DUP` — LOT 3 brancherait un RAG déjà branché (Moyenne)
+
+- **Statut :** Active
+- **Cause :** LOT 3/E.3-m demande « utiliser `searchRag('rag_spec')` et `searchRag('rag_cdc')` — amendement A3 ». Preuve inventaire : `generate-nets/route.ts:86` appelle déjà `searchRag('rag_spec', …)` et transmet `ragContext` à l'engine (L.101) ; `design-engine.ts:254-255` appelle déjà `rag_spec` et `rag_cdc`. Risque de double appel.
+- **Condition de resolution :** préciser si LOT 3 étend le contexte RAG existant ou crée un second chemin ; interdire le double appel dans la spec.
+
+### `D-NET-KCT-DRC-DOUBLE` — LOT 3 introduirait le double moteur DRC (Moyenne)
+
+- **Statut :** Active
+- **Cause :** LOT 3/E.3-h demande d'« articuler `kct` (consultatif) et `kicad-cli` (référent) — amendement A4, sans dupliquer `D-KCT-DRC-DOUBLE-ENGINE` ». Or l'inventaire prouve que **ni `kct` ni `kicad-cli` ne sont dans le chemin CDC→Netlist** ; ils n'existent que dans `place-kct`, `check-kct`, `drc`, `autoroute/freerouting`. Les introduire ensemble dans la validation des NETS recrée exactement la situation de la dette `D-KCT-DRC-DOUBLE-ENGINE`.
+- **Condition de resolution :** choisir un seul référent pour la validation NETS ou documenter pourquoi les deux sont nécessaires, sans altérer le verdict.
+
+### `D-NET-DEBT-SOLD-FAUX` — Solarisation partielle de `D-RAG-M1-M2-NON-BRANCHE` (Moyenne)
+
+- **Statut :** Active
+- **Cause :** le tableau §8 annonce « `D-RAG-M1-M2-NON-BRANCHE` soldée (partiel, M4 branché, M1/M2 encore absent) ». Le périmètre de la dette est **M1/M2** (`analyze/route.ts`, `requirements/compile/route.ts`) ; l'inventaire confirme l'absence de `searchRag` dans ces deux routes. Brancher M4 (déjà fait) ne solde pas une dette M1/M2.
+- **Condition de resolution :** maintenir la dette ouverte jusqu'à preuve de `searchRag` dans `analyze` et `compile`, ou la requalifier explicitement en dette M4 séparée.
+
+### `D-NET-VALIDATION-TEST-NON-PROUVE` — Solarisation de `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` par benchmark (Moyenne)
+
+- **Statut :** Active
+- **Cause :** LOT 5 annonce « `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` soldée (benchmark couvre `validateLlmNetlist`) ». Preuve inventaire : `validateLlmNetlist` n'a **aucun test direct** (4 occurrences : définition `design-engine.ts:221`, appel `:289`, import `mgf.ts:6`, appel `:536`). Un benchmark de 7 circuits valide la génération, pas la fonction de validation isolée.
+- **Condition de resolution :** ajouter au moins un test unitaire appelant `validateLlmNetlist` (cas valide + cas rejeté) avant de solder la dette.
+
+### `D-NET-ACTEURS-CONFUS` — « Transmettre l'inventaire à l'autre IA » (Basse)
+
+- **Statut :** Active
+- **Cause :** §9.7 demande « veux-tu que je transmette l'inventaire + les 7 amendements + ce plan 5 lots à l'autre IA ? ». L'inventaire `V8-FLUX-ENGINES-INVENTORY` a déjà été **exécuté et remis par l'IA interne** au coordinateur ; « l'autre IA » est donc l'IA interne elle-même. Demande redondante / acteurs ambigus.
+- **Condition de resolution :** préciser le destinataire (coordinateur ou IA interne) et éviter les tournures « l'autre IA » dans les prompts.
+
+### `D-NET-DECOMPOSITION-DUP` — Nouveau module graphe vs enrichment de nets-generation (Basse)
+
+- **Statut :** Active
+- **Cause :** LOT 1 demande « créer `src/lib/net/graph.ts` … `buildElectricalGraph` » et en même temps « ne pas dupliquer `nets-generation.ts` — enrichir ». Les deux instructions peuvent produire deux représentations concurrentes du graphe nets.
+- **Condition de resolution :** spécifier que `graph.ts` est la source unique et que `nets-generation.ts` la consomme (ou l'inverse) avant LOT 1.
