@@ -736,7 +736,7 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 |---|---|---|---|---|
 | **LOT 1 v2** | E.3-a (graphe pin-level), E.3-k (Pin Intelligence) | ✅ **clos code + runtime API** | `placement-graph.json` : 8 components / 22 pins / 7 nets / 4 constraints ; 7 tests `graph.test.ts` verts ; 89 tests MGF+NET verts ; typecheck/lint OK | `D-NET-GRAPH-NON-PROUVE`, `D-NET-PIN-NON-PROUVE` (créées) ; `D-NET-PIN-DATA-ABSENT` maintenue (Haute) |
 | **LOT 2 v2** | E.3-n (integration), E.3-f (compatibilité) | ✅ **clos code + runtime API** | `NormalizedElectricalProject` (8 components / 7 nets / 3 sources), `DataQualityReport` (conflicts=1, unknownFields=45, completeness=46,3 %), `MissingInformationReport` (45 items), rapport compatibilité U1/LED/LDO `needs_review` ; 7 tests `lot2.test.ts` verts ; 96 tests verts ; typecheck/lint OK | `D-NET-COMPAT-NON-PROUVE`, `D-NET-CONFLICT-NON-PROUVE`, `D-NET-COMPAT-NEEDS-REVIEW`, `D-NET-PROJECTCONTEXT-ABSENT`, `D-NET-GRAPH-FILE-ONLY` (créées) |
-| LOT 3 | E.3-m, E.3-h, E.3-l | ⏳ à émettre | — | A3/A5 non validés |
+| **LOT 3 v2** | E.3-m (inférence), E.3-h (contraintes), E.3-l (power) | ✅ **clos code + runtime API** | 7 candidats justifiés (Evidence graph+RAG), 8 hits `searchRag`, garde `pcb:infer:fm0nkq`, 1 violation `PIN_MULTI_NET` (R3.2), ERC `pass=5 fail=0 todo=2`, power `VCC_5V`/`GND` + `needs_review`, 7 tests `lot3.test.ts`, 103 tests verts, typecheck/lint OK | `D-NET-VALID-NON-PROUVE`, `D-NET-LED-PIN-MAPPING`, `D-NET-LDO-ABSENT-GRAPH`, `D-NET-INFERENCE-NON-PROUVE` (créées) |
 | LOT 4 | E.3-p, E.3-q, E.3-r, E.3-i, E.3-j | ⏳ à émettre | — | A1/A6 non validés |
 | LOT 5 | E.3-u, E.3-t, E.3-s | ⏳ à émettre | — | `D-NET-VALIDATION-TEST-NON-PROUVE` |
 
@@ -753,3 +753,11 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 - `src/lib/net/compatibility.ts` / `checkElectricalCompatibility()` : déterministe, aucun LLM ; si `voltage_limits`/`current_limits` sont `null`, verdict `needs_review` — **aucune tension 3.3V/5V inventée** (`D-NET-PIN-DATA-ABSENT` maintenue).
 - Runtime : 1 conflit réel détecté (`PIN_MULTI_NET` sur `R3.2`, nets `OUT` + `LED_A`) ; 45 champs manquants ; complétude 46,3 % ; U1 (8 pins), D1 (2 pins non rattachées), LDO (absent) tous `needs_review`.
 - Écart observé : les broches D1 issues du `.kicad_mod` sont numériques (`1`, `2`) alors que DESIGN1 utilise `D1.K` / `D1.A` → non rattachées, tracé `needs_review`.
+
+**LOT 3 — détail :**
+- `src/lib/net/inference.ts` / `inferConnections()` : `searchRag` (rag_spec + rag_cdc), garde `acquireLlmGuard`/`hashKey`, candidats issus du graphe conservés tels quels (jamais écrasés par le LLM), Evidence par candidat. `generate-nets/route.ts:86` **inchangé** (pas de double appel).
+- `src/lib/net/constraint-validator.ts` / `validateConstraints()` : `POWER_GROUND_SHORT`, `OUTPUT_OUTPUT`, `UNKNOWN_REF`, `PIN_MULTI_NET` ; ERC via `buildDrcErc` (exporté de `design-engine.ts`) — **aucun appel kct/kicad-cli** (A4 retiré).
+- `src/lib/net/power.ts` / `checkPowerGround()` : réutilise `ensurePowerNets`, VCC/GND identifiés, `needs_review` si tensions absentes ; mesure C2↔U1 = 21,63 mm (> 5 mm, règle DESIGN1) tracée.
+- Runtime : 7 candidats (VCC_5V, GND, TRIG_THRESH, DISCH, OUT, LED_A, CTRL), 8 hits RAG, 1 violation réelle `PIN_MULTI_NET` sur R3.2 (OUT + LED_A), ERC `pass=5 / fail=0 / todo=2`, power `needs_review`. LLM indisponible au run → `source=graph`, candidats valides par Evidence.
+- `needs_review` tracés : `led_pin_mapping` (D1.K/A vs 1/2), `ldo_absent` (LDO absent du graphe), `voltage_absent`.
+- `D-RAG-M1-M2-NON-BRANCHE` reste **active** (pas de fausse solde) ; A3/A5 utilisés sans être présentés comme validés.

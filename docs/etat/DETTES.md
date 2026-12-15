@@ -1491,3 +1491,27 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Statut :** Active
 - **Cause (2026-12-15) :** `pcb_pins = 0` ; le graphe vit dans `data/pcb-flux/<pid>/placement-graph.json` (16 863 octets), pas dans une table Prisma. LOT 2 consomme le fichier, sans migration.
 - **Condition de resolution :** décider d'une migration Prisma (table Pin/Component/Net) dans une étape dédiée ou acter formellement le fichier JSON comme source de vérité.
+
+### `D-NET-VALID-NON-PROUVE` — Validation des contraintes non prouvée en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** LOT 3 produit `validateConstraints` (1 violation `PIN_MULTI_NET`, ERC `pass=5/fail=0/todo=2`) et le prouve en runtime API, mais aucune UI n'affiche les violations ni l'ERC.
+- **Condition de resolution :** afficher violations + ERC dans une page/composant admin et fournir capture ou sortie console prouvant l'affichage.
+
+### `D-NET-LED-PIN-MAPPING` — Mapping D1.K/D1.A vs 1/2 non résolu (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** DESIGN1 référence les broches LED par `D1.K` / `D1.A`, alors que `LED_THT/LED_D5.0mm.kicad_mod` fournit `1` / `2`. `inferConnections()` trace `needs_review` (aucune correspondance inventée) ; les broches D1 restent non rattachées aux nets.
+- **Condition de resolution :** établir une table de mapping symbole↔numéro sourcée (symbole KiCad ou documentation) puis rejouer l'inférence et la compatibilité.
+
+### `D-NET-LDO-ABSENT-GRAPH` — LDO absent du graphe (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** le projet contient 8 composants (U1, R1-R3, C1-C2, D1, J1) et aucun LDO, alors que la description de test en mentionne un. `inferConnections()` trace `needs_review : composant absent du graphe` ; aucun net LDO inféré.
+- **Condition de resolution :** clarifier si le LDO doit être ajouté à DESIGN1/`placement-state.json` (alors régénérer le graphe) ou retiré de la description de test.
+
+### `D-NET-INFERENCE-NON-PROUVE` — Inférence non prouvée en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** LOT 3 produit 7 candidats avec Evidence (graph + RAG) et les prouve en runtime API (`source=graph` faute de provider LLM disponible), mais aucune UI n'affiche les candidats ni leurs preuves.
+- **Condition de resolution :** afficher les candidats d'inférence et leurs Evidence dans l'UI, puis prouver le parcours utilisateur (acceptation/rejet).

@@ -143,7 +143,7 @@ function buildPlacement(netlist: Design1['netlist'], board: Design1['placement']
   return { components: placed, rules };
 }
 
-function buildDrcErc(netlist: Design1['netlist'], placement: Design1['placement']): { checks: DesignRuleCheck[]; summary: { pass: number; fail: number; warning: number; todo: number } } {
+export function buildDrcErc(netlist: Design1['netlist'], placement: Design1['placement']): { checks: DesignRuleCheck[]; summary: { pass: number; fail: number; warning: number; todo: number } } {
   const checks: DesignRuleCheck[] = [];
   const refs = new Set(netlist.components.map((c) => c.ref.toUpperCase()));
   const hasGnd = netlist.nets.some((n) => n.type === 'ground' || n.name.toUpperCase().includes('GND'));
