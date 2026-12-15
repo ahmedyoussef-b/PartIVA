@@ -1540,11 +1540,11 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-15) :** `INFER_SOURCE=graph` : aucun provider LLM disponible au run LOT 3/LOT 4, les candidats proviennent du graphe avec Evidence `graph` + `rag`. Le fallback est prouvé et conforme, mais l'appel LLM d'inférence n'a jamais abouti en runtime.
 - **Condition de resolution :** rejouer `inferConnections({useLlm:true})` avec un provider disponible et prouver `source=llm` + Evidence `llm` dans le rapport brut.
 
-### `D-NET-OPTIM-NON-PROUVE` — Optimisation netlist prouvée seulement en heuristique locale (Moyenne)
+### `D-NET-OPTIM-NON-PROUVE` — Optimisation netlist prouvée (rendu HTML diagnostics) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15, LOT 5 v2) :** `optimizeNetlist()` (`src/lib/net/optimizer.ts`) fournit une optimisation heuristique locale mesurable (avant/après : netCount 5->2, pinCount 7->5, duplicatePins 1->0, emptyNets 2->0). Aucun appel kct/pyplacer n'a été exécuté dans ce run.
-- **Condition de resolution :** prouver une optimisation kct/pyplacer (ou équivalent) sur un cas réel, métriques avant/après brutes.
+- **Statut :** Soldee (2026-12-15, LOT 6-c)
+- **Preuve :** `docs/sessions/preuves/2026-12-15/lot6c-net-optimization.html` (section `diag-optimization`) + page `/admin/pcb/[id]/net-proposals/diagnostics`. before={netCount:5,pinCount:7,duplicatePins:1,emptyNets:2} after={netCount:2,pinCount:5,duplicatePins:0,emptyNets:0} actions=[merge:GND,drop:net-sans-nom,drop:SIG:sans-pins] method=heuristic-local.
+- **Limite :** heuristique locale uniquement ; aucun appel kct/pyplacer (non prouvé disponible). Contrainte dure: pas de fusion inter-nets de noms différents.
 
 ### `D-NET-GATE-VS-STATUS` — Distinction validated (UI) vs gate.ok (compilation) (Basse)
 

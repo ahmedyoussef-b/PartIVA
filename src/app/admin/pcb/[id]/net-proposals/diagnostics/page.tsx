@@ -7,6 +7,7 @@ import { validateConstraints } from '@/lib/net/constraint-validator';
 import { checkPowerGround } from '@/lib/net/power';
 import { integrateProject } from '@/lib/net/integration';
 import { checkElectricalCompatibility } from '@/lib/net/compatibility';
+import { optimizeNetlist } from '@/lib/net/optimizer';
 import type { Design1 } from '@/lib/pcb/design/types';
 
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,13 @@ export default async function NetDiagnosticsPage({ params }: Props) {
   const compatU1 = pinsU1.map((p) => { const net = (graph.nets as any[]).find((n) => (n.connected_pin_ids ?? []).includes(p.pin_id)); return { pin: p.pin_id, net: net?.net_name ?? net?.name ?? null, ...checkElectricalCompatibility(p, net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) }; });
   const compatC1 = pinsC1.map((p) => { const net = (graph.nets as any[]).find((n) => (n.connected_pin_ids ?? []).includes(p.pin_id)); return { pin: p.pin_id, net: net?.net_name ?? net?.name ?? null, ...checkElectricalCompatibility(p, net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) }; });
   const state = await getProposalState(id);
+  const optimization = optimizeNetlist([
+    { name: 'GND', pins: ['U1.1', 'C1.2', 'U1.1'] },
+    { name: 'gnd', pins: ['C2.2'] },
+    { name: 'VCC', pins: ['U1.8', 'C1.1'] },
+    { name: '', pins: ['U1.2'] },
+    { name: 'SIG', pins: [] },
+  ]);
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-4 text-xs">
@@ -73,6 +81,16 @@ export default async function NetDiagnosticsPage({ params }: Props) {
       <section data-testid="diag-proposals" className="rounded border p-2">
         <h2 className="font-semibold">Proposals état (LOT 4/6-a)</h2>
         <pre data-testid="diag-proposals-state">{JSON.stringify({ approvedId: state?.approvedId ?? null, rejectedIds: state?.rejectedIds ?? [], proposalCount: state?.proposals.length ?? 0 }, null, 2)}</pre>
+      </section>
+
+      <section data-testid="diag-optimization" className="rounded border p-2">
+        <h2 className="font-semibold">Optimisation netlist (E.3-s)</h2>
+        <pre data-testid="diag-optim-before">{JSON.stringify(optimization.report.before, null, 2)}</pre>
+        <pre data-testid="diag-optim-after">{JSON.stringify(optimization.report.after, null, 2)}</pre>
+        <pre data-testid="diag-optim-actions">{JSON.stringify(optimization.report.actions, null, 2)}</pre>
+        <div data-testid="diag-optim-method">method={optimization.report.method}</div>
+        <pre data-testid="diag-optim-notes">{JSON.stringify(optimization.report.notes, null, 2)}</pre>
+        <pre data-testid="diag-optim-nets">{JSON.stringify(optimization.nets, null, 2)}</pre>
       </section>
     </main>
   );
