@@ -6,6 +6,7 @@ import { PcbRequirementSchema } from '@/lib/pcb/requirement-schema';
 import { normalizeRequirements, type NormalizedRequirement } from '@/lib/pcb/analyze-mapping';
 import { assessCdcQuality } from '@/lib/pcb/cdc-quality';
 import { buildSemanticIR } from '@/lib/cdc/semantic-ir';
+import { buildFunctionalIR } from '@/lib/cdc/functional-ir';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -360,6 +361,20 @@ Règles :
       console.warn('[PCB:ANALYZE] SemanticIR non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-3 (additif) : Functional IR persisté en fichier (pas Prisma, A6 non validé).
+    let functionalIr: Awaited<ReturnType<typeof buildFunctionalIR>> | null = null;
+    try {
+      if (semanticIr) {
+        functionalIr = await buildFunctionalIR(semanticIr, cdc, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'functional-ir.json'), JSON.stringify(functionalIr, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] FunctionalIR', { projectId, status: functionalIr.validation_status, functions: functionalIr.functions.length, unknowns: functionalIr.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] FunctionalIR non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -393,6 +408,7 @@ Règles :
       ranked: rankedStatus,
       selectedCandidateIds: selected.map((c) => c.id),
       semanticIr,
+      functionalIr,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {

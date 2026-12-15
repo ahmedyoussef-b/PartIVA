@@ -736,6 +736,14 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Dettes** : `D-CDC-SEMANTIC-IR-NON-PROUVE` (Moyenne), `D-CDC-IR-FILE-ONLY` (Basse), `D-CDC-RAG-M1-ABSENT` (Moyenne).
 - **Limites** : RAG M1 non branché (CDC-7), pas d'UI, A1/A6 non validés.
 
+## CDC Intelligence Engine — CDC-3 (2026-12-15)
+
+- **Functional IR (E.1-CDC-b)** : `src/lib/cdc/functional-ir.ts` (types `FunctionalIR` = functions/subFunctions/dependencies/unknowns/source/validation_status ; `buildFunctionalIrPrompt`, `parseFunctionalIR`, `buildFunctionalIR`). Entrée = Semantic IR (CDC-1) + CDC1. Garde LLM `acquireLlmGuard`/`hashKey` (budget existant), pas d'invention (unknowns explicites).
+- **Intégration** : `src/app/api/pcb/analyze/route.ts` (additif, après SemanticIR) génère/persiste `data/pcb-cdc/<projectId>/functional-ir.json` et expose `functionalIr` dans la réponse. Pas de table Prisma (A6 non validé), pas d'endpoint nouveau (A1 non validé).
+- **Preuve runtime (code-path direct, CDC1 absent)** : `data/pcb-cdc/cmxcgfelq00002ofc4sty18if/functional-ir.json` => status `incomplete`, 0 fonction, unknown explicite "CDC1 vide et Semantic IR incomplet..." (aucune valeur inventée).
+- **Tests** : `src/lib/cdc/functional-ir.test.ts` 5/5 PASS (SemanticIR valide/LLM injecté, CDC1+SemanticIR vides, sous-fonctions manquantes => needs_review, JSON invalide => unknown, normalisation dépendances/source).
+- **Dettes** : `D-CDC-FUNCTIONAL-IR-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-FUNCTIONAL-IR-FILE-ONLY` (Basse) ajoutée.
+
 ## NET LOT 8-a/b — Documentation 4 dettes Basse (2026-12-15)
 
 - **Périmètre docs uniquement** (pas de code). Dettes documentées (preuves existantes référencées), restent actives (Basse).

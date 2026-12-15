@@ -1652,3 +1652,15 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Statut :** Active
 - **Cause (2026-12-15, O3) :** Spec `docs/roadmap/PONT_APPROVISIONNEMENT.md` rédigée (5 couches, 17 sources v8.40/ETAT_COURANT, tables/scripts cibles). Aucun script/table créé (A6 non validé).
 - **Condition de résolution :** émettre lots par couche/tranche verticale avec preuves; toute création table Prisma soumise à validation A6.
+
+### `D-CDC-FUNCTIONAL-IR-NON-PROUVE` — Functional IR non prouvé en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-3) :** `buildFunctionalIR` intégré dans `analyze/route.ts` et functional-ir.json généré pour `cmxcgfelq00002ofc4sty18if` (code-path direct). CDC1 absent en DB locale => résultat `incomplete` avec unknown explicite. Pas de preuve route HTTP/UI sur CDC1 réel.
+- **Condition de résolution :** exécuter analyze sur un CDC1 réel et capturer functional-ir.json non vide ou unknowns justifiés.
+
+### `D-CDC-FUNCTIONAL-IR-FILE-ONLY` — Functional IR en JSON fichier, pas Prisma (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-3) :** persistance `data/pcb-cdc/<projectId>/functional-ir.json` (choix CDC-1 conservé ; A6 non validé).
+- **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
