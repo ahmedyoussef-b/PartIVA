@@ -708,7 +708,7 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 |---|---|---|---|---|---|
 | **E.1 — Règles électriques critiques** | #1, #2, #3 (dérivées), #12 | Distance **broche-à-broche** (table d'offsets statique) : C2 ≤ 5 mm de U1.8, R1/R2 ≤ 10 mm de U1.7, C1 ≤ 10 mm de U1.6/2 ; ordre **électrique** U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1 `(dp)` | Faible | Axe 2 (clos) | 🔄 À venir |
 | **E.2 — Règles d'assemblage** | #4, #13, #14, #15, #16, #17, #19 | Courtyard IPC-7351 (Level B 0,25 mm), clearance de bord (125/25/10 mil), orientation cohérente (0/90/180°), THT perpendiculaire, tombstoning (pads symétriques), via-in-pad interdit | Moyen | E.1 | ⏳ À venir |
-| **E.3 — Règles de qualité** | #5, #6, #7, #8, #9, #10, #11, #18, #20 | Regroupement fonctionnel (blocs analogique/numérique), séparation thermique, fiduciaux globaux/locaux, routabilité HPWL affinée, cache MGF, feedback loop | Moyen | E.2 | ⏳ À venir |
+| **E.3 — Règles de qualité** | #5, #6, #7, #8, #9, #10, #11, #18, #20 | Regroupement fonctionnel (blocs analogique/numérique ; prérequis `D-MGF-DECOUPLING-DISTANCE` C2↔U1 21.63mm>5mm à traiter en E.3-a/E.2), séparation thermique, fiduciaux globaux/locaux, routabilité HPWL affinée, cache MGF, feedback loop | Moyen | E.2 | ⏳ À venir |
 
 **Réconciliation avec l'ancien « Différé » :** #4 (orientation) est absorbé par E.2 ; #6 (cache), #9 (routabilité) et #10 (feedback) par E.3. File FIFO et fantôme drag restent différés.
 

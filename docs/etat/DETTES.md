@@ -1215,6 +1215,13 @@ CREATE TABLE "rules" ( ... );
 
 Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement » (`docs/roadmap/ROADMAP_EVOLUTION.md`). Aucune n'est resolue a ce jour.
 
+### `D-MGF-DECOUPLING-DISTANCE` — C2 à 21,63 mm de U1 (> 5 mm, règle DESIGN1) (Moyenne)
+
+- **Statut :** Active
+- **Origine (O4, 2026-12-15) :** remontée depuis `D-NET-DECOUPLING-DISTANCE` (NET clos). Écart de **placement MGF**, pas de netlist.
+- **Cause :** distance centre-à-centre C2—U1 mesurée depuis `DESIGN1.placement` = 21,63 mm (> 5 mm, règle DESIGN1). Aucune correction inventée.
+- **Condition de resolution :** traiter en E.2 (courtyard/bord) ou E.3 (regroupement fonctionnel/découplage), corriger le placement MGF (C2 près de U1), puis rejouer la mesure dans le rapport de vérification NET.
+
 ### `D-MGF-ADOPTED-FLUX-IMPLICITE` - Flux adopte non explicite
 
 - **Severite :** Haute
@@ -1539,7 +1546,8 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Active
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
-- **Cause (2026-12-15) :** la distance centre-à-centre C2↔U1 mesurée depuis `DESIGN1.placement` est 21,63 mm, alors que la règle DESIGN1 exige ≤ 5 mm. Écart de **placement** (chantier MGF), pas de netlist ; tracé dans le rapport de vérification LOT 4 sans correction inventée.
+- **Remontée MGF (O4, 2026-12-15) :** remontée au chantier MGF via `D-MGF-DECOUPLING-DISTANCE`. Reste active côté NET (traçabilité), traitée côté MGF.
+- **Cause (2026-12-15) :** la distance centre-à-centre C2—U1 mesurée depuis `DESIGN1.placement` est 21,63 mm, alors que la règle DESIGN1 exige ≤ 5 mm. Écart de **placement** (chantier MGF), pas de netlist ; tracé dans le rapport de vérification LOT 4 sans correction inventée.
 - **Condition de resolution :** corriger le placement MGF (C2 près de U1) puis rejouer la mesure dans le rapport de vérification.
 
 ### `D-NET-INFERENCE-LLM-NON-PROUVE` — Inférence LLM non prouvée en runtime (Moyenne)
