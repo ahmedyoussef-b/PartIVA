@@ -20,6 +20,7 @@ export default async function NetProposalsPage({ params }: Props) {
         <p className="text-xs text-muted-foreground">
           Projet {state.projectId} · généré {state.generatedAt} · source {`data/pcb-flux/${state.projectId}/net-proposals.json`}
         </p>
+        <a className="text-xs underline" href={`/admin/pcb/${state.projectId}/net-proposals/diagnostics`}>Diagnostics (graphe/Pin/compat/conflits/inférence)</a>
       </div>
       <NetDecisionPanel
         projectId={state.projectId}

@@ -1,0 +1,453 @@
+<!doctype html><html><body>
+<div data-testid="diag-graph"><div data-testid="diag-graph-counts">components=8 pins=22 nets=7 constraints=4</div><pre data-testid="diag-graph-sample">{
+  "component": {
+    "component_id": "cmp:cmxcgfelq00002ofc4sty18if:U1",
+    "reference": "U1",
+    "library_id": "Package_DIP",
+    "value": null,
+    "footprint_id": "DIP-8_W7.62mm",
+    "datasheet_reference": null,
+    "source": "placement-state+DESIGN1 (nets-*.json absent)",
+    "validation_status": "needs_review"
+  },
+  "net": {
+    "net_id": "net:cmxcgfelq00002ofc4sty18if:VCC_5V",
+    "net_name": "VCC_5V",
+    "net_type": "power",
+    "member_pin_ids": [
+      "pin:cmxcgfelq00002ofc4sty18if:J1.1",
+      "pin:cmxcgfelq00002ofc4sty18if:U1.8",
+      "pin:cmxcgfelq00002ofc4sty18if:U1.4",
+      "pin:cmxcgfelq00002ofc4sty18if:R1.1",
+      "pin:cmxcgfelq00002ofc4sty18if:R3.1"
+    ],
+    "constraints": [],
+    "source_requirements": [],
+    "origin": "placement-state+DESIGN1 (nets-*.json absent)",
+    "status": "needs_review"
+  },
+  "constraint": {
+    "constraint_id": "constraint:cmxcgfelq00002ofc4sty18if:0",
+    "constraint_type": "HARD",
+    "severity": null,
+    "target": "Placer C2 (découplage) au plus près de U1.VCC (&lt;= 5 mm).",
+    "expected_value": 5,
+    "unit": "mm",
+    "source": "DESIGN1.placement.rules",
+    "verification_method": null,
+    "status": "needs_review"
+  }
+}</pre></div>
+<div data-testid="diag-pins"><div data-testid="diag-pins-u1-count">U1 pins=8</div><pre data-testid="diag-pins-u1">[
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:U1:1",
+    "pin_number": "1",
+    "functions": [
+      "GND"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  },
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:U1:2",
+    "pin_number": "2",
+    "functions": [
+      "TRIG_THRESH"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  },
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:U1:3",
+    "pin_number": "3",
+    "functions": [
+      "OUT"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  },
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:U1:4",
+    "pin_number": "4",
+    "functions": [
+      "VCC_5V"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  },
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:U1:5",
+    "pin_number": "5",
+    "functions": [
+      "CTRL"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  },
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:U1:6",
+    "pin_number": "6",
+    "functions": [
+      "TRIG_THRESH"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  },
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:U1:7",
+    "pin_number": "7",
+    "functions": [
+      "DISCH"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  },
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:U1:8",
+    "pin_number": "8",
+    "functions": [
+      "VCC_5V"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  }
+]</pre><div data-testid="diag-pins-c1-count">C1 pins=2</div><pre data-testid="diag-pins-c1">[
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:C1:1",
+    "pin_number": "1",
+    "functions": [
+      "TRIG_THRESH"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  },
+  {
+    "id": "pin:cmxcgfelq00002ofc4sty18if:C1:2",
+    "pin_number": "2",
+    "functions": [
+      "GND"
+    ],
+    "source": [
+      "rag_spec"
+    ],
+    "validation_status": "needs_review",
+    "needs_review": true
+  }
+]</pre></div>
+<div data-testid="diag-compat"><div data-testid="diag-compat-status">COMPAT_STATUS=needs_review</div><pre data-testid="diag-compat-u1">[
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:U1:1",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  },
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:U1:2",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  },
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:U1:3",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  },
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:U1:4",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  },
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:U1:5",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  },
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:U1:6",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  },
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:U1:7",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  },
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:U1:8",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  }
+]</pre><pre data-testid="diag-compat-c1">[
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:C1:1",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  },
+  {
+    "pin": "pin:cmxcgfelq00002ofc4sty18if:C1:2",
+    "net": null,
+    "status": "needs_review",
+    "reasons": [
+      "tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)",
+      "courant absent (current_limits=null) — needs_review"
+    ],
+    "voltage": null,
+    "current": null,
+    "rules": [
+      "niveau logique : la plage de la broche doit contenir la tension du net",
+      "courant max : la broche doit supporter le courant du net"
+    ]
+  }
+]</pre></div>
+<div data-testid="diag-conflicts"><div data-testid="diag-conflict-count">violations=1</div><pre data-testid="diag-conflicts-list">[
+  {
+    "id": "violation:R3.2:multi-net",
+    "type": "PIN_MULTI_NET",
+    "refs": [
+      "R3.2"
+    ],
+    "detail": "R3.2 appartient à OUT + LED_A",
+    "severity": "hard"
+  }
+]</pre><pre data-testid="diag-erc">{
+  "pass": 5,
+  "fail": 0,
+  "warning": 0,
+  "todo": 2
+}</pre></div>
+<div data-testid="diag-inference"><div data-testid="diag-infer-source">INFER_SOURCE=graph</div><div data-testid="diag-infer-guard">GUARD={"key":"pcb:infer:fm0nkq","acquired":true}</div><div data-testid="diag-infer-count">candidates=7</div><pre data-testid="diag-candidates">[
+  {
+    "net": "VCC_5V",
+    "pins": [
+      "J1.1",
+      "U1.8",
+      "U1.4",
+      "R1.1",
+      "R3.1"
+    ],
+    "status": "proposed",
+    "evidence": [
+      "graph",
+      "rag"
+    ]
+  },
+  {
+    "net": "GND",
+    "pins": [
+      "J1.2",
+      "U1.1",
+      "C1.2",
+      "C2.2",
+      "D1.K"
+    ],
+    "status": "proposed",
+    "evidence": [
+      "graph",
+      "rag"
+    ]
+  },
+  {
+    "net": "TRIG_THRESH",
+    "pins": [
+      "U1.2",
+      "U1.6",
+      "C1.1",
+      "R2.2"
+    ],
+    "status": "proposed",
+    "evidence": [
+      "graph",
+      "rag"
+    ]
+  },
+  {
+    "net": "DISCH",
+    "pins": [
+      "U1.7",
+      "R1.2",
+      "R2.1"
+    ],
+    "status": "proposed",
+    "evidence": [
+      "graph",
+      "rag"
+    ]
+  },
+  {
+    "net": "OUT",
+    "pins": [
+      "U1.3",
+      "R3.2"
+    ],
+    "status": "proposed",
+    "evidence": [
+      "graph",
+      "rag"
+    ]
+  },
+  {
+    "net": "LED_A",
+    "pins": [
+      "R3.2",
+      "D1.A"
+    ],
+    "status": "proposed",
+    "evidence": [
+      "graph",
+      "rag"
+    ]
+  },
+  {
+    "net": "CTRL",
+    "pins": [
+      "U1.5",
+      "C2.1"
+    ],
+    "status": "proposed",
+    "evidence": [
+      "graph",
+      "rag"
+    ]
+  }
+]</pre><pre data-testid="diag-needs-review">[
+  {
+    "type": "led_pin_mapping",
+    "detail": "D1.K,D1.A (DESIGN1) vs 1,2 (kicad_mod) — mapping non résolu",
+    "status": "needs_review"
+  },
+  {
+    "type": "voltage_absent",
+    "detail": "voltage_limits absent sur toutes les broches (D-NET-PIN-DATA-ABSENT) — compatibilité non vérifiable",
+    "status": "needs_review"
+  }
+]</pre></div>
+<div data-testid="diag-power"><pre data-testid="diag-power-summary">{
+  "vcc": [
+    "VCC_5V"
+  ],
+  "gnd": [
+    "GND"
+  ],
+  "decouplingDistanceMm": 21.63,
+  "status": "needs_review",
+  "needsReview": [
+    "plages de tension absentes (D-NET-PIN-DATA-ABSENT) — cohérence alim non vérifiable",
+    "C2 à 21.63 mm de U1 (> 5 mm, règle DESIGN1)"
+  ]
+}</pre></div>
+</body></html>

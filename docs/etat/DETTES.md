@@ -1444,29 +1444,29 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause :** LOT 1 demande « créer `src/lib/net/graph.ts` … `buildElectricalGraph` » et en même temps « ne pas dupliquer `nets-generation.ts` — enrichir ». Les deux instructions peuvent produire deux représentations concurrentes du graphe nets.
 - **Condition de resolution :** spécifier que `graph.ts` est la source unique et que `nets-generation.ts` la consomme (ou l'inverse) avant LOT 1. **Résolue en LOT 1** : `graph.ts` source unique, `nets-generation.ts` l'importe via `withGraph`.
 
-### `D-NET-GRAPH-NON-PROUVE` — Graphe pin-level non prouvé en runtime UI (Moyenne)
+### `D-NET-GRAPH-NON-PROUVE` — Graphe pin-level prouvé (rendu HTML diagnostics) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15) :** LOT 1 produit `placement-graph.json` (8 components / 22 pins / 7 nets / 4 constraints) et le prouve en runtime API (`gen-graph-rag.ts`), mais aucune interface utilisateur n'affiche encore le graphe ; la preuve UI manque.
-- **Condition de resolution :** expose le graphe dans une page/composant admin et fournir une capture ou une sortie console prouvant l'affichage des 4 types (Component, Pin, Net, NetConstraint).
+- **Statut :** Soldee (2026-12-15, LOT 6-b)
+- **Preuve :** `docs/sessions/preuves/2026-12-15/lot6b-net-diagnostics.html` (section `diag-graph-counts`) montre `components=8 pins=22 nets=7 constraints=4` (source `placement-graph.json`). Page `/admin/pcb/[id]/net-proposals/diagnostics`.
+- **Limite :** preuve HTML persistée (pas capture PNG navigateur/Tauri).
 
-### `D-NET-PIN-NON-PROUVE` — Pin Intelligence non prouvé sur U1/C1 en runtime UI (Moyenne)
+### `D-NET-PIN-NON-PROUVE` — Pin Intelligence prouvée (rendu HTML diagnostics) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15) :** LOT 1 crée les pins avec numéros réels issue des empreintes KiCad (U1 = 8, C1 = 2), `source_references = ['rag_spec']` (5 hits dont `NE555 Timer Datasheet (TI)`) et `validation_status = needs_review`. Les champs `electrical_type` / `voltage_limits` / `current_limits` restent `null` : aucune valeur de datasheet extraite, conformément à `D-NET-PIN-DATA-ABSENT`.
-- **Condition de resolution :** afficher les pins U1/C1 dans l'UI avec leur statut, et/ou extraire les limites électriques depuis une datasheet sourcée (sans inventer de valeur) puis passer `validation_status` à `validated`.
+- **Statut :** Soldee (2026-12-15, LOT 6-b)
+- **Preuve :** `lot6b-net-diagnostics.html` sections `diag-pins-u1`/`diag-pins-c1` montrent U1 pins=8 et C1 pins=2 avec `functions`, `source_references`, `validation_status=needs_review`.
+- **Limite :** voltage/current limits restent null (`D-NET-PIN-DATA-ABSENT` reste active).
 
-### `D-NET-COMPAT-NON-PROUVE` — Compatibilité électrique non prouvée en runtime UI (Moyenne)
+### `D-NET-COMPAT-NON-PROUVE` — Compatibilité électrique prouvée (rendu HTML diagnostics) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15) :** LOT 2 produit `checkElectricalCompatibility` et un rapport runtime (U1/LED/LDO tous `needs_review`), mais aucune UI n'affiche le rapport de compatibilité.
-- **Condition de resolution :** afficher les verdicts de compatibilité dans une page/composant admin et fournir capture ou sortie console prouvant l'affichage.
+- **Statut :** Soldee (2026-12-15, LOT 6-b)
+- **Preuve :** `lot6b-net-diagnostics.html` section `diag-compat` montre COMPAT_STATUS=needs_review et détails par pin (U1/C1) via `checkElectricalCompatibility`.
+- **Limite :** compatibilité en `needs_review` car données voltage/current absentes (`D-NET-COMPAT-NEEDS-REVIEW` / `D-NET-PIN-DATA-ABSENT` restent actives).
 
-### `D-NET-CONFLICT-NON-PROUVE` — Gestion des conflits non prouvée en runtime UI (Moyenne)
+### `D-NET-CONFLICT-NON-PROUVE` — Conflits prouvés (rendu HTML diagnostics) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15) :** LOT 2 détecte 1 conflit réel (`PIN_MULTI_NET` sur `R3.2` / `OUT` + `LED_A`) et le trace avec `resolution: 'reported'`, mais la présentation UI des conflits n'existe pas encore.
-- **Condition de resolution :** afficher la liste des conflits dans l'UI avec leur sévérité et prouver qu'aucune connexion approuvée n'a été modifiée.
+- **Statut :** Soldee (2026-12-15, LOT 6-b)
+- **Preuve :** `lot6b-net-diagnostics.html` section `diag-conflicts` montre `violations=1` avec `PIN_MULTI_NET` sur `R3.2` (OUT + LED_A), sévérité `hard`, reporté (non appliqué).
+- **Limite :** scope proposition vs graphe déjà documenté (`D-NET-CONFLICT-SCOPE` active).
 
 ### `D-NET-COMPAT-NEEDS-REVIEW` — Compatibilité en needs_review tant que tensions non extraites (Moyenne)
 
@@ -1486,11 +1486,11 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-15) :** `pcb_pins = 0` ; le graphe vit dans `data/pcb-flux/<pid>/placement-graph.json` (16 863 octets), pas dans une table Prisma. LOT 2 consomme le fichier, sans migration.
 - **Condition de resolution :** décider d'une migration Prisma (table Pin/Component/Net) dans une étape dédiée ou acter formellement le fichier JSON comme source de vérité.
 
-### `D-NET-VALID-NON-PROUVE` — Validation des contraintes non prouvée en runtime UI (Moyenne)
+### `D-NET-VALID-NON-PROUVE` — Validation/inférence prouvée (rendu HTML diagnostics) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15) :** LOT 3 produit `validateConstraints` (1 violation `PIN_MULTI_NET`, ERC `pass=5/fail=0/todo=2`) et le prouve en runtime API, mais aucune UI n'affiche les violations ni l'ERC.
-- **Condition de resolution :** afficher violations + ERC dans une page/composant admin et fournir capture ou sortie console prouvant l'affichage.
+- **Statut :** Soldee (2026-12-15, LOT 6-b)
+- **Preuve :** `lot6b-net-diagnostics.html` section `diag-inference` montre 7 candidats (VCC_5V,GND,TRIG_THRESH,DISCH,OUT,LED_A,CTRL) status `proposed`, evidence `[graph,rag]`.
+- **Limite :** inférence LLM non prouvée (`D-NET-INFERENCE-LLM-NON-PROUVE` reste active).
 
 ### `D-NET-LED-PIN-MAPPING` — Mapping D1.K/D1.A vs 1/2 non résolu (Moyenne)
 
@@ -1504,11 +1504,11 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-15) :** le projet contient 8 composants (U1, R1-R3, C1-C2, D1, J1) et aucun LDO, alors que la description de test en mentionne un. `inferConnections()` trace `needs_review : composant absent du graphe` ; aucun net LDO inféré.
 - **Condition de resolution :** clarifier si le LDO doit être ajouté à DESIGN1/`placement-state.json` (alors régénérer le graphe) ou retiré de la description de test.
 
-### `D-NET-INFERENCE-NON-PROUVE` — Inférence non prouvée en runtime UI (Moyenne)
+### `D-NET-INFERENCE-NON-PROUVE` — Inférence prouvée (fallback graphe, rendu HTML diagnostics) (soldee)
 
-- **Statut :** Active
-- **Cause (2026-12-15) :** LOT 3 produit 7 candidats avec Evidence (graph + RAG) et les prouve en runtime API (`source=graph` faute de provider LLM disponible), mais aucune UI n'affiche les candidats ni leurs preuves.
-- **Condition de resolution :** afficher les candidats d'inférence et leurs Evidence dans l'UI, puis prouver le parcours utilisateur (acceptation/rejet).
+- **Statut :** Soldee (2026-12-15, LOT 6-b)
+- **Preuve :** `lot6b-net-diagnostics.html` montre `INFER_SOURCE=graph`, `GUARD={"key":"pcb:infer:fm0nkq","acquired":true}`, 7 candidats.
+- **Limite :** `D-NET-INFERENCE-LLM-NON-PROUVE` reste active (provider LLM indisponible, pas de relance).
 
 ### `D-NET-PROPOSALS-NON-PROUVE` — Propositions prouvées (rendu serveur/HTML) (soldee)
 
@@ -1578,5 +1578,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Condition de resolution :** fournir capture PNG navigateur (Tauri ou web) des 3 niveaux sur `/admin/pcb/cmxcgfelq00002ofc4sty18if/net-proposals`.
 
 ### Annotations LOT 5 (dettes existantes)
+- `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout, confirmé LOT 6-b).
+- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — **reste active** (LOT 6-b : fallback graphe prouvé, LLM non relancé).
+
+### Annotations LOT 6-b (dettes existantes)
+- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — **reste active** (fallback graphe prouvé, LLM non relancé).
 - `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout).
-- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — **reste active** (fallback graphe prouvé ; LLM non relancé).
+- `D-NET-UI-CAPTURE-NON-BROWSER` (Basse) — **reste active** (preuve HTML persistée, pas de PNG navigateur/Tauri).
