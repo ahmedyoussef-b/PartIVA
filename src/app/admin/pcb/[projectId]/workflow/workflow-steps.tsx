@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
 import type { PlacementState } from '@/lib/pcb/placement-state';
+import { nextPendingRef, placementProgress } from '@/lib/pcb/placement-ui';
 
 const NEXT_LABELS: Record<string, { label: string; anchor: string }> = {
   components: { label: 'Générer les composants', anchor: 'card-sourcing' },
@@ -63,10 +64,8 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   // Etape C - placement d'un seul composant a la fois.
   const [placementState, setPlacementState] = useState<PlacementState | null>(null);
   const [placeComponentMsg, setPlaceComponentMsg] = useState<string | null>(null);
-  const nextRef =
-    placementState && placementState.currentIndex < placementState.order.length
-      ? placementState.order[placementState.currentIndex]
-      : null;
+  const nextRef = nextPendingRef(placementState);
+  const progress = placementProgress(placementState);
   const [allComponentsValidated, setAllComponentsValidated] = useState(false);
   // P2.6 - nets : generation, affichage, validation/rejet par net, application.
   const [netsBusy, setNetsBusy] = useState(false);
@@ -492,8 +491,8 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
             {!placementState
               ? 'Initialisation du placement…'
               : nextRef
-                ? `Placement ${nextRef} (${placementState.currentIndex + 1}/${placementState.order.length})`
-                : `Placement terminé (${placementState.order.length}/${placementState.order.length})`}
+                ? `Placement ${nextRef} (${progress.fixed}/${progress.total})`
+                : `Placement terminé (${progress.fixed}/${progress.total})`}
           </div>
           <button
             type="button"
