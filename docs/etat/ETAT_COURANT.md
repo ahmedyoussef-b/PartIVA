@@ -1,9 +1,9 @@
 # État courant du projet
 
 **Date de mise à jour :** 2026-12-15
-**Dernière sous-étape :** **Clôture formelle chantier NET Intelligence Engine (LOTS 1-6-c)** — bilan documentaire, dettes annotées post-clôture.
-**Branche courante :** `master` — HEAD à vérifier avec `git log --oneline -1` (dernier commit : `c8bddf9` LOT 6-c)
-**Prochaine étape :** O1 (CDC Intelligence Engine CDC-1 Semantic IR) puis O3 (chantier séparé RAG/Electrical Knowledge, spécification/lots) puis O4 (remontée `D-NET-DECOUPLING-DISTANCE` au chantier MGF) puis O8-a/b (documentation dettes Basse NET) — séquentiel R2.
+**Dernière sous-étape :** **CDC Intelligence Engine CDC-1 (Semantic IR, E.1-CDC-a)** — `src/lib/cdc/semantic-ir.ts` + intégration additive `src/app/api/pcb/analyze/route.ts` + persistance `data/pcb-cdc/<projectId>/semantic-ir.json` (pas Prisma). Tests 6/6 PASS. Preuve runtime `cmxcgfelq00002ofc4sty18if` (CDC1 vide => `incomplete`, unknown explicite).
+**Branche courante :** `master` — HEAD à vérifier avec `git log --oneline -1` (dernier commit : `e648ac4` O5)
+**Prochaine étape :** O3 (spécification RAG/Electrical Knowledge + pont) puis O4 (remontée `D-NET-DECOUPLING-DISTANCE` au MGF) puis O8-a/b (documentation dettes Basse NET) puis CDC-2 (Functional IR) — séquentiel R2.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 

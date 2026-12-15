@@ -5,9 +5,12 @@ import { callGroq, hasLlmProvider } from '@/lib/ai/groq-client';
 import { PcbRequirementSchema } from '@/lib/pcb/requirement-schema';
 import { normalizeRequirements, type NormalizedRequirement } from '@/lib/pcb/analyze-mapping';
 import { assessCdcQuality } from '@/lib/pcb/cdc-quality';
+import { buildSemanticIR } from '@/lib/cdc/semantic-ir';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
 export const runtime = 'nodejs';
 
@@ -327,6 +330,18 @@ Règles :
     }
     await prisma.pcbProject.update({ where: { id: projectId }, data: { cdcHash, status: 'requirements_review' } });
 
+    // CDC-1 (additif) : Semantic IR persisté en fichier (pas Prisma, A6 non validé).
+    let semanticIr: Awaited<ReturnType<typeof buildSemanticIR>> | null = null;
+    try {
+      semanticIr = await buildSemanticIR(cdc, { projectId, apiKey });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'semantic-ir.json'), JSON.stringify(semanticIr, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] SemanticIR', { projectId, status: semanticIr.validation_status, unknowns: semanticIr.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] SemanticIR non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -358,6 +373,7 @@ Règles :
       onlyInPass2,
       ranked: rankedStatus,
       selectedCandidateIds: selected.map((c) => c.id),
+      semanticIr,
     });
   } finally {
     guard.release();

@@ -728,6 +728,14 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 
 ---
 
+## CDC Intelligence Engine — CDC-1 (2026-12-15)
+
+- **E.1-CDC-a (Semantic IR)** : `src/lib/cdc/semantic-ir.ts` (types + `buildSemanticIR`/`parseSemanticIR`/`buildSemanticIrPrompt`). Extraction 6 champs (objectives, functions, actors, environment, needs, unknowns) + `source='CDC1'` + `validation_status`. LLM via `callGroq` + `acquireLlmGuard/hashKey`. Persistance additif `data/pcb-cdc/<projectId>/semantic-ir.json` (pas Prisma, A6 non validé) intégrée dans `src/app/api/pcb/analyze/route.ts` (non bloquant).
+- **Preuve runtime** : `cmxcgfelq00002ofc4sty18if` => `validation_status='incomplete'`, unknown explicite "CDC1 vide - aucun champ extractible (needs_review)" (CDC1 texte absent en DB locale; pas d'invention).
+- **Tests** : `src/lib/cdc/semantic-ir.test.ts` 6/6 PASS.
+- **Dettes** : `D-CDC-SEMANTIC-IR-NON-PROUVE` (Moyenne), `D-CDC-IR-FILE-ONLY` (Basse), `D-CDC-RAG-M1-ABSENT` (Moyenne).
+- **Limites** : RAG M1 non branché (CDC-7), pas d'UI, A1/A6 non validés.
+
 ## NET Intelligence Engine — CLOS (LOTS 1-6-c, 2026-12-15)
 
 Bilan : 8 lots, 8 commits (`e5da1bd`, `63ac123`, `daf5c56`, `6049c32`, `461d1a3`, `c0ea196`, `2f326a4`, `c8bddf9`), 118 tests cumul verts (dernier run), 13 dettes soldées, 12 dettes NET actives. Détail et limites : voir `docs/etat/ETAT_COURANT.md` (section "Chantier NET Intelligence Engine — CLOS").

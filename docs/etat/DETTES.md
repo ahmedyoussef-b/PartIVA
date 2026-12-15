@@ -1602,3 +1602,21 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — **reste active** (fallback graphe prouvé, LLM non relancé).
 - `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout).
 - `D-NET-UI-CAPTURE-NON-BROWSER` (Basse) — **reste active** (preuve HTML persistée, pas de PNG navigateur/Tauri).
+
+### `D-CDC-SEMANTIC-IR-NON-PROUVE` — Semantic IR non prouvé en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-1) :** `buildSemanticIR` + persistance `data/pcb-cdc/<projectId>/semantic-ir.json` intégrés (analyze/route.ts, additif). Preuve runtime sur `cmxcgfelq00002ofc4sty18if` avec CDC1 vide (unknown explicite, validation_status=incomplete). Aucun parcours UI prouvé avec CDC1 réel.
+- **Condition de resolution :** prouver génération semantic-ir.json depuis un CDC1 réel via UI/analyze route, et affichage/consommation UI.
+
+### `D-CDC-IR-FILE-ONLY` — Semantic IR en JSON, pas Prisma (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-1) :** Semantic IR persisté en fichier JSON (`data/pcb-cdc/<projectId>/semantic-ir.json`). A6 non validé ; pas de table Prisma.
+- **Condition de resolution :** décider migration Prisma (si A6 validé) ou acter le fichier comme source canonique.
+
+### `D-CDC-RAG-M1-ABSENT` — RAG M1 absent pour CDC-1 (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-1) :** CDC-1 n'appelle pas `searchRag` (M1). `D-RAG-M1-M2-NON-BRANCHE` reste active. Contexte RAG CDC non branché dans buildSemanticIR.
+- **Condition de resolution :** brancher `searchRag('rag_cdc', ...)` dans buildSemanticIR (CDC-7) avec preuve runtime.
