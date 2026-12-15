@@ -8,6 +8,7 @@ import type { PlacementState } from './placement-state';
 import type { ComponentPoint } from './place-component';
 import { synthesizeAdopted } from './place-component';
 import { validateDesignRules } from './design-rules';
+import { pinOffset, rotateOffset } from './pin-offsets';
 import {
   computeAllLocalScores,
   estimateRoutability,
@@ -80,12 +81,25 @@ export function buildPlacementVerdict(
   const proximity = nearest
     ? `${candidate.ref} à ${round(nearest.d)} mm de ${nearest.ref}`
     : `${candidate.ref} sans composant fixé de référence`;
-  const decoupling =
-    candidate.ref.toUpperCase().startsWith('C') &&
-    nearest?.ref.toUpperCase() === 'U1' &&
-    nearest.d <= 5
-      ? 'découplage respecté'
-      : null;
+  const u1Fixed = nearest?.ref.toUpperCase() === 'U1'
+    ? fixed.find((f) => f.ref.toUpperCase() === 'U1')
+    : undefined;
+  let decoupling: string | null = null;
+  if (candidate.ref.toUpperCase().startsWith('C') && u1Fixed) {
+    const up = rotateOffset(
+      pinOffset('Package_DIP:DIP-8_W7.62mm', '8') ?? { dx: 0, dy: 0 },
+      u1Fixed.rotationDeg,
+    );
+    const cp = rotateOffset(
+      pinOffset('Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', '1') ?? { dx: 0, dy: 0 },
+      candidate.rotationDeg,
+    );
+    const pinGap = Math.hypot(
+      u1Fixed.xMm + up.dx - (candidate.xMm + cp.dx),
+      u1Fixed.yMm + up.dy - (candidate.yMm + cp.dy),
+    );
+    if (pinGap <= 5) decoupling = 'découplage respecté';
+  }
   const overlap = local?.reasons?.some((r) => /chevauche/i.test(r)) ? 'chevauchement détecté' : 'aucun chevauchement';
 
   let rejectCode: PlacementRejectCode = null;

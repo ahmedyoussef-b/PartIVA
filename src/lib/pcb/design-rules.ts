@@ -1,6 +1,7 @@
 // Axe 2 - verification deterministe des regles DESIGN1, a cote de
 // verifyPlacement (inchangé). Ne modifie pas la signature de verifyPlacement.
 import type { Design1 } from './design/types';
+import { pinOffsetFromDesign, rotateOffset } from './pin-offsets';
 
 export interface DesignRuleCandidate {
   ref: string;
@@ -28,7 +29,27 @@ const distance = (a: DesignRuleCandidate, b: DesignRuleCandidate) =>
   Math.hypot(a.xMm - b.xMm, a.yMm - b.yMm);
 
 const C2_U1_MAX_MM = 5;
+const TIMING_MAX_MM = 10;
 const LED_LOOP_MAX_MM = 15;
+
+/** Distance broche-à-broche via la table d'offsets statique (E.1). */
+function pinDistance(
+  a: DesignRuleCandidate,
+  pinA: string,
+  b: DesignRuleCandidate,
+  pinB: string,
+  design: Design1,
+): number | null {
+  const oa = pinOffsetFromDesign(design, a.ref, pinA);
+  const ob = pinOffsetFromDesign(design, b.ref, pinB);
+  if (!oa || !ob) return null;
+  const ra = rotateOffset(oa, a.rotationDeg ?? 0);
+  const rb = rotateOffset(ob, b.rotationDeg ?? 0);
+  return Math.hypot(
+    a.xMm + ra.dx - (b.xMm + rb.dx),
+    a.yMm + ra.dy - (b.yMm + rb.dy),
+  );
+}
 
 /**
  * Verifie les regles DESIGN1 sur les composants DEJA PLACES (fixed + candidat
@@ -36,9 +57,9 @@ const LED_LOOP_MAX_MM = 15;
  * sont pas pris en compte : sinon DESIGN1 lui-meme (C2 a 21 mm de U1) ferait
  * rejeter le premier placement.
  *
- * PROXY DOCUMENTE : "C2 au plus pres de U1.VCC" est verifie en distance
- * centre-a-centre C2 <-> U1 (placement-state.json ne stocke pas de coordonnees
- * de broches). Les offsets de pins ne sont pas ajoutes a ce stade.
+ * E.1 : les distances electriques sont calculees BROCHE-A-BROCHE via la table
+ * statique `pin-offsets.ts` (offsets approximatifs derives des dimensions
+ * KiCad/IPC). Repli centre-a-centre uniquement si un offset est indisponible.
  */
 export function validateDesignRules(
   candidates: DesignRuleCandidate[],
@@ -54,12 +75,33 @@ export function validateDesignRules(
   const c2 = byRef.get('C2');
   const hasDecoupling = rules.some((r) => /c2|decoupl/i.test(r));
   if (hasDecoupling && u1 && c2) {
-    const d = distance(c2, u1);
+    const d = pinDistance(c2, '1', u1, '8', design) ?? distance(c2, u1);
     if (d > C2_U1_MAX_MM) {
       violations.push({
-        code: 'design_rule_violated: C2 > 5 mm de U1',
-        message: `Decouplage : C2 a ${d.toFixed(1)} mm de U1 (max ${C2_U1_MAX_MM} mm).`,
+        code: 'design_rule_violated: decoupling_distance',
+        message: `Decouplage : C2.1 a ${d.toFixed(1)} mm de U1.8 (max ${C2_U1_MAX_MM} mm).`,
         refs: ['C2', 'U1'],
+        distanceMm: d,
+      });
+    }
+  }
+
+  // Timing : R1.2 et R2.1 pres de U1.7 (DISCH), C1.1 pres de U1.6 (THRES).
+  const timingPairs: Array<[string, string, string, string]> = [
+    ['R1', '2', 'U1', '7'],
+    ['R2', '1', 'U1', '7'],
+    ['C1', '1', 'U1', '6'],
+  ];
+  for (const [ref, pin, targetRef, targetPin] of timingPairs) {
+    const component = byRef.get(ref);
+    const target = byRef.get(targetRef);
+    if (!component || !target) continue;
+    const d = pinDistance(component, pin, target, targetPin, design);
+    if (d !== null && d > TIMING_MAX_MM) {
+      violations.push({
+        code: 'design_rule_violated: timing_distance',
+        message: `${ref}.${pin} a ${d.toFixed(1)} mm de ${targetRef}.${targetPin} (max ${TIMING_MAX_MM} mm).`,
+        refs: [ref, targetRef],
         distanceMm: d,
       });
     }

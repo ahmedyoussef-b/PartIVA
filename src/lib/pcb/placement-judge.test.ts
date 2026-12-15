@@ -30,10 +30,10 @@ async function fixture() {
 const u1 = { ref: 'U1', xMm: 50, yMm: 50, rotationDeg: 0 };
 
 describe('buildPlacementVerdict (Etape D - juge deterministe)', () => {
-  it('1. C2 a 3 mm de U1 -> accepte, rationale FR sur le placement', async () => {
+  it('1. C2.1 a 4 mm de U1.8 -> accepte, rationale FR sur le placement', async () => {
     const { design, state } = await fixture();
     const verdict = buildPlacementVerdict(
-      { ref: 'C2', xMm: 53, yMm: 50, rotationDeg: 0 },
+      { ref: 'C2', xMm: 60.31, yMm: 46.19, rotationDeg: 0 },
       [u1],
       design,
       state,
@@ -46,17 +46,17 @@ describe('buildPlacementVerdict (Etape D - juge deterministe)', () => {
     expect(verdict.rationale).toContain('accepté');
   });
 
-  it('2. C2 a 8 mm de U1 -> rejete design_rule_violated', async () => {
+  it('2. C2.1 a 6 mm de U1.8 -> rejete design_rule_violated', async () => {
     const { design, state } = await fixture();
     const verdict = buildPlacementVerdict(
-      { ref: 'C2', xMm: 58, yMm: 50, rotationDeg: 0 },
+      { ref: 'C2', xMm: 62.31, yMm: 46.19, rotationDeg: 0 },
       [u1],
       design,
       state,
     );
     expect(verdict.accepted).toBe(false);
     expect(verdict.rejectCode).toBe('design_rule_violated');
-    expect(verdict.rationale).toContain('C2 > 5 mm de U1');
+    expect(verdict.rationale).toContain('decoupling_distance');
   });
 
   it('3. candidat hors cadre -> rejete quality_rejected', async () => {
@@ -75,8 +75,8 @@ describe('buildPlacementVerdict (Etape D - juge deterministe)', () => {
   it('4. rationale FR : jamais de netlist ni de CDC', async () => {
     const { design, state } = await fixture();
     for (const point of [
-      { ref: 'C2', xMm: 53, yMm: 50, rotationDeg: 0 },
-      { ref: 'C2', xMm: 58, yMm: 50, rotationDeg: 0 },
+      { ref: 'C2', xMm: 60.31, yMm: 46.19, rotationDeg: 0 },
+      { ref: 'C2', xMm: 62.31, yMm: 46.19, rotationDeg: 0 },
       { ref: 'R1', xMm: 200, yMm: 200, rotationDeg: 0 },
     ]) {
       const { rationale } = buildPlacementVerdict(point, [u1], design, state);
@@ -88,7 +88,7 @@ describe('buildPlacementVerdict (Etape D - juge deterministe)', () => {
 
   it('5. score = combinaison locale + routabilite + regles (pas le score local seul)', async () => {
     const { design, state } = await fixture();
-    const candidate = { ref: 'C2', xMm: 53, yMm: 50, rotationDeg: 0 };
+    const candidate = { ref: 'C2', xMm: 60.31, yMm: 46.19, rotationDeg: 0 };
     const verdict = buildPlacementVerdict(candidate, [u1], design, state);
     const placed = [u1, candidate];
     const adopted = synthesizeAdopted(state, design);

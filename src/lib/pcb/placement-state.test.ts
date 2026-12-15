@@ -14,7 +14,7 @@ import {
 } from './placement-state';
 
 const PROJECT_ID = 'cmxcgfelq00002ofc4sty18if';
-const EXPECTED_ORDER = ['U1', 'J1', 'R1', 'R2', 'R3', 'C1', 'C2', 'D1'];
+const EXPECTED_ORDER = ['U1', 'C2', 'R1', 'R2', 'C1', 'R3', 'D1', 'J1'];
 
 async function design1(): Promise<Design1> {
   const raw = await fs.readFile(
@@ -31,15 +31,15 @@ afterEach(async () => {
   }
 });
 
-describe('computeOrderFromNetlist (A - ordre par centralite)', () => {
-  it('1. DESIGN1 donne exactement U1, J1, R1, R2, R3, C1, C2, D1', async () => {
+describe('computeOrderFromNetlist (E.1 - ordre electrique (dp))', () => {
+  it('1. DESIGN1 donne exactement U1, C2, R1, R2, C1, R3, D1, J1', async () => {
     const design = await design1();
-    expect(computeOrderFromNetlist(design.netlist)).toEqual(EXPECTED_ORDER);
+    expect(computeOrderFromNetlist(design.netlist, design.placement.rules)).toEqual(EXPECTED_ORDER);
   });
 
   it('2. compte les paires (ref,pin) distinctes : R3.2 ne compte pas deux fois', async () => {
     const design = await design1();
-    const withDuplicate = computeOrderFromNetlist(design.netlist);
+    const withDuplicate = computeOrderFromNetlist(design.netlist, design.placement.rules);
     const deduped: Design1['netlist'] = {
       ...design.netlist,
       nets: design.netlist.nets.map((net) => ({
@@ -47,10 +47,10 @@ describe('computeOrderFromNetlist (A - ordre par centralite)', () => {
         pins: Array.from(new Set(net.pins)),
       })),
     };
-    expect(computeOrderFromNetlist(deduped)).toEqual(withDuplicate);
+    expect(computeOrderFromNetlist(deduped, design.placement.rules)).toEqual(withDuplicate);
   });
 
-  it('3. departage a pins egales : IC > connecteur > passif, puis declaration', () => {
+  it('3. ordre electrique : IC > decouplage > passif > connecteur', () => {
     const netlist: Design1['netlist'] = {
       components: [
         { ref: 'R9', name: 'Resistor' },
@@ -65,19 +65,19 @@ describe('computeOrderFromNetlist (A - ordre par centralite)', () => {
       connections: [],
       notes: [],
     };
-    expect(computeOrderFromNetlist(netlist)).toEqual(['U9', 'J1', 'R9', 'C9']);
+    expect(computeOrderFromNetlist(netlist)).toEqual(['U9', 'C9', 'R9', 'J1']);
   });
 
   it('4. deterministe : deux appels identiques, et ref inconnue ignoree', async () => {
     const design = await design1();
-    expect(computeOrderFromNetlist(design.netlist)).toEqual(
-      computeOrderFromNetlist(design.netlist),
+    expect(computeOrderFromNetlist(design.netlist, design.placement.rules)).toEqual(
+      computeOrderFromNetlist(design.netlist, design.placement.rules),
     );
     const withGhost: Design1['netlist'] = {
       ...design.netlist,
       nets: [...design.netlist.nets, { name: 'GHOST', pins: ['ZZ9.1', 'ZZ9.2'] }],
     };
-    expect(computeOrderFromNetlist(withGhost)).toEqual(EXPECTED_ORDER);
+    expect(computeOrderFromNetlist(withGhost, design.placement.rules)).toEqual(EXPECTED_ORDER);
   });
 });
 

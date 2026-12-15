@@ -2,6 +2,7 @@
 import type { AdoptedFlux } from './adopted-flux';
 import type { Design1 } from './design/types';
 import type { PlacementState, PlacementStateComponent } from './placement-state';
+import { pinOffset, rotateOffset } from './pin-offsets';
 
 export interface ComponentPoint {
   ref: string;
@@ -133,16 +134,25 @@ export function fallbackPosition(state: PlacementState, ref: string): Omit<Compo
   const collides = (x: number, y: number) =>
     fixed.some((p) => Math.abs(p.xMm - x) < 2.5 && Math.abs(p.yMm - y) < 2.5);
 
-  // Decouplage : toutes les options restent a <= 5 mm de U1. Le repli ne doit
-  // jamais s'eloigner pour eviter un overlap (sinon C2 finit a 8 mm).
+  // Decouplage E.1 : C2.1 doit etre pres de U1.8 (offsets statiques).
+  // Le repli ne doit jamais s'eloigner pour eviter un overlap.
   if (upper(ref).startsWith('C') && u1?.status === 'fixed') {
+    const u1Pin = rotateOffset(
+      pinOffset('Package_DIP:DIP-8_W7.62mm', '8') ?? { dx: 0, dy: 0 },
+      u1.rotation,
+    );
+    const capPin = pinOffset('Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', '1') ?? { dx: 0, dy: 0 };
+    const base = {
+      x: u1.x + u1Pin.dx - capPin.dx,
+      y: u1.y + u1Pin.dy - capPin.dy,
+    };
     const options = [
-      { x: u1.x + 3, y: u1.y },
-      { x: u1.x, y: u1.y + 3 },
-      { x: u1.x - 3, y: u1.y },
-      { x: u1.x, y: u1.y - 3 },
-      { x: u1.x + 4, y: u1.y + 2 },
-      { x: u1.x - 4, y: u1.y - 2 },
+      base,
+      { x: base.x, y: base.y + 1 },
+      { x: base.x, y: base.y - 1 },
+      { x: base.x + 1, y: base.y },
+      { x: base.x - 1, y: base.y },
+      { x: base.x + 2, y: base.y + 2 },
     ].map((p) => ({ xMm: clampX(p.x), yMm: clampY(p.y) }));
     const chosen =
       options.find((o) => !collides(o.xMm, o.yMm)) ??

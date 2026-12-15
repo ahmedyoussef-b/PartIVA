@@ -150,7 +150,7 @@ export async function POST(req: Request) {
             verdictScore = verdict.score;
             source = 'llm';
           } else {
-            ruleViolation = `${verdict.rejectCode}: ${verdict.rationale}`;
+            ruleViolation = verdict.rationale;
           }
         }
       }

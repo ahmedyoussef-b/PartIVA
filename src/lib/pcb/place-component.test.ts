@@ -5,6 +5,7 @@ import type { Design1 } from './design/types';
 import { buildPlacementState } from './placement-state';
 import { evaluateCandidate } from './design-rules';
 import { buildPlacementVerdict } from './placement-judge';
+import { pinOffset, rotateOffset } from './pin-offsets';
 import {
   fallbackPosition,
   getNextPending,
@@ -35,6 +36,13 @@ async function freshState() {
   };
 }
 
+/** Écart réel C2.1 ↔ U1.8 via la table d'offsets. */
+function decouplingGap(c2x: number, c2y: number, u1x: number, u1y: number): number {
+  const up = rotateOffset(pinOffset('Package_DIP:DIP-8_W7.62mm', '8')!, 0);
+  const cp = rotateOffset(pinOffset('Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', '1')!, 0);
+  return Math.hypot(u1x + up.dx - (c2x + cp.dx), u1y + up.dy - (c2y + cp.dy));
+}
+
 describe('place-component (Etape C - 1 clic = 1 composant)', () => {
   it('1. le premier composant pending est U1', async () => {
     const { state } = await freshState();
@@ -45,26 +53,27 @@ describe('place-component (Etape C - 1 clic = 1 composant)', () => {
   it('2. 1er clic : U1 fixed, currentIndex=1, les 7 autres pending', async () => {
     const { state } = await freshState();
     const next = markFixed(state, 'U1', { xMm: 35, yMm: 27.5, rotationDeg: 0 }, 95, 'IC central', true);
-    const u1 = next.components.find((c) => c.ref === 'U1')!;
-    expect(u1).toMatchObject({ x: 35, y: 27.5, status: 'fixed', score: 95, rationale: 'IC central' });
+    expect(next.components.find((c) => c.ref === 'U1')).toMatchObject({
+      x: 35, y: 27.5, status: 'fixed', score: 95, rationale: 'IC central',
+    });
     expect(next.currentIndex).toBe(1);
     expect(next.components.filter((c) => c.status === 'pending')).toHaveLength(7);
-    expect(getNextPending(next)).toBe('J1');
+    expect(getNextPending(next)).toBe('C2');
   });
 
-  it('3. 2e clic : J1 fixed, currentIndex=2', async () => {
+  it("3. 2e clic : C2 (decouplage) fixed, currentIndex=2", async () => {
     const { state } = await freshState();
     let s = markFixed(state, 'U1', { xMm: 35, yMm: 27.5, rotationDeg: 0 }, 95, 'IC', true);
-    s = markFixed(s, 'J1', { xMm: 2, yMm: 24, rotationDeg: 0 }, 90, 'Connecteur sur le bord', true);
+    s = markFixed(s, 'C2', fallbackPosition(s, 'C2'), 90, 'Decouplage pres de U1', true);
     expect(s.currentIndex).toBe(2);
-    expect(s.components.find((c) => c.ref === 'J1')?.status).toBe('fixed');
+    expect(s.components.find((c) => c.ref === 'C2')?.status).toBe('fixed');
     expect(getNextPending(s)).toBe('R1');
   });
 
   it('4. Placer tout : la cible est la liste des pending dans order[]', async () => {
     const { state } = await freshState();
     let s = markFixed(state, 'U1', { xMm: 35, yMm: 27.5, rotationDeg: 0 }, 95, 'IC', true);
-    expect(targetsForRequest(s, { all: true })).toEqual(['J1', 'R1', 'R2', 'R3', 'C1', 'C2', 'D1']);
+    expect(targetsForRequest(s, { all: true })).toEqual(['C2', 'R1', 'R2', 'C1', 'R3', 'D1', 'J1']);
     for (const ref of targetsForRequest(s, { all: true })) {
       s = markFixed(s, ref, { xMm: 10, yMm: 10, rotationDeg: 0 }, 70, 'repli', true);
     }
@@ -76,66 +85,60 @@ describe('place-component (Etape C - 1 clic = 1 composant)', () => {
   it('5. Re-optimiser U1 : pending puis fixed, sans toucher aux autres ni a currentIndex', async () => {
     const { state } = await freshState();
     let s = markFixed(state, 'U1', { xMm: 35, yMm: 27.5, rotationDeg: 0 }, 95, 'IC', true);
-    s = markFixed(s, 'J1', { xMm: 2, yMm: 24, rotationDeg: 0 }, 90, 'Connecteur', true);
+    s = markFixed(s, 'C2', fallbackPosition(s, 'C2'), 90, 'Decouplage', true);
     const pending = markPending(s, 'U1');
     expect(pending.currentIndex).toBe(2);
     expect(pending.components.find((c) => c.ref === 'U1')?.status).toBe('pending');
-    expect(pending.components.find((c) => c.ref === 'J1')?.status).toBe('fixed');
+    expect(pending.components.find((c) => c.ref === 'C2')?.status).toBe('fixed');
     const refixed = markFixed(pending, 'U1', { xMm: 30, yMm: 25, rotationDeg: 90 }, 96, 'Meilleur', false);
     expect(refixed.currentIndex).toBe(2);
-    expect(refixed.components.find((c) => c.ref === 'J1')).toEqual(s.components.find((c) => c.ref === 'J1'));
+    expect(refixed.components.find((c) => c.ref === 'C2')).toEqual(s.components.find((c) => c.ref === 'C2'));
     expect(targetsForRequest(refixed, { ref: 'U1' })).toEqual(['U1']);
   });
 
-  it('6. composants fixed = contraintes ; repli place C2 a <= 5 mm de U1', async () => {
+  it('6. fixed = contraintes ; repli place C2.1 a <= 5 mm de U1.8', async () => {
     const { state } = await freshState();
     let s = markFixed(state, 'U1', { xMm: 35, yMm: 27.5, rotationDeg: 0 }, 95, 'IC', true);
     expect(placedSoFar(s)).toEqual([{ ref: 'U1', xMm: 35, yMm: 27.5, rotationDeg: 0 }]);
     s = markFixed(s, 'C2', fallbackPosition(s, 'C2'), 70, 'repli', true);
     const c2 = s.components.find((c) => c.ref === 'C2')!;
-    expect(Math.abs(c2.x - 35)).toBeLessThanOrEqual(5);
-    expect(Math.abs(c2.y - 27.5)).toBeLessThanOrEqual(5);
+    expect(decouplingGap(c2.x, c2.y, 35, 27.5)).toBeLessThanOrEqual(5);
   });
 
-  it('10. juge deterministe : C2 a 8 mm rejete, repli a 3 mm accepte avec rationale FR', async () => {
+  it('10. juge : C2 a 6 mm de U1.8 rejete, repli accepte avec rationale FR', async () => {
     const { state, design } = await freshState();
     const fixedState = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 95, 'IC', true);
     const fixed = placedSoFar(fixedState);
     const bad = buildPlacementVerdict(
-      { ref: 'C2', xMm: 58, yMm: 50, rotationDeg: 0 },
-      fixed,
-      design,
-      fixedState,
+      { ref: 'C2', xMm: 62.31, yMm: 46.19, rotationDeg: 0 },
+      fixed, design, fixedState,
     );
     expect(bad.accepted).toBe(false);
     expect(bad.rejectCode).toBe('design_rule_violated');
     const p = fallbackPosition(fixedState, 'C2');
     const good = buildPlacementVerdict({ ref: 'C2', ...p }, fixed, design, fixedState);
     expect(good.accepted).toBe(true);
-    expect(good.rationale).toContain('C2');
-    expect(good.rationale).toContain('U1');
     expect(good.rationale).toContain('découplage respecté');
   });
 
-  it('9. repli C2 reste <= 5 mm de U1 meme avec un overlap a (u1.x+3, u1.y)', async () => {
+  it('9. repli C2 respecte la distance pins meme avec un overlap', async () => {
     const { state } = await freshState();
     let s = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 95, 'IC', true);
     s = markFixed(s, 'R3', { xMm: 53, yMm: 50, rotationDeg: 0 }, 70, 'overlap', true);
     const p = fallbackPosition(s, 'C2');
-    expect(Math.hypot(p.xMm - 50, p.yMm - 50)).toBeLessThanOrEqual(5);
+    expect(decouplingGap(p.xMm, p.yMm, 50, 50)).toBeLessThanOrEqual(5);
   });
 
-  it('8. violation C2 > 5 mm -> repli fallbackPosition accepte, sans 2e appel LLM', async () => {
+  it('8. violation decoupling_distance -> repli accepte, sans 2e appel LLM', async () => {
     const { state, design } = await freshState();
     const fixedState = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 95, 'IC', true);
     const fixed = placedSoFar(fixedState);
-    const bad = evaluateCandidate('C2', { xMm: 58, yMm: 50, rotationDeg: 0 }, fixed, design);
+    const bad = evaluateCandidate('C2', { xMm: 62.31, yMm: 46.19, rotationDeg: 0 }, fixed, design);
     expect(bad.accepted).toBe(false);
-    expect(bad.violations[0]?.code).toContain('C2 > 5 mm de U1');
+    expect(bad.violations[0]?.code).toContain('decoupling_distance');
     const fallback = fallbackPosition(fixedState, 'C2');
-    const good = evaluateCandidate('C2', fallback, fixed, design);
-    expect(good.accepted).toBe(true);
-    expect(Math.hypot(fallback.xMm - 50, fallback.yMm - 50)).toBeLessThanOrEqual(5);
+    expect(evaluateCandidate('C2', fallback, fixed, design).accepted).toBe(true);
+    expect(decouplingGap(fallback.xMm, fallback.yMm, 50, 50)).toBeLessThanOrEqual(5);
   });
 
   it('7. synthesizeAdopted : board 70x55, anchors vides (U1 re-optimisable)', async () => {

@@ -41,33 +41,56 @@ export function placementStatePath(projectId: string): string {
   );
 }
 
-/** 0 = IC, 1 = connecteur, 2 = passif. */
-function typeRank(ref: string, footprint?: string): number {
+/**
+ * Rôle électrique (E.1 / décision (dp)) :
+ * 0 = IC / cœur, 1 = découplage, 2 = timing, 3 = charge, 4 = connecteur.
+ * L'ordre de déclaration DESIGN1 sert de départage (décision (dk)).
+ */
+function electricalRank(
+  ref: string,
+  footprint: string,
+  nets: Set<string>,
+  decouplingRefs: Set<string>,
+): number {
   const r = ref.trim().toUpperCase();
-  const fp = (footprint ?? '').toLowerCase();
-  if (/^U/.test(r) || fp.includes('package_') || /ic|micro|mcu|timer/.test(fp)) return 0;
-  if (/^(J|P|CN)/.test(r) || fp.includes('connector') || fp.includes('usb')) return 1;
+  const fp = footprint.toLowerCase();
+  if (/^U/.test(r) || fp.includes('package_')) return 0;
+  if (/^(J|P|CN)/.test(r) || fp.includes('connector')) return 4;
+  if (decouplingRefs.has(r)) return 1;
+  const isCapacitor = /^C/.test(r) || /capacitor|c_disc/i.test(fp);
+  if (isCapacitor && [...nets].some((n) => /vcc|vdd|5v|3v3|power/i.test(n))) return 1;
+  if ([...nets].some((n) => /trig|thres|disch|timing/i.test(n))) return 2;
+  if ([...nets].some((n) => /out|led/i.test(n))) return 3;
   return 2;
 }
 
 /**
- * Ordre determine par centralite : nombre de paires (ref, pin) DISTINCTES
- * dans les nets, decroissant. Departage : IC > connecteur > passif, puis ordre
- * de declaration dans DESIGN1 (stable et reproductible).
+ * Ordre ÉLECTRIQUE (dp) : cœur → découplage → timing → charge → connecteur.
+ * U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1 sur le projet de référence.
  */
-export function computeOrderFromNetlist(netlist: Design1['netlist']): string[] {
+export function computeOrderFromNetlist(
+  netlist: Design1['netlist'],
+  rules: string[] = [],
+): string[] {
   const components = Array.isArray(netlist?.components) ? netlist.components : [];
+  const decouplingRefs = new Set<string>();
+  for (const rule of rules.filter((r) => /coupl/i.test(r))) {
+    for (const match of rule.matchAll(/([A-Z]+\d+)/gi)) {
+      const ref = match[1]!.toUpperCase();
+      if (/^C/.test(ref)) decouplingRefs.add(ref);
+    }
+  }
   const footprints = new Map(
     components.map((c) => [String(c.ref ?? '').toUpperCase(), c.footprint ?? '']),
   );
-  const pinsByRef = new Map<string, Set<string>>();
+  const netsByRef = new Map<string, Set<string>>();
   for (const net of Array.isArray(netlist?.nets) ? netlist.nets : []) {
     for (const pin of Array.isArray(net?.pins) ? net.pins : []) {
-      const [ref, num] = String(pin).split('.');
-      if (!ref || num === undefined || num === '') continue;
+      const [ref] = String(pin).split('.');
+      if (!ref) continue;
       const key = ref.toUpperCase();
-      if (!pinsByRef.has(key)) pinsByRef.set(key, new Set());
-      pinsByRef.get(key)!.add(num);
+      if (!netsByRef.has(key)) netsByRef.set(key, new Set());
+      netsByRef.get(key)!.add(net.name ?? '');
     }
   }
   const declaration = new Map<string, number>();
@@ -79,12 +102,9 @@ export function computeOrderFromNetlist(netlist: Design1['netlist']): string[] {
   return [...refs].sort((a, b) => {
     const ka = a.toUpperCase();
     const kb = b.toUpperCase();
-    const ca = pinsByRef.get(ka)?.size ?? 0;
-    const cb = pinsByRef.get(kb)?.size ?? 0;
-    if (cb !== ca) return cb - ca;
-    const ta = typeRank(a, footprints.get(ka));
-    const tb = typeRank(b, footprints.get(kb));
-    if (ta !== tb) return ta - tb;
+    const ra = electricalRank(a, footprints.get(ka) ?? '', netsByRef.get(ka) ?? new Set(), decouplingRefs);
+    const rb = electricalRank(b, footprints.get(kb) ?? '', netsByRef.get(kb) ?? new Set(), decouplingRefs);
+    if (ra !== rb) return ra - rb;
     return (declaration.get(ka) ?? 0) - (declaration.get(kb) ?? 0);
   });
 }
@@ -112,7 +132,7 @@ export function buildPlacementState(
       originY: board.originY,
     },
     components,
-    order: computeOrderFromNetlist(netlist),
+    order: computeOrderFromNetlist(netlist, placement?.rules ?? []),
     currentIndex: 0,
   };
 }

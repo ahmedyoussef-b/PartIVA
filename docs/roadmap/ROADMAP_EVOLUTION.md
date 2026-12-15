@@ -697,7 +697,22 @@ Module 3 (placement) clos à `d1da411`. P0/P2 (MGF Netlist déterministe) livré
 | **C** | `evaluate-move` + verrouillage post-placement + ajustement auto MGF | #7, #8, #5 | ✅ Clos (partiel) | `99d1ff2` + `b4e76c5` + `9d87f1b` ; application auto dans `correct-net` reportée en C-bis |
 | **C-bis** | Application auto MGF dans `correct-net` (chaîne `place/batch`, audit, rejet) | #8 | 🔄 En cours — socle livré (`70da17f` + `a029227`), reste test réel flag ON/OFF en session fraîche | — |
 | **D** | Décisions `(di)`/`(dj)` + dettes + rapport de clôture | — | ⏳ À venir | — |
-| Différé | File FIFO, cache, fantôme drag, feedback loop | #4, #6, #9, #10 | ⏸️ Différé | — |
+| Différé (partiel) | File FIFO, fantôme drag | — | ⏸️ Toujours différé | — |
+| ~~Différé~~ → Phase E | Orientation #4, cache #6, routabilité #9, feedback #10 | #4, #6, #9, #10 | ♻️ Absorbé par E.2 / E.3 | — |
+
+### Phase E — Règles d'art avancées MGF (20 innovations, 3 vagues)
+
+Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (10 initiales + 10 nouvelles), organisées en 3 vagues. Priorité E.1 (règles électriques critiques).
+
+| Vague | Innovations | Objet | Effort | Dépend de | Statut |
+|---|---|---|---|---|---|
+| **E.1 — Règles électriques critiques** | #1, #2, #3 (dérivées), #12 | Distance **broche-à-broche** (table d'offsets statique) : C2 ≤ 5 mm de U1.8, R1/R2 ≤ 10 mm de U1.7, C1 ≤ 10 mm de U1.6/2 ; ordre **électrique** U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1 `(dp)` | Faible | Axe 2 (clos) | 🔄 À venir |
+| **E.2 — Règles d'assemblage** | #4, #13, #14, #15, #16, #17, #19 | Courtyard IPC-7351 (Level B 0,25 mm), clearance de bord (125/25/10 mil), orientation cohérente (0/90/180°), THT perpendiculaire, tombstoning (pads symétriques), via-in-pad interdit | Moyen | E.1 | ⏳ À venir |
+| **E.3 — Règles de qualité** | #5, #6, #7, #8, #9, #10, #11, #18, #20 | Regroupement fonctionnel (blocs analogique/numérique), séparation thermique, fiduciaux globaux/locaux, routabilité HPWL affinée, cache MGF, feedback loop | Moyen | E.2 | ⏳ À venir |
+
+**Réconciliation avec l'ancien « Différé » :** #4 (orientation) est absorbé par E.2 ; #6 (cache), #9 (routabilité) et #10 (feedback) par E.3. File FIFO et fantôme drag restent différés.
+
+**Décision `(dp)` :** l'ordre électrique remplace l'ordre centralité `(dk)` pour l'ordre **global** de placement ; `(dk)` reste valide pour le **départage** (IC > connecteur > passif, puis ordre de déclaration DESIGN1).
 
 ### Décisions attendues (Phase D)
 - `(di)` : Déplacement manuel autorisé uniquement avant `appliedRunId != null` ; bouton `Déplacer` désactivé après `Placement appliqué ✓`.

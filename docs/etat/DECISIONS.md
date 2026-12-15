@@ -1062,7 +1062,7 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Date :** 2026-12-14 (étape A du flux composant par composant).
 - **Décision :** ordre de placement = centralité (nombre de paires `(ref, pin)` distinctes dans la netlist, décroissant), départage **IC > connecteur > passif**, puis **ordre de déclaration DESIGN1** (pas alphabétique). Sur le projet de référence : `U1, J1, R1, R2, R3, C1, C2, D1`.
 - **Justification :** l'ordre de déclaration est déterministe, reproductible et cohérent avec la logique fonctionnelle du design ; le critère explicite du prompt primait sur la mention « alphabétique » (ambiguïté signalée par l'IA interne).
-- **Conséquences :** `computeOrderFromNetlist` (`src/lib/pcb/placement-state.ts`) ; état persistant `placement-state.json` avec statuts `fixed`/`pending` et `currentIndex`. Le départage alphabétique est écarté.
+- **Conséquences :** `computeOrderFromNetlist` (`src/lib/pcb/placement-state.ts`) ; état persistant `placement-state.json` avec statuts `fixed`/`pending` et `currentIndex`. Le départage alphabétique est écarté. **(Remplacée pour l'ordre global par `(dp)` — `(dk)` ne conserve que le départage IC > connecteur > passif.)**
 
 ### `(dl)` - Portée des règles DESIGN1 et repli C2 (2026-12-15)
 
@@ -1077,3 +1077,17 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** juge de placement **déterministe** : `buildPlacementVerdict` (pur, aucun LLM) combine `computeAllLocalScores`, `estimateRoutability` et `validateDesignRules` → verdict `accepted/rejected`, score 0–100 et rationale française sur le placement. Le juge LLM est différé (Option 2, si budget arbitré et critère coût revisé à 2 appels/composant).
 - **Justification :** budget LLM épuisé sur groq/cloudflare, gemini proche du plafond ; préserver le critère « 1 appel LLM par composant » de l'étape C ; les briques déterministes existantes suffisent à juger qualité et règles.
 - **Conséquences :** rejet → `fallbackPosition` avec raison traçable (`design_rule_violated` / `quality_rejected`) ; `placement-judge.ts` n'appelle aucun LLM.
+
+### `(do)` - Phase E — Règles d'art avancées MGF (2026-12-15)
+
+- **Date :** 2026-12-15 (roadmap Chantier 6, Phase E).
+- **Décision :** la Phase E ajoute 20 innovations (10 initiales + 10 nouvelles) au Chantier 6, en 3 vagues : E.1 règles électriques critiques, E.2 règles d'assemblage, E.3 règles de qualité. Priorité E.1.
+- **Justification :** le placement est aujourd'hui géométrique (chevauchement, cadre, HPWL) ; les règles électriques, d'assemblage et de qualité doivent être vérifiées explicitement.
+- **Conséquences :** section « Phase E » dans `docs/roadmap/ROADMAP_EVOLUTION.md` ; les anciens éléments différés #4, #6, #9, #10 sont absorbés par E.2/E.3 (File FIFO et fantôme drag restent différés).
+
+### `(dp)` - Ordre électrique de placement (2026-12-15)
+
+- **Date :** 2026-12-15 (Phase E.1).
+- **Décision :** l'ordre **électrique** `U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1` remplace l'ordre centralité `(dk)` pour l'ordre **global** : découplage avant timing, timing avant charge, charge avant connecteur. `(dk)` reste valide pour le **départage** (IC > connecteur > passif, puis ordre de déclaration DESIGN1).
+- **Justification :** le découplage doit être placé avant les composants de temporisation, eux-mêmes avant la charge ; c'est l'ordre fonctionnel du circuit, pas la centralité topologique.
+- **Conséquences :** `computeOrderFromNetlist` (`placement-state.ts`) classé par rôle électrique ; `EXPECTED_ORDER` des tests mis à jour ; `placement-state.json` rafraîchi sans écraser les statuts `fixed`/`pending` ni `currentIndex` (idempotence Étape B).
