@@ -770,6 +770,15 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Tests** : `src/lib/cdc/parameters.test.ts` 5/5 PASS (paramètre confirmé explicite conservé, sans valeur prouvée => null/to_define+unknown, CDC1/IR vides => incomplete+unknown, normalisation catégories/statuts, JSON invalide => unknown sans invention).
 - **Dettes** : `D-CDC-PARAMETERS-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-PARAMETERS-FILE-ONLY` (Basse) ajoutée.
 
+## CDC Intelligence Engine — CDC-7 (2026-12-15)
+
+- **Constraint & Dependency (E.1-CDC-f)** : `src/lib/cdc/constraints.ts` (types `ConstraintDependency` = constraints + dependencies + unknowns + source + validation_status + ragHitsCount ; `buildConstraintDependencyPrompt`, `parseConstraintDependency`, `buildConstraintDependency`). Entrées = RequirementsStructure + ParameterEngineering + Feasibility + SemanticIR + FunctionalIR. RAG `rag_spec` additif/non bloquant. Aucune invention (unknown/needs_review).
+- **Intégration** : `src/app/api/pcb/analyze/route.ts` (additif, après ParameterEngineering) génère/persiste `data/pcb-cdc/<projectId>/constraints.json` et expose `constraintsDependencies`. Pas Prisma (A6 non validé), pas nouvel endpoint (A1 non validé).
+- **Preuve runtime (code-path direct, CDC1 absent)** : `data/pcb-cdc/cmxcgfelq00002ofc4sty18if/constraints.json` => status `incomplete`, constraints 0, dependencies 0, ragHitsCount 0 (early return), unknown explicite. Aucune invention.
+- **Preuve RAG directe (rag_spec)** : 5 hits (top 0.6797 PCB Design Rules — AtlasPCB ; 0.6607 manufacturers.md ; 0.6472 en.DM00115714.pdf ; 0.6130 PCB DFM Checklist — AtlasPCB ; 0.6103 manufacturers.md). Non-duplication M3/M4 : `git diff --stat` vide sur `generate-nets/route.ts` et `design-engine.ts`.
+- **Tests** : `src/lib/cdc/constraints.test.ts` 5/5 PASS (RAG injecté, entrées vides => incomplete, contrainte incomplète => needs_review+unknown, JSON invalide => unknown, normalisation dépendances).
+- **Dettes** : `D-CDC-CONSTRAINTS-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-CONSTRAINTS-FILE-ONLY` (Basse) ajoutée.
+
 ## NET LOT 8-a/b — Documentation 4 dettes Basse (2026-12-15)
 
 - **Périmètre docs uniquement** (pas de code). Dettes documentées (preuves existantes référencées), restent actives (Basse).

@@ -10,6 +10,7 @@ import { buildFunctionalIR } from '@/lib/cdc/functional-ir';
 import { buildRequirementsStructure } from '@/lib/cdc/requirements-struct';
 import { buildFeasibilityAnalysis } from '@/lib/cdc/feasibility';
 import { buildParameterEngineering } from '@/lib/cdc/parameters';
+import { buildConstraintDependency } from '@/lib/cdc/constraints';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -420,6 +421,20 @@ Règles :
       console.warn('[PCB:ANALYZE] ParameterEngineering non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-7 (additif) : Constraint & Dependency persisté en fichier (pas Prisma, A6 non validé).
+    let constraintsDependencies: Awaited<ReturnType<typeof buildConstraintDependency>> | null = null;
+    try {
+      if (semanticIr && functionalIr && requirementsStructure && feasibility && parametersEngineering) {
+        constraintsDependencies = await buildConstraintDependency(requirementsStructure, parametersEngineering, feasibility, semanticIr, functionalIr, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'constraints.json'), JSON.stringify(constraintsDependencies, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] ConstraintDependency', { projectId, status: constraintsDependencies.validation_status, constraints: constraintsDependencies.constraints.length, dependencies: constraintsDependencies.dependencies.length, ragHits: constraintsDependencies.ragHitsCount, unknowns: constraintsDependencies.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] ConstraintDependency non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -457,6 +472,7 @@ Règles :
       requirementsStructure,
       feasibility,
       parametersEngineering,
+      constraintsDependencies,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {

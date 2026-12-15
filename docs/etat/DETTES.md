@@ -1700,3 +1700,15 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Statut :** Active
 - **Cause (2026-12-15, CDC-6) :** persistance `data/pcb-cdc/<projectId>/parameters.json` (choix CDC-1 conservé ; A6 non validé).
 - **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
+
+### `D-CDC-CONSTRAINTS-NON-PROUVE` — Constraint & Dependency non prouvé en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-7) :** `buildConstraintDependency` intégré dans `analyze/route.ts` et constraints.json généré pour `cmxcgfelq00002ofc4sty18if` (code-path direct). CDC1/IR vides => `incomplete`, ragHitsCount 0 (early return), unknown explicite. Pas de preuve route HTTP/UI sur CDC1 réel.
+- **Condition de résolution :** exécuter analyze sur un CDC1 réel et capturer constraints.json avec contraintes/dépendances tracées ou unknowns justifiés.
+
+### `D-CDC-CONSTRAINTS-FILE-ONLY` — Constraint & Dependency en JSON fichier, pas Prisma (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-7) :** persistance `data/pcb-cdc/<projectId>/constraints.json` (choix CDC-1 conservé ; A6 non validé).
+- **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
