@@ -141,6 +141,26 @@ describe('place-component (Etape C - 1 clic = 1 composant)', () => {
     expect(decouplingGap(fallback.xMm, fallback.yMm, 50, 50)).toBeLessThanOrEqual(5);
   });
 
+  it('11. repli re-optimisation : U1 au coin (8,8) revient au centre, pas (8,8)', async () => {
+    const { state } = await freshState();
+    const corner = markFixed(state, 'U1', { xMm: 8, yMm: 8, rotationDeg: 0 }, 70, 'ancien repli', false);
+    const re = fallbackPosition(corner, 'U1', { reoptimize: true });
+    expect(re.xMm).toBe(35);
+    expect(re.yMm).toBe(27.5);
+    const fresh = fallbackPosition(state, 'U1');
+    expect(fresh.xMm).toBe(8);
+    expect(fresh.yMm).toBe(8);
+  });
+
+  it('12. markFixed arrondit x/y a 2 decimales', async () => {
+    const { state } = await freshState();
+    const s = markFixed(state, 'U1', { xMm: 14.316999999999999, yMm: 4.1899999999999995, rotationDeg: 0 }, 90, 'r', true);
+    const u1 = s.components.find((c) => c.ref === 'U1')!;
+    expect(u1.x).toBe(14.32);
+    expect(u1.y).toBe(4.19);
+    expect(Number.isInteger(u1.x * 100)).toBe(true);
+  });
+
   it('7. synthesizeAdopted : board 70x55, anchors vides (U1 re-optimisable)', async () => {
     const { state, design } = await freshState();
     const adopted = synthesizeAdopted(state, design);

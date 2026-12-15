@@ -532,7 +532,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
                   <span className="truncate">
                     {c.ref} ·{' '}
                     {c.status === 'fixed'
-                      ? `fixé (${c.x}, ${c.y}) · score ${c.score ?? '-'}`
+                      ? `fixé (${c.x.toFixed(2)}, ${c.y.toFixed(2)}) · score ${c.score ?? '-'}`
                       : 'en attente'}
                   </span>
                   {c.status === 'fixed' && (

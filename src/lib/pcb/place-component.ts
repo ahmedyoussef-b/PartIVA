@@ -12,6 +12,7 @@ export interface ComponentPoint {
 }
 
 const upper = (ref: string) => ref.trim().toUpperCase();
+const round2 = (v: number) => Math.round(v * 100) / 100;
 
 export function componentByRef(
   state: PlacementState,
@@ -59,8 +60,8 @@ export function markFixed(
       upper(c.ref) === upper(ref)
         ? {
             ...c,
-            x: point.xMm,
-            y: point.yMm,
+            x: round2(point.xMm),
+            y: round2(point.yMm),
             rotation: point.rotationDeg,
             status: 'fixed' as const,
             score,
@@ -123,7 +124,11 @@ export function synthesizeAdopted(state: PlacementState, design: Design1): Adopt
 }
 
 /** Position deterministe de repli quand aucun LLM n'est disponible. */
-export function fallbackPosition(state: PlacementState, ref: string): Omit<ComponentPoint, 'ref'> {
+export function fallbackPosition(
+  state: PlacementState,
+  ref: string,
+  opts: { reoptimize?: boolean } = {},
+): Omit<ComponentPoint, 'ref'> {
   const b = state.board;
   const clampX = (v: number) =>
     Math.min(Math.max(v, b.originX + 3), b.originX + b.widthMm - 3);
@@ -160,26 +165,52 @@ export function fallbackPosition(state: PlacementState, ref: string): Omit<Compo
         (a, b) =>
           Math.hypot(a.xMm - u1.x, a.yMm - u1.y) - Math.hypot(b.xMm - u1.x, b.yMm - u1.y),
       )[0]!;
-    return { xMm: chosen.xMm, yMm: chosen.yMm, rotationDeg: 0 };
+    return { xMm: round2(chosen.xMm), yMm: round2(chosen.yMm), rotationDeg: 0 };
   }
 
-  let xMm: number;
-  let yMm: number;
-  if (upper(ref).startsWith('J')) {
+  const current = componentByRef(state, ref);
+  let base: { xMm: number; yMm: number; rotationDeg: number };
+  if (opts.reoptimize && current?.status === 'fixed') {
+    // Re-optimisation : rester autour de la position courante. Un IC déjà
+    // poussé dans un coin est ramené au centre du plateau (jamais (8,8)).
+    const nearCorner =
+      current.x < b.originX + 15 || current.y < b.originY + 15;
+    base = /^U/i.test(ref.trim()) && nearCorner
+      ? {
+          xMm: b.originX + b.widthMm / 2,
+          yMm: b.originY + b.heightMm / 2,
+          rotationDeg: current.rotation,
+        }
+      : { xMm: current.x, yMm: current.y, rotationDeg: current.rotation };
+  } else if (upper(ref).startsWith('J')) {
     const i = state.order.indexOf(ref);
-    xMm = b.originX + 3;
-    yMm = b.originY + 3 + (i % 4) * 12;
+    base = {
+      xMm: b.originX + 3,
+      yMm: b.originY + 3 + (i % 4) * 12,
+      rotationDeg: 0,
+    };
   } else {
     const i = Math.max(0, state.order.indexOf(ref));
-    xMm = b.originX + 8 + (i % 4) * 15;
-    yMm = b.originY + 8 + Math.floor(i / 4) * 14;
+    base = {
+      xMm: b.originX + 8 + (i % 4) * 15,
+      yMm: b.originY + 8 + Math.floor(i / 4) * 14,
+      rotationDeg: 0,
+    };
   }
-  xMm = clampX(xMm);
-  yMm = clampY(yMm);
-  let guard = 0;
-  while (collides(xMm, yMm) && guard < 8) {
-    xMm = clampX(xMm + 5);
-    guard++;
-  }
-  return { xMm, yMm, rotationDeg: 0 };
+  const options = [
+    base,
+    { ...base, yMm: base.yMm + 3 },
+    { ...base, yMm: base.yMm - 3 },
+    { ...base, xMm: base.xMm + 3 },
+    { ...base, xMm: base.xMm - 3 },
+  ].map((p) => ({
+    xMm: clampX(p.xMm),
+    yMm: clampY(p.yMm),
+    rotationDeg: p.rotationDeg,
+  }));
+  const chosen =
+    options.find((o) => !collides(o.xMm, o.yMm)) ??
+    options.find((o) => o.xMm === clampX(base.xMm) && o.yMm === clampY(base.yMm)) ??
+    options[0]!;
+  return { xMm: round2(chosen.xMm), yMm: round2(chosen.yMm), rotationDeg: chosen.rotationDeg };
 }

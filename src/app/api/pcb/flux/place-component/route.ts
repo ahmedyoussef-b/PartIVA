@@ -14,6 +14,7 @@ import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement } from '@/lib/pcb/placement-verify';
 import { buildPlacementVerdict } from '@/lib/pcb/placement-judge';
+import { revalidateDependents } from '@/lib/pcb/place-cascade';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
 import { searchRag } from '@/lib/rag/store';
@@ -82,6 +83,13 @@ export async function POST(req: Request) {
     content: h.chunk.content,
   }));
 
+  const cascades: Array<{
+    movedRef: string;
+    ref: string;
+    from: { x: number; y: number };
+    to: { x: number; y: number };
+    rationale: string;
+  }> = [];
   const placed: Array<{
     ref: string;
     xMm: number;
@@ -159,7 +167,7 @@ export async function POST(req: Request) {
     }
 
     if (!point) {
-      point = fallbackPosition(state, ref);
+      point = fallbackPosition(state, ref, { reoptimize: !!body.ref });
       rationale = ruleViolation
         ? `${ruleViolation} — repli déterministe : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en respectant les composants déjà fixés.`
         : `Placement déterministe de repli (LLM indisponible) : ${ref} positionné dans le plateau 70 × 55 en fonction des composants déjà fixés.`;
@@ -167,14 +175,22 @@ export async function POST(req: Request) {
 
     const finalScore = source === 'llm' && verdictScore !== null ? verdictScore : 70;
     state = markFixed(state, ref, point, finalScore, rationale, !body.ref);
+    // Re-optimisation : re-valider les fixed dependants (R1/R2/C1/C2 vs U1).
+    const cascade = body.ref ? revalidateDependents(state, ref, design) : null;
+    if (cascade) state = cascade.state;
+    if (cascade?.changed.length) {
+      rationale = `${rationale} | cascade: ${cascade.changed.map((c) => c.ref).join(',')}`;
+    }
     await setPlacementState(projectId, state);
     placed.push({ ref, ...point, score: finalScore, rationale, source });
+    if (cascade) cascades.push(...cascade.changed.map((c) => ({ ...c, movedRef: ref })));
   }
 
   return NextResponse.json({
     ok: true,
     state,
     placed,
+    cascades,
     done: placed.every((p) => state!.components.find((c) => c.ref === p.ref)?.status === 'fixed'),
   });
 }

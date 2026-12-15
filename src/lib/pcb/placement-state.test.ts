@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { Design1 } from './design/types';
@@ -25,9 +25,22 @@ async function design1(): Promise<Design1> {
 }
 
 const written: string[] = [];
+const realStatePath = placementStatePath(PROJECT_ID);
+let realStateBackup: string | null = null;
+
+beforeAll(async () => {
+  // Les tests 7/9 utilisent le projet reel : sauvegarder pour ne jamais
+  // ecraser l'etat de l'utilisateur a la fin de la suite.
+  realStateBackup = await fs.readFile(realStatePath, 'utf8').catch(() => null);
+});
+
 afterEach(async () => {
   for (const file of written.splice(0)) {
-    await fs.unlink(file).catch(() => undefined);
+    if (file === realStatePath && realStateBackup !== null) {
+      await fs.writeFile(file, realStateBackup, 'utf8');
+    } else {
+      await fs.unlink(file).catch(() => undefined);
+    }
   }
 });
 

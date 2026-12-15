@@ -33,7 +33,7 @@ const TIMING_MAX_MM = 10;
 const LED_LOOP_MAX_MM = 15;
 
 /** Distance broche-à-broche via la table d'offsets statique (E.1). */
-function pinDistance(
+export function pinDistanceBetween(
   a: DesignRuleCandidate,
   pinA: string,
   b: DesignRuleCandidate,
@@ -75,7 +75,7 @@ export function validateDesignRules(
   const c2 = byRef.get('C2');
   const hasDecoupling = rules.some((r) => /c2|decoupl/i.test(r));
   if (hasDecoupling && u1 && c2) {
-    const d = pinDistance(c2, '1', u1, '8', design) ?? distance(c2, u1);
+    const d = pinDistanceBetween(c2, '1', u1, '8', design) ?? distance(c2, u1);
     if (d > C2_U1_MAX_MM) {
       violations.push({
         code: 'design_rule_violated: decoupling_distance',
@@ -96,7 +96,7 @@ export function validateDesignRules(
     const component = byRef.get(ref);
     const target = byRef.get(targetRef);
     if (!component || !target) continue;
-    const d = pinDistance(component, pin, target, targetPin, design);
+    const d = pinDistanceBetween(component, pin, target, targetPin, design);
     if (d !== null && d > TIMING_MAX_MM) {
       violations.push({
         code: 'design_rule_violated: timing_distance',
