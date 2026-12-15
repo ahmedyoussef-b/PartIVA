@@ -752,6 +752,15 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Tests** : `src/lib/cdc/requirements-struct.test.ts` 5/5 PASS (FR/PR/NFR numérotées+traçabilité, CDC1/IR vides => incomplete+unknown, statuts to_define/needs_review normalisés, JSON invalide => unknown, renumérotation/filtrage).
 - **Dettes** : `D-CDC-REQUIREMENTS-STRUCT-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-REQUIREMENTS-STRUCT-FILE-ONLY` (Basse) ajoutée.
 
+## CDC Intelligence Engine — CDC-5 (2026-12-15)
+
+- **Engineering Feasibility (E.1-CDC-d)** : `src/lib/cdc/feasibility.ts` (types `FeasibilityAnalysis` = assessments par exigence feasible yes/no/uncertain + constraints/limitations/recommendations + globalFeasibility + unknowns + validation_status ; `buildFeasibilityPrompt`, `parseFeasibilityAnalysis`, `buildFeasibilityAnalysis`). Entrées = RequirementsStructure (CDC-4) + SemanticIR + FunctionalIR. RAG `rag_spec` consulté (additif, non bloquant) ; garde LLM `acquireLlmGuard`/`hashKey` ; aucune valeur inventée.
+- **Intégration** : `src/app/api/pcb/analyze/route.ts` (additif, après RequirementsStructure) génère/persiste `data/pcb-cdc/<projectId>/feasibility.json` et expose `feasibility`. Pas Prisma (A6 non validé), pas nouvel endpoint (A1 non validé).
+- **Preuve runtime (code-path direct, CDC1 absent)** : `data/pcb-cdc/cmxcgfelq00002ofc4sty18if/feasibility.json` => status `incomplete`, global `unknown`, ragHitsCount 0 (early return car Requirements Structure vide), unknown explicite. Aucune évaluation inventée.
+- **Preuve RAG directe (rag_spec)** : 5 hits (top 0.4761 PCB Design Rules — AtlasPCB ; 0.4636 PCB DFM Checklist ; 0.4539 manufacturing-export.md ; 0.4350 PCB Design Rules ; 0.4302 manufacturing-export.md). Non-duplication M3/M4 : `git diff --stat` vide sur `generate-nets/route.ts` et `design-engine.ts`.
+- **Tests** : `src/lib/cdc/feasibility.test.ts` 5/5 PASS (assessments + RAG injecté, requirements vide => incomplete, no => infeasible, JSON invalide => unknown, feasible inconnu normalisé en uncertain).
+- **Dettes** : `D-CDC-FEASIBILITY-NON-PROUVE` (Moyenne) ajoutée ; `D-CDC-FEASIBILITY-FILE-ONLY` (Basse) ajoutée.
+
 ## NET LOT 8-a/b — Documentation 4 dettes Basse (2026-12-15)
 
 - **Périmètre docs uniquement** (pas de code). Dettes documentées (preuves existantes référencées), restent actives (Basse).

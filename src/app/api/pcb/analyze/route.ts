@@ -8,6 +8,7 @@ import { assessCdcQuality } from '@/lib/pcb/cdc-quality';
 import { buildSemanticIR } from '@/lib/cdc/semantic-ir';
 import { buildFunctionalIR } from '@/lib/cdc/functional-ir';
 import { buildRequirementsStructure } from '@/lib/cdc/requirements-struct';
+import { buildFeasibilityAnalysis } from '@/lib/cdc/feasibility';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -390,6 +391,20 @@ Règles :
       console.warn('[PCB:ANALYZE] RequirementsStructure non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-5 (additif) : Feasibility Analysis persistée en fichier (pas Prisma, A6 non validé).
+    let feasibility: Awaited<ReturnType<typeof buildFeasibilityAnalysis>> | null = null;
+    try {
+      if (semanticIr && functionalIr && requirementsStructure) {
+        feasibility = await buildFeasibilityAnalysis(requirementsStructure, semanticIr, functionalIr, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'feasibility.json'), JSON.stringify(feasibility, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] Feasibility', { projectId, status: feasibility.validation_status, global: feasibility.globalFeasibility, ragHits: feasibility.ragHitsCount, unknowns: feasibility.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] Feasibility non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -425,6 +440,7 @@ Règles :
       semanticIr,
       functionalIr,
       requirementsStructure,
+      feasibility,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {
