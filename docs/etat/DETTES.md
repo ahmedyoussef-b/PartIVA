@@ -1461,3 +1461,33 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Statut :** Active
 - **Cause (2026-12-15) :** LOT 1 crée les pins avec numéros réels issue des empreintes KiCad (U1 = 8, C1 = 2), `source_references = ['rag_spec']` (5 hits dont `NE555 Timer Datasheet (TI)`) et `validation_status = needs_review`. Les champs `electrical_type` / `voltage_limits` / `current_limits` restent `null` : aucune valeur de datasheet extraite, conformément à `D-NET-PIN-DATA-ABSENT`.
 - **Condition de resolution :** afficher les pins U1/C1 dans l'UI avec leur statut, et/ou extraire les limites électriques depuis une datasheet sourcée (sans inventer de valeur) puis passer `validation_status` à `validated`.
+
+### `D-NET-COMPAT-NON-PROUVE` — Compatibilité électrique non prouvée en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** LOT 2 produit `checkElectricalCompatibility` et un rapport runtime (U1/LED/LDO tous `needs_review`), mais aucune UI n'affiche le rapport de compatibilité.
+- **Condition de resolution :** afficher les verdicts de compatibilité dans une page/composant admin et fournir capture ou sortie console prouvant l'affichage.
+
+### `D-NET-CONFLICT-NON-PROUVE` — Gestion des conflits non prouvée en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** LOT 2 détecte 1 conflit réel (`PIN_MULTI_NET` sur `R3.2` / `OUT` + `LED_A`) et le trace avec `resolution: 'reported'`, mais la présentation UI des conflits n'existe pas encore.
+- **Condition de resolution :** afficher la liste des conflits dans l'UI avec leur sévérité et prouver qu'aucune connexion approuvée n'a été modifiée.
+
+### `D-NET-COMPAT-NEEDS-REVIEW` — Compatibilité en needs_review tant que tensions non extraites (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** `voltage_limits`/`current_limits` sont `null` sur les 22 pins (LOT 1) ; `D-NET-PIN-DATA-ABSENT` reste Haute. Le verdict de compatibilité est donc `needs_review` partout, y compris pour U1/VCC_5V et D1/LED_A. Aucune valeur 3.3V/5V n'est inventée, conformément à L50/R9.
+- **Condition de resolution :** extraire les plages de tension/courant depuis une datasheet sourcée (RAG ou `ComponentCatalog`) puis rejouer `checkElectricalCompatibility` avec des verdicts `valid`/`invalid`.
+
+### `D-NET-PROJECTCONTEXT-ABSENT` — ProjectContext absent, fallback DESIGN1 (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** `cdc_documents = 0` pour le projet testé ; `CdcDocument.projectContextJson` absent. `integrateProject()` applique le fallback Source B (DESIGN1) seul, `source_requirements = []` sur tous les nets, et le trace dans `MissingInformationReport` + `unknowns` du graphe.
+- **Condition de resolution :** persister un `ProjectContext` réel (CDC2/SPEC1) via `/api/cdc/validation-state` et prouver que `integrateProject()` le consomme en priorité.
+
+### `D-NET-GRAPH-FILE-ONLY` — Graphe en JSON, pas en table Prisma (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15) :** `pcb_pins = 0` ; le graphe vit dans `data/pcb-flux/<pid>/placement-graph.json` (16 863 octets), pas dans une table Prisma. LOT 2 consomme le fichier, sans migration.
+- **Condition de resolution :** décider d'une migration Prisma (table Pin/Component/Net) dans une étape dédiée ou acter formellement le fichier JSON comme source de vérité.

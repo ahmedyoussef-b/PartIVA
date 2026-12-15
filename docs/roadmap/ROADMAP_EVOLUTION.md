@@ -735,7 +735,7 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 | Lot | Étapes | Statut | Preuve | Dettes |
 |---|---|---|---|---|
 | **LOT 1 v2** | E.3-a (graphe pin-level), E.3-k (Pin Intelligence) | ✅ **clos code + runtime API** | `placement-graph.json` : 8 components / 22 pins / 7 nets / 4 constraints ; 7 tests `graph.test.ts` verts ; 89 tests MGF+NET verts ; typecheck/lint OK | `D-NET-GRAPH-NON-PROUVE`, `D-NET-PIN-NON-PROUVE` (créées) ; `D-NET-PIN-DATA-ABSENT` maintenue (Haute) |
-| LOT 2 | E.3-n, E.3-f | ⏳ à émettre | — | — |
+| **LOT 2 v2** | E.3-n (integration), E.3-f (compatibilité) | ✅ **clos code + runtime API** | `NormalizedElectricalProject` (8 components / 7 nets / 3 sources), `DataQualityReport` (conflicts=1, unknownFields=45, completeness=46,3 %), `MissingInformationReport` (45 items), rapport compatibilité U1/LED/LDO `needs_review` ; 7 tests `lot2.test.ts` verts ; 96 tests verts ; typecheck/lint OK | `D-NET-COMPAT-NON-PROUVE`, `D-NET-CONFLICT-NON-PROUVE`, `D-NET-COMPAT-NEEDS-REVIEW`, `D-NET-PROJECTCONTEXT-ABSENT`, `D-NET-GRAPH-FILE-ONLY` (créées) |
 | LOT 3 | E.3-m, E.3-h, E.3-l | ⏳ à émettre | — | A3/A5 non validés |
 | LOT 4 | E.3-p, E.3-q, E.3-r, E.3-i, E.3-j | ⏳ à émettre | — | A1/A6 non validés |
 | LOT 5 | E.3-u, E.3-t, E.3-s | ⏳ à émettre | — | `D-NET-VALIDATION-TEST-NON-PROUVE` |
@@ -747,3 +747,9 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 - Numéros de broches réels issus des empreintes KiCad installées (`C:/Program Files/KiCad/10.0/share/kicad/footprints`) : U1/DIP-8 = 8 pins, C1/C_Disc = 2 pins.
 - RAG : 5 hits (dont `NE555 Timer Datasheet (TI)`) → `source_references = ['rag_spec']`, mais tensions/courants restent `needs_review` (donnée non extraite). `projectContext` absent (0 `cdc_documents`) → tracé dans `unknowns`.
 - Correctifs intégrés : E.2 retiré des prérequis, `graph.ts` source unique, `null` + `needs_review` avant enrichissement, A1-A7 non mentionnés comme validés.
+
+**LOT 2 — détail :**
+- `src/lib/net/integration.ts` / `integrateProject()` : fusion Source A (`placement-graph.json`) + Source B (DESIGN1 specSummary/netlist/rules) + Source C (`ProjectContext`) absente → fallback DESIGN1 seul. Connexions A conservées telles quelles, conflits **rapportés** (`resolution: 'reported'`), jamais appliqués (CDC §2.1).
+- `src/lib/net/compatibility.ts` / `checkElectricalCompatibility()` : déterministe, aucun LLM ; si `voltage_limits`/`current_limits` sont `null`, verdict `needs_review` — **aucune tension 3.3V/5V inventée** (`D-NET-PIN-DATA-ABSENT` maintenue).
+- Runtime : 1 conflit réel détecté (`PIN_MULTI_NET` sur `R3.2`, nets `OUT` + `LED_A`) ; 45 champs manquants ; complétude 46,3 % ; U1 (8 pins), D1 (2 pins non rattachées), LDO (absent) tous `needs_review`.
+- Écart observé : les broches D1 issues du `.kicad_mod` sont numériques (`1`, `2`) alors que DESIGN1 utilise `D1.K` / `D1.A` → non rattachées, tracé `needs_review`.
