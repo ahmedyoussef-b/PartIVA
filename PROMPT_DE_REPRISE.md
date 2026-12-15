@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.39
-**Date :** 2026-12-14
-**Commit HEAD :** `6e05af4` (feat(pcb): C.7 - consensus par composant (3 IA + mediane))
+**Version :** 8.40
+**Date :** 2026-12-15
+**Commit HEAD :** `8e32187` (fix(pcb): empilement reoptimise - repli local, cascade dependants, arrondi 2 decimales)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Dernière étape close :** **Lot C clos (2026-12-14)** — 6 sous-étapes (C.2 feedback, C.3 routabilité, C.4 consensus additif, C.5 cache, C.6 correction ciblée, C.7 consensus par composant) ; C.1 (RAG topologique) reportée. Module 3 (placement) clos côté code.
-**Prochaine étape :** décision coordinateur (nouveau chantier : test dynamique board routé, outils de pose M3, ou autre).
+**Dernière étape close :** **Correctif empilement / ré-optimisation (2026-12-15)** — commit `8e32187` : `fallbackPosition` local en ré-optimisation, cascade de re-validation des dépendants (R1/R2/C1/C2 vs U1), arrondi 2 décimales, isolation des tests (`placement-state.test.ts` sauvegarde/restaure l'état réel). Clôture des dettes `D-MGF-PLACEMENT-EMPILE`, `D-MGF-REOPTIMIZE-CASCADE`, `D-UI-FLOTTANTS-NON-ARRONDIS`. 82 tests MGF verts.
+**Prochaine étape :** validation runtime UI du correctif (`Re-optimiser U1` → U1 au centre + cascade visible à 2 mm), puis **Phase E.2** (règles d'assemblage : courtyard IPC-7351, clearance de bord, orientation, THT, tombstoning, via-in-pad), **E.3** (regroupement fonctionnel, thermique, fiduciaux), puis axes 6-10 (ragHits, libellé Valider emplacement, itération 0, badge dégradé, congestion proxy).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -49,10 +49,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | --- | --- |
 | **Projet** | PartIVA |
 | **Version** | V7 close — V8 close (V8-B-6 intégralement clôturée) — V8-C-2a close — V8-D-4 close (dette requalifiée « résolution partielle ») — V8-D-5 / TÂCHE 1/2/3 closes — V8-D-7 PCB Design Studio close (a→g) — V8-D-8 → V8-D-13-b tracés (`DECISIONS.md` §14) — P5 (cartographie) close — **V8-D-14 close** — **P6.3 → P10 closes (2026-11-19)** — **Fast-Track P7 close (Phases A-E, V1-V44)** — **post-Fast-Track commité (SYNC-3)** — **fix chemin plateau KiCad (PR #143)** — **fix normalizeBoardPath platform-aware (PR #146)** — **bundle du plateau KiCad réel dans le build (PR #148)** — **clôture documentaire SYNC-1 → SYNC-4** |
-| **HEAD** | `6e05af4` (feat(pcb): C.7 consensus par composant) |
-| **Dernière étape close** | **Lot C clos** : 6 sous-étapes (C.2-C.7), C.1 reportée ; Module 3 placement clos |
-| **Prochaine étape** | décision coordinateur (test dynamique board routé, outils de pose M3, ou autre) |
-| **Commit HEAD** | `6e05af4` (dernier commit) |
+| **HEAD** | `8e32187` (fix(pcb): empilement reoptimise - repli local, cascade dependants, arrondi 2 decimales) |
+| **Dernière étape close** | **Correctif empilement / ré-optimisation** (`8e32187`) — chaîne MGF A → B → C → axe 2 → D → fix canvas → Phase E roadmap → E.1 → fix UI compteur → fix empilement complète et validée (82 tests verts) |
+| **Prochaine étape** | validation runtime UI du correctif, puis Phase E.2 (règles d'assemblage), E.3 (qualité), axes 6-10 |
+| **Commit HEAD** | `8e32187` (dernier commit) |
 ### Dettes haute / moyenne / basse actives
 
 | ID | Sévérité | Objet |
@@ -155,6 +155,12 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | (ch) | **Piste A close** : retrieval PERTINENT (5/5 hits), **pas de Piste B** (filtre `searchRag(module)` prématuré). |
 | (ci) | Smoke test KO (`cdc` → 0.69 sur doc `spec`) = **faux positif**, non bloquant, non-dette. |
 | (cj) | Ingestion `ipc-2221.md` : contenu §1-7 uniquement, `module=spec`, qualité 100, 16 chunks, 0 chunk §8-9. |
+| (dk) | Ordre de placement par centralité (pins distincts décroissants), départage IC > connecteur > passif puis ordre de déclaration DESIGN1. **Remplacé pour l'ordre global par (dp)** ; conservé pour le départage. |
+| (dl) | `validateDesignRules` limitée aux règles concernant le candidat (`focusRef`) ; repli C2 = 6 positions à ≤ 5 mm de U1, choix de la plus proche. |
+| (dm) | Juge de placement **déterministe** (`buildPlacementVerdict`, aucun LLM) : 0,5×score local + 0,3×routabilité + 0,2×règles → verdict FR. Juge LLM différé (Option 2, si budget arbitré). |
+| (do) | Phase E — 20 innovations MGF en 3 vagues : E.1 électrique, E.2 assemblage, E.3 qualité. Anciens différés #4/#6/#9/#10 absorbés par E.2/E.3. |
+| (dp) | Ordre **électrique** `U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1` (découplage → timing → charge → connecteur) remplace (dk) pour l'ordre global. |
+| (dq) | Ré-optimisation d'un composant référence : repli autour de la position courante (centre pour un IC au coin), cascade de re-validation des `fixed` dépendants à 2 mm de la broche cible, arrondi 2 décimales. |
 
 ### Cartographie du flux
 
@@ -300,6 +306,9 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 | 2.1 / 2.2 / 2.3-A / 2.3-B / 2.3-C | 2026-12-03 | Instrumentation LLM + validation coupe-circuit 200k + dette modèles obsolètes + régénération v8.19 — commit `8f3a11a` | ✅ |
 | RAG Piste A + R20 | 2026-12-12 | Ingestion `ipc-2221.md` filtrée §1-7 (16 chunks, 0 §8-9), index 787, retrieval PERTINENT ; alignement R20, 4 dettes, 5 décisions, v8.33 | ✅ |
 | kicad-tools M3 (lots 0-2) | 2026-12-12 | Évaluation 4 outils de pose (kicad-tools 3.00/3 retenu), spec v1.2, bridge `kct` (doctor/placement/check), 2 routes API, 10/10 tests, doc `PARTIVA_KCT_CLI`, clôture sur le code — runtime suspendu (Docker) | ✅ |
+| MGF Axe 1 → D + fix canvas | 2026-12-14 | Board réel 70×55, juge de placement FR, erreurs `R1`/`R1-bis`, netlist déterministe, placement-state, canvas lit l'état — commits `1d14c40` → `f433e78` | ✅ |
+| Phase E roadmap + E.1 | 2026-12-15 | `(do)`/`(dp)` tracés, ordre électrique, table d'offsets de pins statique, distances broche-à-broche (découplage/timing) — `2d85f1d` | ✅ |
+| Fix UI compteur + empilement | 2026-12-15 | `nextRef` = premier pending, compteur = fixed/total, repli local, cascade dépendants, arrondi 2 décimales, isolation tests — `d0b62dc`, `8e32187` | ✅ |
 
 ---
 
@@ -308,6 +317,8 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.40 (2026-12-15)** : la chaîne MGF complète est validée côté code et API (82 tests verts, HEAD `8e32187`). Dernier correctif : ré-optimisation sans empilement (repli local + cascade des dépendants + arrondi). Prochaine action = **validation runtime UI** du correctif (`Re-optimiser U1` → U1 au centre, R1/R2/C1/C2 recalculés à ~2 mm), puis **Phase E.2** (courtyard IPC-7351, bords, orientation, THT, tombstoning, via-in-pad), **E.3** (regroupement fonctionnel, thermique, fiduciaux) et axes 6-10. Le shell `tauri dev` a été annulé par un redémarrage du serveur : **relancer `npm run tauri:dev` depuis `F:\PartIVA\desktop` avec `PARTIVA_DEV_WEBPACK=1`** avant tout test runtime. Historique v8.34 conservé ci-dessous.
 
 **Note v8.34 (2026-12-12)** : module `kicad-tools` M3 clos sur le code (lots 0-2 + note §8.1), validation runtime suspendue faute de Docker/Postgres. Prochaine action = choix coordinateur : lever Docker pour reprendre (c)→(a)→(b), ou nouveau chantier. Historique conservé ci-dessous.
 
@@ -367,7 +378,46 @@ Structure à mettre à jour :
 
 ---
 
-## État au 2026-12-14 (fin de session)
+## État au 2026-12-15 (fin de session)
+
+### Dépôt
+- HEAD : `8e32187`
+- Arbre : propre
+- Stashes : 3 intacts
+- Flag : `PARTIVA_MGF_AUTO_ADJUST` = **OFF**
+- Tests MGF : **82/82 verts** (11 fichiers : mgf, mgf-judge, mgf-board, placement-state, place-component, design-rules, placement-judge, board-render-state, pin-offsets, placement-ui, place-cascade)
+- Typecheck / lint : OK
+
+### Chaîne MGF (workflow nouveau) — statut
+| Étape | Objet | Commit |
+|---|---|---|
+| A | `placement-state.json`, ordre par centralité `(dk)` | `e71763f` |
+| B | `initPlacementState` branché dans `generate`, idempotent | `57122c8` |
+| C | 1 clic = 1 composant, `Placer tout`, `Re-optimiser` | `c732ca4` |
+| Axe 2 | Règles DESIGN1 vérifiées (C2 ≤ 5 mm de U1) | `ea39532` |
+| D | Juge de placement déterministe (FR, score combiné) | `3dceb45` |
+| Fix canvas | `board/render` lit `placement-state.json` (proposition > état > BDD) | `f433e78` |
+| Phase E | Roadmap `(do)` + ordre électrique `(dp)` + E.1 pin-offsets | `2d85f1d` |
+| Fix UI | `nextRef` = premier pending, compteur = fixed/total | `d0b62dc` |
+| Fix empilement | Repli local, cascade dépendants, arrondi 2 décimales | `8e32187` |
+
+### Conditions de reprise (runtime UI)
+- Lancer `tauri dev` : `cd F:\PartIVA\desktop` puis `$env:PARTIVA_DEV_WEBPACK='1'; npm run tauri:dev` (port **3100**, IPv6 `[::1]`).
+- Auth admin Tauri : `/api/auth/sign-in/email` avec `PARTIVA_LOCAL_ADMIN_*` de `.env.local` (session `better-auth.session_token`).
+- Projet testé : `cmxcgfelq00002ofc4sty18if` ; BDD locale `prisma/dev.db` ; board réel 70×55 origine (0,0) via `resolveMfgBoard`.
+- État courant : `placement-state.json` = 8 `fixed`, `currentIndex=1`, `order=U1,C2,R1,R2,C1,R3,D1,J1` ; U1(35,27.5), R1(37,26.23), R2(40.81,30.04), C1(43.31,28.77), C2(43.31,23.69), D1(38,22), J1(3,39). `adopted.json` / `placement-proposals.json` absents.
+- Ne pas cliquer « Appliquer cette proposition » (chemin obsolète) ; utiliser les boutons du flux `placement-state`.
+- Budgets LLM (UTC 2026-12-15) : gemini ~42k / 200k, groq/cloudflare épuisés la veille → repli déterministe possible.
+
+### Reste à faire
+- Validation runtime UI du correctif (`Re-optimiser U1` → pas `(8,8)`, cascade visible, `PIN_GAP ≈ 2 mm`).
+- Phase E.2 (assemblage) puis E.3 (qualité).
+- Axes 6-10 : `ragHits` persistés au run initial, bouton « Valider emplacement » réactivé, itération 0 persistée, badge mode dégradé, réétalonnage du proxy de congestion.
+- Dettes ouvertes notables : `D-MGF-CONSENSUS-COUT-LLM`, `D-MGF-RAG-NON-ATTACHE`, `D-MGF-JUSTIFICATION-HORS-SUJET` (partiellement traitée par E.1), `D-LLM-BUDGET-EPUISE`, `D-UI-NETS-REJET-REGENERATION`.
+
+---
+
+## État au 2026-12-14 (fin de session) — historique
 
 ### Dépôt
 - HEAD : `a029227`
