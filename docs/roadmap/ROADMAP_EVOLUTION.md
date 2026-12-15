@@ -707,7 +707,7 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 | Vague | Innovations | Objet | Effort | Dépend de | Statut |
 |---|---|---|---|---|---|
 | **E.1 — Règles électriques critiques** | #1, #2, #3 (dérivées), #12 | Distance **broche-à-broche** (table d'offsets statique) : C2 ≤ 5 mm de U1.8, R1/R2 ≤ 10 mm de U1.7, C1 ≤ 10 mm de U1.6/2 ; ordre **électrique** U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1 `(dp)` | Faible | Axe 2 (clos) | 🔄 À venir |
-| **E.2 — Règles d'assemblage** | #4, #13, #14, #15, #16, #17, #19 | Courtyard IPC-7351 (Level B 0,25 mm), clearance de bord (125/25/10 mil), orientation cohérente (0/90/180°), THT perpendiculaire, tombstoning (pads symétriques), via-in-pad interdit | Moyen | E.1 | ⏳ À venir |
+| **E.2 — Règles d'assemblage** | #4, #13, #14, #15, #16, #17, #19 | Courtyard IPC-7351 (Level B 0,25 mm), clearance de bord (125/25/10 mil), orientation cohérente (0/90/180°), THT perpendiculaire, tombstoning (pads symétriques), via-in-pad interdit | Moyen | E.1 | ✅ clos code+tests+preuve script (runtime UI non prouvé, C3 non vérifiable) |
 | **E.3 — Règles de qualité** | #5, #6, #7, #8, #9, #10, #11, #18, #20 | Regroupement fonctionnel (blocs analogique/numérique ; prérequis `D-MGF-DECOUPLING-DISTANCE` C2↔U1 21.63mm>5mm à traiter en E.3-a/E.2), séparation thermique, fiduciaux globaux/locaux, routabilité HPWL affinée, cache MGF, feedback loop | Moyen | E.2 | ⏳ À venir |
 
 **Réconciliation avec l'ancien « Différé » :** #4 (orientation) est absorbé par E.2 ; #6 (cache), #9 (routabilité) et #10 (feedback) par E.3. File FIFO et fantôme drag restent différés.
@@ -728,6 +728,17 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 
 ---
 
+
+
+## MGF Phase E.2 - Règles d'assemblage (2026-12-16)
+
+- **E.2 (lot unique)** : 6 règles d'assemblage déterministes implémentées dans `src/lib/pcb/assembly-rules.ts` (courtyard IPC-7351 Level B proxy, clearance bord centre-bord 125/25/10 mil, orientation 0/90/180/270, THT/connecteur bord heuristique, tombstoning needs_review sans géométrie pads, via-in-pad needs_review sans données via/pad).
+- **Intégration** : `src/app/api/pcb/flux/place-component/route.ts` retourne `assemblyRules` (best-effort, additif, non bloquant).
+- **Tests** : `src/lib/pcb/assembly-rules.test.ts` 13/13 PASS. Non-régression ciblée PCB+CDC: 61 fichiers / 593 tests PASS (EXIT 0).
+- **Typecheck** : `npm run typecheck` EXIT 0.
+- **Preuve runtime (script direct, état cmxcgfelq00002ofc4sty18if)** : `docs/sessions/preuves/2026-12-15/MGF-PHASE-E2/runtime.json` => 6 résultats; orientation OK; J1 clearance bord violée (centre-bord 3.0mm < 3.175mm, 125 mil) marquée needs_review (proxy centre-bord); courtyard/THT/tombstoning/via-in-pad needs_review (géométrie absente).
+- **Dettes** : `D-MGF-E2-RULES-NON-PROUVE` (Moyenne), `D-MGF-E2-RULES-FILE-ONLY` (Basse). `D-MGF-DECOUPLING-DISTANCE` non clôturée (hors périmètre preuve E.2).
+- **Limites** : pas de preuve UI/canvas (C3 non vérifiable), pas de géométrie courtyard/pads/vias dans le modèle courant, pas de persistance Prisma (A6 non validé).
 ## CDC Intelligence Engine — CDC-1 (2026-12-15)
 
 - **E.1-CDC-a (Semantic IR)** : `src/lib/cdc/semantic-ir.ts` (types + `buildSemanticIR`/`parseSemanticIR`/`buildSemanticIrPrompt`). Extraction 6 champs (objectives, functions, actors, environment, needs, unknowns) + `source='CDC1'` + `validation_status`. LLM via `callGroq` + `acquireLlmGuard/hashKey`. Persistance additif `data/pcb-cdc/<projectId>/semantic-ir.json` (pas Prisma, A6 non validé) intégrée dans `src/app/api/pcb/analyze/route.ts` (non bloquant).

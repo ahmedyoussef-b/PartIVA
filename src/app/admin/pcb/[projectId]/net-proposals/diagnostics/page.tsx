@@ -28,8 +28,8 @@ export default async function NetDiagnosticsPage({ params }: Props) {
   const inference = await inferConnections({ projectId, graph, normalized, design, useLlm: false });
   const constraints = validateConstraints({ graph, design });
   const power = checkPowerGround(graph, design);
-  const pinsU1 = (graph.pins as any[]).filter((p) => p.component_id === `cmp:${id}:U1`);
-  const pinsC1 = (graph.pins as any[]).filter((p) => p.component_id === `cmp:${id}:C1`);
+  const pinsU1 = (graph.pins as any[]).filter((p) => p.component_id === `cmp:${projectId}:U1`);
+  const pinsC1 = (graph.pins as any[]).filter((p) => p.component_id === `cmp:${projectId}:C1`);
   const compatU1 = pinsU1.map((p) => { const net = (graph.nets as any[]).find((n) => (n.connected_pin_ids ?? []).includes(p.pin_id)); return { pin: p.pin_id, net: net?.net_name ?? net?.name ?? null, ...checkElectricalCompatibility(p, net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) }; });
   const compatC1 = pinsC1.map((p) => { const net = (graph.nets as any[]).find((n) => (n.connected_pin_ids ?? []).includes(p.pin_id)); return { pin: p.pin_id, net: net?.net_name ?? net?.name ?? null, ...checkElectricalCompatibility(p, net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) }; });
   const state = await getProposalState(projectId);

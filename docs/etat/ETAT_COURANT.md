@@ -21,6 +21,7 @@
 **Cumul :** 8 lots, 8 commits, 118 tests cumul verts (dernier run), 13 dettes soldées, 12 dettes NET actives.
 
 **MGF (dette active ajoutée O4) :** `D-MGF-DECOUPLING-DISTANCE` (Moyenne) — C2 à 21.63 mm de U1 (> 5 mm, règle DESIGN1), écart placement à traiter en E.2/E.3 (regroupement/découplage).
+**MGF Phase E.2 (2026-12-16, clos code+tests+preuve script) :** 6 règles d'assemblage déterministes (`src/lib/pcb/assembly-rules.ts`, 13 tests) intégrées à `place-component` (`assemblyRules` additif). Preuve script direct état `cmxcgfelq00002ofc4sty18if`: orientation OK, clearance bord J1 violée (centre-bord 3.0mm < 3.175mm, proxy), autres règles needs_review (géométrie absente). Validation UI/C3 non prouvée. Dettes: `D-MGF-E2-RULES-NON-PROUVE`, `D-MGF-E2-RULES-FILE-ONLY`. **Prochaine étape MGF:** Phase E.3 (règles de qualité) après arbitrage; validation UI C3 manuelle reste ouverte.
 
 **Limites actives tracées (post-clôture) :**
 - `D-NET-PIN-DATA-ABSENT` (Haute) — `voltage_limits`/`current_limits` null partout ; bloque compatibilité électrique réelle.

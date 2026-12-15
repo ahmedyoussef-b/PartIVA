@@ -1712,3 +1712,45 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Statut :** Active
 - **Cause (2026-12-15, CDC-7) :** persistance `data/pcb-cdc/<projectId>/constraints.json` (choix CDC-1 conservé ; A6 non validé).
 - **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
+
+### `D-MGF-RATIONALES-STALE` — Rationales cascade stale/incohérentes avec géométrie (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, MGF-VALIDATION-HTTP + DIAG) :** `placement-state.json` (projet `cmxcgfelq00002ofc4sty18if`) contient des rationales `cascade_revalidated` pour R1/R2/C1/C2 indiquant des distances pins 36.0/38.8/36.5/34.1 mm > 5/10 mm, alors que le calcul pin-à-pin (offsets `pin-offsets.ts`, coords before/after) donne ~2.000 mm avant move et ~3.606 mm après move (<= seuils). Incohérence texte/géométrie non expliquée.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/before.json`, `after.json`, `RAPPORT.md`; `docs/sessions/preuves/2026-12-15/MGF-DIAG-CASCADE/RAPPORT.md`; calcul `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP-V2/_calc.ps1`.
+- **Condition de résolution :** identifier source des rationales stale (ancien run / mapping / unité) et corriger génération ou purge; preuve par test + état runtime cohérent.
+
+### `D-MGF-FALLBACK-SOURCE-INCOHERENT` — Source fallback affichée alors qu'un appel LLM est loggé (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, MGF-VALIDATION-HTTP) :** POST `/api/pcb/flux/place-component` (ref=U1) a produit un log serveur `[LLM:usage] gemini-3.5-flash-lite total=1285` mais la réponse JSON indique `source:"fallback"` et rationale "Placement déterministe de repli (LLM indisponible)". Le code permet un appel LLM puis rejet verdict/parsing => fallback; le message est trompeur.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/response-b4.json`, `RAPPORT.md` (log serveur), `src/app/api/pcb/flux/place-component/route.ts`.
+- **Condition de résolution :** distinguer "LLM indisponible/erreur" vs "LLM appelé mais verdict rejeté" dans source/rationale; preuve par test/log.
+
+### `D-MGF-VALIDATION-C3-NON-VERIFIABLE` — Validation chevauchement C3 non vérifiable sans UI/bbox (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, MGF-VALIDATION-HTTP) :** La validation empilement a été faite par HTTP/fichiers (`placement-state.json`) sans navigateur OpenCode attaché ni canvas Tauri pilotable. `placement-state.json` ne contient pas les dimensions/footprints bbox; C3 (aucun chevauchement) non vérifiable arithmétiquement de façon complète.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/RAPPORT.md`.
+- **Condition de résolution :** validation UI manuelle/canvas ou calcul bbox à partir footprints/dimensions avec preuve capturée.
+
+### `D-MGF-ETAT-R3-NON-DOCUMENTE` — R3 fixed non documenté dans état v8.40 (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, MGF-VALIDATION-HTTP) :** Le prompt/état attendu listait 8 fixed dont R1/R2/C1/C2/D1/J1/U1 mais omettait explicitement R3; l'état réel `before.json` contient R3 (12,8,rot0,fixed,score 76.6). Écart documentaire mineur.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/before.json`, `RAPPORT.md`.
+- **Condition de résolution :** aligner la documentation d'état v8.40/ETAT_COURANT avec l'état réel ou expliquer l'omission.
+
+### `D-MGF-E2-RULES-NON-PROUVE` — Règles d'assemblage E.2 non prouvées en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, MGF Phase E.2) :** 6 règles E.2 (courtyard IPC-7351 Level B proxy, clearance bord centre-bord, orientation, THT/connexion bord heuristique, tombstoning, via-in-pad) implémentées dans `src/lib/pcb/assembly-rules.ts` et intégrées dans `place-component/route.ts` (champ `assemblyRules`, best-effort). Preuve runtime obtenue par script direct sur état `cmxcgfelq00002ofc4sty18if` (pas d'appel HTTP/UI canvas). C3/non-chevauchement reste non vérifiable visuellement.
+- **Preuves :** `src/lib/pcb/assembly-rules.ts`, `src/lib/pcb/assembly-rules.test.ts`, `docs/sessions/preuves/2026-12-15/MGF-PHASE-E2/runtime.json`, `RAPPORT.md`.
+- **Condition de résolution :** preuve HTTP/UI sur route place-component + validation canvas/C3 avec capture.
+
+### `D-MGF-E2-RULES-FILE-ONLY` — Règles d'assemblage E.2 sans persistance Prisma dédiée (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, MGF Phase E.2) :** résultats `assemblyRules` retournés en réponse API (additif) et calculés à la volée; pas de persistance Prisma dédiée (A6 non validé).
+- **Preuves :** `src/app/api/pcb/flux/place-component/route.ts`, `docs/sessions/preuves/2026-12-15/MGF-PHASE-E2/runtime.json`.
+- **Condition de résolution :** persister résultats E.2 dans modèle dédié après validation A6.

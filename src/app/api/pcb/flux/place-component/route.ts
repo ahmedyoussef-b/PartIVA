@@ -15,6 +15,7 @@ import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement } from '@/lib/pcb/placement-verify';
 import { buildPlacementVerdict } from '@/lib/pcb/placement-judge';
 import { revalidateDependents } from '@/lib/pcb/place-cascade';
+import { evaluateAssemblyRules } from '@/lib/pcb/assembly-rules';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
 import { searchRag } from '@/lib/rag/store';
@@ -186,11 +187,19 @@ export async function POST(req: Request) {
     if (cascade) cascades.push(...cascade.changed.map((c) => ({ ...c, movedRef: ref })));
   }
 
+  let assemblyRules: ReturnType<typeof evaluateAssemblyRules> | null = null;
+  try {
+    assemblyRules = state ? evaluateAssemblyRules(state, design) : null;
+  } catch {
+    // Non bloquant: règles d'assemblage E.2 best-effort.
+  }
+
   return NextResponse.json({
     ok: true,
     state,
     placed,
     cascades,
+    assemblyRules,
     done: placed.every((p) => state!.components.find((c) => c.ref === p.ref)?.status === 'fixed'),
   });
 }
