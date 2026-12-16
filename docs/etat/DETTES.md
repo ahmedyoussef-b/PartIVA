@@ -1946,3 +1946,17 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuves :** `src/app/api/pcb/analyze/route.ts`.
 - **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
 
+### `D-CDC-SPEC-REPAIR-NON-PROUVE` — CDC-10 Boucle de réparation non prouvée en runtime HTTP/UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-10) :** `buildSpecRepair` intégré + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => `incomplete`, `globalRepairable:false`, unknowns explicites). Pas de preuve HTTP/UI sur CDC1 réel.
+- **Preuves :** `src/lib/cdc/spec-repair.ts`, `src/lib/cdc/spec-repair.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-10/runtime.json`.
+- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1 réel (ou fixture CDC1) montrant propositions cohérentes.
+
+### `D-CDC-SPEC-REPAIR-FILE-ONLY` — CDC-10 persistance file-only (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-10) :** persistance `data/pcb-cdc/<projectId>/spec-repair.json` (file-only), pas de table Prisma (A6 non validé).
+- **Preuves :** `src/app/api/pcb/analyze/route.ts`.
+- **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
+

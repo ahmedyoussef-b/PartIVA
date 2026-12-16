@@ -969,12 +969,14 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 
 ## CDC Intelligence Engine — CDC-10 (2026-12-16)
 
-- **Statut :** spec rédigée (lot code à émettre)
+- **Statut :** implémenté (code + tests + preuve script direct)
 - **Objet :** Boucle de réparation (E.1-CDC-i) — quand la vérification (CDC-9) détecte des problèmes (`globalOk: false`), proposer des corrections (réparation) pour SPEC1/CDC2.
-- **Entrées :** `SpecificationVerification` (CDC-9) + SPEC1 + CDC2 + RequirementsStructure + SemanticIR + FunctionalIR + Feasibility + ParameterEngineering + ConstraintDependency + RAG.
-- **Sorties :** `RepairProposal` (`proposals`, `globalRepairable`, `unknowns`, `validation_status`) — propositions de correction (champ, valeur actuelle, valeur proposée, raison, source).
+- **Entrées :** `SpecificationVerification` (CDC-9) + SPEC1 + CDC2 (+ contexte CDC amont disponible côté route) + RAG hits count.
+- **Sorties :** `RepairProposal` (`proposals`, `globalRepairable`, `unknowns`, `validation_status`) — propositions de correction (champ, valeur actuelle, valeur proposée, raison, source, severity).
 - **Fichier :** `src/lib/cdc/spec-repair.ts` + test.
 - **Intégration :** `analyze/route.ts` (après CDC-9) — additif, non bloquant.
 - **Persistance :** `data/pcb-cdc/<projectId>/spec-repair.json` (file-only, A6 non validé).
-- **Dettes attendues :** `D-CDC-SPEC-REPAIR-NON-PROUVE` (Moyenne), `D-CDC-SPEC-REPAIR-FILE-ONLY` (Basse).
-- **Commit prévu :** `feat(cdc): CDC-10 - Boucle de réparation (E.1-CDC-i)`.
+- **Preuve :** 5 tests PASS (`spec-repair.test.ts`) ; runtime script direct `cmxcgfelq00002ofc4sty18if` (SPEC1 vide/CDC1 absent => `incomplete`, `globalRepairable:false`, unknowns explicites) `docs/sessions/preuves/2026-12-15/CDC-10/runtime.json`.
+- **Non-régression :** CDC 9 files/46 tests PASS ; MGF+API+RAG 83 files/784 tests PASS ; typecheck EXIT 0.
+- **Dettes :** `D-CDC-SPEC-REPAIR-NON-PROUVE` (Moyenne), `D-CDC-SPEC-REPAIR-FILE-ONLY` (Basse).
+- **Commit :** `feat(cdc): CDC-10 - Boucle de réparation (E.1-CDC-i)`.

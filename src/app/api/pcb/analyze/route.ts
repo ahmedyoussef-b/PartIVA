@@ -12,6 +12,7 @@ import { buildFeasibilityAnalysis } from '@/lib/cdc/feasibility';
 import { buildParameterEngineering } from '@/lib/cdc/parameters';
 import { buildConstraintDependency } from '@/lib/cdc/constraints';
 import { buildSpecVerification } from '@/lib/cdc/spec-verification';
+import { buildSpecRepair } from '@/lib/cdc/spec-repair';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -459,6 +460,26 @@ Règles :
       console.warn('[PCB:ANALYZE] SpecVerification non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-10 (additif) : Boucle de réparation persistée en fichier (pas Prisma, A6 non validé).
+    let specRepair: ReturnType<typeof buildSpecRepair> | null = null;
+    try {
+      if (specVerification) {
+        specRepair = buildSpecRepair({
+          projectId,
+          verification: specVerification,
+          spec: requirements,
+          cdcText: cdc,
+          ragHitsCount: ragCdcHitsCount,
+        });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'spec-repair.json'), JSON.stringify(specRepair, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] SpecRepair', { projectId, status: specRepair.validation_status, globalRepairable: specRepair.globalRepairable, proposals: specRepair.proposals.length, unknowns: specRepair.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] SpecRepair non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -498,6 +519,7 @@ Règles :
       parametersEngineering,
       constraintsDependencies,
       specVerification,
+      specRepair,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {
