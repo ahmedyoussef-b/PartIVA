@@ -102,6 +102,7 @@ export async function POST(req: Request) {
     score: number;
     rationale: string;
     source: 'llm' | 'fallback';
+    fallbackReason?: 'llm_rejected' | 'llm_unavailable';
   }> = [];
 
   for (const ref of refs) {
@@ -116,6 +117,8 @@ export async function POST(req: Request) {
     let source: 'llm' | 'fallback' = 'fallback';
     let ruleViolation: string | null = null;
     let verdictScore: number | null = null;
+    let fallbackReason: 'llm_rejected' | 'llm_unavailable' | null = null;
+    let llmCalled = false;
 
     try {
       const prompt = buildComponentPlacementPrompt({
@@ -135,6 +138,7 @@ export async function POST(req: Request) {
         maxTokens: 512,
         temperature: 0,
       });
+      llmCalled = true;
       const parsed = parseComponentPlacement(llm.content);
       if (parsed.ref.trim().toUpperCase() === ref.trim().toUpperCase()) {
         const candidate = adopted.components.map((c) =>
@@ -168,13 +172,17 @@ export async function POST(req: Request) {
       }
     } catch {
       // Budget LLM epuise ou provider indisponible : repli deterministe.
+      if (!llmCalled) fallbackReason = 'llm_unavailable';
     }
 
     if (!point) {
+      if (!fallbackReason) fallbackReason = llmCalled ? 'llm_rejected' : 'llm_unavailable';
       point = fallbackPosition(state, ref, { reoptimize: !!body.ref });
       rationale = ruleViolation
-        ? `${ruleViolation} — repli déterministe : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en respectant les composants déjà fixés.`
-        : `Placement déterministe de repli (LLM indisponible) : ${ref} positionné dans le plateau 70 × 55 en fonction des composants déjà fixés.`;
+        ? `${ruleViolation} — repli déterministe (LLM appelé, verdict rejeté) : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en respectant les composants déjà fixés.`
+        : fallbackReason === 'llm_rejected'
+          ? `Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en fonction des composants déjà fixés.`
+          : `Placement déterministe de repli (LLM indisponible) : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en fonction des composants déjà fixés.`;
     }
 
     const finalScore = source === 'llm' && verdictScore !== null ? verdictScore : 70;
@@ -186,7 +194,7 @@ export async function POST(req: Request) {
       rationale = `${rationale} | cascade: ${cascade.changed.map((c) => c.ref).join(',')}`;
     }
     await setPlacementState(projectId, state);
-    placed.push({ ref, ...point, score: finalScore, rationale, source });
+    placed.push({ ref, ...point, score: finalScore, rationale, source, ...(source === 'fallback' && fallbackReason ? { fallbackReason } : {}) });
     if (cascade) cascades.push(...cascade.changed.map((c) => ({ ...c, movedRef: ref })));
   }
 

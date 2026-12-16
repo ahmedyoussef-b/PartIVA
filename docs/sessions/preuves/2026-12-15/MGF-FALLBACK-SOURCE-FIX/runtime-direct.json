@@ -1,0 +1,38 @@
+{
+  "http_status": 200,
+  "body": {
+    "ok": true,
+    "state": {
+      "projectId": "cmxcgfelq00002ofc4sty18if",
+      "components": [
+        {
+          "ref": "U1",
+          "xMm": 12,
+          "yMm": 8,
+          "rotationDeg": 0,
+          "status": "fixed",
+          "score": 70,
+          "rationale": "Placement déterministe de repli (LLM indisponible) : U1 positionné à (12, 8) mm en fonction des composants déjà fixés."
+        }
+      ],
+      "updatedAt": "2026-12-16T20:13:14.618Z",
+      "ragHitsCount": 0
+    },
+    "placed": [
+      {
+        "ref": "U1",
+        "xMm": 12,
+        "yMm": 8,
+        "rotationDeg": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM indisponible) : U1 positionné à (12, 8) mm en fonction des composants déjà fixés.",
+        "source": "fallback",
+        "fallbackReason": "llm_unavailable"
+      }
+    ],
+    "cascades": [],
+    "assemblyRules": null,
+    "qualityRules": null,
+    "done": true
+  }
+}

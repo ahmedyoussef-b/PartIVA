@@ -1779,10 +1779,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-FALLBACK-SOURCE-INCOHERENT` — Source fallback affichée alors qu'un appel LLM est loggé (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF-VALIDATION-HTTP) :** POST `/api/pcb/flux/place-component` (ref=U1) a produit un log serveur `[LLM:usage] gemini-3.5-flash-lite total=1285` mais la réponse JSON indique `source:"fallback"` et rationale "Placement déterministe de repli (LLM indisponible)". Le code permet un appel LLM puis rejet verdict/parsing => fallback; le message est trompeur.
-- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/response-b4.json`, `RAPPORT.md` (log serveur), `src/app/api/pcb/flux/place-component/route.ts`.
-- **Condition de résolution :** distinguer "LLM indisponible/erreur" vs "LLM appelé mais verdict rejeté" dans source/rationale; preuve par test/log.
+- **Statut :** Close (2026-12-16)
+- **Cause (2026-12-16, MGF-VALIDATION-HTTP) :** POST `/api/pcb/flux/place-component` (ref=U1) produisait un log `[LLM:usage] gemini-3.5-flash-lite` mais la réponse JSON indiquait `source:"fallback"` + rationale "LLM indisponible" (trompeur: LLM appelé puis verdict/parsing rejeté).
+- **Correction (2026-12-16) :** ajout additif `fallbackReason` (`llm_rejected` | `llm_unavailable`) sur les items `placed` en fallback + messages clarifiés. `source:"fallback"` conservé (contrat non cassé).
+- **Preuves :** `src/app/api/pcb/flux/place-component/route.ts`, `src/app/api/pcb/flux/place-component/route.test.ts` (2 tests PASS), `docs/sessions/preuves/2026-12-15/MGF-FALLBACK-SOURCE-FIX/runtime-direct.json` (runtime handler: `fallbackReason="llm_unavailable"`).
 
 ### `D-MGF-VALIDATION-C3-NON-VERIFIABLE` — Validation chevauchement C3 non vérifiable sans UI/bbox (Basse)
 
