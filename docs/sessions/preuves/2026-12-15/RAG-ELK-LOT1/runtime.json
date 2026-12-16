@@ -1,0 +1,60 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "generatedAt": "2026-12-16T00:00:00.000Z",
+  "refs": [
+    "U1",
+    "C1",
+    "C2",
+    "D1",
+    "LDO"
+  ],
+  "entries": [
+    {
+      "ref": "U1",
+      "component": "NE555 Timer Datasheet (TI)",
+      "source": "url",
+      "sourceType": "local-rag",
+      "hash": "24eb7c46d8ecbf717656d7cc1c97e08a848e4ce020ea458c81417e1e4c6852a9",
+      "path": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+      "contentPath": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+      "metaPath": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.meta.json",
+      "collectedAt": "2026-12-16T00:00:00.000Z",
+      "matchedBy": "ne555"
+    },
+    {
+      "ref": "LDO",
+      "component": "AMS1117 LDO Regulator Datasheet",
+      "source": "url",
+      "sourceType": "local-rag",
+      "hash": "3ed2b14214bc31c71f9f604b88c96bd3e672cf17c2621a365d13709f3aff43c7",
+      "path": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+      "contentPath": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+      "metaPath": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.meta.json",
+      "collectedAt": "2026-12-16T00:00:00.000Z",
+      "matchedBy": "ams1117"
+    }
+  ],
+  "unknowns": [
+    {
+      "ref": "C1",
+      "reason": "Aucune datasheet locale trouvée dans rag_data pour C1 (collecte locale uniquement).",
+      "searchedPaths": [
+        "rag_data"
+      ]
+    },
+    {
+      "ref": "C2",
+      "reason": "Aucune datasheet locale trouvée dans rag_data pour C2 (collecte locale uniquement).",
+      "searchedPaths": [
+        "rag_data"
+      ]
+    },
+    {
+      "ref": "D1",
+      "reason": "Aucune datasheet locale trouvée dans rag_data pour D1 (collecte locale uniquement).",
+      "searchedPaths": [
+        "rag_data"
+      ]
+    }
+  ]
+}

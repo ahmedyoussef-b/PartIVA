@@ -836,6 +836,14 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Spec pont rédigée** : `docs/roadmap/PONT_APPROVISIONNEMENT.md` (5 couches Collecteur→Normaliseur→Enrichisseur→Routeur→Indexeur, 17 sources v8.40/ETAT_COURANT, tables Prisma cibles, scripts cibles, format règle structurée).
 - **Dettes** : `D-RAG-ELK-SPEC-NON-EMIS` (Moyenne) ajoutée ; `D-RAG-PONT-NON-EMIS` (Moyenne) ajoutée. Aucune table Prisma créée (A6 non validé). Aucun endpoint créé (A1 non validé).
 
+
+## RAG / Electrical Knowledge — RAG-ELK-LOT1 (2026-12-16)
+
+- **Collecte datasheets locale (manifest hash/source)** : `src/lib/rag/electrical-knowledge.ts` (`collectDatasheetsLocal`, manifest `ref/source/hash/path/matchedBy/collectedAt` + `unknowns` explicites). Collecte locale uniquement (rag_data), **pas de téléchargement réseau**, pas de table Prisma (A6), pas de nouvel endpoint (A1).
+- **Tests** : `src/lib/rag/electrical-knowledge.test.ts` 5/5 PASS (match NE555, unknowns explicites, hash déterministe, manifest vide, ref inconnue).
+- **Preuve runtime (script direct, projet `cmxcgfelq00002ofc4sty18if`, refs U1/C1/C2/D1/LDO)** : U1 -> `spec_ne555-timer-datasheet-ti.cf9axu.md` (matchedBy ne555, hash sha256 tracé), LDO -> `spec_ams1117-ldo-regulator-datasheet.cfedwt.md` (matchedBy ams1117). C1/C2/D1 = unknowns explicites (aucune datasheet locale). Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1/runtime.json`.
+- **Dettes** : `D-RAG-ELK-LOT1-NON-PROUVE` (Moyenne), `D-RAG-ELK-LOT1-COLLECTE-LOCALE` (Basse). `D-NET-PIN-DATA-ABSENT` non close (LOT2 extraction requis).
+- **Nomenclature** : "CDC-8" dans ETAT_COURANT = alias chantier Engineering Knowledge/RAG (pipeline RAG-ELK) ; spec exécutable = `RAG_ELECTRICAL_KNOWLEDGE.md`.
 ## CDC Intelligence Engine — CDC-2 (2026-12-15)
 
 - **Branchement RAG M1/M2** : `searchRag('rag_cdc',...)` en M1 (`src/app/api/pcb/analyze/route.ts`, contexte injecté prompt, `ragCdcHits`) ; `searchRag('rag_spec',...)` en M2 (`src/app/api/pcb/requirements/compile/route.ts`, contexte injecté prompt global + delta, log RAG M2). Additif, non bloquant, budget/guard existant.

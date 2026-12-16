@@ -28,6 +28,8 @@
 
 **COMPILE-TEST-DESYNC-FIX (2026-12-16, clos) :** 5 tests stale `compile/route.test.ts` alignés sur contrat route v7/v8 (Option A, `route.ts` inchangé). F1 prompt `INTERDICTIONS ABSOLUES`, F2 statut `proposed`, F3 interdiction conservée+`to_verify`, F4 cache v8 delta/init attendu (v7 gate `!needsReview`), F5 cache key `v7`. Ciblé 15/15 PASS; non-régression PCB+API 77 files / 757 tests PASS; typecheck EXIT 0. `D-COMPILE-TEST-DESYNC` close.
 
+**RAG-ELK-LOT1 (2026-12-16, clos) :** collecte datasheets locale (`src/lib/rag/electrical-knowledge.ts`, manifest hash/source) pour refs U1/C1/C2/D1/LDO. Preuve runtime: U1->NE555 datasheet, LDO->AMS1117 datasheet, C1/C2/D1 unknowns explicites (aucune datasheet locale). 5/5 tests PASS. Pas de téléchargement réseau, pas Prisma (A6), pas endpoint (A1). `D-NET-PIN-DATA-ABSENT` reste ouvert (extraction LOT2).
+
 **Limites actives tracées (post-clôture) :**
 - `D-NET-PIN-DATA-ABSENT` (Haute) — `voltage_limits`/`current_limits` null partout ; bloque compatibilité électrique réelle.
 - `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — fallback graphe prouvé, LLM non relancé.
@@ -35,7 +37,7 @@
 - A1/A6 non validés (`D-NET-A1-A7-NON-VALIDES`) — pas d’endpoints NET supplémentaires, pas de table Prisma NET.
 - `D-NET-DECOUPLING-DISTANCE` (Moyenne) — écart placement (C2↔U1 21.63 mm > 5 mm), remontée MGF faite (O4) via `D-MGF-DECOUPLING-DISTANCE` (active côté MGF ; trace NET conservée).
 
-**Prochaine étape (séquentiel R2) :** RAG-ELK-LOT1 (entre CDC-7 et CDC-8, recommandé) ; puis CDC-8 Engineering Knowledge/RAG. (O1/CDC-2/O3/O4/O8-a/b/CDC-3/CDC-4/CDC-5/CDC-6/CDC-7 clos.)
+**Prochaine étape (séquentiel R2) :** RAG-ELK-LOT2 (extraction structurée pins) puis LOT3/4/5. (O1/CDC-2/O3/O4/O8-a/b/CDC-3/CDC-4/CDC-5/CDC-6/CDC-7/RAG-ELK-LOT1 clos.)
 **Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (tous fichiers) · validation Playwright responsive admin sur 3 formats (mobile 390×844, tablette 768×1024, desktop 1440×900) — 0 overflow horizontal · 0 erreur console · tiroir mobile ouvert/fermé · captures ×2 clair/sombre.
 **Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130). **Design system « atelier PCB » appliqué (2026-12-03)** — correctif racine des tokens HSL, composants décoratifs partagés et refonte de toutes les surfaces (public, auth, client, admin) ; cf. session dédiée ci-dessous.
 

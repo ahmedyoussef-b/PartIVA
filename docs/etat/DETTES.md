@@ -1655,6 +1655,19 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Résolution (2026-12-16, Option A - aligner tests sur contrat route v7/v8, sans modifier `route.ts`) :** F1 prompt `INTERDICTIONS ABSOLUES`/assertions actuelles; F2 statut `proposed` (contrat v7/v8); F3 interdiction conservée + `to_verify` (cache v7 non écrit, v8 delta/init écrit); F4 setCache v8 global/init attendu (gate v7 `!needsReview` conservé); F5 cache key `v7`. Test ciblé: 15/15 PASS. Non-régression PCB+API: 77 files / 757 tests PASS. Typecheck EXIT 0.
 - **Preuves:** `docs/sessions/preuves/2026-12-15/COMPILE-TEST-DESYNC-DIAG/RAPPORT.md`, `docs/sessions/preuves/2026-12-15/COMPILE-TEST-DESYNC-FIX/RAPPORT.md`.
 
+### `D-RAG-ELK-LOT1-NON-PROUVE` — RAG-ELK-LOT1 (collecte datasheets locale) non prouvé en runtime réel complet (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, RAG-ELK-LOT1) :** `collectDatasheetsLocal` implémenté + 5 tests PASS + preuve script direct sur projet `cmxcgfelq00002ofc4sty18if` (manifest U1/C1/C2/D1/LDO: U1->NE555, LDO->AMS1117, C1/C2/D1 unknown). Pas de preuve UI/end-to-end pipeline. Aucune extraction électrique (LOT2).
+- **Condition de résolution :** preuve runtime intégrée (LOT2+ ou usage pipeline) + revue des matches sur corpus réel.
+
+### `D-RAG-ELK-LOT1-COLLECTE-LOCALE` — RAG-ELK-LOT1 limité à collecte locale (pas de téléchargement réseau) (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, arbitrage coordinateur) :** LOT1 collecte locale uniquement (rag_data/fixtures). Pas de téléchargement réseau, pas de licence/provenance web automatique.
+- **Preuve :** manifest `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1/runtime.json` (unknowns explicites C1/C2/D1).
+- **Condition de résolution :** lot ultérieur de collecte réseau/ingestion avec provenance/licence/hash (si décidé).
+
 ### `D-RAG-ELK-SPEC-NON-EMIS` — Spécification RAG/Electrical Knowledge rédigée, lots code non émis (Moyenne)
 
 - **Statut :** Active
