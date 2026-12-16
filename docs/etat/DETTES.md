@@ -1684,6 +1684,19 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuve :** `src/lib/rag/electrical-knowledge-extract.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`.
 - **Condition de résolution :** améliorer extraction (parseur structuré/LLM gardé) avec preuves et sans invention, ou accepter limite.
 
+### `D-RAG-ELK-LOT3-NON-PROUVE` — RAG-ELK-LOT3 validation non prouvée en runtime réel complet (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, RAG-ELK-LOT3) :** validation déterministe R1-R4 implémentée + 6 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (11 pins needs_review hérités LOT2, 0 conflit, C1/C2/D1 unknown candidates). Pas de preuve UI/end-to-end pipeline.
+- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json`.
+- **Condition de résolution :** intégration LOT4 + preuve circuit réel LOT5.
+
+### `D-RAG-ELK-LOT3-CONFLITS-NON-TESTES` — R4 conflits multi-sources non observé en runtime réel (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, RAG-ELK-LOT3) :** cas actuel = 1 source locale par ref (U1 NE555, LDO AMS1117) => rapport `no_conflicts=true`. R4 testé en fixture (2 sources, valeurs différentes, keep-both+needs_review) mais pas observé sur données réelles multi-sources.
+- **Condition de résolution :** preuve runtime avec >=2 sources contradictoires pour un même pin.
+
 ### `D-RAG-ELK-SPEC-NON-EMIS` — Spécification RAG/Electrical Knowledge rédigée, lots code non émis (Moyenne)
 
 - **Statut :** Active

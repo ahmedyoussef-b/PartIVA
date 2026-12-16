@@ -852,6 +852,14 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Preuve runtime (`cmxcgfelq00002ofc4sty18if`, U1/C1/C2/D1/LDO)** : U1 8 pins partial (VCC 4.5-16V, OUT 225mA max, needs_review, source_references tracées), LDO 3 pins partial (VIN max 18V, Iout max 1A, needs_review), C1/C2/D1 unknown (aucune datasheet locale). Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json` (artefact data gitignored: `data/rag-electrical/cmxcgfelq00002ofc4sty18if/pins.json`).
 - **Dettes** : `D-RAG-ELK-LOT2-NON-PROUVE` (Moyenne), `D-RAG-ELK-LOT2-EXTRACTION-DETERMINISTE` (Basse). `D-NET-PIN-DATA-ABSENT` partiellement résolu (reste actif).
 - **Contraintes respectées** : A1/A6 non validés (pas endpoint/table), pas LLM, pas invention (null/needs_review + source_references).
+
+## RAG / Electrical Knowledge — RAG-ELK-LOT3 (2026-12-16)
+
+- **Validation/résolution conflits (déterministe, pas LLM)** : `src/lib/rag/electrical-knowledge-validate.ts` (`validatePinData`, `detectConflicts`, `buildValidationResult`). Règles R1 structure, R2 min<=max, R3 source obligatoire si valeur non-null, R4 conflit multi-sources => conserver les deux + needs_review.
+- **Tests** : `src/lib/rag/electrical-knowledge-validate.test.ts` 6/6 PASS (R1-R4 + sans conflit + unknown).
+- **Preuve runtime (`cmxcgfelq00002ofc4sty18if`)** : 11 pins validés, `needs_review=11`, `validated=0`, `unknown=0`, `conflicts=0`, `no_conflicts=true`, rules_applied R1-R4. C1/C2/D1 conservés comme unknown candidates (pas de pins). Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json` (artefact gitignored `data/rag-electrical/cmxcgfelq00002ofc4sty18if/pins-validated.json`).
+- **Dettes** : `D-RAG-ELK-LOT3-NON-PROUVE` (Moyenne), `D-RAG-ELK-LOT3-CONFLITS-NON-TESTES` (Basse). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu/active.
+- **Périmètre respecté** : pas intégration NET/M2 (LOT4), pas endpoint/table (A1/A6), pas LLM.
 ## CDC Intelligence Engine — CDC-2 (2026-12-15)
 
 - **Branchement RAG M1/M2** : `searchRag('rag_cdc',...)` en M1 (`src/app/api/pcb/analyze/route.ts`, contexte injecté prompt, `ragCdcHits`) ; `searchRag('rag_spec',...)` en M2 (`src/app/api/pcb/requirements/compile/route.ts`, contexte injecté prompt global + delta, log RAG M2). Additif, non bloquant, budget/guard existant.
