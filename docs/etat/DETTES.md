@@ -1667,10 +1667,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-ELK-LOT1-COLLECTE-LOCALE` — RAG-ELK-LOT1 limité à collecte locale (pas de téléchargement réseau) (Basse)
 
-- **Statut :** Active
+- **Statut :** Close (2026-12-16, clarification décision)
 - **Cause (2026-12-16, arbitrage coordinateur) :** LOT1 collecte locale uniquement (rag_data/fixtures). Pas de téléchargement réseau, pas de licence/provenance web automatique.
-- **Preuve :** manifest `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1/runtime.json` (unknowns explicites C1/C2/D1).
-- **Condition de résolution :** lot ultérieur de collecte réseau/ingestion avec provenance/licence/hash (si décidé).
+- **Décision :** décision actée (collecte locale = choix, pas oubli). Réouverture seulement si téléchargement réseau autorisé par décision coordinateur explicite.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1/runtime.json` (unknowns explicites C1/C2/D1), `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md`.
 
 ### `D-RAG-ELK-LOT2-NON-PROUVE` — RAG-ELK-LOT2 extraction pin électrique non prouvée en runtime réel complet (Moyenne)
 
