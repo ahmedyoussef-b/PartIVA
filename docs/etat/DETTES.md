@@ -1786,10 +1786,17 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-VALIDATION-C3-NON-VERIFIABLE` — Validation chevauchement C3 non vérifiable sans UI/bbox (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF-VALIDATION-HTTP) :** La validation empilement a été faite par HTTP/fichiers (`placement-state.json`) sans navigateur OpenCode attaché ni canvas Tauri pilotable. `placement-state.json` ne contient pas les dimensions/footprints bbox; C3 (aucun chevauchement) non vérifiable arithmétiquement de façon complète.
-- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/RAPPORT.md`.
-- **Condition de résolution :** validation UI manuelle/canvas ou calcul bbox à partir footprints/dimensions avec preuve capturée.
+- **Statut :** Close (2026-12-16, clarification doc-only)
+- **Cause (2026-12-16, MGF-VALIDATION-HTTP + MGF-C3-DIMENSIONS-VERIF) :** `placement-state.json` / DESIGN1 / type `PlacementStateComponent` ne contiennent pas de bbox canonique (width/height). Les footprints netlist portent des indices dimensionnels dans le nom, mais pas de bbox parsable fiable sans risque de valeur inventée.
+- **Décision :** C3 non vérifiable arithmétiquement sans bbox canonique. Vérification UI manuelle/canvas reste hors périmètre session. Aucun bbox inventé.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/RAPPORT.md`, `docs/sessions/preuves/2026-12-15/MGF-C3-DIMENSIONS-VERIF/RAPPORT.md`.
+
+### `D-MGF-C1-C2-MEME-POSITION` — Signal chevauchement C1/C2 (même coordonnée) (Basse)
+
+- **Statut :** Active (signal, non prouvé par bbox)
+- **Cause (2026-12-16, MGF-C3-DIMENSIONS-VERIF) :** dans `data/pcb-flux/cmxcgfelq00002ofc4sty18if/placement-state.json`, C1 et C2 sont à la même position (x=55.31, y=46.19, rotation=0). Sans bbox canonique, le chevauchement ne peut pas être confirmé arithmétiquement (C3 reste non prouvable).
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-C3-DIMENSIONS-VERIF/RAPPORT.md`, `data/pcb-flux/cmxcgfelq00002ofc4sty18if/placement-state.json` (lecture seule).
+- **Condition de résolution :** vérification UI manuelle/canvas OU calcul bbox canonique sourcé + preuve de non-chevauchement/chevauchement.
 
 ### `D-MGF-ETAT-R3-NON-DOCUMENTE` — R3 fixed non documenté dans état v8.40 (Basse)
 
