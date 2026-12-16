@@ -1703,14 +1703,16 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-ELK-SPEC-NON-EMIS` — Spécification RAG/Electrical Knowledge rédigée, lots code non émis (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-15, O3) :** Spec `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md` rédigée (pipeline RAG-ELK-LOT1..5) pour débloquer `D-NET-PIN-DATA-ABSENT`. Aucun lot code exécuté.
-- **Condition de résolution :** émettre/exécuter les lots RAG-ELK avec preuves brutes (U1/C1/D1 pins enrichis ou needs_review sourcé).
+- **Statut :** Close (2026-12-16, obsolète)
+- **Cause (2026-12-15, O3) :** Spec `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md` rédigée (pipeline RAG-ELK-LOT1..5).
+- **Résolution (2026-12-16, vérification) :** LOT1-LOT5 exécutés/commités (`a74deb6`, `68f64b8`, `a5ae037`, `c2b7a08`, `6a45973`). Dette obsolète.
+- **Preuves :** `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md`, commits LOT1-5, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1..LOT5/`.
 
 ### `D-RAG-PONT-NON-EMIS` — Pont d'approvisionnement spécifié, lots non émis (Moyenne)
 
-- **Statut :** Active
+- **Statut :** Active (confirmée 2026-12-16)
 - **Cause (2026-12-15, O3) :** Spec `docs/roadmap/PONT_APPROVISIONNEMENT.md` rédigée (5 couches, 17 sources v8.40/ETAT_COURANT, tables/scripts cibles). Aucun script/table créé (A6 non validé).
+- **Vérification (2026-12-16) :** `docs/roadmap/PONT_APPROVISIONNEMENT.md` existe. Aucun `scripts/rag/`, aucun `src/lib/rag/pont*`, aucun script pont commité détecté. Dette toujours active.
 - **Condition de résolution :** émettre lots par couche/tranche verticale avec preuves; toute création table Prisma soumise à validation A6.
 
 ### `D-CDC-FUNCTIONAL-IR-NON-PROUVE` — Functional IR non prouvé en runtime UI (Moyenne)
