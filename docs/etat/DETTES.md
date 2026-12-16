@@ -1889,3 +1889,15 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-16, RAG-ELK-LOT4) :** enrichissement additif uniquement (`pinDetails` optionnel sur nets), sans duplication `searchRag`, sans endpoint/table (A1/A6). C1/C2/D1 restent unknown; valeurs U1/LDO restent needs_review (non verified).
 - **Preuve :** `src/lib/rag/electrical-knowledge-integrate.ts`, `src/lib/pcb/design/design-engine.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
 
+### `D-RAG-ELK-LOT5-NON-PROUVE` - RAG-ELK-LOT5 preuve circuit réel non prouvée par capture UI/end-to-end (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, RAG-ELK-LOT5) :** preuve consolidée produite (JSON runtime + snapshot état persisté + rapport) pour `cmxcgfelq00002ofc4sty18if` montrant U1/C1/C2/D1 couverts (needs_review/unknown tracé). Pas de capture UI/navigateur (non pilotable) ni preuve end-to-end pipeline complet.
+- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `state-snapshot.json`, `RAPPORT.md`.
+
+### `D-RAG-ELK-LOT5-PREUVE-CONSOLIDEE` - LOT5 limité à consolidation (pas de nouvelles données C1/C2/D1) (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, RAG-ELK-LOT5) :** LOT5 consolide les artefacts LOT1-LOT4 sans collecte réseau ni invention. C1/C2/D1 restent unknown (aucune datasheet locale). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu / Active (non close).
+- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/RAPPORT.md`.
+

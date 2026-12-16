@@ -935,4 +935,14 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 - **Non-régression :** 81 files / 779 tests PASS (`src/lib/pcb src/app/api/pcb src/lib/rag`) ; typecheck EXIT 0.
 - **Dettes :** `D-RAG-ELK-LOT4-NON-PROUVE` (Moyenne, Active) ; `D-RAG-ELK-LOT4-INTEGRATION-ADDITIVE` (Basse, Active). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu (non close).
 - **Suite :** RAG-ELK-LOT5 (preuve circuit réel) si spec confirmée / arbitrage coordinateur.
+## RAG-ELK-LOT5 — Preuve circuit réel (consolidation U1/C1/C2/D1) (2026-12-16)
+
+- **Statut :** clos (preuve consolidée)
+- **Périmètre :** consolidation déterministe des artefacts LOT1-LOT4. Pas de nouvel endpoint (A1), pas de table Prisma (A6), pas de LLM, pas de téléchargement réseau, pas de duplication `searchRag`.
+- **Projet test :** `cmxcgfelq00002ofc4sty18if`.
+- **Livrables preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json` (consolidation), `state-snapshot.json` (placement-state + pins/pins-validated), `RAPPORT.md`.
+- **Résultat :** U1 8 pins `needs_review` avec `source_references` TI NE555 ; LDO 3 pins `needs_review` avec source AMS1117 ; C1/C2/D1 `unknown` explicite (aucune datasheet locale). C2 inclus explicitement (alignement §5/§9). Aucune invention.
+- **Non-régression :** 81 files / 779 tests PASS (`src/lib/pcb src/app/api/pcb src/lib/rag`) ; typecheck EXIT 0.
+- **Dettes :** `D-RAG-ELK-LOT5-NON-PROUVE` (Moyenne, Active) ; `D-RAG-ELK-LOT5-PREUVE-CONSOLIDEE` (Basse, Active). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu (non close).
+- **Pipeline RAG-ELK : LOT1-LOT5 clos** (dernier lot = LOT5). Suite à arbitrer (collecte datasheets C1/C2/D1 / vérification valeurs / autre chantier).
 
