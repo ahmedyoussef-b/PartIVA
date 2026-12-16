@@ -1866,10 +1866,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-UI-BADGE-DEGRADE-ABSENT` — Badge mode dégradé absent (Basse)
 
-- **Statut :** Partiellement résolu (UI ajoutée, preuve UI manquante)
-- **Cause (2026-12-16, MGF-AXES-6-8-9) :** badge conditionnel ajouté dans `workflow-steps.tsx` (data-testid `workflow-placement-degraded-badge`) quand `placed[].source === 'fallback'`. Pas de preuve navigateur/canvas.
-- **Preuves :** `src/app/admin/pcb/[projectId]/workflow/workflow-steps.tsx`, typecheck EXIT 0.
-- **Condition de résolution :** preuve UI/runtime montrant le badge lors d'un placement fallback.
+- **Statut :** Partiellement résolu (preuve chaîne code+API, capture UI manquante)
+- **Cause (2026-12-16, MGF-AXES-6-8-9) :** badge conditionnel ajouté dans `workflow-steps.tsx` (state `lastPlacementFallback`, set L218 sur `placed[].source === 'fallback'`, rendu L531-538, data-testid `workflow-placement-degraded-badge`, texte "Mode dégradé: placement déterministe (fallback LLM).").
+- **Preuves :** `src/app/admin/pcb/[projectId]/workflow/workflow-steps.tsx` (L67/L218/L531-538), `docs/sessions/preuves/2026-12-15/UI-BADGE-PREUVE/RAPPORT.md` (preuve chaîne code), `docs/sessions/preuves/2026-12-15/MGF-FALLBACK-SOURCE-FIX/runtime-direct.json` (API place-component renvoie `source:"fallback"`). Aucun test UI; pas de capture navigateur/canvas.
+- **Condition de résolution :** preuve UI/runtime montrant le badge affiché lors d'un placement fallback (capture navigateur/Tauri ou test de rendu composant).
 
 ### `D-UI-VALIDER-EMPLACEMENT-AMBIGU` — Axe 7 "Valider emplacement" ambigu (Basse)
 
