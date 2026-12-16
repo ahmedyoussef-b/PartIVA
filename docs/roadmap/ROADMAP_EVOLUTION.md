@@ -762,6 +762,14 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Preuve runtime script** : état réel `cmxcgfelq00002ofc4sty18if` avant sans iteration0/ragHitsCount; refresh backfill iteration0 (8 composants, source design1). `runtime.json`.
 - **Axes reportés** : Axe 7 "Valider emplacement" ambigu (bouton déjà actif) ; Axe 10 réétalonnage congestion sans valeurs cibles. Dettes Basse tracées.
 - **Dettes** : `D-MGF-RAGHITS-NON-PERSISTE` partiel, `D-MGF-ITERATION0-NON-PERSISTEE` partiel, `D-UI-BADGE-DEGRADE-ABSENT` partiel, `D-UI-VALIDER-EMPLACEMENT-AMBIGU` active, `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` active.
+
+
+## MGF - Découplage C2-U1 (requalification, 2026-12-16)
+
+- **Analyse** `c04a1cf` (`docs/sessions/preuves/2026-12-15/MGF-DECOUPLING-DISTANCE-SPEC/RAPPORT.md`): DESIGN1 source C2(38,8)/U1(20,20) = centre-à-centre 21.633mm (>5). Runtime actuel U1(35,30.5)/C2(43.31,23.69) = pin-à-pin C2.1-U1.8 3.606mm <= 5mm (contrainte E.1 satisfaite).
+- **Arbitrage (coordinateur, 2026-12-16)**: référentiel runtime pin-à-pin fait foi.
+- **`D-MGF-DECOUPLING-DISTANCE`** requalifiée "résolution partielle" (Moyenne): runtime OK, DESIGN1 source inchangé.
+- **Nouvelle dette**: `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU` (Basse) — clarifier DESIGN1 figé vs mis à jour / centre-à-centre vs pin-à-pin.
 ## CDC Intelligence Engine — CDC-1 (2026-12-15)
 
 - **E.1-CDC-a (Semantic IR)** : `src/lib/cdc/semantic-ir.ts` (types + `buildSemanticIR`/`parseSemanticIR`/`buildSemanticIrPrompt`). Extraction 6 champs (objectives, functions, actors, environment, needs, unknowns) + `source='CDC1'` + `validation_status`. LLM via `callGroq` + `acquireLlmGuard/hashKey`. Persistance additif `data/pcb-cdc/<projectId>/semantic-ir.json` (pas Prisma, A6 non validé) intégrée dans `src/app/api/pcb/analyze/route.ts` (non bloquant).
