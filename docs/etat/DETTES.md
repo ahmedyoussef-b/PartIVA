@@ -1901,3 +1901,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-16, RAG-ELK-LOT5) :** LOT5 consolide les artefacts LOT1-LOT4 sans collecte réseau ni invention. C1/C2/D1 restent unknown (aucune datasheet locale). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu / Active (non close).
 - **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/RAPPORT.md`.
 
+### `D-CDC-9-NON-SPECIFIE` - CDC-9 (Specification Verification, E.1-CDC-h) non spécifié (Basse)
+
+- **Statut :** Active (bloqué spec)
+- **Cause (2026-12-16, CDC-9-SPEC-LECTURE) :** aucune spec CDC-9 trouvée dans `docs/roadmap/ROADMAP_EVOLUTION.md`, `docs/etat/ETAT_COURANT.md`, `docs/etat/DECISIONS.md`, `docs/etat/DETTES.md`, ni dans `docs/roadmap/*.md`. CDC existants: E.1-CDC-a..f + CDC-8 alias RAG-ELK (clos). Aucun prompt code émis (charte §9).
+- **Preuve :** `docs/sessions/preuves/2026-12-15/CDC-9-SPEC/RAPPORT.md` (commit `6610379`).
+- **Condition de résolution :** fournir une spec CDC-9 (objectif, entrées, sorties, format, preuves, dettes, critères) validée par le coordinateur.
+

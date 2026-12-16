@@ -69,6 +69,18 @@
 
 ---
 
+
+
+## Session 2026-12-15/16 — Récapitulatif (clôture)
+
+- **15 lots clos :** MGF-VALIDATION-HTTP, MGF-DIAG-CASCADE, MGF-VALIDATION-HTTP-V2, MGF-PHASE-E2 (`c8c859d`), MGF-PHASE-E3 (`a246665`), MGF-AXES-6-8-9 (`bae4445`), MGF-DECOUPLING-DISTANCE-REQUALIFICATION (`d5f1693`), MGF-J1-CLEARANCE-FIX (`7c188a3`), COMPILE-TEST-DESYNC-DIAG (`70473ec`), COMPILE-TEST-DESYNC-FIX (`c8c2735`), RAG-ELK-LOT1 (`a74deb6`), RAG-ELK-LOT2 (`68f64b8`), RAG-ELK-LOT3 (`a5ae037`), RAG-ELK-LOT4 (`c2b7a08`), RAG-ELK-LOT5 (`6a45973`).
+- **3 dettes closes / requalifiées :** `D-COMPILE-TEST-DESYNC` résolu ; `D-MGF-J1-CLEARANCE-BORD` résolu ; `D-MGF-DECOUPLING-DISTANCE` résolution partielle (runtime pin-to-pin OK, DESIGN1 source inchangé).
+- **Pipeline RAG-ELK LOT1-LOT5 clos.** `D-NET-PIN-DATA-ABSENT` partiellement résolu / Active (C1/C2/D1 unknown, U1/LDO needs_review non verified).
+- **MGF :** Phases E.2/E.3 closes (code+tests+preuve script), axes 6-8-9 clos, J1 clearance corrigé. Axes 7/10 restent à arbitrage métier.
+- **CDC-9 :** non spécifié dans le dépôt (`docs/sessions/preuves/2026-12-15/CDC-9-SPEC/RAPPORT.md`, `6610379`) => **BLOQUÉ SPEC** (charte §9). Dette tracée: `D-CDC-9-NON-SPECIFIE` (Basse).
+- **Nettoyage :** artefact smoke Playwright `docs/sessions/preuves/2026-12-16/ui-pilot/` supprimé (hors lot, non commité).
+- **Prochaine étape (à arbitrer) :** spécifier CDC-9 (si souhaité) ou choisir un autre chantier spécifié ; arbitrage axes MGF 7/10 ; éventuelle collecte datasheets C1/C2/D1 si réseau autorisé.
+
 ## Actions critiques
 
 - **Mot de passe admin** : `$env:ADMIN_PASSWORD` doit être défini dans l'environnement avant tout démarrage E2E admin. Les tests admin sont bloqués sans cela.
