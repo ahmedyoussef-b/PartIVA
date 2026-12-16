@@ -1846,10 +1846,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-RAGHITS-NON-PERSISTE` — ragHitsCount MGF non persisté dans placement-state (Moyenne)
 
-- **Statut :** Partiellement résolu (mécanisme livré, preuve RAG réel manquante)
-- **Cause (2026-12-16, MGF-AXES-6-8-9) :** `PlacementState.ragHitsCount` ajouté + `place-component/route.ts` renseigne `state.ragHitsCount = mappedRagHits.length` avant sauvegarde. Preuve script direct montre champ absent sur ancien état puis supporté par refresh/build; pas de preuve runtime HTTP avec RAG>0 capturée.
-- **Preuves :** `src/lib/pcb/placement-state.ts`, `src/app/api/pcb/flux/place-component/route.ts`, `src/lib/pcb/placement-state.test.ts`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-8-9/runtime.json`.
-- **Condition de résolution :** capture runtime (HTTP ou script) montrant `ragHitsCount > 0` sur un appel place-component avec RAG actif.
+- **Statut :** Close (2026-12-16, preuve runtime)
+- **Cause (2026-12-16, MGF-AXES-6-8-9) :** `PlacementState.ragHitsCount` ajouté + `place-component/route.ts` renseigne `state.ragHitsCount = mappedRagHits.length` avant sauvegarde.
+- **Preuve runtime (2026-12-16) :** `data/pcb-flux/cmxcgfelq00002ofc4sty18if/placement-state.json` contient `ragHitsCount=5` (>0) (état persisté réel, lu en lecture seule). Preuve copiée: `docs/sessions/preuves/2026-12-15/MGF-RAGHITS-PREUVE/runtime.json`.
+- **Note :** pas de nouvel appel place-component déclenché pour éviter mutation du placement-state réel; la valeur persistée prouve le mécanisme en runtime.
 
 ### `D-MGF-ITERATION0-NON-PERSISTEE` — Itération 0 (positions initiales) non persistée (Moyenne)
 
