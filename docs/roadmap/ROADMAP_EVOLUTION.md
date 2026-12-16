@@ -946,3 +946,10 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 - **Dettes :** `D-RAG-ELK-LOT5-NON-PROUVE` (Moyenne, Active) ; `D-RAG-ELK-LOT5-PREUVE-CONSOLIDEE` (Basse, Active). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu (non close).
 - **Pipeline RAG-ELK : LOT1-LOT5 clos** (dernier lot = LOT5). Suite à arbitrer (collecte datasheets C1/C2/D1 / vérification valeurs / autre chantier).
 
+## MGF — Découplage C2-U1 clarification (2026-12-16)
+
+- **Statut :** clos (docs)
+- **Décision :** runtime fait foi (pin-à-pin). Contrainte E.1 satisfaite (C2.1-U1.8 = 3.606mm <= 5mm, preuve V2). DESIGN1 source = état initial figé (conception initiale, centre-à-centre 21.63mm, non mis à jour).
+- **Dettes closes :** `D-MGF-DECOUPLING-DISTANCE` (Moyenne), `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU` (Basse).
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-DECOUPLING-DISTANCE-SPEC/RAPPORT.md`, preuve runtime V2/diag cascade.
+

@@ -1217,23 +1217,22 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-MGF-DECOUPLING-DISTANCE` - C2 à 21,63 mm de U1 (> 5 mm, règle DESIGN1) (Moyenne)
 
-- **Statut :** Résolution partielle (2026-12-16)
+- **Statut :** Close (2026-12-16, clarification référentiel)
 - **Origine (O4, 2026-12-15) :** remontée depuis `D-NET-DECOUPLING-DISTANCE` (NET clos). Écart de **placement MGF**, pas de netlist.
 - **Cause initiale :** distance centre-à-centre C2-U1 mesurée depuis `DESIGN1.placement` = 21,63 mm (> 5 mm). Aucune correction inventée.
 - **Analyse (2026-12-16, `c04a1cf`, `docs/sessions/preuves/2026-12-15/MGF-DECOUPLING-DISTANCE-SPEC/RAPPORT.md`) :**
   - DESIGN1 source: C2 `(38,8)` / U1 `(20,20)` => centre-à-centre **21.633 mm** (>5).
   - Placement runtime actuel (`placement-state.json`, après B4/V2): U1 `(35,30.5)`, C2 `(43.31,23.69)` => centre-à-centre 10.74 mm ; **distance pin-à-pin C2.1-U1.8 = 3.606 mm <= 5 mm** (contrainte E.1 satisfaite).
   - Règle codée: `design-rules.ts` `C2_U1_MAX_MM=5` (pin-à-pin C2.1-U1.8, fallback centre-à-centre) ; `place-cascade.ts` repositionne si gap > maxMm.
-- **Référentiel (arbitrage coordinateur, 2026-12-16) :** le référentiel runtime fait foi (pin-à-pin). La contrainte runtime est satisfaite.
-- **Résiduel :** DESIGN1 source inchangé (centre-à-centre 21.63 mm). Dette non entièrement close tant que l'ambiguïté référentiel DESIGN1 source vs runtime n'est pas clarifiée / ou DESIGN1 source mis à jour.
-- **Condition de résolution complète :** clarifier le référentiel (`D-MGF-DECOUPLING-REFERENTIEL-AMBIGU`) puis soit mettre à jour DESIGN1 source, soit acter explicitement que DESIGN1 est un état initial figé et que la contrainte s'applique au runtime.
+- **Décision (2026-12-16, arbitrage coordinateur) :** le **runtime fait foi** (pin-à-pin). La contrainte E.1 est satisfaite en runtime (3.606mm <= 5mm). **DESIGN1 source = état initial figé** (conception initiale, hors périmètre de la contrainte runtime) — il n'est pas mis à jour.
+- **Clôture :** contrainte satisfaite en runtime ; ambiguïté de référentiel clarifiée via `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU`.
 
 ### `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU` — Référentiel découplage ambigu (DESIGN1 source vs runtime, centre-à-centre vs pin-à-pin) (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, analyse `c04a1cf`) :** la dette `D-MGF-DECOUPLING-DISTANCE` mesure DESIGN1 source en centre-à-centre (21.63mm), tandis que la règle E.1/runtime contrôle le pin-à-pin (C2.1-U1.8 <= 5mm, runtime 3.606mm OK). Référentiel non clarifié.
-- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-DECOUPLING-DISTANCE-SPEC/RAPPORT.md`, `src/lib/pcb/design-rules.ts`, `src/lib/pcb/place-cascade.ts`, `data/pcb-designs/cmxcgfelq00002ofc4sty18if.json`.
-- **Condition de résolution :** décision explicite (DESIGN1 source figé vs mis à jour; métrique centre-à-centre vs pin-à-pin) puis action doc/code correspondante.
+- **Statut :** Close (2026-12-16, clarification)
+- **Cause (2026-12-16, analyse `c04a1cf`) :** la dette `D-MGF-DECOUPLING-DISTANCE` mesurait DESIGN1 source en centre-à-centre (21.63mm), tandis que la règle E.1/runtime contrôle le pin-à-pin (C2.1-U1.8 <= 5mm, runtime 3.606mm OK).
+- **Décision (2026-12-16, arbitrage coordinateur) :** **runtime fait foi** (pin-à-pin). **DESIGN1 source = état initial figé** (conception initiale, non mis à jour par le flux MGF). Ambiguïté clarifiée.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-DECOUPLING-DISTANCE-SPEC/RAPPORT.md`, `src/lib/pcb/design-rules.ts`, `src/lib/pcb/place-cascade.ts`, `data/pcb-designs/cmxcgfelq00002ofc4sty18if.json`, preuve runtime V2 (C2.1-U1.8 = 3.606mm).
 
 ### `D-MGF-ADOPTED-FLUX-IMPLICITE` - Flux adopte non explicite
 
