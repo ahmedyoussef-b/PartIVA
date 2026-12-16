@@ -1,0 +1,426 @@
+﻿
+ RUN  v5.1.1 F:/PartIVA
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > envoie un prompt bas├® sur le sch├®ma canonique avec contraintes, sans invention
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 86 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > normalise les r├®ponses (blockId serveur), compl├¿te les requis manquants
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 86 }
+
+ ├ù src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > envoie un prompt bas├® sur le sch├®ma canonique avec contraintes, sans invention 97ms
+   ÔåÆ expected 'Tu es un ing├®nieur ├®lectronique experÔÇª' to contain 'CONTRAINTES D\'EXCLUSION FORMELLES'
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > signale une interdiction r├®introduite sans mise en cache
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 86 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > conserve les conflits li├®s ├á une interdiction et marque le champ ├á v├®rifier
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 86 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > utilise un cache v5 et ne rappelle pas le LLM sur cache hit
+[PCB:COMPILE] Cache hit
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > convertit les devises en dinars tunisiens
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 25 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > C.1-C.6 answers injection > test A: answers diff?rents => prompt contient la valeur et cl?s cache diff?rent
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 38 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > C.1-C.6 answers injection > test A: answers diff?rents => prompt contient la valeur et cl?s cache diff?rent
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 37 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > C.1-C.6 answers injection > test B: answers vide => cl? v7 stable
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 25 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > C.1-C.6 answers injection > test B: answers vide => cl? v7 stable
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 25 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > M1 suspect-links > test 4: route cache miss => suspectLinks [] ; cache hit snapshot diff├®rent => suspectLinks non vide + to_verify sauf confirmed
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 37 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > M1 suspect-links > test 4: route cache miss => suspectLinks [] ; cache hit snapshot diff├®rent => suspectLinks non vide + to_verify sauf confirmed
+[PCB:COMPILE] Cache hit
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > M2.2 cache-delta route integration > premier compile => snapshots v8 ├®crits pour 5/7 ; second compile quantity chang├®e => 2 appels LLM cibl├®s (blocs 5/7)
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 38 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > M2.2 cache-delta route integration > premier compile => snapshots v8 ├®crits pour 5/7 ; second compile quantity chang├®e => 2 appels LLM cibl├®s (blocs 5/7)
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 37 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > M2.2 cache-delta route integration > premier compile => snapshots v8 ├®crits pour 5/7 ; second compile quantity chang├®e => 2 appels LLM cibl├®s (blocs 5/7)
+[PCB:COMPILE] Delta path blocks= 5,7
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > M2.4 cross-block contradictions integration > power 3.3V + inputs capteur (proposed) => contradictions power-level-sensor, les deux forc├®s to_verify, needsReview=true, cache sans contradictions
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 26 }
+
+stdout | src/app/api/pcb/requirements/compile/route.test.ts > C6 global path reinjection > cache miss global: r├®injecte quantity propos├® modifi├® (10) et confirmed utilisateur, laisse les autres propositions LLM
+[PCB:COMPILE] RAG M2 { hits: 0, queryLen: 67 }
+
+ ├ù src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > normalise les r├®ponses (blockId serveur), compl├¿te les requis manquants 18ms
+   ÔåÆ expected { blockId: 'functions', ÔÇª(3) } to match object { blockId: 'functions', ÔÇª(1) }
+(2 matching properties omitted from actual)
+ ├ù src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > signale une interdiction r├®introduite sans mise en cache 7ms
+   ÔåÆ expected 'WiFi' to contain '├Ç pr├®ciser'
+ ├ù src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > conserve les conflits li├®s ├á une interdiction et marque le champ ├á v├®rifier 9ms
+   ÔåÆ expected "vi.fn()" to not be called at all, but actually been called 2 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "pcb:compile:v8:global:hash",
+      Object {
+        "answers": Array [
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "usage",
+            "questionId": "usage_type",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "usage",
+            "questionId": "temp_range",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "functions",
+            "questionId": "main_functions",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "functions",
+            "questionId": "power",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "processing",
+            "questionId": "complexity",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "mechanical",
+            "questionId": "dimensions",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "manufacturing",
+            "questionId": "quantity",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "manufacturing",
+            "questionId": "budget",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "functions",
+            "questionId": "communications",
+            "status": "to_verify",
+          },
+        ],
+        "answersSnapshot": Array [],
+        "compiled": "Notifications smartphone souhait├®es, WiFi exclu.",
+      },
+    ]
+
+  2nd vi.fn() call:
+
+    Array [
+      "pcb:compile:v8:init:hash",
+      true,
+    ]
+
+
+Number of calls: 2
+
+ ├ù src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > utilise un cache v5 et ne rappelle pas le LLM sur cache hit 10ms
+   ÔåÆ expected 'pcb:compile:v7:hash' to contain 'pcb:compile:v5:'
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > convertit les devises en dinars tunisiens 7ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > C.1-C.6 answers injection > test A: answers diff?rents => prompt contient la valeur et cl?s cache diff?rent 7ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > C.1-C.6 answers injection > test B: answers vide => cl? v7 stable 8ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > M1 suspect-links > test 1: quantit├® modifi├®e 100->10 => 2 suspect links (manufacturing,cost), tri stable 23ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > M1 suspect-links > test 2: prevSnapshot vide => [] 1ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > M1 suspect-links > test 3: quantit├® inchang├®e 10->10 => [] 1ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > M1 suspect-links > test 4: route cache miss => suspectLinks [] ; cache hit snapshot diff├®rent => suspectLinks non vide + to_verify sauf confirmed 6ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > M2.2 cache-delta route integration > premier compile => snapshots v8 ├®crits pour 5/7 ; second compile quantity chang├®e => 2 appels LLM cibl├®s (blocs 5/7) 8ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > M2.4 cross-block contradictions integration > power 3.3V + inputs capteur (proposed) => contradictions power-level-sensor, les deux forc├®s to_verify, needsReview=true, cache sans contradictions 8ms
+ Ô£ô src/app/api/pcb/requirements/compile/route.test.ts > C6 global path reinjection > cache miss global: r├®injecte quantity propos├® modifi├® (10) et confirmed utilisateur, laisse les autres propositions LLM 4ms
+System.Management.Automation.RemoteException
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ» Failed Tests 5 ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»
+System.Management.Automation.RemoteException
+ FAIL  src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > envoie un prompt bas├® sur le sch├®ma canonique avec contraintes, sans invention
+AssertionError: expected 'Tu es un ing├®nieur ├®lectronique experÔÇª' to contain 'CONTRAINTES D\'EXCLUSION FORMELLES'
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+- CONTRAINTES D'EXCLUSION FORMELLES
++ Tu es un ing├®nieur ├®lectronique expert. Tu re├ºois un cahier des charges (CDC1) r├®dig├® par un client.
++
++ NOM DU PROJET :
++ Capteur test
++
++ DESCRIPTION LIBRE DU CLIENT (source de v├®rit├®) :
++ Je ne veux pas de Wi-Fi. Carte de commande 5V pour capteur, quantit├® 100.
++
++ CHAMPS DU FORMULAIRE (blockId / questionId : libell├®) :
++ - blockId="usage", questionId="usage_type" : Usage pr├®vu (options: prototype, petite s├®rie, s├®rie, industriel, grand public) [obligatoire]
++ - blockId="usage", questionId="temp_range" : Temp├®rature de fonctionnement [obligatoire]
++ - blockId="usage", questionId="environment" : Environnement (vibrations, humidit├®, IP)
++ - blockId="usage", questionId="lifetime" : Dur├®e de vie attendue
++ - blockId="functions", questionId="main_functions" : Fonctions principales [obligatoire]
++ - blockId="functions", questionId="inputs" : Interfaces d'entr├®e (options: capteur, bouton, connecteur, autre)
++ - blockId="functions", questionId="outputs" : Interfaces de sortie (options: ├®cran, LED, relais, moteur, autre)
++ - blockId="functions", questionId="communications" : Communications (options: USB, UART, I2C, SPI, WiFi, BLE, CAN, autre)
++ - blockId="functions", questionId="power" : Alimentation disponible (tension, courant, source) [obligatoire]
++ - blockId="processing", questionId="complexity" : Complexit├® du traitement (options: logique simple, microcontr├┤leur, SoC, FPGA) [obligatoire]
++ - blockId="processing", questionId="realtime" : Contraintes temps r├®el
++ - blockId="processing", questionId="memory" : M├®moire n├®cessaire (flash, RAM)
++ - blockId="processing", questionId="consumption" : Consommation cible (veille, actif)
++ - blockId="mechanical", questionId="dimensions" : Dimensions max de la carte (L ├ù l ├ù H) [obligatoire]
++ - blockId="mechanical", questionId="mounting" : Fixation (vis, clips, connecteur)
++ - blockId="mechanical", questionId="connector_position" : Position des connecteurs
++ - blockId="mechanical", questionId="aesthetics" : Contraintes esth├®tiques
++ - blockId="manufacturing", questionId="quantity" : Quantit├® pr├®vue [obligatoire]
++ - blockId="manufacturing", questionId="budget" : Budget approximatif par carte [obligatoire]
++ - blockId="manufacturing", questionId="manufacturer" : Contraintes de fabrication (options: JLCPCB, PCBWay, fabricant local, autre)
++ - blockId="manufacturing", questionId="deadline" : D├®lai souhait├®
++ - blockId="quality", questionId="tests" : Tests fonctionnels pr├®vus
++ - blockId="quality", questionId="reliability" : Exigences de fiabilit├®
++ - blockId="quality", questionId="standards" : Normes ├á respecter (options: CE, FCC, RoHS, autre)
++
++ INTERDICTIONS ABSOLUES (extraites mot pour mot du texte du client) :
++ - Wi-Fi
++ Ces ├®l├®ments sont formellement exclus. Ne les r├®introduis sous aucune forme, m├¬me pour satisfaire un autre besoin. Reproduis-les telles quelles dans "Extrait client" si pertinent, mais n'├®cris jamais le terme interdit dans une affirmation positive. Si un besoin entre en conflit avec une interdiction, n'enfreins pas l'interdiction : ajoute le conflit dans "conflicts" (questionId, forbidden, need, explanation) et laisse le champ concern├® non rempli.
++
++
++ VALEURS MODIFI├ëES/CONFIRM├ëES PAR L'UTILISATEUR (prioritaires sur propositions LLM) :
++ - (aucune)
++
++ OBJECTIF : produire une description technique compil├®e (CDC2) structur├®e en 7 blocs, en s├®parant STRICTEMENT ce que le client a dit de ce que tu proposes.
++
++ FORMAT "compiled" (markdown, 7 blocs obligatoires) :
++ ### Bloc 1 ÔÇö Contexte d'usage
++ **Extrait client :**
++ - ... (uniquement ce que le client a ├®crit ; si rien : "Non renseign├® par le client")
++ **Propositions ing├®nieur (├á valider) :**
++ - ... (proposition/valeur typique/calcul possible) ÔÇö marquer chaque item "proposition" ou "├á valider"
++
++ ### Bloc 2 ÔÇö Fonctionnel
++ (m├¬me structure Extrait client / Propositions ing├®nieur (├á valider))
++
++ ### Bloc 3 ÔÇö ├ëlectronique
++ (m├¬me structure)
++
++ ### Bloc 4 ÔÇö M├®canique
++ (m├¬me structure)
++
++ ### Bloc 5 ÔÇö Fabrication
++ (m├¬me structure)
++
++ ### Bloc 6 ÔÇö Qualit├®
++ (m├¬me structure)
++
++ ### Bloc 7 ÔÇö Co├╗t
++ (m├¬me structure)
++
++ R├êGLES STRICTES (F1 + hybride) :
++ - "Extrait client" = fid├¿le au texte client, aucune invention, aucune valeur d├®duite.
++ - "Propositions ing├®nieur (├á valider)" = valeurs calcul├®es/typiques/alternatives possibles. Chaque proposition doit ├¬tre ├®tiquet├®e "proposition" ou "├á valider".
++ - Ne JAMAIS pr├®senter une proposition comme un fait client.
++ - Pour les valeurs calcul├®es (R, C, fr├®quence, courant, puissance...), donner la formule/justification courte.
++ - Si une information manque c├┤t├® client, ne pas l'inventer dans "Extrait client" ; la mettre en proposition ou "├á pr├®ciser".
++ - Ne transforme pas une interdiction en sp├®cification positive.
++ - Exprime TOUS les prix, budgets et co├╗ts en dinars tunisiens (DT / TND). N'utilise JAMAIS d'euros (Ôé¼) ni de dollars ($).
++ - Si info ambigu├½/contradictoire : la signaler dans "Extrait client" et ne pas trancher.
++
++ R├¿gles pour "answers" (pr├®-remplissage des champs du formulaire) :
++ - Remplis un MAXIMUM de champs pour que le formulaire soit utilisable.
++ - Si la valeur est explicitement donn├®e par le client : utilise-la (status "proposed").
++ - Si la valeur n'est pas donn├®e mais peut ├¬tre propos├®e raisonnablement (ing├®nierie) : propose une valeur par d├®faut plausible et marque status "proposed" (la proposition doit aussi appara├«tre dans "Propositions ing├®nieur (├á valider)" dans "compiled").
++ - N'invente pas de contrainte client ; les propositions doivent rester coh├®rentes avec le texte client et les interdictions.
++ - Les multiselect (inputs, outputs, communications, standards) : liste de valeurs s├®par├®es par des virgules, parmi les options donn├®es.
++ - Les select (usage_type, complexity, manufacturer) : une seule valeur parmi les options.
++ - Les checkbox (realtime) : "oui" ou "non".
++ - Les number (quantity) : un nombre.
++
++ R├®ponds UNIQUEMENT en JSON valide, sans markdown autour du JSON :
++ {
++   "compiled": "### Bloc 1 ÔÇö Contexte d'usage\n...",
++   "answers": [
++     { "blockId": "...", "questionId": "...", "answer": "valeur", "status": "proposed" }
++   ],
++   "conflicts": [
++     { "questionId": "...", "forbidden": "...", "need": "...", "explanation": "..." }
++   ]
++ }
+System.Management.Automation.RemoteException
+ ÔØ» src/app/api/pcb/requirements/compile/route.test.ts:76:20
+     74|     expect(res.status).toBe(200);
+     75|     const prompt = String(callGroq.mock.calls[0]?.[0]?.[0]?.content ??ÔÇª
+     76|     expect(prompt).toContain("CONTRAINTES D'EXCLUSION FORMELLES");
+       |                    ^
+     77|     expect(prompt).toContain('- INTERDIT : Wi-Fi');
+     78|     expect(prompt).toContain('Propose une valeur techniquement cadr├®e'ÔÇª
+System.Management.Automation.RemoteException
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1/5]ÔÄ»
+System.Management.Automation.RemoteException
+ FAIL  src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > normalise les r├®ponses (blockId serveur), compl├¿te les requis manquants
+AssertionError: expected { blockId: 'functions', ÔÇª(3) } to match object { blockId: 'functions', ÔÇª(1) }
+(2 matching properties omitted from actual)
+System.Management.Automation.RemoteException
+- Expected
++ Received
+System.Management.Automation.RemoteException
+  {
+    "blockId": "functions",
+-   "status": "to_verify",
++   "status": "proposed",
+  }
+System.Management.Automation.RemoteException
+ ÔØ» src/app/api/pcb/requirements/compile/route.test.ts:102:27
+    100|     const mainFunctions = body.answers.find((a) => a.questionId === 'mÔÇª
+    101|     // blockId normalis├® par le sch├®ma canonique ; status conserv├® (M1ÔÇª
+    102|     expect(mainFunctions).toMatchObject({ blockId: 'functions', statusÔÇª
+       |                           ^
+    103|     const usage = body.answers.find((a) => a.questionId === 'usage_typÔÇª
+    104|     expect(usage).toMatchObject({ blockId: 'usage', status: 'missing' ÔÇª
+System.Management.Automation.RemoteException
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[2/5]ÔÄ»
+System.Management.Automation.RemoteException
+ FAIL  src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > signale une interdiction r├®introduite sans mise en cache
+AssertionError: expected 'WiFi' to contain '├Ç pr├®ciser'
+System.Management.Automation.RemoteException
+Expected: "├Ç pr├®ciser"
+Received: "WiFi"
+System.Management.Automation.RemoteException
+ ÔØ» src/app/api/pcb/requirements/compile/route.test.ts:128:26
+    126|     const comm = body.answers.find((a) => a.questionId === 'communicatÔÇª
+    127|     expect(comm?.status).toBe('to_verify');
+    128|     expect(comm?.answer).toContain('├Ç pr├®ciser');
+       |                          ^
+    129|     expect(setCache).not.toHaveBeenCalled();
+    130|   });
+System.Management.Automation.RemoteException
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[3/5]ÔÄ»
+System.Management.Automation.RemoteException
+ FAIL  src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > conserve les conflits li├®s ├á une interdiction et marque le champ ├á v├®rifier
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 2 times
+System.Management.Automation.RemoteException
+Received:
+System.Management.Automation.RemoteException
+  1st vi.fn() call:
+System.Management.Automation.RemoteException
+    Array [
+      "pcb:compile:v8:global:hash",
+      Object {
+        "answers": Array [
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "usage",
+            "questionId": "usage_type",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "usage",
+            "questionId": "temp_range",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "functions",
+            "questionId": "main_functions",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "functions",
+            "questionId": "power",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "processing",
+            "questionId": "complexity",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "mechanical",
+            "questionId": "dimensions",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "manufacturing",
+            "questionId": "quantity",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "manufacturing",
+            "questionId": "budget",
+            "status": "missing",
+          },
+          Object {
+            "answer": "├Ç pr├®ciser",
+            "blockId": "functions",
+            "questionId": "communications",
+            "status": "to_verify",
+          },
+        ],
+        "answersSnapshot": Array [],
+        "compiled": "Notifications smartphone souhait├®es, WiFi exclu.",
+      },
+    ]
+System.Management.Automation.RemoteException
+  2nd vi.fn() call:
+System.Management.Automation.RemoteException
+    Array [
+      "pcb:compile:v8:init:hash",
+      true,
+    ]
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+Number of calls: 2
+System.Management.Automation.RemoteException
+ ÔØ» src/app/api/pcb/requirements/compile/route.test.ts:151:26
+    149|     expect(body.conflicts).toHaveLength(1);
+    150|     expect(body.answers.find((a) => a.questionId === 'communications')ÔÇª
+    151|     expect(setCache).not.toHaveBeenCalled();
+       |                          ^
+    152|   });
+    153|
+System.Management.Automation.RemoteException
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[4/5]ÔÄ»
+System.Management.Automation.RemoteException
+ FAIL  src/app/api/pcb/requirements/compile/route.test.ts > POST /api/pcb/requirements/compile - M1 extraction structur├®e > utilise un cache v5 et ne rappelle pas le LLM sur cache hit
+AssertionError: expected 'pcb:compile:v7:hash' to contain 'pcb:compile:v5:'
+System.Management.Automation.RemoteException
+Expected: "pcb:compile:v5:"
+Received: "pcb:compile:v7:hash"
+System.Management.Automation.RemoteException
+ ÔØ» src/app/api/pcb/requirements/compile/route.test.ts:169:49
+    167|     const body = (await res.json()) as { cached: boolean };
+    168|     expect(body.cached).toBe(true);
+    169|     expect(String(getCache.mock.calls[0]?.[0])).toContain('pcb:compileÔÇª
+       |                                                 ^
+    170|     expect(callGroq).not.toHaveBeenCalled();
+    171|   });
+System.Management.Automation.RemoteException
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[5/5]ÔÄ»
+System.Management.Automation.RemoteException
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 10 passed (15)
+   Start at  01:47:04
+   Duration  1.07s (import 46%, tests 40%, transform 9%, worker 6%)
+
