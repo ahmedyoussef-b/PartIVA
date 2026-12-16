@@ -1838,10 +1838,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-E3-NOMMAGE-COLLISION-NET` — Collision nommage E.3 NET vs MGF (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF-E3-a) :** ROADMAP utilise `E.3-*` pour LOTS NET Intelligence Engine et aussi "Phase E.3" pour règles de qualité MGF. Risque de confusion docs/commits.
-- **Preuves :** `docs/roadmap/ROADMAP_EVOLUTION.md:711,827+`, `docs/sessions/preuves/2026-12-15/MGF-PHASE-E3-SPEC/RAPPORT.md`.
-- **Condition de résolution :** convention `MGF-E3-*` utilisée pour MGF; renommer/référencer explicitement dans docs futures.
+- **Statut :** Close (2026-12-16, clarification convention)
+- **Cause (2026-12-16, MGF-E3-a) :** ROADMAP utilisait `E.3-*` pour LOTS NET Intelligence Engine et aussi "Phase E.3" pour règles de qualité MGF (risque confusion docs/commits).
+- **Décision (2026-12-16, arbitrage coordinateur) :** convention actée — **`MGF-E3-*`** pour MGF (qualité/placement), **`E.3-*`** pour NET Intelligence Engine. Pas de collision de chemin code (`src/lib/pcb/` vs `src/lib/net/`).
+- **Preuves :** `docs/roadmap/ROADMAP_EVOLUTION.md`, `docs/sessions/preuves/2026-12-15/MGF-PHASE-E3-SPEC/RAPPORT.md`.
+- **Condition de réouverture :** si une nouvelle collision de nommage apparaît sans préfixe `MGF-`.
 
 ### `D-MGF-RAGHITS-NON-PERSISTE` — ragHitsCount MGF non persisté dans placement-state (Moyenne)
 
