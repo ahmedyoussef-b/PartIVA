@@ -1793,10 +1793,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-ETAT-R3-NON-DOCUMENTE` — R3 fixed non documenté dans état v8.40 (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF-VALIDATION-HTTP) :** Le prompt/état attendu listait 8 fixed dont R1/R2/C1/C2/D1/J1/U1 mais omettait explicitement R3; l'état réel `before.json` contient R3 (12,8,rot0,fixed,score 76.6). Écart documentaire mineur.
+- **Statut :** Close (2026-12-16, clarification documentaire)
+- **Cause (2026-12-16, MGF-VALIDATION-HTTP) :** R3 était omis de la liste documentaire v8.40; l'état réel `before.json` contient R3 `(x=12,y=8,rot=0,fixed,score 76.6)`.
+- **Décision/clarification :** R3(12,8) `fixed` est un composant légitime (présent dans l'état réel; omission documentaire). Position documentée dans `ETAT_COURANT.md`.
 - **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/before.json`, `RAPPORT.md`.
-- **Condition de résolution :** aligner la documentation d'état v8.40/ETAT_COURANT avec l'état réel ou expliquer l'omission.
 
 ### `D-MGF-J1-CLEARANCE-BORD` — Clearance bord J1 insuffisante (connecteur) (Basse)
 
