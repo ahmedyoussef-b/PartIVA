@@ -955,13 +955,14 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 
 ## CDC Intelligence Engine — CDC-9 (2026-12-16)
 
-- **Statut :** spec rédigée (lot code à émettre)
+- **Statut :** implémenté (code + tests + preuve script direct)
 - **Objet :** Specification Verification (E.1-CDC-h) — vérifier la cohérence et la complétude de SPEC1 (spécification technique) avant la conception (DESIGN1).
 - **Entrées :** SPEC1 + CDC2 + RequirementsStructure + SemanticIR + FunctionalIR + Feasibility + ParameterEngineering + ConstraintDependency + RAG.
-- **Sorties :** `SpecificationVerification` (`checks`, `globalOk`, `unknowns`, `validation_status`) — checks : complétude (tous les champs requis), cohérence (pas de contradiction), traçabilité (chaque spec → CDC2).
+- **Sorties :** `SpecificationVerification` (`checks`, `globalOk`, `unknowns`, `validation_status`) — checks : complétude (champs requis), cohérence (contradictions déterministes), traçabilité (spec → CDC2, heuristique), contexte CDC amont.
 - **Fichier :** `src/lib/cdc/spec-verification.ts` + test.
 - **Intégration :** `analyze/route.ts` (après CDC-7) — additif, non bloquant.
 - **Persistance :** `data/pcb-cdc/<projectId>/spec-verification.json` (file-only, A6 non validé).
-- **Dettes attendues :** `D-CDC-SPEC-VERIFICATION-NON-PROUVE` (Moyenne), `D-CDC-SPEC-VERIFICATION-FILE-ONLY` (Basse).
-- **Commit prévu :** `feat(cdc): CDC-9 - Specification Verification (E.1-CDC-h)`.
-- **Preuve attendue :** tests unitaires + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (CDC1 absent => unknowns explicites acceptés) + non-régression + typecheck.
+- **Preuve :** 5 tests PASS (`spec-verification.test.ts`) ; runtime script direct `cmxcgfelq00002ofc4sty18if` (SPEC1 vide/CDC1 absent => `incomplete`, unknown explicite) `docs/sessions/preuves/2026-12-15/CDC-9/runtime.json`.
+- **Non-régression :** CDC 8 files/41 tests PASS ; MGF+API+RAG 83 files/784 tests PASS ; typecheck EXIT 0.
+- **Dettes :** `D-CDC-SPEC-VERIFICATION-NON-PROUVE` (Moyenne), `D-CDC-SPEC-VERIFICATION-FILE-ONLY` (Basse).
+- **Commit :** `feat(cdc): CDC-9 - Specification Verification (E.1-CDC-h)`.

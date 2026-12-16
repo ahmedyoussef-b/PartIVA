@@ -1932,3 +1932,17 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Résolution (2026-12-16, CDC-9-SPEC-REDACTION / Option D coordinateur) :** spec CDC-9 rédigée dans `docs/roadmap/ROADMAP_EVOLUTION.md` (Specification Verification E.1-CDC-h: complétude/cohérence/traçabilité SPEC1 avant DESIGN1). Blocage spec levé. Lot code CDC-9 reste à émettre (séparé).
 - **Preuves :** `docs/roadmap/ROADMAP_EVOLUTION.md` (section CDC-9), `docs/sessions/preuves/2026-12-15/CDC-9-SPEC-REDACTION/RAPPORT.md`.
 
+### `D-CDC-SPEC-VERIFICATION-NON-PROUVE` — CDC-9 Specification Verification non prouvé en runtime HTTP/UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-9) :** `buildSpecVerification` intégré + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => `incomplete` + unknown explicite). Pas de preuve HTTP/UI sur CDC1 réel.
+- **Preuves :** `src/lib/cdc/spec-verification.ts`, `src/lib/cdc/spec-verification.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-9/runtime.json`.
+- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1 réel (ou fixture CDC1) montrant checks cohérents.
+
+### `D-CDC-SPEC-VERIFICATION-FILE-ONLY` — CDC-9 persistance file-only (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-9) :** persistance `data/pcb-cdc/<projectId>/spec-verification.json` (file-only), pas de table Prisma (A6 non validé).
+- **Preuves :** `src/app/api/pcb/analyze/route.ts`.
+- **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
+
