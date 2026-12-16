@@ -1648,11 +1648,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-15, CDC-2) :** searchRag prouvé en runtime direct (5 hits rag_cdc, 5 hits rag_spec) et branché en M1/M2. Pas de preuve end-to-end via route HTTP avec CDC1 réel (CDC1 absent DB locale). Tests compile existants nécessitent mock searchRag (adaptation mineure).
 - **Condition de resolution :** exécuter analyze/compile sur un CDC1 réel et capturer logs/RAG hits en réponse.
 
-### `D-COMPILE-TEST-DESYNC` — Tests compile/route.test.ts désalignés du code (Basse)
+### `D-COMPILE-TEST-DESYNC` - Tests compile/route.test.ts désalignés du code (Basse)
 
-- **Statut :** Active
+- **Statut :** Résolu (2026-12-16)
 - **Cause (2026-12-15, CDC-2) :** `src/app/api/pcb/requirements/compile/route.test.ts` échoue 5/15 (attend "CONTRAINTES D'EXCLUSION FORMELLES" vs prompt actuel "INTERDICTIONS ABSOLUES...", attend cache key `pcb:compile:v5:` vs `v7`, et 3 assertions de forme/comportement désalignées). CDC-2 a seulement ajouté mock `searchRag`; échecs non causés par CDC-2 mais préexistants/desync.
-- **Condition de résolution :** aligner tests ou code sur un contrat confirmé, puis revalider 15/15.
+- **Résolution (2026-12-16, Option A - aligner tests sur contrat route v7/v8, sans modifier `route.ts`) :** F1 prompt `INTERDICTIONS ABSOLUES`/assertions actuelles; F2 statut `proposed` (contrat v7/v8); F3 interdiction conservée + `to_verify` (cache v7 non écrit, v8 delta/init écrit); F4 setCache v8 global/init attendu (gate v7 `!needsReview` conservé); F5 cache key `v7`. Test ciblé: 15/15 PASS. Non-régression PCB+API: 77 files / 757 tests PASS. Typecheck EXIT 0.
+- **Preuves:** `docs/sessions/preuves/2026-12-15/COMPILE-TEST-DESYNC-DIAG/RAPPORT.md`, `docs/sessions/preuves/2026-12-15/COMPILE-TEST-DESYNC-FIX/RAPPORT.md`.
 
 ### `D-RAG-ELK-SPEC-NON-EMIS` — Spécification RAG/Electrical Knowledge rédigée, lots code non émis (Moyenne)
 

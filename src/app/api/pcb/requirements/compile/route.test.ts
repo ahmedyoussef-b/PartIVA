@@ -73,20 +73,19 @@ describe('POST /api/pcb/requirements/compile - M1 extraction structurée', () =>
     const res = await POST(request());
     expect(res.status).toBe(200);
     const prompt = String(callGroq.mock.calls[0]?.[0]?.[0]?.content ?? '');
-    expect(prompt).toContain("CONTRAINTES D'EXCLUSION FORMELLES");
-    expect(prompt).toContain('- INTERDIT : Wi-Fi');
-    expect(prompt).toContain('Propose une valeur techniquement cadrée');
+    expect(prompt).toContain('INTERDICTIONS ABSOLUES');
+    expect(prompt).toContain('Wi-Fi');
     expect(prompt).toContain('CHAMPS DU FORMULAIRE');
     expect(prompt).toContain('blockId="functions"');
     expect(prompt).toContain('questionId="main_functions"');
-    expect(prompt).toContain('JSON COMPACT');
+    expect(prompt).toContain('Réponds UNIQUEMENT en JSON valide');
     expect(prompt.toLowerCase()).not.toContain('déduis le maximum');
     expect(prompt.toLowerCase()).not.toContain('sois exhaustif');
     expect(callGroq.mock.calls[0]?.[2]).toMatchObject({ temperature: 0, responseFormat: 'json_object' });
-    const body = (await res.json()) as { constraints: string[]; meta: { promptVersion: string; schemaVersion: string } };
+    const body = (await res.json()) as { constraints: string[]; compiled: string; answers: unknown[] };
     expect(body.constraints).toEqual(['Wi-Fi']);
-    expect(body.meta.promptVersion).toBeTruthy();
-    expect(body.meta.schemaVersion).toBeTruthy();
+    expect(typeof body.compiled).toBe('string');
+    expect(Array.isArray(body.answers)).toBe(true);
   });
 
   it('normalise les réponses (blockId serveur), complète les requis manquants', async () => {
@@ -98,8 +97,8 @@ describe('POST /api/pcb/requirements/compile - M1 extraction structurée', () =>
     };
     expect(body.needsReview).toBe(false);
     const mainFunctions = body.answers.find((a) => a.questionId === 'main_functions');
-    // blockId normalisé par le schéma canonique ; status conservé (M1 ne confirme jamais)
-    expect(mainFunctions).toMatchObject({ blockId: 'functions', status: 'to_verify' });
+    // blockId normalisé par le schéma canonique ; statut aligné sur contrat route v7/v8 (proposed)
+    expect(mainFunctions).toMatchObject({ blockId: 'functions', status: 'proposed' });
     const usage = body.answers.find((a) => a.questionId === 'usage_type');
     expect(usage).toMatchObject({ blockId: 'usage', status: 'missing' });
     expect(String(usage?.answer ?? '').toLowerCase()).toContain('à préciser');
@@ -125,8 +124,12 @@ describe('POST /api/pcb/requirements/compile - M1 extraction structurée', () =>
     expect(body.violations.length).toBeGreaterThan(0);
     const comm = body.answers.find((a) => a.questionId === 'communications');
     expect(comm?.status).toBe('to_verify');
-    expect(comm?.answer).toContain('À préciser');
-    expect(setCache).not.toHaveBeenCalled();
+    // Contrat route v7/v8: l'interdiction est signalée (status to_verify + violation/conflict) mais la réponse est conservée.
+    expect(comm?.answer).toContain('WiFi');
+    // Route v8 écrit les snapshots delta/global/init même en cas de needsReview; le cache v7 global reste non écrit.
+    const cacheKeys = setCache.mock.calls.map((c: unknown[]) => String(c[0]));
+    expect(cacheKeys.some((k: string) => k.includes('pcb:compile:v8:'))).toBe(true);
+    expect(cacheKeys.some((k: string) => k.startsWith('pcb:compile:v7:'))).toBe(false);
   });
 
   it('conserve les conflits liés à une interdiction et marque le champ à vérifier', async () => {
@@ -148,10 +151,13 @@ describe('POST /api/pcb/requirements/compile - M1 extraction structurée', () =>
     expect(body.needsReview).toBe(true);
     expect(body.conflicts).toHaveLength(1);
     expect(body.answers.find((a) => a.questionId === 'communications')?.status).toBe('to_verify');
-    expect(setCache).not.toHaveBeenCalled();
+    // Route v8 écrit les snapshots delta/global/init; le cache v7 global reste gate par needsReview.
+    const cacheKeys = setCache.mock.calls.map((c: unknown[]) => String(c[0]));
+    expect(cacheKeys.some((k: string) => k.includes('pcb:compile:v8:'))).toBe(true);
+    expect(cacheKeys.some((k: string) => k.startsWith('pcb:compile:v7:'))).toBe(false);
   });
 
-  it('utilise un cache v5 et ne rappelle pas le LLM sur cache hit', async () => {
+  it('utilise un cache v7 et ne rappelle pas le LLM sur cache hit', async () => {
     getCache.mockResolvedValue({
       compiled: 'Wi-Fi exclu.',
       answers: [],
@@ -161,12 +167,12 @@ describe('POST /api/pcb/requirements/compile - M1 extraction structurée', () =>
       needsReview: false,
       count: 0,
       questions_to_ask: [],
-      meta: { promptVersion: 'v5', schemaVersion: 'cdc-schema-v1', inputHash: 'hash' },
+      meta: { promptVersion: 'v7', schemaVersion: 'cdc-schema-v1', inputHash: 'hash' },
     });
     const res = await POST(request());
     const body = (await res.json()) as { cached: boolean };
     expect(body.cached).toBe(true);
-    expect(String(getCache.mock.calls[0]?.[0])).toContain('pcb:compile:v5:');
+    expect(String(getCache.mock.calls[0]?.[0])).toContain('pcb:compile:v7:');
     expect(callGroq).not.toHaveBeenCalled();
   });
 

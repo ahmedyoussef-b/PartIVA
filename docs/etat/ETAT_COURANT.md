@@ -26,6 +26,8 @@
 
 **MGF-J1-CLEARANCE-FIX (2026-12-16, clos) :** J1 (connecteur, fixed) corrigé par mise à jour contrôlée `placement-state.json` (gitignored) `x: 3.0 -> 3.18` (y=39, rot=0). Re-validation E.2: `checkBoardClearance_J1.ok=true` (3.18mm >= 3.175mm), `clearance_bord` OK. Test `assembly-rules.test.ts` 14/14 PASS. Dette `D-MGF-J1-CLEARANCE-BORD` close. DESIGN1 source inchangé.
 
+**COMPILE-TEST-DESYNC-FIX (2026-12-16, clos) :** 5 tests stale `compile/route.test.ts` alignés sur contrat route v7/v8 (Option A, `route.ts` inchangé). F1 prompt `INTERDICTIONS ABSOLUES`, F2 statut `proposed`, F3 interdiction conservée+`to_verify`, F4 cache v8 delta/init attendu (v7 gate `!needsReview`), F5 cache key `v7`. Ciblé 15/15 PASS; non-régression PCB+API 77 files / 757 tests PASS; typecheck EXIT 0. `D-COMPILE-TEST-DESYNC` close.
+
 **Limites actives tracées (post-clôture) :**
 - `D-NET-PIN-DATA-ABSENT` (Haute) — `voltage_limits`/`current_limits` null partout ; bloque compatibilité électrique réelle.
 - `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — fallback graphe prouvé, LLM non relancé.
