@@ -1754,6 +1754,14 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/before.json`, `RAPPORT.md`.
 - **Condition de résolution :** aligner la documentation d'état v8.40/ETAT_COURANT avec l'état réel ou expliquer l'omission.
 
+### `D-MGF-J1-CLEARANCE-BORD` — Clearance bord J1 insuffisante (connecteur) (Basse)
+
+- **Statut :** Résolu (2026-12-16)
+- **Constat (2026-12-16, `9e86893` spec):** J1 (`x=3.0,y=39,rot=0,fixed`, board 70x55 origin 0,0) avait distance centre-bord gauche 3.0mm < 125 mil (3.175mm), déficit 0.175mm. Règle E.2 `checkBoardClearance` (centre-bord).
+- **Correction (2026-12-16, arbitrage coordinateur: mise à jour contrôlée, pas de re-optimisation):** `placement-state.json` J1 `x: 3.0 -> 3.18` (y/rot/status inchangés). Re-validation: `checkBoardClearance_J1.ok=true` (3.18mm >= 3.175mm), `clearance_bord` OK en évaluation complète. Test `assembly-rules.test.ts` +1 cas (14/14).
+- **Preuves:** `docs/sessions/preuves/2026-12-15/MGF-J1-CLEARANCE-SPEC/RAPPORT.md`, `docs/sessions/preuves/2026-12-15/MGF-J1-CLEARANCE-FIX/RAPPORT.md`, `runtime.json`, `before-after.json`.
+- **Limite:** correction runtime sur `data/pcb-flux/.../placement-state.json` (gitignored, non versionnée); DESIGN1 source J1 inchangé (xMm=6,yMm=24).
+
 ### `D-MGF-E2-RULES-NON-PROUVE` — Règles d'assemblage E.2 non prouvées en runtime UI (Moyenne)
 
 - **Statut :** Active

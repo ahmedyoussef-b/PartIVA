@@ -72,6 +72,16 @@ describe('assembly-rules E.2', () => {
     expect(r.severity).toBe('error');
   });
 
+  it('clearance bord: J1 x=3.0 fails (3.0 < 3.175mm) then x=3.18 passes (>=3.175mm)', () => {
+    const state = makeState([{ ref: 'J1', x: 3.18, y: 39 }]);
+    const fail = checkBoardClearance([{ ref: 'J1', xMm: 3.0, yMm: 39, rotationDeg: 0, footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical' }], state.board);
+    expect(fail.ok).toBe(false);
+    expect(fail.details?.violations?.[0]?.distCenterToEdgeMm).toBe(3);
+    const pass = checkBoardClearance([{ ref: 'J1', xMm: 3.18, yMm: 39, rotationDeg: 0, footprint: 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical' }], state.board);
+    expect(pass.ok).toBe(true);
+    expect(pass.needs_review).toBe(false);
+  });
+
   it('courtyard: pass (proxy) when no center collision', () => {
     const r = checkCourtyard([{ ref: 'U1', xMm: 35, yMm: 30, rotationDeg: 0 }, { ref: 'R1', xMm: 37, yMm: 26, rotationDeg: 0 }]);
     expect(r.ok).toBe(true);

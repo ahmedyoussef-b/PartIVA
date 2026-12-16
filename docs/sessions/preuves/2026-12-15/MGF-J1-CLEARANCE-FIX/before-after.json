@@ -1,0 +1,15 @@
+﻿{
+    "before":  {
+                   "y":  39,
+                   "status":  "fixed",
+                   "rotation":  0,
+                   "x":  3
+               },
+    "ref":  "J1",
+    "after":  {
+                  "y":  39,
+                  "status":  "fixed",
+                  "rotation":  0,
+                  "x":  3.18
+              }
+}
