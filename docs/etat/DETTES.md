@@ -1420,9 +1420,12 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-PIN-DATA-ABSENT` — Pin Intelligence : données électriques indisponibles (Haute)
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (2026-12-16, RAG-ELK-LOT1/LOT2) — reste Active
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
-- **Cause :** LOT 1/E.3-k exige `electrical_type`, `voltage_limits`, `current_limits`, `functions`, `source_references` sur U1 (≥ 3 pins) et C1, avec source datasheet/RAG, tout en interdisant les valeurs par défaut arbitraires. Preuve inventaire : `pcb_pins` = **0 ligne** pour le projet (et colonnes `id, componentId, number, name, type, createdAt, syncedAt` — **aucune coordonnée ni limite électrique**) ; **0 bibliothèque `.pretty`** installée ; `pin-offsets.ts` ne contient que des offsets géométriques statiques.
+- **Cause initiale :** LOT 1/E.3-k exige `electrical_type`, `voltage_limits`, `current_limits`, `functions`, `source_references` sur U1 (>= 3 pins) et C1, avec source datasheet/RAG, tout en interdisant les valeurs par défaut arbitraires. Preuve inventaire : `pcb_pins` = **0 ligne** pour le projet (et colonnes `id, componentId, number, name, type, createdAt, syncedAt` — **aucune coordonnée ni limite électrique**) ; **0 bibliothèque `.pretty`** installée ; `pin-offsets.ts` ne contient que des offsets géométriques statiques.
+- **Avancement LOT1 (2026-12-16, `a74deb6`) :** collecte locale datasheets + manifest hash/source. U1->NE555 datasheet, LDO->AMS1117 datasheet. C1/C2/D1 unknowns (pas de datasheet locale).
+- **Avancement LOT2 (2026-12-16) :** extraction déterministe (pas de LLM) vers candidats pin électriques JSON (`src/lib/rag/electrical-knowledge-extract.ts`). Preuve runtime `cmxcgfelq00002ofc4sty18if`: U1 8 pins partial (VCC 4.5-16V, OUT 225mA max, source_references tracées, verification_status needs_review), LDO 3 pins partial (VIN max 18V, Iout max 1A, needs_review), C1/C2/D1 unknown (aucune datasheet locale). Artefacts: `data/rag-electrical/cmxcgfelq00002ofc4sty18if/pins.json` (gitignored) + `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`.
+- **Reste à faire :** C1/C2/D1 sans datasheet (collecte/téléchargement décidé séparément) ; validation/conflits LOT3 ; intégration pipeline NET/M2 LOT4 ; preuve circuit réel LOT5. Aucune valeur inventée.
 - **Condition de resolution :** fournir une source réelle (datasheet injectée dans le RAG, `ComponentCatalog` enrichi ou table `pcb_pins` alimentée) ou accepter explicitement le statut `UNKNOWN` pour ces champs.
 
 ### `D-NET-RAG-DUP` — LOT 3 brancherait un RAG déjà branché (Moyenne)
@@ -1667,6 +1670,19 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-16, arbitrage coordinateur) :** LOT1 collecte locale uniquement (rag_data/fixtures). Pas de téléchargement réseau, pas de licence/provenance web automatique.
 - **Preuve :** manifest `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1/runtime.json` (unknowns explicites C1/C2/D1).
 - **Condition de résolution :** lot ultérieur de collecte réseau/ingestion avec provenance/licence/hash (si décidé).
+
+### `D-RAG-ELK-LOT2-NON-PROUVE` — RAG-ELK-LOT2 extraction pin électrique non prouvée en runtime réel complet (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, RAG-ELK-LOT2) :** extraction déterministe implémentée + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (U1/LDO partial, C1/C2/D1 unknown). Pas de preuve intégrée pipeline NET/M2/UI; valeurs marquées `needs_review` (pas verified).
+- **Condition de résolution :** intégration LOT4 + validation LOT3 + preuve circuit réel LOT5.
+
+### `D-RAG-ELK-LOT2-EXTRACTION-DETERMINISTE` — LOT2 extraction limitée (parsing déterministe, pas LLM/OCR) (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, arbitrage coordinateur) :** extraction regex/heuristique sur texte datasheet local (bruité PDF). Pas de LLM. Champs non prouvés restent `null` + `needs_review`.
+- **Preuve :** `src/lib/rag/electrical-knowledge-extract.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`.
+- **Condition de résolution :** améliorer extraction (parseur structuré/LLM gardé) avec preuves et sans invention, ou accepter limite.
 
 ### `D-RAG-ELK-SPEC-NON-EMIS` — Spécification RAG/Electrical Knowledge rédigée, lots code non émis (Moyenne)
 

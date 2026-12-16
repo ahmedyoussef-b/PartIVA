@@ -1,0 +1,393 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "generatedAt": "2026-12-16T00:00:00.000Z",
+  "refs": [
+    "U1",
+    "C1",
+    "C2",
+    "D1",
+    "LDO"
+  ],
+  "candidates": [
+    {
+      "ref": "U1",
+      "datasheet": {
+        "path": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+        "hash": "24eb7c46d8ecbf717656d7cc1c97e08a848e4ce020ea458c81417e1e4c6852a9",
+        "source": "url"
+      },
+      "pins": [
+        {
+          "pin_id": "U1.1",
+          "component_ref": "U1",
+          "pin_number": "1",
+          "pin_name": "GND",
+          "electrical_type": "ground",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Ground. Source: TI NE555 pin functions."
+        },
+        {
+          "pin_id": "U1.2",
+          "component_ref": "U1",
+          "pin_number": "2",
+          "pin_name": "TRIG",
+          "electrical_type": "input",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Trigger input. Voltage limits not explicitly extracted (null)."
+        },
+        {
+          "pin_id": "U1.3",
+          "component_ref": "U1",
+          "pin_number": "3",
+          "pin_name": "OUT",
+          "electrical_type": "output",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": 0.225,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)",
+              "confidence": "medium"
+            },
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: output current (mA), Recommended Operating Conditions/Abs Max",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Output. Current limit extracted from datasheet text (mA, sign/direction not modeled)."
+        },
+        {
+          "pin_id": "U1.4",
+          "component_ref": "U1",
+          "pin_number": "4",
+          "pin_name": "RESET",
+          "electrical_type": "input",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Active low reset input. Voltage limits not explicitly extracted (null)."
+        },
+        {
+          "pin_id": "U1.5",
+          "component_ref": "U1",
+          "pin_number": "5",
+          "pin_name": "CONT",
+          "electrical_type": "bidirectional",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Control voltage. Limits not explicitly extracted (null)."
+        },
+        {
+          "pin_id": "U1.6",
+          "component_ref": "U1",
+          "pin_number": "6",
+          "pin_name": "THRES",
+          "electrical_type": "input",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Threshold input. Voltage limits not explicitly extracted (null)."
+        },
+        {
+          "pin_id": "U1.7",
+          "component_ref": "U1",
+          "pin_number": "7",
+          "pin_name": "DISCH",
+          "electrical_type": "output",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Discharge open-collector output. Limits not explicitly extracted (null)."
+        },
+        {
+          "pin_id": "U1.8",
+          "component_ref": "U1",
+          "pin_number": "8",
+          "pin_name": "VCC",
+          "electrical_type": "power_in",
+          "voltage_limits": {
+            "min_v": 4.5,
+            "max_v": 16,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)",
+              "confidence": "medium"
+            },
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+              "locator": "TI NE555 datasheet: supply voltage 4.5V to 16V (recommended), Table/Recommended Operating Conditions",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Supply voltage. Extracted from local TI NE555 datasheet text."
+        }
+      ],
+      "unknowns": [],
+      "status": "partial"
+    },
+    {
+      "ref": "C1",
+      "datasheet": null,
+      "pins": [],
+      "unknowns": [
+        "No local datasheet in LOT1 manifest for C1 (collecte locale uniquement)."
+      ],
+      "status": "unknown"
+    },
+    {
+      "ref": "C2",
+      "datasheet": null,
+      "pins": [],
+      "unknowns": [
+        "No local datasheet in LOT1 manifest for C2 (collecte locale uniquement)."
+      ],
+      "status": "unknown"
+    },
+    {
+      "ref": "D1",
+      "datasheet": null,
+      "pins": [],
+      "unknowns": [
+        "No local datasheet in LOT1 manifest for D1 (collecte locale uniquement)."
+      ],
+      "status": "unknown"
+    },
+    {
+      "ref": "LDO",
+      "datasheet": {
+        "path": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+        "hash": "3ed2b14214bc31c71f9f604b88c96bd3e672cf17c2621a365d13709f3aff43c7",
+        "source": "url"
+      },
+      "pins": [
+        {
+          "pin_id": "LDO.1",
+          "component_ref": "LDO",
+          "pin_number": "1",
+          "pin_name": "ADJ/GND",
+          "electrical_type": "ground",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+              "locator": "AMS1117 datasheet: pinout/typical application (VIN/VOUT/GND|ADJ)",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "ADJ (adjustable) or GND (fixed) depending on variant. Variant not resolved from project."
+        },
+        {
+          "pin_id": "LDO.2",
+          "component_ref": "LDO",
+          "pin_number": "2",
+          "pin_name": "VOUT",
+          "electrical_type": "power_out",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": null,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": 1,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+              "locator": "AMS1117 datasheet: pinout/typical application (VIN/VOUT/GND|ADJ)",
+              "confidence": "medium"
+            },
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+              "locator": "AMS1117 datasheet: features/text indicates 1A LDO (current capability) - needs_review",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Regulated output. Output voltage variant-specific; not extracted as a single proven value."
+        },
+        {
+          "pin_id": "LDO.3",
+          "component_ref": "LDO",
+          "pin_number": "3",
+          "pin_name": "VIN",
+          "electrical_type": "power_in",
+          "voltage_limits": {
+            "min_v": null,
+            "max_v": 18,
+            "nominal_v": null
+          },
+          "current_limits": {
+            "min_a": null,
+            "max_a": null,
+            "nominal_a": null
+          },
+          "source_references": [
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+              "locator": "AMS1117 datasheet: pinout/typical application (VIN/VOUT/GND|ADJ)",
+              "confidence": "medium"
+            },
+            {
+              "source": "datasheet",
+              "ref": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+              "locator": "AMS1117 datasheet: Absolute Maximum Ratings / Input Supply Voltage VIN",
+              "confidence": "medium"
+            }
+          ],
+          "verification_status": "needs_review",
+          "notes": "Input supply voltage. Max extracted from datasheet text when found."
+        }
+      ],
+      "unknowns": [
+        "AMS1117 variant (fixed voltage vs adjustable) not resolved from project; pin 1/output voltage need review."
+      ],
+      "status": "partial"
+    }
+  ],
+  "summary": {
+    "extracted": 0,
+    "partial": 2,
+    "unknown": 3,
+    "pins": 11
+  }
+}

@@ -844,6 +844,14 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **Preuve runtime (script direct, projet `cmxcgfelq00002ofc4sty18if`, refs U1/C1/C2/D1/LDO)** : U1 -> `spec_ne555-timer-datasheet-ti.cf9axu.md` (matchedBy ne555, hash sha256 tracé), LDO -> `spec_ams1117-ldo-regulator-datasheet.cfedwt.md` (matchedBy ams1117). C1/C2/D1 = unknowns explicites (aucune datasheet locale). Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1/runtime.json`.
 - **Dettes** : `D-RAG-ELK-LOT1-NON-PROUVE` (Moyenne), `D-RAG-ELK-LOT1-COLLECTE-LOCALE` (Basse). `D-NET-PIN-DATA-ABSENT` non close (LOT2 extraction requis).
 - **Nomenclature** : "CDC-8" dans ETAT_COURANT = alias chantier Engineering Knowledge/RAG (pipeline RAG-ELK) ; spec exécutable = `RAG_ELECTRICAL_KNOWLEDGE.md`.
+
+## RAG / Electrical Knowledge — RAG-ELK-LOT2 (2026-12-16)
+
+- **Extraction structurée déterministe (pas de LLM)** : `src/lib/rag/electrical-knowledge-extract.ts` (`extractPinData`, `buildPinManifest`). Entrée: manifest LOT1 + datasheets locales. Sortie: candidats pin électriques JSON (pin_id, electrical_type, voltage/current limits, source_references, verification_status, notes).
+- **Tests** : `src/lib/rag/electrical-knowledge-extract.test.ts` 5/5 PASS (NE555 extraction, AMS1117 extraction, ref sans datasheet => unknown, source_references si valeur non-null, agrégation mixte).
+- **Preuve runtime (`cmxcgfelq00002ofc4sty18if`, U1/C1/C2/D1/LDO)** : U1 8 pins partial (VCC 4.5-16V, OUT 225mA max, needs_review, source_references tracées), LDO 3 pins partial (VIN max 18V, Iout max 1A, needs_review), C1/C2/D1 unknown (aucune datasheet locale). Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json` (artefact data gitignored: `data/rag-electrical/cmxcgfelq00002ofc4sty18if/pins.json`).
+- **Dettes** : `D-RAG-ELK-LOT2-NON-PROUVE` (Moyenne), `D-RAG-ELK-LOT2-EXTRACTION-DETERMINISTE` (Basse). `D-NET-PIN-DATA-ABSENT` partiellement résolu (reste actif).
+- **Contraintes respectées** : A1/A6 non validés (pas endpoint/table), pas LLM, pas invention (null/needs_review + source_references).
 ## CDC Intelligence Engine — CDC-2 (2026-12-15)
 
 - **Branchement RAG M1/M2** : `searchRag('rag_cdc',...)` en M1 (`src/app/api/pcb/analyze/route.ts`, contexte injecté prompt, `ragCdcHits`) ; `searchRag('rag_spec',...)` en M2 (`src/app/api/pcb/requirements/compile/route.ts`, contexte injecté prompt global + delta, log RAG M2). Additif, non bloquant, budget/guard existant.
