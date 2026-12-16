@@ -1,0 +1,66 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "note": "direct script no write (read real state + design, revalidateDependents in-memory)",
+  "before": [
+    {
+      "ref": "R1",
+      "x": 42,
+      "y": 50,
+      "rotation": 0,
+      "rationale": "Placement déterministe de repli (LLM indisponible) : R1 positionné dans le plateau 70 × 55 en fonction des composants déjà fixés."
+    },
+    {
+      "ref": "R2",
+      "x": 59.62,
+      "y": 48.73,
+      "rotation": 0,
+      "rationale": "Placement déterministe de repli (LLM indisponible) : R2 positionné dans le plateau 70 × 55 en fonction des composants déjà fixés."
+    },
+    {
+      "ref": "C1",
+      "x": 55.31,
+      "y": 46.19,
+      "rotation": 0,
+      "rationale": "score géométrique 100/100, congestion 103.2 % ; C1 à 4.2 mm de C2, aucun chevauchement, HPWL 113.1 mm. — repli déterministe : C1 positionné à (55.31, 46.19) mm en respectant les composants déjà fixés."
+    },
+    {
+      "ref": "C2",
+      "x": 55.31,
+      "y": 46.19,
+      "rotation": 0,
+      "rationale": "design_rule_violated: decoupling_distance — Decouplage : C2.1 a 8.5 mm de U1.8 (max 5 mm). ; C2 à 5 mm de U1, aucun chevauchement. — repli déterministe : C2 positionné à (55.31, 46.19) mm en respectant les composants déjà fixés."
+    }
+  ],
+  "after": [
+    {
+      "ref": "R1",
+      "x": 42,
+      "y": 50,
+      "rotation": 0,
+      "rationale": "cascade_revalidated : R1 conforme (distance pins 8.1 mm <= 10 mm)."
+    },
+    {
+      "ref": "R2",
+      "x": 59.62,
+      "y": 48.73,
+      "rotation": 0,
+      "rationale": "cascade_revalidated : R2 conforme (distance pins 2.0 mm <= 10 mm)."
+    },
+    {
+      "ref": "C1",
+      "x": 55.31,
+      "y": 46.19,
+      "rotation": 0,
+      "rationale": "cascade_revalidated : C1 conforme (distance pins 5.2 mm <= 10 mm)."
+    },
+    {
+      "ref": "C2",
+      "x": 55.31,
+      "y": 46.19,
+      "rotation": 0,
+      "rationale": "cascade_revalidated : C2 conforme (distance pins 1.0 mm <= 5 mm)."
+    }
+  ],
+  "changed": ["R1", "R2", "C1", "C2"],
+  "violations": []
+}

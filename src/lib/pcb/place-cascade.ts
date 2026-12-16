@@ -72,7 +72,25 @@ export function revalidateDependents(
       rotationDeg: c.rotation,
     });
     const gap = pinDistanceBetween(toCandidate(dep), rule.pin, toCandidate(moved), rule.movedPin, design);
-    if (gap !== null && gap <= rule.maxMm) continue;
+    if (gap !== null && gap <= rule.maxMm) {
+      const rationale = `cascade_revalidated : ${rule.ref} conforme (distance pins ${gap.toFixed(1)} mm <= ${rule.maxMm} mm).`;
+      if (dep.rationale !== rationale) {
+        const next = {
+          ...result.state,
+          components: result.state.components.map((c) =>
+            c.ref === dep.ref ? { ...c, rationale } : c,
+          ),
+        };
+        result.state = next;
+        result.changed.push({
+          ref: rule.ref,
+          from: { x: dep.x, y: dep.y },
+          to: { x: dep.x, y: dep.y },
+          rationale,
+        });
+      }
+      continue;
+    }
 
     result.violations.push(`${rule.ref}.${rule.pin} à ${gap?.toFixed(1) ?? '?'} mm de ${movedRef}.${rule.movedPin} (max ${rule.maxMm} mm)`);
 

@@ -1772,10 +1772,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-RATIONALES-STALE` — Rationales cascade stale/incohérentes avec géométrie (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF-VALIDATION-HTTP + DIAG) :** `placement-state.json` (projet `cmxcgfelq00002ofc4sty18if`) contient des rationales `cascade_revalidated` pour R1/R2/C1/C2 indiquant des distances pins 36.0/38.8/36.5/34.1 mm > 5/10 mm, alors que le calcul pin-à-pin (offsets `pin-offsets.ts`, coords before/after) donne ~2.000 mm avant move et ~3.606 mm après move (<= seuils). Incohérence texte/géométrie non expliquée.
-- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP/before.json`, `after.json`, `RAPPORT.md`; `docs/sessions/preuves/2026-12-15/MGF-DIAG-CASCADE/RAPPORT.md`; calcul `docs/sessions/preuves/2026-12-15/MGF-VALIDATION-HTTP-V2/_calc.ps1`.
-- **Condition de résolution :** identifier source des rationales stale (ancien run / mapping / unité) et corriger génération ou purge; preuve par test + état runtime cohérent.
+- **Statut :** Close (2026-12-16)
+- **Cause (2026-12-16, MGF-VALIDATION-HTTP + DIAG) :** rationales `cascade_revalidated` conservaient le gap pré-repositionnement et n'étaient jamais rafraîchies quand le cascade constatait un dépendant déjà conforme (`continue` L75). Pas un bug de calcul `pinDistanceBetween` (pin-à-pin correct).
+- **Correction (2026-12-16, Option A) :** `place-cascade.ts` rafraîchit la rationale au `continue` (gap <= seuil) avec la distance courante: `conforme (distance pins X.X mm <= Y mm)`. Pas de repositionnement.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-RATIONALES-DIAG/RAPPORT.md` (diag), `src/lib/pcb/place-cascade.ts`, `src/lib/pcb/__tests__/place-cascade.test.ts` (1 test PASS), `docs/sessions/preuves/2026-12-15/MGF-RATIONALES-FIX/runtime.json` (script direct réel, no-write: R1 8.1/10, R2 2.0/10, C1 5.2/10, C2 1.0/5 mm conformes).
 
 ### `D-MGF-FALLBACK-SOURCE-INCOHERENT` — Source fallback affichée alors qu'un appel LLM est loggé (Basse)
 
