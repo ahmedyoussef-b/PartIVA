@@ -1878,10 +1878,17 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-UI-VALIDER-EMPLACEMENT-AMBIGU` — Axe 7 "Valider emplacement" ambigu (Basse)
 
-- **Statut :** Active (reporté)
-- **Cause (2026-12-16, clarification axes 6-10) :** bouton "Valider emplacement" existe déjà et est actif (POST /api/pcb/flux/place-component). Le comportement "réactiver" attendu n'est pas spécifié.
-- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-AXES-6-10-CLARIFICATION/RAPPORT.md`.
-- **Condition de résolution :** spécifier le comportement attendu puis implémenter.
+- **Statut :** Close (2026-12-16)
+- **Cause (2026-12-16, clarification axes 6-10) :** bouton existant mais comportement "valider" non spécifié.
+- **Résolution (2026-12-16, décision coordinateur Option A) :** `POST /api/pcb/flux/place-component` accepte `validate:true` (additif) -> marque tous les composants `fixed`, évalue E.2/E.3 (`evaluateAssemblyRules`/`evaluateQualityRules`), persiste `validated/validatedAt/validationVerdict` dans placement-state, retourne `{validated:true, verdict}`. UI bouton "Valider emplacement" appelle `placeComponents({validate:true})`.
+- **Preuves :** `src/app/api/pcb/flux/place-component/route.ts`, `src/app/api/pcb/flux/place-component/route.test.ts`, `src/app/admin/pcb/[projectId]/workflow/workflow-steps.tsx`, `docs/sessions/preuves/2026-12-15/UI-VALIDER-EMPLACEMENT-FIX/runtime.json`.
+
+### `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE` — Validation emplacement non prouvée en UI/runtime navigateur (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, UI-VALIDER-EMPLACEMENT-FIX) :** fix validé par test unitaire + script direct in-memory sur état réel (no-write). Pas de capture UI/navigateur (endpoint admin protégé / Tauri non pilotable en CLI).
+- **Preuves :** `docs/sessions/preuves/2026-12-15/UI-VALIDER-EMPLACEMENT-FIX/runtime.json`, `RAPPORT.md`.
+- **Condition de résolution :** capture UI/runtime montrant le clic "Valider emplacement" + verdict E.2/E.3 affiché/persisté.
 
 ### `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` — Axe 10 réétalonnage congestion sans valeurs cibles (Basse)
 

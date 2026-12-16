@@ -198,7 +198,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   }, [fetchPlacementState]);
 
   const placeComponents = useCallback(
-    async (opts: { ref?: string; all?: boolean } = {}) => {
+    async (opts: { ref?: string; all?: boolean; validate?: boolean } = {}) => {
       setMgfBusy(true);
       setMgfError(null);
       setPlaceComponentMsg(null);
@@ -217,11 +217,15 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         const count = placedArr.length;
         setLastPlacementFallback(placedArr.some((p) => p?.source === 'fallback'));
         setPlaceComponentMsg(
-          opts.ref
-            ? `${opts.ref} ré-optimisé.`
-            : count > 0
-              ? `${count} composant(s) placé(s).`
-              : 'Placement terminé.',
+          opts.validate
+            ? (json?.verdict?.assembly?.globalOk && json?.verdict?.quality?.globalOk
+              ? 'Emplacement validé (E.2/E.3 OK).'
+              : 'Emplacement validé (voir verdict E.2/E.3).')
+            : opts.ref
+              ? `${opts.ref} ré-optimisé.`
+              : count > 0
+                ? `${count} composant(s) placé(s).`
+                : 'Placement terminé.',
         );
         window.dispatchEvent(new Event('pcb:board-refresh'));
       } catch (e) {
@@ -243,7 +247,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   }, [placeComponents]);
 
   const handleValidatePlacement = async () => {
-    await placeComponents({});
+    await placeComponents({ validate: true });
   };
 
   const handleApplyProposal = async () => {

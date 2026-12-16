@@ -35,6 +35,13 @@ export interface PlacementState {
   iteration0?: PlacementIteration0;
   /** Axe 6: nombre de hits RAG utilisés lors du dernier placement (pattern CDC). */
   ragHitsCount?: number;
+  /** Axe 7: validation explicite emplacement (bouton Valider emplacement). */
+  validated?: boolean;
+  validatedAt?: string;
+  validationVerdict?: {
+    assembly: { globalOk: boolean; results: unknown[] } | null;
+    quality: { globalOk: boolean; results: unknown[] } | null;
+  };
 }
 
 function safeId(projectId: string): string {
@@ -213,6 +220,10 @@ export function refreshPlacementState(
     iteration0: existing.iteration0 ?? fresh.iteration0,
     // Axe 6: préserver le dernier ragHitsCount connu.
     ragHitsCount: existing.ragHitsCount ?? fresh.ragHitsCount,
+    // Axe 7: préserver la validation explicite.
+    validated: existing.validated ?? fresh.validated,
+    validatedAt: existing.validatedAt ?? fresh.validatedAt,
+    validationVerdict: existing.validationVerdict ?? fresh.validationVerdict,
   };
 }
 

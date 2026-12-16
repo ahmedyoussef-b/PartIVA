@@ -50,6 +50,7 @@ export async function POST(req: Request) {
     projectId?: string;
     ref?: string;
     all?: boolean;
+    validate?: boolean;
   };
   const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
   if (!projectId) {
@@ -63,6 +64,41 @@ export async function POST(req: Request) {
   let state = (await getPlacementState(projectId)) ?? (await initPlacementState(projectId));
   if (!state) {
     return NextResponse.json({ ok: false, error: 'Etat de placement indisponible' }, { status: 500 });
+  }
+
+  // Axe 7: validation explicite emplacement (marque tout fixed + verdict E.2/E.3).
+  if (body.validate === true) {
+    const validatedComponents = state.components.map((c) => ({ ...c, status: 'fixed' as const }));
+    state = { ...state, components: validatedComponents };
+    let assemblyRules: ReturnType<typeof evaluateAssemblyRules> | null = null;
+    try {
+      assemblyRules = evaluateAssemblyRules(state, design);
+    } catch {
+      // Non bloquant: règles d'assemblage E.2 best-effort.
+    }
+    let qualityRules: ReturnType<typeof evaluateQualityRules> | null = null;
+    try {
+      qualityRules = evaluateQualityRules(state, design, projectId);
+    } catch {
+      // Non bloquant: règles de qualité MGF-E3-a best-effort.
+    }
+    state = {
+      ...state,
+      validated: true,
+      validatedAt: new Date().toISOString(),
+      validationVerdict: {
+        assembly: assemblyRules ? { globalOk: assemblyRules.globalOk, results: assemblyRules.results } : null,
+        quality: qualityRules ? { globalOk: qualityRules.globalOk, results: qualityRules.results } : null,
+      },
+    };
+    await setPlacementState(projectId, state);
+    return NextResponse.json({
+      ok: true,
+      state,
+      validated: true,
+      verdict: { assembly: assemblyRules, quality: qualityRules },
+      done: true,
+    });
   }
 
   const refs = targetsForRequest(state, { ref: body.ref, all: body.all === true });

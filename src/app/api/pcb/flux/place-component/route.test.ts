@@ -83,4 +83,36 @@ describe('POST /api/pcb/flux/place-component', () => {
     expect(data.placed[0].fallbackReason).toBe('llm_rejected');
     expect(data.placed[0].rationale).toContain('LLM appelé');
   });
+
+  it('validate:true marque tous les composants fixed et retourne verdict E.2/E.3', async () => {
+    const { evaluateAssemblyRules } = await import('@/lib/pcb/assembly-rules');
+    const { evaluateQualityRules } = await import('@/lib/pcb/quality-rules');
+    const { setPlacementState } = await import('@/lib/pcb/placement-state');
+    vi.mocked(getPlacementState).mockResolvedValue({
+      ...state,
+      components: [
+        { ref: 'U1', x: 10, y: 10, rotation: 0, status: 'pending', score: null, rationale: null },
+        { ref: 'R1', x: 20, y: 20, rotation: 0, status: 'fixed', score: 70, rationale: 'ok' },
+      ],
+    } as any);
+    vi.mocked(evaluateAssemblyRules).mockReturnValue({ globalOk: true, results: [{ code: 'E.2', ok: true }] } as any);
+    vi.mocked(evaluateQualityRules).mockReturnValue({ globalOk: false, results: [{ code: 'E.3', ok: false }] } as any);
+
+    const res = await POST(req({ projectId: 'p1', validate: true }));
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.validated).toBe(true);
+    expect(data.done).toBe(true);
+    expect(data.state.validated).toBe(true);
+    expect(typeof data.state.validatedAt).toBe('string');
+    expect(data.state.components.every((c: any) => c.status === 'fixed')).toBe(true);
+    expect(data.verdict.assembly.globalOk).toBe(true);
+    expect(data.verdict.quality.globalOk).toBe(false);
+    expect(data.state.validationVerdict.assembly.globalOk).toBe(true);
+    expect(data.state.validationVerdict.quality.globalOk).toBe(false);
+    expect(setPlacementState).toHaveBeenCalled();
+    // pas de placement LLM déclenché
+    expect(callLlmWithRotation).not.toHaveBeenCalled();
+  });
 });

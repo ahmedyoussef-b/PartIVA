@@ -1,0 +1,124 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "note": "direct script no write (real state+design, validate path in-memory) - placement-state.json NOT mutated",
+  "before": {
+    "validated": null,
+    "validatedAt": null,
+    "fixedCount": 8,
+    "total": 8
+  },
+  "after": {
+    "allFixed": true,
+    "total": 8
+  },
+  "verdict": {
+    "assembly": {
+      "globalOk": false,
+      "resultsCount": 6
+    },
+    "quality": {
+      "globalOk": false,
+      "resultsCount": 6
+    }
+  },
+  "sample": {
+    "assemblyResults": [
+      {
+        "rule": "courtyard_ipc7351_level_b",
+        "ok": false,
+        "severity": "error",
+        "message": "Collision centre-centre détectée (proxy courtyard): C1/C2.",
+        "details": {
+          "collisions": [
+            {
+              "a": "C1",
+              "b": "C2",
+              "centerDistanceMm": 0
+            }
+          ],
+          "requiredClearanceMm": 0.25,
+          "basis": "center-distance proxy; courtyard geometry missing"
+        },
+        "needs_review": true
+      },
+      {
+        "rule": "clearance_bord",
+        "ok": false,
+        "severity": "error",
+        "message": "Clearance bord insuffisante (centre-bord) pour J1.",
+        "details": {
+          "violations": [
+            {
+              "ref": "J1",
+              "kind": "connector",
+              "distCenterToEdgeMm": 3,
+              "requiredMm": 3.175,
+              "requiredMil": 125
+            }
+          ],
+          "unknownRefs": [],
+          "basis": "center-to-edge (no courtyard geometry)"
+        },
+        "needs_review": true
+      },
+      {
+        "rule": "orientation_coherente",
+        "ok": true,
+        "severity": "info",
+        "message": "Orientation cohérente: 8 composant(s) à 0/90/180/270°.",
+        "details": {
+          "checked": 8
+        }
+      }
+    ],
+    "qualityResults": [
+      {
+        "rule": "regroupement_fonctionnel",
+        "ok": false,
+        "severity": "warning",
+        "needs_review": true,
+        "message": "Regroupement fonctionnel non prouvable: tags analogique/numérique insuffisants.",
+        "details": {
+          "analogRefs": [],
+          "digitalRefs": [
+            "U1",
+            "D1",
+            "J1"
+          ],
+          "basis": "requires functional tags/roles"
+        }
+      },
+      {
+        "rule": "separation_thermique",
+        "ok": false,
+        "severity": "warning",
+        "needs_review": true,
+        "message": "Séparation thermique non prouvable: aucune source thermique identifiée par heuristique.",
+        "details": {
+          "hotRefs": [],
+          "sensitiveRefs": [
+            "U1"
+          ],
+          "basis": "heuristic footprint/name/role"
+        }
+      },
+      {
+        "rule": "fiduciaux_globaux_locaux",
+        "ok": false,
+        "severity": "warning",
+        "needs_review": true,
+        "message": "Aucun fiducial détecté dans le placement/design (donnée absente ou non modélisée).",
+        "details": {
+          "fiducialRefs": [],
+          "board": {
+            "widthMm": 70,
+            "heightMm": 55,
+            "originX": 0,
+            "originY": 0
+          },
+          "basis": "component ref/name/footprint contains fiducial"
+        }
+      }
+    ]
+  }
+}
