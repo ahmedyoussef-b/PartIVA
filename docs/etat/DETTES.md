@@ -1682,10 +1682,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-ELK-LOT2-EXTRACTION-DETERMINISTE` — LOT2 extraction limitée (parsing déterministe, pas LLM/OCR) (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, arbitrage coordinateur) :** extraction regex/heuristique sur texte datasheet local (bruité PDF). Pas de LLM. Champs non prouvés restent `null` + `needs_review`.
-- **Preuve :** `src/lib/rag/electrical-knowledge-extract.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`.
-- **Condition de résolution :** améliorer extraction (parseur structuré/LLM gardé) avec preuves et sans invention, ou accepter limite.
+- **Statut :** Close (2026-12-16, clarification décision)
+- **Cause (2026-12-16, arbitrage coordinateur) :** extraction regex/heuristique sur texte datasheet local (bruité PDF), pas LLM/OCR. Champs non prouvés restent `null` + `needs_review`.
+- **Décision :** décision actée (arbitrage LOT2, charte §9), pas un oubli. Réouverture seulement si parsing structuré/LLM/OCR autorisé par décision explicite.
+- **Preuves :** `src/lib/rag/electrical-knowledge-extract.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`.
 
 ### `D-RAG-ELK-LOT3-NON-PROUVE` — RAG-ELK-LOT3 validation non prouvée en runtime réel complet (Moyenne)
 
@@ -1694,11 +1694,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Décision :** preuve UI non pertinente (LOT3 backend-only). Preuve script direct acceptée.
 - **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json`, `RAPPORT.md`.
 
-### `D-RAG-ELK-LOT3-CONFLITS-NON-TESTES` — R4 conflits multi-sources non observé en runtime réel (Basse)
+### `D-RAG-ELK-LOT3-CONFLITS-NON-TESTES` — R4 conflits multi-sources non observés en runtime réel (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, RAG-ELK-LOT3) :** cas actuel = 1 source locale par ref (U1 NE555, LDO AMS1117) => rapport `no_conflicts=true`. R4 testé en fixture (2 sources, valeurs différentes, keep-both+needs_review) mais pas observé sur données réelles multi-sources.
-- **Condition de résolution :** preuve runtime avec >=2 sources contradictoires pour un même pin.
+- **Statut :** Close (2026-12-16, clarification)
+- **Cause (2026-12-16, RAG-ELK-LOT3) :** cas réel = 1 source locale par ref (U1 NE555, LDO AMS1117) => `no_conflicts=true`. R4 testé en fixture (2 sources contradictoires, keep-both+needs_review) mais non observable sur données réelles mono-source.
+- **Décision :** pas de conflit réel à tester avec le corpus local actuel; comportement R4 prouvé en fixture. Réouverture si collecte multi-sources autorisée et effectuée.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json`, tests RAG-ELK-LOT3.
 
 ### `D-RAG-ELK-SPEC-NON-EMIS` — Spécification RAG/Electrical Knowledge rédigée, lots code non émis (Moyenne)
 
@@ -1894,11 +1895,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Décision :** preuve UI non pertinente (LOT4 enrichissement backend; pas de capture UI/canvas requise pour la preuve d'enrichissement). Preuve script direct acceptée.
 - **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`, `RAPPORT.md`.
 
-### `D-RAG-ELK-LOT4-INTEGRATION-ADDITIVE` - LOT4 limité à enrichissement additif (pas de clôture D-NET-PIN-DATA-ABSENT) (Basse)
+### `D-RAG-ELK-LOT4-INTEGRATION-ADDITIVE` — LOT4 limité à enrichissement additif (pas de clôture D-NET-PIN-DATA-ABSENT) (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, RAG-ELK-LOT4) :** enrichissement additif uniquement (`pinDetails` optionnel sur nets), sans duplication `searchRag`, sans endpoint/table (A1/A6). C1/C2/D1 restent unknown; valeurs U1/LDO restent needs_review (non verified).
-- **Preuve :** `src/lib/rag/electrical-knowledge-integrate.ts`, `src/lib/pcb/design/design-engine.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
+- **Statut :** Close (2026-12-16, clarification décision)
+- **Cause (2026-12-16, RAG-ELK-LOT4) :** enrichissement additif uniquement (`pinDetails` optionnel), sans duplication `searchRag`, sans endpoint/table (A1/A6). C1/C2/D1 restent unknown; valeurs U1/LDO restent needs_review.
+- **Décision :** décision actée (intégration additive), pas un oubli. `D-NET-PIN-DATA-ABSENT` reste Active (condition séparée).
+- **Preuves :** `src/lib/rag/electrical-knowledge-integrate.ts`, `src/lib/pcb/design/design-engine.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
 
 ### `D-RAG-ELK-LOT5-NON-PROUVE` — RAG-ELK-LOT5 preuve circuit réel non prouvée par capture UI/end-to-end (Moyenne)
 
@@ -1907,11 +1909,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Décision :** preuve UI/canvas non pertinente pour la consolidation backend; preuve script direct acceptée.
 - **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `state-snapshot.json`, `RAPPORT.md`.
 
-### `D-RAG-ELK-LOT5-PREUVE-CONSOLIDEE` - LOT5 limité à consolidation (pas de nouvelles données C1/C2/D1) (Basse)
+### `D-RAG-ELK-LOT5-PREUVE-CONSOLIDEE` — LOT5 limité à consolidation (pas de nouvelles données C1/C2/D1) (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, RAG-ELK-LOT5) :** LOT5 consolide les artefacts LOT1-LOT4 sans collecte réseau ni invention. C1/C2/D1 restent unknown (aucune datasheet locale). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu / Active (non close).
-- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/RAPPORT.md`.
+- **Statut :** Close (2026-12-16, clarification décision)
+- **Cause (2026-12-16, RAG-ELK-LOT5) :** LOT5 consolide les artefacts LOT1-LOT4 sans collecte réseau ni invention. C1/C2/D1 restent unknown (aucune datasheet locale).
+- **Décision :** décision actée (consolidation only), pas un oubli. `D-NET-PIN-DATA-ABSENT` reste Active.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/RAPPORT.md`.
 
 ### `D-CDC-9-NON-SPECIFIE` - CDC-9 (Specification Verification, E.1-CDC-h) non spécifié (Basse)
 
