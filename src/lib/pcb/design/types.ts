@@ -6,10 +6,28 @@ export interface DesignNetConnection {
   net: string;
 }
 
+export interface DesignPinElectrical {
+  pin: string;
+  componentRef: string;
+  pinKey: string;
+  electrical: {
+    pin_name: string;
+    electrical_type: string;
+    voltage_limits: { min_v: number | null; max_v: number | null; nominal_v: number | null };
+    current_limits: { min_a: number | null; max_a: number | null; nominal_a: number | null };
+    source_references: Array<{ source: string; ref: string; locator: string; confidence: string }>;
+    verification_status: string;
+    validation_status: 'validated' | 'needs_review' | 'unknown';
+    validation_notes: string[];
+  } | null;
+  unknown: string | null;
+}
+
 export interface DesignNetDef {
   name: string;
   pins: string[]; // e.g. ["U1.VCC", "C1.1"]
   type?: 'power' | 'ground' | 'signal' | 'clock' | 'analog' | 'other';
+  pinDetails?: DesignPinElectrical[]; // RAG-ELK-LOT4 (additif, optionnel)
 }
 
 export interface DesignComponentPlacement {

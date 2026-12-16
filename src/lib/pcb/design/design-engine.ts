@@ -5,6 +5,7 @@ import type { RagSearchHit } from '@/lib/rag/types';
 import type { Design1, DesignComponentPlacement, DesignNetDef, DesignRuleCheck, DesignSimulation, DesignSourceCitation } from './types';
 import { storeDesign } from './design-store';
 import { generateKicadPcb } from './kicad-pcb';
+import { enrichNetlist, loadValidatedPins } from '@/lib/rag/electrical-knowledge-integrate';
 
 type PcbProjectWithRelations = {
   id: string;
@@ -299,6 +300,21 @@ Reponds UNIQUEMENT en JSON valide:
   // Prefer deterministic netlist when available for known patterns (stability). Use validated LLM only when no deterministic match.
   const hasDeterministic = deterministic.components.length > 0 && deterministic.nets.length > 0 && project.components.length === 0;
   const netlist = hasDeterministic ? { ...deterministic, notes: [...deterministic.notes, ...(llmNetlist ? ['LLM ignoré pour garantir un résultat déterministe.'] : [])] } : (llmNetlist || deterministic);
+
+  // RAG-ELK-LOT4 (additif): enrichissement pins nets depuis pins-validated.json (fallback unknown si absent).
+  try {
+    const loadedPins = await loadValidatedPins(project.id);
+    const pinEnrichment = enrichNetlist(project.id, netlist.nets.map((n) => ({ name: n.name, pins: n.pins })), loadedPins);
+    netlist.nets = netlist.nets.map((n) => {
+      const enriched = pinEnrichment.nets.find((e) => e.name === n.name && e.pins.join('|') === n.pins.join('|'));
+      return enriched ? { ...n, pinDetails: enriched.pinDetails } : n;
+    });
+    if (loadedPins.unknowns.length > 0) {
+      netlist.notes = [...(netlist.notes || []), ...loadedPins.unknowns.map((u) => 'RAG-ELK: ' + u)];
+    }
+  } catch (e) {
+    netlist.notes = [...(netlist.notes || []), 'RAG-ELK: enrichissement pins ignoré (' + (e instanceof Error ? e.message : String(e)) + ')'];
+  }
   const board = guessBoard(project.requirements);
   const placement = buildPlacement(netlist, board, project.components);
   const drcErc = buildDrcErc(netlist, { board, ...placement });

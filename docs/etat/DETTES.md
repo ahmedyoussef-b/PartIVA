@@ -1420,12 +1420,14 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-PIN-DATA-ABSENT` — Pin Intelligence : données électriques indisponibles (Haute)
 
-- **Statut :** Partiellement résolu (2026-12-16, RAG-ELK-LOT1/LOT2) — reste Active
+- **Statut :** Partiellement résolu (2026-12-16, RAG-ELK-LOT1/LOT2/LOT3/LOT4) — reste Active (C1/C2/D1 unknown, valeurs non verified)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause initiale :** LOT 1/E.3-k exige `electrical_type`, `voltage_limits`, `current_limits`, `functions`, `source_references` sur U1 (>= 3 pins) et C1, avec source datasheet/RAG, tout en interdisant les valeurs par défaut arbitraires. Preuve inventaire : `pcb_pins` = **0 ligne** pour le projet (et colonnes `id, componentId, number, name, type, createdAt, syncedAt` — **aucune coordonnée ni limite électrique**) ; **0 bibliothèque `.pretty`** installée ; `pin-offsets.ts` ne contient que des offsets géométriques statiques.
 - **Avancement LOT1 (2026-12-16, `a74deb6`) :** collecte locale datasheets + manifest hash/source. U1->NE555 datasheet, LDO->AMS1117 datasheet. C1/C2/D1 unknowns (pas de datasheet locale).
 - **Avancement LOT2 (2026-12-16) :** extraction déterministe (pas de LLM) vers candidats pin électriques JSON (`src/lib/rag/electrical-knowledge-extract.ts`). Preuve runtime `cmxcgfelq00002ofc4sty18if`: U1 8 pins partial (VCC 4.5-16V, OUT 225mA max, source_references tracées, verification_status needs_review), LDO 3 pins partial (VIN max 18V, Iout max 1A, needs_review), C1/C2/D1 unknown (aucune datasheet locale). Artefacts: `data/rag-electrical/cmxcgfelq00002ofc4sty18if/pins.json` (gitignored) + `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`.
-- **Reste à faire :** C1/C2/D1 sans datasheet (collecte/téléchargement décidé séparément) ; validation/conflits LOT3 ; intégration pipeline NET/M2 LOT4 ; preuve circuit réel LOT5. Aucune valeur inventée.
+- **Avancement LOT3 (2026-12-16, `a5ae037`) :** validation déterministe R1-R4 (`electrical-knowledge-validate.ts`). Runtime: 11 pins needs_review, 0 conflit, C1/C2/D1 unknown candidates. Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json`.
+- **Avancement LOT4 (2026-12-16) :** intégration additive NET/M2 (`electrical-knowledge-integrate.ts` + `design-engine.ts`) : chargement `pins-validated.json`, enrichissement `pinDetails` par pin net, fallback unknown explicite si absent. Runtime `cmxcgfelq00002ofc4sty18if`: U1 enrichi `needs_review` (ex. U1.8), C1/C2/D1 `electrical:null` + unknown. Aucune valeur inventée, pas de duplication `searchRag`. Dette NON close (C1/C2/D1 sans datasheet, valeurs non verified). Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
+- **Reste à faire :** C1/C2/D1 sans datasheet (collecte/téléchargement décidé séparément) ; preuve circuit réel LOT5 ; vérification valeurs (passer needs_review->validated avec source prouvée). Aucune valeur inventée.
 - **Condition de resolution :** fournir une source réelle (datasheet injectée dans le RAG, `ComponentCatalog` enrichi ou table `pcb_pins` alimentée) ou accepter explicitement le statut `UNKNOWN` pour ces champs.
 
 ### `D-NET-RAG-DUP` — LOT 3 brancherait un RAG déjà branché (Moyenne)
@@ -1874,3 +1876,16 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-16, clarification axes 6-10) :** `ROUTABILITY_GRID=10`, `ROUTABILITY_CELL_CAPACITY_MM=10`, `ROUTABILITY_DENSITY_THRESHOLD=0.8` codés en dur (placement-verify.ts) et confirmés DECISIONS:1007; aucune valeur cible de réétalonnage.
 - **Preuves :** `src/lib/pcb/placement-verify.ts`, `docs/etat/DECISIONS.md:1007`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-10-CLARIFICATION/RAPPORT.md`.
 - **Condition de résolution :** fournir valeurs cibles puis implémenter le réétalonnage avec tests.
+
+### `D-RAG-ELK-LOT4-NON-PROUVE` - RAG-ELK-LOT4 enrichissement pin non prouvé en runtime UI/end-to-end (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, RAG-ELK-LOT4) :** intégration additive implémentée (`electrical-knowledge-integrate.ts`, `design-engine.ts`) + 6 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (U1 enrichi needs_review, C1/C2/D1 electrical:null + unknowns). Pas de preuve UI/canvas/end-to-end pipeline complet.
+- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
+
+### `D-RAG-ELK-LOT4-INTEGRATION-ADDITIVE` - LOT4 limité à enrichissement additif (pas de clôture D-NET-PIN-DATA-ABSENT) (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, RAG-ELK-LOT4) :** enrichissement additif uniquement (`pinDetails` optionnel sur nets), sans duplication `searchRag`, sans endpoint/table (A1/A6). C1/C2/D1 restent unknown; valeurs U1/LDO restent needs_review (non verified).
+- **Preuve :** `src/lib/rag/electrical-knowledge-integrate.ts`, `src/lib/pcb/design/design-engine.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
+

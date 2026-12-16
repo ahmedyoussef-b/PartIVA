@@ -1,9 +1,9 @@
 # État courant du projet
 
 **Date de mise à jour :** 2026-12-15
-**Dernière sous-étape :** **CDC-7 (Constraint & Dependency, E.1-CDC-f)** — `src/lib/cdc/constraints.ts` + intégration additive `analyze/route.ts` + persistance `data/pcb-cdc/<projectId>/constraints.json` (pas Prisma). Tests 5/5 PASS. Preuve runtime `cmxcgfelq00002ofc4sty18if` (CDC1 vide => `incomplete`, 0 contrainte/dépendance, ragHitsCount 0, unknown explicite). RAG rag_spec direct prouvé (5 hits).
+**Dernière sous-étape :** **RAG-ELK-LOT4 (Enrichissement pin / intégration pipeline NET/M2, additif)** — `src/lib/rag/electrical-knowledge-integrate.ts` (loadValidatedPins + enrichNetPins) + intégration additive `src/lib/pcb/design/design-engine.ts` (`pinDetails` par pin net, fallback unknown explicite). Tests 6/6 PASS. Preuve runtime `cmxcgfelq00002ofc4sty18if`: U1/LDO enrichis `needs_review` (ex. U1.8), C1/C2/D1 `electrical:null` + unknown. Non-régression 81/779 PASS, typecheck EXIT 0. Pas de duplication `searchRag`, pas endpoint/table (A1/A6).
 **Branche courante :** `master` — HEAD `16c6bb9` (O3) ; commit O4 à venir
-**Prochaine étape :** RAG-ELK-LOT1 (collecte datasheets/extraction tensions, après validation spec/pont) puis CDC-8 (Engineering Knowledge / RAG, E.1-CDC-g) — séquentiel R2.
+**Prochaine étape :** RAG-ELK-LOT5 (preuve circuit réel / enrichissement valeurs vérifiées) si spec confirmée ; sinon arbitrage coordinateur. Dépendance: C1/C2/D1 sans datasheet locale (unknown) bloque clôture `D-NET-PIN-DATA-ABSENT`.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
@@ -34,6 +34,8 @@
 
 **RAG-ELK-LOT3 (2026-12-16, clos) :** validation/résolution conflits déterministe R1-R4 (`src/lib/rag/electrical-knowledge-validate.ts`). Preuve runtime: 11 pins needs_review, 0 validated, 0 unknown pins, 0 conflits, no_conflicts=true; C1/C2/D1 unknown candidates. 6/6 tests; 80/773 non-régression; typecheck EXIT 0. Pas intégration NET/M2 (LOT4).
 
+**RAG-ELK-LOT4 (2026-12-16, clos) :** enrichissement pin (intégration pipeline NET/M2) additif (`src/lib/rag/electrical-knowledge-integrate.ts` + `src/lib/pcb/design/design-engine.ts`). Charge `pins-validated.json` (fallback unknown si absent), enrichit `pinDetails` par pin net. Preuve runtime `cmxcgfelq00002ofc4sty18if`: U1.8/U1.* enrichis `needs_review`, C1/C2/D1 `electrical:null` + unknown explicite. 6/6 tests; 81/779 non-régression; typecheck EXIT 0. Pas duplication `searchRag`, pas endpoint/table (A1/A6). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu (non close).
+
 **Limites actives tracées (post-clôture) :**
 - `D-NET-PIN-DATA-ABSENT` (Haute) — `voltage_limits`/`current_limits` null partout ; bloque compatibilité électrique réelle.
 - `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — fallback graphe prouvé, LLM non relancé.
@@ -41,7 +43,7 @@
 - A1/A6 non validés (`D-NET-A1-A7-NON-VALIDES`) — pas d’endpoints NET supplémentaires, pas de table Prisma NET.
 - `D-NET-DECOUPLING-DISTANCE` (Moyenne) — écart placement (C2↔U1 21.63 mm > 5 mm), remontée MGF faite (O4) via `D-MGF-DECOUPLING-DISTANCE` (active côté MGF ; trace NET conservée).
 
-**Prochaine étape (séquentiel R2) :** RAG-ELK-LOT4 (enrichissement pin / intégration NET/M2) puis LOT5. (O1/CDC-2/O3/O4/O8-a/b/CDC-3/CDC-4/CDC-5/CDC-6/CDC-7/RAG-ELK-LOT1/LOT2/LOT3 clos.)
+**Prochaine étape (séquentiel R2) :** RAG-ELK-LOT5 (preuve circuit réel) si spec confirmée. (O1/CDC-2/O3/O4/O8-a/b/CDC-3/CDC-4/CDC-5/CDC-6/CDC-7/RAG-ELK-LOT1/LOT2/LOT3/LOT4 clos.)
 **Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (tous fichiers) · validation Playwright responsive admin sur 3 formats (mobile 390×844, tablette 768×1024, desktop 1440×900) — 0 overflow horizontal · 0 erreur console · tiroir mobile ouvert/fermé · captures ×2 clair/sombre.
 **Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130). **Design system « atelier PCB » appliqué (2026-12-03)** — correctif racine des tokens HSL, composants décoratifs partagés et refonte de toutes les surfaces (public, auth, client, admin) ; cf. session dédiée ci-dessous.
 

@@ -925,4 +925,14 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 - E.3-t refactoring logique : `src/lib/net/generation.ts` (frontière module, ré-export des fonctions existantes sans duplication) + `src/lib/net/index.ts` (barrel modules). `nets-generation.ts` non cassé (exports existants préservés).
 - E.3-s optimisation : `src/lib/net/optimizer.ts` + `optimizer.test.ts`. Heuristique locale (pas d'appel kct/pyplacer dans ce run). Avant/après mesuré : netCount 5->2, pinCount 7->5, duplicatePins 1->0, emptyNets 2->0 ; actions `merge:GND, drop:net-sans-nom, drop:SIG:sans-pins`. Contrainte dure : pas de fusion inter-nets de noms différents.
 - Notes tracées : `D-NET-GATE-VS-STATUS` (validated UI != gate.ok compilation), `D-NET-COMPLETENESS-ISSUES` (4 pins non connectées dans proposition contraintes : U1.3,R3.2,D1.A,D1.K), `D-NET-CONFLICT-SCOPE` (contrôle conflict = proposition ; violation graphe R3.2 documentée séparément), `D-NET-UI-NON-MONTEE` (composant non monté).
+## RAG-ELK-LOT4 — Enrichissement pin (intégration pipeline NET/M2, additif) (2026-12-16)
+
+- **Statut :** clos (code + tests + preuve runtime)
+- **Périmètre :** intégration additive déterministe (pas LLM), pas nouvel endpoint (A1), pas table Prisma (A6), pas duplication `searchRag`.
+- **Livrables :** `src/lib/rag/electrical-knowledge-integrate.ts` (`loadValidatedPins`, `enrichNetPins`, `enrichNetlist`) ; intégration additive `src/lib/pcb/design/design-engine.ts` (champ `pinDetails` optionnel sur nets) ; `src/lib/rag/electrical-knowledge-integrate.test.ts` (6 tests).
+- **Preuve runtime (`cmxcgfelq00002ofc4sty18if`) :** U1 enrichi `needs_review` (ex. U1.8 VCC 4.5-16V, source TI datasheet) ; C1/C2/D1 `electrical:null` + unknown explicite. Summary: nets=7 pins=23 enriched=8 unknown=15 needs_review=8.
+- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
+- **Non-régression :** 81 files / 779 tests PASS (`src/lib/pcb src/app/api/pcb src/lib/rag`) ; typecheck EXIT 0.
+- **Dettes :** `D-RAG-ELK-LOT4-NON-PROUVE` (Moyenne, Active) ; `D-RAG-ELK-LOT4-INTEGRATION-ADDITIVE` (Basse, Active). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu (non close).
+- **Suite :** RAG-ELK-LOT5 (preuve circuit réel) si spec confirmée / arbitrage coordinateur.
 
