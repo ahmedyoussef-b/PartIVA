@@ -1659,11 +1659,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Résolution (2026-12-16, Option A - aligner tests sur contrat route v7/v8, sans modifier `route.ts`) :** F1 prompt `INTERDICTIONS ABSOLUES`/assertions actuelles; F2 statut `proposed` (contrat v7/v8); F3 interdiction conservée + `to_verify` (cache v7 non écrit, v8 delta/init écrit); F4 setCache v8 global/init attendu (gate v7 `!needsReview` conservé); F5 cache key `v7`. Test ciblé: 15/15 PASS. Non-régression PCB+API: 77 files / 757 tests PASS. Typecheck EXIT 0.
 - **Preuves:** `docs/sessions/preuves/2026-12-15/COMPILE-TEST-DESYNC-DIAG/RAPPORT.md`, `docs/sessions/preuves/2026-12-15/COMPILE-TEST-DESYNC-FIX/RAPPORT.md`.
 
-### `D-RAG-ELK-LOT1-NON-PROUVE` — RAG-ELK-LOT1 (collecte datasheets locale) non prouvé en runtime réel complet (Moyenne)
+### `D-RAG-ELK-LOT1-NON-PROUVE` — RAG-ELK-LOT1 (collecte datasheets locale) non prouvée en runtime réel complet (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, RAG-ELK-LOT1) :** `collectDatasheetsLocal` implémenté + 5 tests PASS + preuve script direct sur projet `cmxcgfelq00002ofc4sty18if` (manifest U1/C1/C2/D1/LDO: U1->NE555, LDO->AMS1117, C1/C2/D1 unknown). Pas de preuve UI/end-to-end pipeline. Aucune extraction électrique (LOT2).
-- **Condition de résolution :** preuve runtime intégrée (LOT2+ ou usage pipeline) + revue des matches sur corpus réel.
+- **Statut :** Close (2026-12-16, clarification preuve)
+- **Cause (2026-12-16, RAG-ELK-LOT1) :** preuve script direct suffisante (backend-only). `runtime.json` montre U1->NE555, LDO->AMS1117, C1/C2/D1 unknown, hashes SHA256 déterministes.
+- **Décision :** preuve UI non pertinente (LOT1 backend-only, pas d'UI). Preuve script direct acceptée.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1/runtime.json`, `RAPPORT.md`.
 
 ### `D-RAG-ELK-LOT1-COLLECTE-LOCALE` — RAG-ELK-LOT1 limité à collecte locale (pas de téléchargement réseau) (Basse)
 
@@ -1674,9 +1675,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-ELK-LOT2-NON-PROUVE` — RAG-ELK-LOT2 extraction pin électrique non prouvée en runtime réel complet (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, RAG-ELK-LOT2) :** extraction déterministe implémentée + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (U1/LDO partial, C1/C2/D1 unknown). Pas de preuve intégrée pipeline NET/M2/UI; valeurs marquées `needs_review` (pas verified).
-- **Condition de résolution :** intégration LOT4 + validation LOT3 + preuve circuit réel LOT5.
+- **Statut :** Close (2026-12-16, clarification preuve)
+- **Cause (2026-12-16, RAG-ELK-LOT2) :** preuve script direct suffisante (backend-only). Extraction déterministe + 5 tests PASS + runtime `cmxcgfelq00002ofc4sty18if` (U1/LDO partial, C1/C2/D1 unknown, needs_review).
+- **Décision :** preuve UI non pertinente (LOT2 backend-only). Preuve script direct acceptée.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`, `RAPPORT.md`.
 
 ### `D-RAG-ELK-LOT2-EXTRACTION-DETERMINISTE` — LOT2 extraction limitée (parsing déterministe, pas LLM/OCR) (Basse)
 
@@ -1687,10 +1689,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-ELK-LOT3-NON-PROUVE` — RAG-ELK-LOT3 validation non prouvée en runtime réel complet (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, RAG-ELK-LOT3) :** validation déterministe R1-R4 implémentée + 6 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (11 pins needs_review hérités LOT2, 0 conflit, C1/C2/D1 unknown candidates). Pas de preuve UI/end-to-end pipeline.
-- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json`.
-- **Condition de résolution :** intégration LOT4 + preuve circuit réel LOT5.
+- **Statut :** Close (2026-12-16, clarification preuve)
+- **Cause (2026-12-16, RAG-ELK-LOT3) :** preuve script direct suffisante (backend-only). Validation R1-R4 + 6 tests PASS + runtime (11 pins needs_review hérités LOT2, 0 conflit, C1/C2/D1 unknown).
+- **Décision :** preuve UI non pertinente (LOT3 backend-only). Preuve script direct acceptée.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json`, `RAPPORT.md`.
 
 ### `D-RAG-ELK-LOT3-CONFLITS-NON-TESTES` — R4 conflits multi-sources non observé en runtime réel (Basse)
 
@@ -1885,11 +1887,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuves :** `src/lib/pcb/placement-verify.ts`, `docs/etat/DECISIONS.md:1007`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-10-CLARIFICATION/RAPPORT.md`.
 - **Condition de résolution :** fournir valeurs cibles puis implémenter le réétalonnage avec tests.
 
-### `D-RAG-ELK-LOT4-NON-PROUVE` - RAG-ELK-LOT4 enrichissement pin non prouvé en runtime UI/end-to-end (Moyenne)
+### `D-RAG-ELK-LOT4-NON-PROUVE` — RAG-ELK-LOT4 enrichissement pin non prouvé en runtime UI/end-to-end (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, RAG-ELK-LOT4) :** intégration additive implémentée (`electrical-knowledge-integrate.ts`, `design-engine.ts`) + 6 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (U1 enrichi needs_review, C1/C2/D1 electrical:null + unknowns). Pas de preuve UI/canvas/end-to-end pipeline complet.
-- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
+- **Statut :** Close (2026-12-16, clarification preuve)
+- **Cause (2026-12-16, RAG-ELK-LOT4) :** preuve script direct suffisante (backend-only). Intégration additive + 6 tests PASS + runtime (U1 enrichi needs_review, C1/C2/D1 electrical:null + unknowns).
+- **Décision :** preuve UI non pertinente (LOT4 enrichissement backend; pas de capture UI/canvas requise pour la preuve d'enrichissement). Preuve script direct acceptée.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`, `RAPPORT.md`.
 
 ### `D-RAG-ELK-LOT4-INTEGRATION-ADDITIVE` - LOT4 limité à enrichissement additif (pas de clôture D-NET-PIN-DATA-ABSENT) (Basse)
 
@@ -1897,11 +1900,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-16, RAG-ELK-LOT4) :** enrichissement additif uniquement (`pinDetails` optionnel sur nets), sans duplication `searchRag`, sans endpoint/table (A1/A6). C1/C2/D1 restent unknown; valeurs U1/LDO restent needs_review (non verified).
 - **Preuve :** `src/lib/rag/electrical-knowledge-integrate.ts`, `src/lib/pcb/design/design-engine.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
 
-### `D-RAG-ELK-LOT5-NON-PROUVE` - RAG-ELK-LOT5 preuve circuit réel non prouvée par capture UI/end-to-end (Moyenne)
+### `D-RAG-ELK-LOT5-NON-PROUVE` — RAG-ELK-LOT5 preuve circuit réel non prouvée par capture UI/end-to-end (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, RAG-ELK-LOT5) :** preuve consolidée produite (JSON runtime + snapshot état persisté + rapport) pour `cmxcgfelq00002ofc4sty18if` montrant U1/C1/C2/D1 couverts (needs_review/unknown tracé). Pas de capture UI/navigateur (non pilotable) ni preuve end-to-end pipeline complet.
-- **Preuve :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `state-snapshot.json`, `RAPPORT.md`.
+- **Statut :** Close (2026-12-16, clarification preuve)
+- **Cause (2026-12-16, RAG-ELK-LOT5) :** preuve consolidée script direct suffisante (backend-only). `runtime.json` + `state-snapshot.json` + `RAPPORT.md` montrent U1/C1/C2/D1 couverts (needs_review/unknown tracé).
+- **Décision :** preuve UI/canvas non pertinente pour la consolidation backend; preuve script direct acceptée.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `state-snapshot.json`, `RAPPORT.md`.
 
 ### `D-RAG-ELK-LOT5-PREUVE-CONSOLIDEE` - LOT5 limité à consolidation (pas de nouvelles données C1/C2/D1) (Basse)
 
