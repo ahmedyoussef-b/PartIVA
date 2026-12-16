@@ -1815,10 +1815,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-E2-RULES-FILE-ONLY` — Règles d'assemblage E.2 sans persistance Prisma dédiée (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF Phase E.2) :** résultats `assemblyRules` retournés en réponse API (additif) et calculés à la volée; pas de persistance Prisma dédiée (A6 non validé).
+- **Statut :** Close (2026-12-16, clarification A6)
+- **Cause (2026-12-16, MGF Phase E.2) :** résultats `assemblyRules` retournés en réponse API (additif) et calculés à la volée; pas de persistance Prisma dédiée.
+- **Décision (2026-12-16, arbitrage coordinateur) :** stockage JSON/fichier/volée par **décision A6** (A6 non validé — pas de table Prisma). Ce n'est pas un oubli.
 - **Preuves :** `src/app/api/pcb/flux/place-component/route.ts`, `docs/sessions/preuves/2026-12-15/MGF-PHASE-E2/runtime.json`.
-- **Condition de résolution :** persister résultats E.2 dans modèle dédié après validation A6.
+- **Condition de réouverture :** uniquement si A6 est validé et qu'une persistance Prisma dédiée est explicitement demandée.
 
 ### `D-MGF-E3-RULES-NON-PROUVE` — Règles de qualité MGF-E3-a non prouvées en runtime UI (Moyenne)
 
@@ -1829,10 +1830,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-E3-RULES-FILE-ONLY` — Résultats MGF-E3-a sans persistance Prisma dédiée (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF-E3-a) :** résultats calculés à la volée; cache en mémoire process; feedback loop en JSONL fichier. Pas de persistance Prisma (A6 non validé).
+- **Statut :** Close (2026-12-16, clarification A6)
+- **Cause (2026-12-16, MGF-E3-a) :** résultats calculés à la volée; cache en mémoire process; feedback loop en JSONL fichier. Pas de persistance Prisma.
+- **Décision (2026-12-16, arbitrage coordinateur) :** stockage JSON/fichier/mémoire par **décision A6** (A6 non validé — pas de table Prisma). Ce n'est pas un oubli.
 - **Preuves :** `src/lib/pcb/quality-rules.ts`, `src/app/api/pcb/flux/place-component/route.ts`.
-- **Condition de résolution :** persister résultats/cache/feedback dans modèle dédié après validation A6.
+- **Condition de réouverture :** uniquement si A6 est validé et qu'une persistance Prisma dédiée est explicitement demandée.
 
 ### `D-MGF-E3-NOMMAGE-COLLISION-NET` — Collision nommage E.3 NET vs MGF (Basse)
 
