@@ -1925,10 +1925,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Décision :** décision actée (consolidation only), pas un oubli. `D-NET-PIN-DATA-ABSENT` reste Active.
 - **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/RAPPORT.md`.
 
-### `D-CDC-9-NON-SPECIFIE` - CDC-9 (Specification Verification, E.1-CDC-h) non spécifié (Basse)
+### `D-CDC-9-NON-SPECIFIE` — CDC-9 (Specification Verification, E.1-CDC-h) non spécifié (Basse)
 
-- **Statut :** Active (bloqué spec)
-- **Cause (2026-12-16, CDC-9-SPEC-LECTURE) :** aucune spec CDC-9 trouvée dans `docs/roadmap/ROADMAP_EVOLUTION.md`, `docs/etat/ETAT_COURANT.md`, `docs/etat/DECISIONS.md`, `docs/etat/DETTES.md`, ni dans `docs/roadmap/*.md`. CDC existants: E.1-CDC-a..f + CDC-8 alias RAG-ELK (clos). Aucun prompt code émis (charte §9).
-- **Preuve :** `docs/sessions/preuves/2026-12-15/CDC-9-SPEC/RAPPORT.md` (commit `6610379`).
-- **Condition de résolution :** fournir une spec CDC-9 (objectif, entrées, sorties, format, preuves, dettes, critères) validée par le coordinateur.
+- **Statut :** Close (2026-12-16, spec rédigée)
+- **Cause (2026-12-16, CDC-9-SPEC-LECTURE) :** aucune spec CDC-9 trouvée initialement (preuve `docs/sessions/preuves/2026-12-15/CDC-9-SPEC/RAPPORT.md`).
+- **Résolution (2026-12-16, CDC-9-SPEC-REDACTION / Option D coordinateur) :** spec CDC-9 rédigée dans `docs/roadmap/ROADMAP_EVOLUTION.md` (Specification Verification E.1-CDC-h: complétude/cohérence/traçabilité SPEC1 avant DESIGN1). Blocage spec levé. Lot code CDC-9 reste à émettre (séparé).
+- **Preuves :** `docs/roadmap/ROADMAP_EVOLUTION.md` (section CDC-9), `docs/sessions/preuves/2026-12-15/CDC-9-SPEC-REDACTION/RAPPORT.md`.
 

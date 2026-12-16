@@ -953,3 +953,15 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 - **Dettes closes :** `D-MGF-DECOUPLING-DISTANCE` (Moyenne), `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU` (Basse).
 - **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-DECOUPLING-DISTANCE-SPEC/RAPPORT.md`, preuve runtime V2/diag cascade.
 
+## CDC Intelligence Engine — CDC-9 (2026-12-16)
+
+- **Statut :** spec rédigée (lot code à émettre)
+- **Objet :** Specification Verification (E.1-CDC-h) — vérifier la cohérence et la complétude de SPEC1 (spécification technique) avant la conception (DESIGN1).
+- **Entrées :** SPEC1 + CDC2 + RequirementsStructure + SemanticIR + FunctionalIR + Feasibility + ParameterEngineering + ConstraintDependency + RAG.
+- **Sorties :** `SpecificationVerification` (`checks`, `globalOk`, `unknowns`, `validation_status`) — checks : complétude (tous les champs requis), cohérence (pas de contradiction), traçabilité (chaque spec → CDC2).
+- **Fichier :** `src/lib/cdc/spec-verification.ts` + test.
+- **Intégration :** `analyze/route.ts` (après CDC-7) — additif, non bloquant.
+- **Persistance :** `data/pcb-cdc/<projectId>/spec-verification.json` (file-only, A6 non validé).
+- **Dettes attendues :** `D-CDC-SPEC-VERIFICATION-NON-PROUVE` (Moyenne), `D-CDC-SPEC-VERIFICATION-FILE-ONLY` (Basse).
+- **Commit prévu :** `feat(cdc): CDC-9 - Specification Verification (E.1-CDC-h)`.
+- **Preuve attendue :** tests unitaires + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (CDC1 absent => unknowns explicites acceptés) + non-régression + typecheck.
