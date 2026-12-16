@@ -966,3 +966,15 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 - **Non-régression :** CDC 8 files/41 tests PASS ; MGF+API+RAG 83 files/784 tests PASS ; typecheck EXIT 0.
 - **Dettes :** `D-CDC-SPEC-VERIFICATION-NON-PROUVE` (Moyenne), `D-CDC-SPEC-VERIFICATION-FILE-ONLY` (Basse).
 - **Commit :** `feat(cdc): CDC-9 - Specification Verification (E.1-CDC-h)`.
+
+## CDC Intelligence Engine — CDC-10 (2026-12-16)
+
+- **Statut :** spec rédigée (lot code à émettre)
+- **Objet :** Boucle de réparation (E.1-CDC-i) — quand la vérification (CDC-9) détecte des problèmes (`globalOk: false`), proposer des corrections (réparation) pour SPEC1/CDC2.
+- **Entrées :** `SpecificationVerification` (CDC-9) + SPEC1 + CDC2 + RequirementsStructure + SemanticIR + FunctionalIR + Feasibility + ParameterEngineering + ConstraintDependency + RAG.
+- **Sorties :** `RepairProposal` (`proposals`, `globalRepairable`, `unknowns`, `validation_status`) — propositions de correction (champ, valeur actuelle, valeur proposée, raison, source).
+- **Fichier :** `src/lib/cdc/spec-repair.ts` + test.
+- **Intégration :** `analyze/route.ts` (après CDC-9) — additif, non bloquant.
+- **Persistance :** `data/pcb-cdc/<projectId>/spec-repair.json` (file-only, A6 non validé).
+- **Dettes attendues :** `D-CDC-SPEC-REPAIR-NON-PROUVE` (Moyenne), `D-CDC-SPEC-REPAIR-FILE-ONLY` (Basse).
+- **Commit prévu :** `feat(cdc): CDC-10 - Boucle de réparation (E.1-CDC-i)`.
