@@ -221,13 +221,13 @@ export interface RoutabilityEstimate {
 export const ROUTABILITY_GRID = 10;
 /** Capacite d'une cellule : 10 mm de piste cumulee. */
 export const ROUTABILITY_CELL_CAPACITY_MM = 10;
-/** Seuil de densite : 80 % de la capacite. */
-export const ROUTABILITY_DENSITY_THRESHOLD = 0.8;
+/** Seuil de densite : 70 % de la capacite (retalonnage 2026-12-16, D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE). */
+export const ROUTABILITY_DENSITY_THRESHOLD = 0.7;
 
 /**
  * Proxy de routabilite : longueur Manhattan (HPWL) par net, repartie sur les
  * cellules de la grille 10x10 intersectant sa bounding box.
- * congestion = (max longueur cellule / capacite) / seuil (0.8).
+ * congestion = (max longueur cellule / capacite) / seuil (0.7).
  */
 export function estimateRoutability(
   placed: PlacementCandidate[],

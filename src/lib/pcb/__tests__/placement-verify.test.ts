@@ -218,4 +218,26 @@ describe('estimateRoutability', () => {
     expect(r.congestion).toBe(0);
     expect(r.totalWirelengthMm).toBe(0);
   });
+
+  it('23. seuil densite 0.7: 0.75 => warning, 0.65 => ok', () => {
+    // board 100x80, grid 10 => cellule 10x8mm. capacity 10mm, threshold 0.7.
+    const placed = [
+      { ref: 'U1', xMm: 1, yMm: 1, rotationDeg: 0 },
+      { ref: 'R1', xMm: 8.5, yMm: 1, rotationDeg: 0 },
+      { ref: 'R2', xMm: 7.5, yMm: 1, rotationDeg: 0 },
+    ];
+    // densité 7.5mm / 10mm = 0.75 (> 0.7) => warning
+    const warn = estimateRoutability(placed, ADOPTED, [
+      { ref: 'N1', connections: [{ component: 'U1', pin: '1' }, { component: 'R1', pin: '1' }] },
+    ]);
+    expect(warn.maxDensity).toBeCloseTo(7.5, 1);
+    expect(warn.warnings.join(' ')).toContain('Congestion elevee');
+
+    // densité 6.5mm / 10mm = 0.65 (<= 0.7) => pas de warning
+    const ok = estimateRoutability(placed, ADOPTED, [
+      { ref: 'N2', connections: [{ component: 'U1', pin: '1' }, { component: 'R2', pin: '1' }] },
+    ]);
+    expect(ok.maxDensity).toBeCloseTo(6.5, 1);
+    expect(ok.warnings).toEqual([]);
+  });
 });

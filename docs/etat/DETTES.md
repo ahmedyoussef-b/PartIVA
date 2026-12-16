@@ -1892,10 +1892,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` — Axe 10 réétalonnage congestion sans valeurs cibles (Basse)
 
-- **Statut :** Active (reporté)
-- **Cause (2026-12-16, clarification axes 6-10) :** `ROUTABILITY_GRID=10`, `ROUTABILITY_CELL_CAPACITY_MM=10`, `ROUTABILITY_DENSITY_THRESHOLD=0.8` codés en dur (placement-verify.ts) et confirmés DECISIONS:1007; aucune valeur cible de réétalonnage.
-- **Preuves :** `src/lib/pcb/placement-verify.ts`, `docs/etat/DECISIONS.md:1007`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-10-CLARIFICATION/RAPPORT.md`.
-- **Condition de résolution :** fournir valeurs cibles puis implémenter le réétalonnage avec tests.
+- **Statut :** Close (2026-12-16)
+- **Cause (2026-12-16, clarification axes 6-10) :** `ROUTABILITY_GRID=10`, `ROUTABILITY_CELL_CAPACITY_MM=10`, `ROUTABILITY_DENSITY_THRESHOLD=0.8` codés en dur (placement-verify.ts), confirmés DECISIONS:1007.
+- **Résolution (2026-12-16, décision coordinateur Option B) :** seuil densité `0.8 -> 0.7` (plus conservateur). Grille 10x10 et capacité 10mm conservées. Commentaire/code alignés.
+- **Preuves :** `src/lib/pcb/placement-verify.ts`, `src/lib/pcb/__tests__/placement-verify.test.ts` (23 PASS, dont test seuil 0.7), `docs/sessions/preuves/2026-12-15/MGF-CONGESTION-RETALONNAGE/runtime.json` (état réel: threshold=0.7, congestion=2.305, warning).
 
 ### `D-RAG-ELK-LOT4-NON-PROUVE` — RAG-ELK-LOT4 enrichissement pin non prouvé en runtime UI/end-to-end (Moyenne)
 
