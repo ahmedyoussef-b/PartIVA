@@ -1775,3 +1775,38 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-16, MGF-E3-a) :** ROADMAP utilise `E.3-*` pour LOTS NET Intelligence Engine et aussi "Phase E.3" pour règles de qualité MGF. Risque de confusion docs/commits.
 - **Preuves :** `docs/roadmap/ROADMAP_EVOLUTION.md:711,827+`, `docs/sessions/preuves/2026-12-15/MGF-PHASE-E3-SPEC/RAPPORT.md`.
 - **Condition de résolution :** convention `MGF-E3-*` utilisée pour MGF; renommer/référencer explicitement dans docs futures.
+
+### `D-MGF-RAGHITS-NON-PERSISTE` — ragHitsCount MGF non persisté dans placement-state (Moyenne)
+
+- **Statut :** Partiellement résolu (mécanisme livré, preuve RAG réel manquante)
+- **Cause (2026-12-16, MGF-AXES-6-8-9) :** `PlacementState.ragHitsCount` ajouté + `place-component/route.ts` renseigne `state.ragHitsCount = mappedRagHits.length` avant sauvegarde. Preuve script direct montre champ absent sur ancien état puis supporté par refresh/build; pas de preuve runtime HTTP avec RAG>0 capturée.
+- **Preuves :** `src/lib/pcb/placement-state.ts`, `src/app/api/pcb/flux/place-component/route.ts`, `src/lib/pcb/placement-state.test.ts`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-8-9/runtime.json`.
+- **Condition de résolution :** capture runtime (HTTP ou script) montrant `ragHitsCount > 0` sur un appel place-component avec RAG actif.
+
+### `D-MGF-ITERATION0-NON-PERSISTEE` — Itération 0 (snapshot initial DESIGN1) absente (Moyenne)
+
+- **Statut :** Partiellement résolu (mécanisme livré)
+- **Cause (2026-12-16, MGF-AXES-6-8-9) :** `buildPlacementState` crée `iteration0` (at/source/design1/components). `refreshPlacementState` préserve l'itération 0 existante. États anciens sans iteration0 sont backfillables via refresh/init (preuve script).
+- **Preuves :** `src/lib/pcb/placement-state.ts`, `src/lib/pcb/placement-state.test.ts`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-8-9/runtime.json`.
+- **Condition de résolution :** preuve runtime sur état réel persisté montrant `iteration0` présent après init/refresh.
+
+### `D-UI-BADGE-DEGRADE-ABSENT` — Badge mode dégradé absent (Basse)
+
+- **Statut :** Partiellement résolu (UI ajoutée, preuve UI manquante)
+- **Cause (2026-12-16, MGF-AXES-6-8-9) :** badge conditionnel ajouté dans `workflow-steps.tsx` (data-testid `workflow-placement-degraded-badge`) quand `placed[].source === 'fallback'`. Pas de preuve navigateur/canvas.
+- **Preuves :** `src/app/admin/pcb/[projectId]/workflow/workflow-steps.tsx`, typecheck EXIT 0.
+- **Condition de résolution :** preuve UI/runtime montrant le badge lors d'un placement fallback.
+
+### `D-UI-VALIDER-EMPLACEMENT-AMBIGU` — Axe 7 "Valider emplacement" ambigu (Basse)
+
+- **Statut :** Active (reporté)
+- **Cause (2026-12-16, clarification axes 6-10) :** bouton "Valider emplacement" existe déjà et est actif (POST /api/pcb/flux/place-component). Le comportement "réactiver" attendu n'est pas spécifié.
+- **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-AXES-6-10-CLARIFICATION/RAPPORT.md`.
+- **Condition de résolution :** spécifier le comportement attendu puis implémenter.
+
+### `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` — Axe 10 réétalonnage congestion sans valeurs cibles (Basse)
+
+- **Statut :** Active (reporté)
+- **Cause (2026-12-16, clarification axes 6-10) :** `ROUTABILITY_GRID=10`, `ROUTABILITY_CELL_CAPACITY_MM=10`, `ROUTABILITY_DENSITY_THRESHOLD=0.8` codés en dur (placement-verify.ts) et confirmés DECISIONS:1007; aucune valeur cible de réétalonnage.
+- **Preuves :** `src/lib/pcb/placement-verify.ts`, `docs/etat/DECISIONS.md:1007`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-10-CLARIFICATION/RAPPORT.md`.
+- **Condition de résolution :** fournir valeurs cibles puis implémenter le réétalonnage avec tests.

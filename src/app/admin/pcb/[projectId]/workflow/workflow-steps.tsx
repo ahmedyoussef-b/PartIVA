@@ -64,6 +64,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   // Etape C - placement d'un seul composant a la fois.
   const [placementState, setPlacementState] = useState<PlacementState | null>(null);
   const [placeComponentMsg, setPlaceComponentMsg] = useState<string | null>(null);
+  const [lastPlacementFallback, setLastPlacementFallback] = useState(false);
   const nextRef = nextPendingRef(placementState);
   const progress = placementProgress(placementState);
   const [allComponentsValidated, setAllComponentsValidated] = useState(false);
@@ -212,7 +213,9 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           throw new Error(json.error || `Erreur ${res.status}`);
         }
         setPlacementState(json.state as PlacementState);
-        const count = Array.isArray(json.placed) ? json.placed.length : 0;
+        const placedArr = Array.isArray(json.placed) ? (json.placed as Array<{ source?: string }>) : [];
+        const count = placedArr.length;
+        setLastPlacementFallback(placedArr.some((p) => p?.source === 'fallback'));
         setPlaceComponentMsg(
           opts.ref
             ? `${opts.ref} ré-optimisé.`
@@ -523,6 +526,14 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           {placeComponentMsg && (
             <div className="mt-1 text-[10px] text-emerald-700" data-testid="workflow-place-msg">
               {placeComponentMsg}
+            </div>
+          )}
+          {lastPlacementFallback && (
+            <div
+              className="mt-2 rounded border border-amber-300 bg-amber-50 p-1.5 text-[11px] text-amber-800"
+              data-testid="workflow-placement-degraded-badge"
+            >
+              Mode dégradé: placement déterministe (fallback LLM).
             </div>
           )}
           {placementState && (

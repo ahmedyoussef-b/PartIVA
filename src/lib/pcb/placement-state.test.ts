@@ -180,6 +180,45 @@ describe('placement-state.json (A - persistance)', () => {
     expect(next.components.slice(1).every((c) => c.status === 'pending')).toBe(true);
   });
 
+  it('Axe 8: buildPlacementState persiste iteration0 (snapshot initial DESIGN1)', async () => {
+    const state = buildPlacementState(
+      { components: [{ ref: 'U1', name: 'IC' }], nets: [], connections: [], notes: [] },
+      {
+        board: { widthMm: 70, heightMm: 55, layers: 2, thicknessMm: 1.6 },
+        components: [{ ref: 'U1', name: 'IC', xMm: 20, yMm: 10, rotationDeg: 0, side: 'top' }],
+        rules: [],
+      },
+      { originX: 0, originY: 0, widthMm: 70, heightMm: 55 },
+    );
+    expect(state.iteration0?.source).toBe('design1');
+    expect(state.iteration0?.components).toEqual([{ ref: 'U1', x: 20, y: 10, rotation: 0 }]);
+    expect(typeof state.iteration0?.at).toBe('string');
+  });
+
+  it('Axe 6/8: refreshPlacementState preserve iteration0 et ragHitsCount', async () => {
+    const fresh = buildPlacementState(
+      { components: [{ ref: 'U1', name: 'IC' }], nets: [], connections: [], notes: [] },
+      {
+        board: { widthMm: 70, heightMm: 55, layers: 2, thicknessMm: 1.6 },
+        components: [{ ref: 'U1', name: 'IC', xMm: 20, yMm: 10, rotationDeg: 0, side: 'top' }],
+        rules: [],
+      },
+      { originX: 0, originY: 0, widthMm: 70, heightMm: 55 },
+    );
+    const existing: PlacementState = {
+      ...fresh,
+      iteration0: { at: '2026-01-01T00:00:00.000Z', source: 'design1', components: [{ ref: 'U1', x: 1, y: 2, rotation: 0 }] },
+      ragHitsCount: 5,
+      currentIndex: 1,
+      components: [{ ...fresh.components[0], x: 30, y: 30, status: 'fixed', score: 90, rationale: 'ok' }],
+    };
+    const next = refreshPlacementState(existing, fresh);
+    expect(next.iteration0?.at).toBe('2026-01-01T00:00:00.000Z');
+    expect(next.iteration0?.components[0].x).toBe(1);
+    expect(next.ragHitsCount).toBe(5);
+    expect(next.components[0].status).toBe('fixed');
+  });
+
   it('9. idempotence runtime : 2 appels apres fixation preservent fixed/currentIndex', async () => {
     written.push(placementStatePath(PROJECT_ID));
     const initial = await initPlacementState(PROJECT_ID);

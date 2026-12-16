@@ -84,6 +84,8 @@ export async function POST(req: Request) {
     score: h.score,
     content: h.chunk.content,
   }));
+  // Axe 6: persister le nombre de hits RAG (pattern CDC: count).
+  state.ragHitsCount = mappedRagHits.length;
 
   const cascades: Array<{
     movedRef: string;

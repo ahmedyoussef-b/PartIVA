@@ -20,11 +20,21 @@ export interface PlacementStateComponent {
   rationale: string | null;
 }
 
+export interface PlacementIteration0 {
+  at: string;
+  source: 'design1';
+  components: Array<{ ref: string; x: number; y: number; rotation: number }>;
+}
+
 export interface PlacementState {
   board: { widthMm: number; heightMm: number; originX: number; originY: number };
   components: PlacementStateComponent[];
   order: string[];
   currentIndex: number;
+  /** Axe 8: snapshot initial (positions DESIGN1) persisté une seule fois. */
+  iteration0?: PlacementIteration0;
+  /** Axe 6: nombre de hits RAG utilisés lors du dernier placement (pattern CDC). */
+  ragHitsCount?: number;
 }
 
 function safeId(projectId: string): string {
@@ -134,6 +144,11 @@ export function buildPlacementState(
     components,
     order: computeOrderFromNetlist(netlist, placement?.rules ?? []),
     currentIndex: 0,
+    iteration0: {
+      at: new Date().toISOString(),
+      source: 'design1',
+      components: components.map((c) => ({ ref: c.ref, x: c.x, y: c.y, rotation: c.rotation })),
+    },
   };
 }
 
@@ -190,7 +205,15 @@ export function refreshPlacementState(
     0,
     Math.min(existing.currentIndex ?? 0, components.length),
   );
-  return { ...fresh, components, currentIndex };
+  return {
+    ...fresh,
+    components,
+    currentIndex,
+    // Axe 8: préserver le snapshot initial existant; sinon prendre celui du fresh.
+    iteration0: existing.iteration0 ?? fresh.iteration0,
+    // Axe 6: préserver le dernier ragHitsCount connu.
+    ragHitsCount: existing.ragHitsCount ?? fresh.ragHitsCount,
+  };
 }
 
 /** Initialise depuis DESIGN1 + board reel, puis persiste (idempotent). */

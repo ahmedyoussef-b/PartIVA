@@ -751,6 +751,17 @@ Décision `(do)` : la Phase E complète le Chantier 6 avec les 20 innovations (1
 - **D-MGF-DECOUPLING-DISTANCE** : non couverte par MGF-E3-a (regroupement fonctionnel = centroïdes analogique/numérique, pas règle C2-U1 <=5mm) => dette maintenue active.
 - **Dettes** : `D-MGF-E3-RULES-NON-PROUVE` (Moyenne), `D-MGF-E3-RULES-FILE-ONLY` (Basse), `D-MGF-E3-NOMMAGE-COLLISION-NET` (Basse).
 - **Limites** : mapping #5/#7/#8/#11/#18/#20 non détaillé dans roadmap (seuls 6 domaines nommés implémentés) ; pas de preuve UI/canvas ; données thermiques/fiduciaux/tags fonctionnels absentes => needs_review.
+
+
+## MGF-AXES-6-8-9 - ragHitsCount, itération 0, badge dégradé (2026-12-16)
+
+- **Axe 6** : `PlacementState.ragHitsCount` ajouté (pattern CDC count). `place-component/route.ts` renseigne le count des hits RAG mappés avant sauvegarde.
+- **Axe 8** : `iteration0` (snapshot initial DESIGN1: at/source/components ref,x,y,rotation) créé dans `buildPlacementState`, préservé par `refreshPlacementState` (backfill possible sur états existants).
+- **Axe 9** : badge UI "Mode dégradé: placement déterministe (fallback LLM)" dans `workflow-steps.tsx` quand `placed[].source === 'fallback'` (data-testid `workflow-placement-degraded-badge`).
+- **Tests** : placement-state 12/12 PASS (dont 2 nouveaux axes 6/8). PCB+CDC non-régression 62 fichiers / 610 tests PASS. Typecheck EXIT 0.
+- **Preuve runtime script** : état réel `cmxcgfelq00002ofc4sty18if` avant sans iteration0/ragHitsCount; refresh backfill iteration0 (8 composants, source design1). `runtime.json`.
+- **Axes reportés** : Axe 7 "Valider emplacement" ambigu (bouton déjà actif) ; Axe 10 réétalonnage congestion sans valeurs cibles. Dettes Basse tracées.
+- **Dettes** : `D-MGF-RAGHITS-NON-PERSISTE` partiel, `D-MGF-ITERATION0-NON-PERSISTEE` partiel, `D-UI-BADGE-DEGRADE-ABSENT` partiel, `D-UI-VALIDER-EMPLACEMENT-AMBIGU` active, `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` active.
 ## CDC Intelligence Engine — CDC-1 (2026-12-15)
 
 - **E.1-CDC-a (Semantic IR)** : `src/lib/cdc/semantic-ir.ts` (types + `buildSemanticIR`/`parseSemanticIR`/`buildSemanticIrPrompt`). Extraction 6 champs (objectives, functions, actors, environment, needs, unknowns) + `source='CDC1'` + `validation_status`. LLM via `callGroq` + `acquireLlmGuard/hashKey`. Persistance additif `data/pcb-cdc/<projectId>/semantic-ir.json` (pas Prisma, A6 non validé) intégrée dans `src/app/api/pcb/analyze/route.ts` (non bloquant).
