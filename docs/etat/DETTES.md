@@ -1851,12 +1851,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuves :** `src/lib/pcb/placement-state.ts`, `src/app/api/pcb/flux/place-component/route.ts`, `src/lib/pcb/placement-state.test.ts`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-8-9/runtime.json`.
 - **Condition de résolution :** capture runtime (HTTP ou script) montrant `ragHitsCount > 0` sur un appel place-component avec RAG actif.
 
-### `D-MGF-ITERATION0-NON-PERSISTEE` — Itération 0 (snapshot initial DESIGN1) absente (Moyenne)
+### `D-MGF-ITERATION0-NON-PERSISTEE` — Itération 0 (positions initiales) non persistée (Moyenne)
 
-- **Statut :** Partiellement résolu (mécanisme livré)
-- **Cause (2026-12-16, MGF-AXES-6-8-9) :** `buildPlacementState` crée `iteration0` (at/source/design1/components). `refreshPlacementState` préserve l'itération 0 existante. États anciens sans iteration0 sont backfillables via refresh/init (preuve script).
-- **Preuves :** `src/lib/pcb/placement-state.ts`, `src/lib/pcb/placement-state.test.ts`, `docs/sessions/preuves/2026-12-15/MGF-AXES-6-8-9/runtime.json`.
-- **Condition de résolution :** preuve runtime sur état réel persisté montrant `iteration0` présent après init/refresh.
+- **Statut :** Close (2026-12-16, preuve runtime)
+- **Cause (2026-12-16, MGF-AXES-6-8-9) :** `PlacementState.iteration0 {at, source:'design1', components[]}` ajouté + `buildInitialState` + `refreshPlacementState` backfill.
+- **Preuve runtime (2026-12-16) :** `data/pcb-flux/cmxcgfelq00002ofc4sty18if/placement-state.json` contient `iteration0` (source=`design1`, at=2026-12-16T19:54:12.725Z, 8 composants: U1 20,20 / R1 6,6 / R2 20,42 / R3 45,24 / C1 6,42 / C2 38,8 / D1 60,22 / J1 6,24, rot=0) — positions initiales DESIGN1 conformes au placement déterministe (design-engine). Preuve copiée: `docs/sessions/preuves/2026-12-15/MGF-ITERATION0-PREUVE/runtime.json`.
 
 ### `D-UI-BADGE-DEGRADE-ABSENT` — Badge mode dégradé absent (Basse)
 

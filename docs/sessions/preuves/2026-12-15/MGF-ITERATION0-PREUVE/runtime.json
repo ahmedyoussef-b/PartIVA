@@ -1,0 +1,60 @@
+﻿{
+    "projectId":  "cmxcgfelq00002ofc4sty18if",
+    "capturedAt":  "2026-12-16T21:19:56.8917027+01:00",
+    "iteration0":  {
+                       "at":  "2026-12-16T19:54:12.725Z",
+                       "source":  "design1",
+                       "components":  [
+                                          {
+                                              "ref":  "U1",
+                                              "x":  20,
+                                              "y":  20,
+                                              "rotation":  0
+                                          },
+                                          {
+                                              "ref":  "R1",
+                                              "x":  6,
+                                              "y":  6,
+                                              "rotation":  0
+                                          },
+                                          {
+                                              "ref":  "R2",
+                                              "x":  20,
+                                              "y":  42,
+                                              "rotation":  0
+                                          },
+                                          {
+                                              "ref":  "R3",
+                                              "x":  45,
+                                              "y":  24,
+                                              "rotation":  0
+                                          },
+                                          {
+                                              "ref":  "C1",
+                                              "x":  6,
+                                              "y":  42,
+                                              "rotation":  0
+                                          },
+                                          {
+                                              "ref":  "C2",
+                                              "x":  38,
+                                              "y":  8,
+                                              "rotation":  0
+                                          },
+                                          {
+                                              "ref":  "D1",
+                                              "x":  60,
+                                              "y":  22,
+                                              "rotation":  0
+                                          },
+                                          {
+                                              "ref":  "J1",
+                                              "x":  6,
+                                              "y":  24,
+                                              "rotation":  0
+                                          }
+                                      ]
+                   },
+    "ragHitsCount":  5,
+    "componentsCount":  8
+}
