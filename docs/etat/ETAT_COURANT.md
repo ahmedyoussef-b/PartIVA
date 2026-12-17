@@ -1693,3 +1693,4 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 
 ### Prochaine étape
 - À la décision du coordinateur : A1 (endpoint pont) / DB postgres joignable / preuve UI+navigateur+CDC1 réel / bbox canonique / autorisation réseau datasheets. Aucune action code sans décision explicite.
+- **2026-12-17 (RAG-PONT-APPLY-POSTGRES-LOCAL, inline env, configs intactes)** : `prisma migrate deploy --schema prisma/schema.web.prisma` exécuté sur postgres local `partiva_test` (localhost:5432) via `DATABASE_URL` inline (sans modifier .env/.env.local/.env.test/schema). Migrations appliquées: `20261211103120_sync_web_schema_drift` + `20261217025218_add_pont_approvisionnement`. 6 tables pont vérifiées présentes. CLI postgres non prouvée (client local sqlite). `D-RAG-PONT-APPLY-POSTGRES` close (local). Neon distant toujours P1001 depuis cette machine.
