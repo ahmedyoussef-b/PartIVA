@@ -1666,3 +1666,30 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - **2026-12-17 (RAG-PONT-LOT1, A6 validé pour pont, consentement explicite apply local)** : ajout modèles Prisma pont manquants `RuleApplication`/`RuleValidation`/`CdcReference` (+ relations Rule) dans 3 schémas + migration SQL postgres `20261217025218_add_pont_approvisionnement`. `prisma validate` OK (web+root+desktop), `prisma generate` web+root OK. Apply local sqlite `prisma/dev.db` OK via `db push` (config temporaire ciblant sqlite local; contournement config par défaut env postgres; consentement explicite coordinateur). Tables confirmées en DB locale. Tests DB insertion/lecture/relations FK 7/7 PASS. Postgres cible non appliqué (P1001). `D-RAG-PONT-NON-EMIS` partiellement résolue (reste active: scripts pont absents + apply postgres). `D-RAG-PONT-APPLY-POSTGRES` ajoutée (Basse).
 - **2026-12-17 (RAG-PONT-LOT2-SCRIPTS, no-network/local-only)** : scripts pont 5 couches créés (`pont-types/collector/normalizer/enricher/router/indexer/pipeline`) + tests 6/6 PASS. Runtime script direct (dryRun, no-network) sur sources locales: collected=44 normalized=44 rules=1 references=9 components=6 needsReview=10 rag=44 warnings=0 (preuve `docs/sessions/preuves/2026-12-15/RAG-PONT-LOT2-SCRIPTS/runtime.json`, projectId=cmxcgfelq00002ofc4sty18if). Indexeur safe (pas de mutation rag_data par défaut). `D-RAG-PONT-NON-EMIS` partiellement résolu (reste active); `D-RAG-PONT-SCRIPTS-NON-PROUVE` ajoutée (Moyenne).
 - **2026-12-17 (RAG-PONT-LOT3-INTEGRATION, CLI local no-network)** : `scripts/rag/pont-run.ts` (CLI locale, pas d'endpoint A1). Preuve dryRun: collected=44 normalized=44 rules=1 references=9 components=6 needsReview=10 rag=44 dbIndexed=0 warnings=0. Preuve enableDb sqlite local (fixtures limit=3): dryRun=false dbIndexed=3 (C1/C2/D1 upsertés en `prisma/dev.db`). Tests `pont-cli.test.ts` 4/4 PASS. `D-RAG-PONT-NON-EMIS` et `D-RAG-PONT-SCRIPTS-NON-PROUVE` partiellement résolus (restent actifs: pas UI/endpoint, apply postgres). `D-RAG-PONT-CLI-NON-PROUVE` (Basse) ajoutée.
+
+## Session 2026-12-17 — Récapitulatif final (clôture)
+
+### Pont d'approvisionnement (A6 validé pour périmètre pont uniquement) — livré code/CLI, prouvé localement
+- **LOT1** (commit `5c39fd0`) : 3 modèles Prisma ajoutés (`RuleApplication`, `RuleValidation`, `CdcReference`) + relations `Rule.applications/validations` dans les 3 schémas ; migration SQL `prisma/migrations/20261217025218_add_pont_approvisionnement/migration.sql` ; apply local sqlite `prisma/dev.db` OK (consentement explicite coordinateur, config temporaire ciblant sqlite local) ; tests DB 7/7 PASS ; `prisma validate`/generate OK.
+- **LOT2** (commit `5880867`) : scripts 5 couches `pont-types/collector/normalizer/enricher/router/indexer/pipeline` (local-only, no-network, safe-by-default) ; tests 6/6 PASS ; runtime dryRun: collected=44 normalized=44 rules=1 references=9 components=6 needsReview=10 rag=44 warnings=0 (projectId=cmxcgfelq00002ofc4sty18if).
+- **LOT3** (commit `59f911b`) : CLI locale `scripts/rag/pont-run.ts` (pas d'endpoint, A1 non validé) ; tests 4/4 PASS ; preuve dryRun (44 sources, dbIndexed=0) + preuve enableDb sqlite local fixtures limit=3 (dbIndexed=3, C1/C2/D1 upsertés en DB locale).
+- **Limites pont** : pas d'apply postgres (P1001, DB injoignable) ; pas d'UI/endpoint (A1 non validé) ; indexeur ne mute pas `rag_data` par défaut.
+
+### Plan CDC
+- Plan CDC (CDC-1 à CDC-13) **clos** côté code/spec/tests/preuves locales (commits CDC-9..13: `862aedf`, `8d17c2d`, `21be168`, `00fd44e`, `553eea9`, `15c0d09`, `eb95d3a`, `d2e8968`, `3fde31e`, `5804968`; clôture session `f7c66eb`).
+
+### Fixtures RAG-ELK
+- Fixtures locales C1/C2/D1 intégrées (commit `767f9ca`, marqueurs fixture, no-network, pas de valeurs réelles inventées). `D-NET-PIN-DATA-ABSENT` reste **partiellement résolue / Active** (fixtures != datasheets réelles).
+
+### Dettes closes cette session (clarification A6 / décisions actées)
+- `D-CDC-SPEC-VERIFICATION-FILE-ONLY`, `D-CDC-SPEC-REPAIR-FILE-ONLY`, `D-CDC-SPEC-COMPILATION-FILE-ONLY`, `D-CDC-CLARIFICATION-FILE-ONLY`, `D-CDC-TRACEABILITY-FILE-ONLY` — closes (commit `e1f0326`, clarification A6 non validé / file-only par décision).
+
+### Dettes restantes bloquées (décision coordinateur requise)
+- **A1 (endpoint, non validé)** : `D-RAG-PONT-NON-EMIS` (Moyenne, partiellement résolue, Active), `D-RAG-PONT-SCRIPTS-NON-PROUVE` (Moyenne, partiellement résolue, Active), `D-RAG-PONT-CLI-NON-PROUVE` (Basse, Active).
+- **Postgres cible injoignable (P1001)** : `D-RAG-PONT-APPLY-POSTGRES` (Basse, Active) — migration SQL prête.
+- **Preuve UI/navigateur/CDC1 réel** : `D-CDC-FUNCTIONAL-IR-NON-PROUVE`, `D-CDC-CONSTRAINTS-NON-PROUVE`, `D-CDC-SPEC-REPAIR-NON-PROUVE`, `D-CDC-SPEC-COMPILATION-NON-PROUVE`, `D-CDC-CLARIFICATION-NON-PROUVE`, `D-CDC-TRACEABILITY-NON-PROUVE`, `D-CDC-SPEC-VERIFICATION-NON-PROUVE`, `D-MGF-E2-RULES-NON-PROUVE`, `D-MGF-E3-RULES-NON-PROUVE`, `D-UI-BADGE-DEGRADE-ABSENT` (partiel), `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE`.
+- **Bbox/mesure** : `D-MGF-C1-C2-MEME-POSITION` (Basse, signal).
+- **Datasheets réelles / réseau autorisé** : `D-NET-PIN-DATA-ABSENT` (Haute, partiellement résolue, Active) ; `D-RAG-ELK-FIXTURES-NON-REEL` (Basse, Active).
+
+### Prochaine étape
+- À la décision du coordinateur : A1 (endpoint pont) / DB postgres joignable / preuve UI+navigateur+CDC1 réel / bbox canonique / autorisation réseau datasheets. Aucune action code sans décision explicite.
