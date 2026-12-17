@@ -1008,3 +1008,16 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 - **Non-régression :** CDC 11 files/57 tests PASS ; MGF+API+RAG 83 files/784 tests PASS ; typecheck EXIT 0.
 - **Dettes :** `D-CDC-CLARIFICATION-NON-PROUVE` (Moyenne), `D-CDC-CLARIFICATION-FILE-ONLY` (Basse).
 - **Commit :** `feat(cdc): CDC-12 - Système de clarification (E.1-CDC-k)`.
+
+## CDC Intelligence Engine — CDC-13 (2026-12-16)
+
+- **Statut :** spec rédigée (lot code à émettre)
+- **Objet :** Traçabilité CDC1↔CDC2↔SPEC1 (E.1-CDC-l) — matrice de traçabilité montrant, pour chaque élément de SPEC1, sa source dans CDC2, et pour chaque élément de CDC2, sa source dans CDC1.
+- **Entrées :** CDC1 + CDC2 + SPEC1 + RequirementsStructure + SemanticIR + FunctionalIR + Feasibility + ParameterEngineering + ConstraintDependency + SpecificationVerification (CDC-9) + RepairProposal (CDC-10) + CompiledSpecification (CDC-11) + ClarificationQuestions (CDC-12) + RAG.
+- **Sorties :** `TraceabilityMatrix` (`entries`, `coverage`, `gaps`, `unknowns`, `validation_status`) — entries : `{specElement, cdc2Source, cdc1Source, chain}` ; `coverage` : % d'éléments tracés ; `gaps` : éléments sans source.
+- **Fichier :** `src/lib/cdc/traceability.ts` + test.
+- **Intégration :** `analyze/route.ts` (après CDC-12) — additif, non bloquant.
+- **Persistance :** `data/pcb-cdc/<projectId>/traceability.json` (file-only, A6 non validé).
+- **Dettes attendues :** `D-CDC-TRACEABILITY-NON-PROUVE` (Moyenne), `D-CDC-TRACEABILITY-FILE-ONLY` (Basse).
+- **Commit prévu :** `feat(cdc): CDC-13 - Traçabilité CDC1↔CDC2↔SPEC1 (E.1-CDC-l)`.
+- **Note :** CDC-13 est le **dernier lot du plan CDC** (CDC-1 à CDC-13). Après CDC-13, le chantier CDC sera clos.
