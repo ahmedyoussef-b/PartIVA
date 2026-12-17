@@ -1988,3 +1988,17 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuves :** `src/app/api/pcb/analyze/route.ts`.
 - **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
 
+### `D-CDC-TRACEABILITY-NON-PROUVE` — CDC-13 Traçabilité non prouvée en runtime HTTP/UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-13) :** `buildTraceabilityMatrix` intégré + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (CDC1/CDC2/SPEC1 vides => `incomplete`, `coverage:0`, unknowns explicites). Pas de preuve HTTP/UI sur CDC1 réel.
+- **Preuves :** `src/lib/cdc/traceability.ts`, `src/lib/cdc/traceability.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-13/runtime.json`.
+- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1+CDC2+SPEC1 réels (ou fixture) montrant matrice/coverage cohérents.
+
+### `D-CDC-TRACEABILITY-FILE-ONLY` — CDC-13 persistance file-only (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-13) :** persistance `data/pcb-cdc/<projectId>/traceability.json` (file-only), pas de table Prisma (A6 non validé).
+- **Preuves :** `src/app/api/pcb/analyze/route.ts`.
+- **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
+

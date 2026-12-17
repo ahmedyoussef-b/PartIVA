@@ -15,6 +15,7 @@ import { buildSpecVerification } from '@/lib/cdc/spec-verification';
 import { buildSpecRepair } from '@/lib/cdc/spec-repair';
 import { buildSpecCompilation } from '@/lib/cdc/spec-compilation';
 import { buildClarificationQuestions } from '@/lib/cdc/clarification';
+import { buildTraceabilityMatrix } from '@/lib/cdc/traceability';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -533,6 +534,34 @@ Règles :
       console.warn('[PCB:ANALYZE] Clarification non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-13 (additif) : Traçabilité CDC1↔CDC2↔SPEC1 persistée en fichier (pas Prisma, A6 non validé).
+    let traceabilityMatrix: ReturnType<typeof buildTraceabilityMatrix> | null = null;
+    try {
+      traceabilityMatrix = buildTraceabilityMatrix({
+        projectId,
+        cdc1Text: '',
+        cdc2Text: cdc,
+        spec: requirements,
+        requirementsStructure,
+        semanticIr,
+        functionalIr,
+        feasibility,
+        parameters: parametersEngineering,
+        constraints: constraintsDependencies,
+        verification: specVerification,
+        repair: specRepair,
+        compilation: specCompilation,
+        clarification: clarificationQuestions,
+        ragHitsCount: ragCdcHitsCount,
+      });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'traceability.json'), JSON.stringify(traceabilityMatrix, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] Traceability', { projectId, status: traceabilityMatrix.validation_status, coverage: traceabilityMatrix.coverage, entries: traceabilityMatrix.entries.length, gaps: traceabilityMatrix.gaps.length, unknowns: traceabilityMatrix.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] Traceability non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -575,6 +604,7 @@ Règles :
       specRepair,
       specCompilation,
       clarificationQuestions,
+      traceabilityMatrix,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {
