@@ -1,0 +1,196 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "mode": "dryRun+db",
+  "cli": "scripts/rag/pont-run.ts",
+  "noNetwork": true,
+  "result": {
+    "ok": true,
+    "runId": "pont-1797475278364",
+    "collectedAt": "2026-12-17T02:41:18.364Z",
+    "options": {
+      "roots": [
+        "src/lib/rag/fixtures/electrical"
+      ],
+      "dryRun": false,
+      "noNetwork": true
+    },
+    "collected": [
+      {
+        "id": "772cdc391956ffe4",
+        "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_c1_capacitor.md",
+        "relativePath": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+        "sourceType": "datasheet_fixture",
+        "contentHash": "39992ea3d6df42b27200750121bdf91607251c4080e9a4ba00a6d1e044a68c88",
+        "sizeBytes": 554,
+        "collectedAt": "2026-12-17T02:41:18.365Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+          "note": "fixture locale (non datasheet réelle)"
+        }
+      },
+      {
+        "id": "0235bf689c691569",
+        "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_c2_capacitor.md",
+        "relativePath": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+        "sourceType": "datasheet_fixture",
+        "contentHash": "54f6d95e24acf7fd384a43994b67b5dc1ba793c225af0fda569e11798bbfc80b",
+        "sizeBytes": 554,
+        "collectedAt": "2026-12-17T02:41:18.365Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+          "note": "fixture locale (non datasheet réelle)"
+        }
+      },
+      {
+        "id": "21ba12e1655c6262",
+        "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_d1_led.md",
+        "relativePath": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+        "sourceType": "datasheet_fixture",
+        "contentHash": "dd06e942151d7dcf2dd7e2f4d3d10b30e0fb3082b8b3a3399d696537085172b2",
+        "sizeBytes": 547,
+        "collectedAt": "2026-12-17T02:41:18.365Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+          "note": "fixture locale (non datasheet réelle)"
+        }
+      }
+    ],
+    "normalized": [
+      {
+        "source": {
+          "id": "772cdc391956ffe4",
+          "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_c1_capacitor.md",
+          "relativePath": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+          "sourceType": "datasheet_fixture",
+          "contentHash": "39992ea3d6df42b27200750121bdf91607251c4080e9a4ba00a6d1e044a68c88",
+          "sizeBytes": 554,
+          "collectedAt": "2026-12-17T02:41:18.365Z",
+          "provenance": {
+            "kind": "local_file",
+            "locator": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+            "note": "fixture locale (non datasheet réelle)"
+          }
+        },
+        "title": "FIXTURE C1 — Generic Capacitor (EXAMPLE ONLY)",
+        "documentType": "datasheet",
+        "collectionHint": "rag_spec",
+        "warnings": [],
+        "chunkCount": 3
+      },
+      {
+        "source": {
+          "id": "0235bf689c691569",
+          "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_c2_capacitor.md",
+          "relativePath": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+          "sourceType": "datasheet_fixture",
+          "contentHash": "54f6d95e24acf7fd384a43994b67b5dc1ba793c225af0fda569e11798bbfc80b",
+          "sizeBytes": 554,
+          "collectedAt": "2026-12-17T02:41:18.365Z",
+          "provenance": {
+            "kind": "local_file",
+            "locator": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+            "note": "fixture locale (non datasheet réelle)"
+          }
+        },
+        "title": "FIXTURE C2 — Generic Capacitor (EXAMPLE ONLY)",
+        "documentType": "datasheet",
+        "collectionHint": "rag_spec",
+        "warnings": [],
+        "chunkCount": 3
+      },
+      {
+        "source": {
+          "id": "21ba12e1655c6262",
+          "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_d1_led.md",
+          "relativePath": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+          "sourceType": "datasheet_fixture",
+          "contentHash": "dd06e942151d7dcf2dd7e2f4d3d10b30e0fb3082b8b3a3399d696537085172b2",
+          "sizeBytes": 547,
+          "collectedAt": "2026-12-17T02:41:18.365Z",
+          "provenance": {
+            "kind": "local_file",
+            "locator": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+            "note": "fixture locale (non datasheet réelle)"
+          }
+        },
+        "title": "FIXTURE D1 — Generic LED (EXAMPLE ONLY)",
+        "documentType": "datasheet",
+        "collectionHint": "rag_spec",
+        "warnings": [],
+        "chunkCount": 3
+      }
+    ],
+    "enrichedSummary": {
+      "rules": 0,
+      "references": 0,
+      "components": 3,
+      "needsReview": 0
+    },
+    "routedSummary": {
+      "rag": 3,
+      "prismaRules": 0,
+      "prismaRefs": 0,
+      "prismaComponents": 3
+    },
+    "indexReports": [
+      {
+        "sourceId": "772cdc391956ffe4",
+        "ragIndexed": false,
+        "ragCollection": "rag_spec",
+        "dbIndexed": true,
+        "db": {
+          "ruleCategories": 0,
+          "rules": 0,
+          "cdcReferences": 0,
+          "components": 1,
+          "ruleApplications": 0,
+          "ruleValidations": 0
+        },
+        "artifacts": [
+          "data/rag-pont/runs/pont-1797475278364/772cdc391956ffe4.route.json"
+        ],
+        "warnings": []
+      },
+      {
+        "sourceId": "0235bf689c691569",
+        "ragIndexed": false,
+        "ragCollection": "rag_spec",
+        "dbIndexed": true,
+        "db": {
+          "ruleCategories": 0,
+          "rules": 0,
+          "cdcReferences": 0,
+          "components": 1,
+          "ruleApplications": 0,
+          "ruleValidations": 0
+        },
+        "artifacts": [
+          "data/rag-pont/runs/pont-1797475278364/0235bf689c691569.route.json"
+        ],
+        "warnings": []
+      },
+      {
+        "sourceId": "21ba12e1655c6262",
+        "ragIndexed": false,
+        "ragCollection": "rag_spec",
+        "dbIndexed": true,
+        "db": {
+          "ruleCategories": 0,
+          "rules": 0,
+          "cdcReferences": 0,
+          "components": 1,
+          "ruleApplications": 0,
+          "ruleValidations": 0
+        },
+        "artifacts": [
+          "data/rag-pont/runs/pont-1797475278364/21ba12e1655c6262.route.json"
+        ],
+        "warnings": []
+      }
+    ],
+    "warnings": []
+  }
+}
