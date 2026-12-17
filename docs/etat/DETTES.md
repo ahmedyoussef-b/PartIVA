@@ -1711,13 +1711,19 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-PONT-NON-EMIS` — Pont d'approvisionnement spécifié, lots non émis (Moyenne)
 
-- **Statut :** Partiellement résolu (2026-12-17, LOT1 migration + apply local) — reste Active (scripts pont non implémentés, apply postgres non fait)
+- **Statut :** Partiellement résolu (2026-12-17, LOT1 migration+apply local + LOT2 scripts) — reste Active (scripts non intégrés UI/runtime produit, apply postgres non fait)
 - **Cause (2026-12-15, O3) :** Spec `docs/roadmap/PONT_APPROVISIONNEMENT.md` rédigée (5 couches, 17 sources v8.40/ETAT_COURANT, tables/scripts cibles). Aucun script/table créé (A6 non validé).
-- **Avancement LOT1 (2026-12-17, A6 validé par décision coordinateur pour le pont) :** 3 modèles Prisma manquants ajoutés (`RuleApplication`, `RuleValidation`, `CdcReference`) dans `schema.prisma`, `schema.web.prisma`, `schema.desktop.prisma`; relations `applications/validations` ajoutées sur `Rule`. Les 3 autres tables pont existaient déjà (`Rule`, `RuleCategory`, `ComponentCatalog`). Migration SQL créée `prisma/migrations/20261217025218_add_pont_approvisionnement/migration.sql` (postgres). `prisma validate` OK (web+root+desktop). `prisma generate` (web+root) OK.
-- **Apply local (2026-12-17, consentement explicite coordinateur) :** `prisma db push --schema prisma/schema.prisma` appliqué sur sqlite local `prisma/dev.db` (config temporaire ciblant `file:./prisma/dev.db`; contournement du config par défaut pointant env postgres). Tables présentes en DB locale confirmées (better-sqlite3): `rule_applications`, `rule_validations`, `cdc_references` (+ préexistantes). Tests DB insertion/lecture/relations FK: **7/7 PASS** (`src/lib/rag/pont-migration.test.ts`).
-- **Blocage restant :** apply postgres cible non fait (P1001 DB injoignable). Scripts pont (collector/normalizer/enricher/router/indexer/pipeline) absents.
-- **Reste à faire :** apply postgres (quand DB joignable/CI) ; scripts pont LOT2 ; preuve runtime.
-- **Condition de résolution :** scripts pont implémentés + migration appliquée DB cible + preuves runtime.
+- **Avancement LOT1 (2026-12-17, A6 validé par décision coordinateur pour le pont) :** 3 modèles Prisma manquants ajoutés (`RuleApplication`, `RuleValidation`, `CdcReference`) dans les 3 schémas + relations `Rule.applications/validations`. Migration SQL `20261217025218_add_pont_approvisionnement`. Validate/generate OK. Apply local sqlite `prisma/dev.db` OK (consentement explicite). Tests DB 7/7 PASS.
+- **Avancement LOT2 (2026-12-17) :** scripts 5 couches créés (`pont-types.ts`, `pont-collector.ts`, `pont-normalizer.ts`, `pont-enricher.ts`, `pont-router.ts`, `pont-indexer.ts`, `pont-pipeline.ts`) + tests `pont-pipeline.test.ts` (6 PASS). Runtime script direct local (no-network) sur sources locales: collected=44 normalized=44 rules=1 references=9 components=6 needsReview=10 rag=44 warnings=0 (preuve `docs/sessions/preuves/2026-12-15/RAG-PONT-LOT2-SCRIPTS/runtime.json`, projectId=cmxcgfelq00002ofc4sty18if). Indexeur n'écrit pas les index rag_data existants (safe/additif) ; DB upsert optionnel non exercé en runtime.
+- **Blocage restant :** apply postgres cible non fait (P1001). Pas d'intégration endpoint/UI (A1 non validé). Scripts non prouvés en runtime UI.
+- **Reste à faire :** apply postgres (CI/déploiement) ; intégration/usage contrôlé (LOT3) ; preuve runtime UI.
+- **Condition de résolution :** scripts pont intégrés + migration appliquée DB cible + preuves runtime.
+
+### `D-RAG-PONT-SCRIPTS-NON-PROUVE` — Scripts pont non prouvés en runtime UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-17, LOT2) :** pipeline pont exécuté en script direct local (preuve runtime.json) mais aucune preuve runtime UI/endpoint. Indexeur n'applique pas de mutation rag_data/DB par défaut (dryRun).
+- **Condition de résolution :** preuve exécution pipeline en contexte applicatif contrôlé (endpoint/commande validée) + artefacts/index attendus observés.
 
 ### `D-RAG-PONT-APPLY-POSTGRES` — Apply postgres pont non fait (Basse)
 
