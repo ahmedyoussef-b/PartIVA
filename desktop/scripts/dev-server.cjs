@@ -125,8 +125,9 @@ function prismaClientIsCurrent() {
 if (prismaClientIsCurrent()) {
   console.log('[dev] prisma generate ignoré (schéma inchangé)');
 } else {
-  console.log('[dev] prisma generate (client à jour)');
-  execSync('npx prisma generate', { cwd: root, stdio: 'inherit' });
+  console.log('[dev] prisma generate (client local)');
+  const prismaBin = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'prisma.cmd' : 'prisma');
+  execSync(`"${prismaBin}" generate`, { cwd: root, stdio: 'inherit' });
   const stamp = path.join(root, '.next-desktop', 'prisma-client.stamp');
   fs.mkdirSync(path.dirname(stamp), { recursive: true });
   fs.writeFileSync(stamp, prismaFingerprint());
