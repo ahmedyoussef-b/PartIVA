@@ -1661,3 +1661,4 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - Pas de preuve UI navigateur/Tauri automatisee depuis CLI (preuves script direct/HTTP handler quand possible).
 - CDC runtime prouve sur `cmxcgfelq00002ofc4sty18if` avec CDC1/SPEC1 vide local => resultats `incomplete`/unknowns explicites (honnête).
 - A1-A6/A7 non presentes comme validees.
+- **2026-12-17 (CDC-FILE-ONLY-CLARIFICATION)** : 5 dettes CDC `*-FILE-ONLY` closes par clarification (décision A6 non validée, file-only = décision actée, pas un oubli). Dettes: `D-CDC-SPEC-VERIFICATION-FILE-ONLY`, `D-CDC-SPEC-REPAIR-FILE-ONLY`, `D-CDC-SPEC-COMPILATION-FILE-ONLY`, `D-CDC-CLARIFICATION-FILE-ONLY`, `D-CDC-TRACEABILITY-FILE-ONLY`. Réouverture seulement si A6 validé + demande explicite.
