@@ -14,6 +14,7 @@ import { buildConstraintDependency } from '@/lib/cdc/constraints';
 import { buildSpecVerification } from '@/lib/cdc/spec-verification';
 import { buildSpecRepair } from '@/lib/cdc/spec-repair';
 import { buildSpecCompilation } from '@/lib/cdc/spec-compilation';
+import { buildClarificationQuestions } from '@/lib/cdc/clarification';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -506,6 +507,32 @@ Règles :
       console.warn('[PCB:ANALYZE] SpecCompilation non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-12 (additif) : Système de clarification persisté en fichier (pas Prisma, A6 non validé).
+    let clarificationQuestions: ReturnType<typeof buildClarificationQuestions> | null = null;
+    try {
+      clarificationQuestions = buildClarificationQuestions({
+        projectId,
+        spec: requirements,
+        cdcText: cdc,
+        requirementsStructure,
+        semanticIr,
+        functionalIr,
+        feasibility,
+        parameters: parametersEngineering,
+        constraints: constraintsDependencies,
+        verification: specVerification,
+        repair: specRepair,
+        compilation: specCompilation,
+        ragHitsCount: ragCdcHitsCount,
+      });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'clarification.json'), JSON.stringify(clarificationQuestions, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] Clarification', { projectId, status: clarificationQuestions.validation_status, globalBlocking: clarificationQuestions.globalBlocking, questions: clarificationQuestions.questions.length, unknowns: clarificationQuestions.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] Clarification non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -547,6 +574,7 @@ Règles :
       specVerification,
       specRepair,
       specCompilation,
+      clarificationQuestions,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {

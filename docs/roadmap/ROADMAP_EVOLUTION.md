@@ -997,12 +997,14 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 
 ## CDC Intelligence Engine — CDC-12 (2026-12-16)
 
-- **Statut :** spec rédigée (lot code à émettre)
+- **Statut :** implémenté (code + tests + preuve script direct)
 - **Objet :** Système de clarification (E.1-CDC-k) — générer des questions de clarification pour l'utilisateur quand des ambiguïtés/unknowns sont détectés dans CDC2/SPEC1 (points flous, absents, contradictoires).
 - **Entrées :** CDC2 + SPEC1 + RequirementsStructure + SemanticIR + FunctionalIR + Feasibility + ParameterEngineering + ConstraintDependency + SpecificationVerification (CDC-9) + RepairProposal (CDC-10) + CompiledSpecification (CDC-11) + RAG.
 - **Sorties :** `ClarificationQuestions` (`questions`, `globalBlocking`, `unknowns`, `validation_status`) — questions : id, target (champ CDC2/SPEC1), question, options, blocking (oui/non), source.
 - **Fichier :** `src/lib/cdc/clarification.ts` + test.
 - **Intégration :** `analyze/route.ts` (après CDC-11) — additif, non bloquant.
 - **Persistance :** `data/pcb-cdc/<projectId>/clarification.json` (file-only, A6 non validé).
-- **Dettes attendues :** `D-CDC-CLARIFICATION-NON-PROUVE` (Moyenne), `D-CDC-CLARIFICATION-FILE-ONLY` (Basse).
-- **Commit prévu :** `feat(cdc): CDC-12 - Système de clarification (E.1-CDC-k)`.
+- **Preuve :** 6 tests PASS (`clarification.test.ts`) ; runtime script direct `cmxcgfelq00002ofc4sty18if` (CDC2/SPEC1 vides => `incomplete`, `globalBlocking:true`, unknown explicite) `docs/sessions/preuves/2026-12-15/CDC-12/runtime.json`.
+- **Non-régression :** CDC 11 files/57 tests PASS ; MGF+API+RAG 83 files/784 tests PASS ; typecheck EXIT 0.
+- **Dettes :** `D-CDC-CLARIFICATION-NON-PROUVE` (Moyenne), `D-CDC-CLARIFICATION-FILE-ONLY` (Basse).
+- **Commit :** `feat(cdc): CDC-12 - Système de clarification (E.1-CDC-k)`.

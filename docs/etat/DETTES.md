@@ -1974,3 +1974,17 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuves :** `src/app/api/pcb/analyze/route.ts`.
 - **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
 
+### `D-CDC-CLARIFICATION-NON-PROUVE` — CDC-12 Système de clarification non prouvé en runtime HTTP/UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-12) :** `buildClarificationQuestions` intégré + 6 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (CDC2/SPEC1 vides => `incomplete`, `globalBlocking:true`, unknown explicite). Pas de preuve HTTP/UI sur CDC1 réel.
+- **Preuves :** `src/lib/cdc/clarification.ts`, `src/lib/cdc/clarification.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-12/runtime.json`.
+- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1 réel (ou fixture CDC1) montrant questions cohérentes.
+
+### `D-CDC-CLARIFICATION-FILE-ONLY` — CDC-12 persistance file-only (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-12) :** persistance `data/pcb-cdc/<projectId>/clarification.json` (file-only), pas de table Prisma (A6 non validé).
+- **Preuves :** `src/app/api/pcb/analyze/route.ts`.
+- **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
+
