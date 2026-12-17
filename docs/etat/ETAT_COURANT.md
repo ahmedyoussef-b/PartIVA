@@ -1,9 +1,9 @@
-# État courant du projet
+# ETAT COURANT DU PROJET
 
-**Date de mise à jour :** 2026-12-15
-**Dernière sous-étape :** **RAG-ELK-LOT5 (preuve circuit réel, consolidation)** — preuve consolidée `cmxcgfelq00002ofc4sty18if` (JSON runtime + state snapshot + rapport) montrant U1 8 pins `needs_review` (source TI), LDO 3 pins `needs_review` (source AMS1117), C1/C2/D1 `unknown` explicite (aucune datasheet locale). C2 inclus. Aucune invention, pas de clôture `D-NET-PIN-DATA-ABSENT`. Non-régression 81/779 PASS, typecheck EXIT 0.
-**Branche courante :** `master` — HEAD `16c6bb9` (O3) ; commit O4 à venir
-**Prochaine étape :** **Pipeline RAG-ELK LOT1-LOT5 clos.** Prochaine étape à arbitrer par le coordinateur (ex: collecte datasheets C1/C2/D1 hors no-network, vérification valeurs U1/LDO, ou autre chantier CDC/MGF). `D-NET-PIN-DATA-ABSENT` reste Active (partiellement résolu).
+**Date de mise a jour :** 2026-12-17
+**Derniere sous-etape :** SESSION-CLOTURE-2026-12-16-17 (docs/chore) - plan CDC (CDC-1 a CDC-13) clos cote code/spec/tests/preuves locales.
+**Branche courante :** `master`
+**Prochaine etape :** A arbitrer par le coordinateur (decision metier datasheets C1/C2/D1 / preuve UI-HTTP CDC1 reel / decision A6 file-only vs Prisma / autre chantier). Aucun lot CDC supplementaire sans ordre explicite.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
@@ -1611,3 +1611,53 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - **2026-12-16 (CDC-12-CODE)** : CDC-12 Système de clarification (E.1-CDC-k) implémenté (`clarification.ts` + 6 tests + intégration `analyze/route.ts` après CDC-11 + persistance file-only `clarification.json`). Preuve runtime script direct `cmxcgfelq00002ofc4sty18if` (CDC2/SPEC1 vides => incomplete, globalBlocking:true, unknown explicite). Non-régression CDC 57 PASS; MGF+API+RAG 784 PASS; typecheck EXIT 0. Dettes ajoutées: `D-CDC-CLARIFICATION-NON-PROUVE` (Moyenne), `D-CDC-CLARIFICATION-FILE-ONLY` (Basse).
 - **2026-12-16 (CDC-13-SPEC-REDACTION)** : spec CDC-13 rédigée dans `docs/roadmap/ROADMAP_EVOLUTION.md` (Traçabilité CDC1↔CDC2↔SPEC1 E.1-CDC-l). Prochain lot code = CDC-13 (dernier du plan CDC).
 - **2026-12-16 (CDC-13-CODE / CLÔTURE CHANTIER CDC)** : CDC-13 Traçabilité CDC1↔CDC2↔SPEC1 (E.1-CDC-l) implémenté (`traceability.ts` + 5 tests + intégration `analyze/route.ts` après CDC-12 + persistance file-only `traceability.json`). Preuve runtime script direct `cmxcgfelq00002ofc4sty18if` (CDC1/CDC2/SPEC1 vides => incomplete, coverage:0, unknowns explicites). Non-régression CDC 62 PASS; MGF+API+RAG 784 PASS; typecheck EXIT 0. Dettes ajoutées: `D-CDC-TRACEABILITY-NON-PROUVE` (Moyenne), `D-CDC-TRACEABILITY-FILE-ONLY` (Basse). **Plan CDC (CDC-1 à CDC-13) clos côté code/spec/tests/preuves locales** ; restent dettes de preuve HTTP/UI CDC1 réel et file-only (A6 non validé).
+
+
+## Session 2026-12-16/17 - Recapitulatif (cloture)
+
+### Perimetre cloture
+- Plan CDC (CDC-1 a CDC-13) **clos** cote code/spec/tests/preuves locales.
+- RAG-ELK LOT1-LOT5 clos (preuves consolidees).
+- MGF: corrections/clarifications/prouves sur axes traites (fallback source, rationals stale, C3 bbox doc, validation emplacement flag, congestion threshold 0.7, decoupling referentiel clarifie, J1 clearance corrige).
+
+### Lots CDC (session)
+| Lot | Commit | Objet | Statut |
+|---|---|---|---|
+| CDC-9-SPEC-REDACTION | `862aedf` | Spec CDC-9 | clos (docs) |
+| CDC-9-CODE | `8d17c2d` | Specification Verification (E.1-CDC-h) | clos (code+tests+preuve script) |
+| CDC-10-SPEC-REDACTION | `21be168` | Spec CDC-10 | clos (docs) |
+| CDC-10-CODE | `00fd44e` | Boucle de reparation (E.1-CDC-i) | clos (code+tests+preuve script) |
+| CDC-11-SPEC-REDACTION | `553eea9` | Spec CDC-11 | clos (docs) |
+| CDC-11-CODE | `15c0d09` | Specification Compilation (E.1-CDC-j) | clos (code+tests+preuve script) |
+| CDC-12-SPEC-REDACTION | `eb95d3a` | Spec CDC-12 | clos (docs) |
+| CDC-12-CODE | `d2e8968` | Systeme de clarification (E.1-CDC-k) | clos (code+tests+preuve script) |
+| CDC-13-SPEC-REDACTION | `3fde31e` | Spec CDC-13 (dernier lot plan CDC) | clos (docs) |
+| CDC-13-CODE | `5804968` | Tracabilite CDC1<->CDC2<->SPEC1 (E.1-CDC-l) | clos (code+tests+preuve script) |
+
+### Lots MGF/RAG-ELK/session (rappel, commits)
+- MGF: `c8c859d`, `a246665`, `bae4445`, `c04a1cf`, `d5f1693`, `fac8c5e`, `7c188a3`, `c8c2735`, `49ad5b3`, `bffc7fe`, `5e76336`, `caeb27f`, `64e48a8`, `1077ae6`, `74abf97`, `c179605`, `7d19b67`, `389454e`.
+- RAG-ELK: `a74deb6` (LOT1), `68f64b8` (LOT2), `a5ae037` (LOT3), `c2b7a08` (LOT4), `6a45973` (LOT5).
+
+### Dettes closes (session 2026-12-15/16, rappel)
+22 dettes closes par ordre alphabetique (MGF + RAG-ELK), dont: `D-COMPILE-TEST-DESYNC`, `D-MGF-CONSTRAINT-WIDTH-MISMATCH`, `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE`, `D-MGF-DECOUPLING-DISTANCE`, `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU`, `D-MGF-E2/E3-RULES-FILE-ONLY`, `D-MGF-E3-NOMMAGE-COLLISION-NET`, `D-MGF-FALLBACK-SOURCE-INCOHERENT`, `D-MGF-ITERATION0-NON-PERSISTEE`, `D-MGF-J1-CLEARANCE-BORD`, `D-MGF-PLACEMENT-STATE-R3-OMIS-DOC`, `D-MGF-RAGHITSCOUNT-PERSISTE-0`, `D-MGF-RATIONALES-STALE`, `D-MGF-VALIDATION-C3-NON-VERIFIABLE`, `D-UI-VALIDER-EMPLACEMENT-AMBIGU`, `D-CDC-9-NON-SPECIFIE` (cloture spec). (Source detaillee: `docs/etat/DETTES.md`.)
+
+### Options executees
+- Option A: `UI-VALIDER-EMPLACEMENT-FIX` (`7d19b67`) - flag `validate:true` additif (API+UI) ; dette `D-UI-VALIDER-EMPLACEMENT-AMBIGU` close.
+- Option B: `MGF-CONGESTION-RETALONNAGE` (`389454e`) - seuil densite 0.8->0.7 ; dette `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` close.
+- Option D: CDC-9 a CDC-13 (spec+code) commits `862aedf`, `8d17c2d`, `21be168`, `00fd44e`, `553eea9`, `15c0d09`, `eb95d3a`, `d2e8968`, `3fde31e`, `5804968`.
+
+### Dettes restantes (a arbitrer / bloquees / preuves manquantes)
+- **Bloquees decision metier/donnees**: `D-NET-PIN-DATA-ABSENT` (Haute, partiellement resolue; C1/C2/D1 sans datasheet locale, no-network).
+- **Bloquees A6/spec**: `D-RAG-PONT-NON-EMIS` (Moyenne, Active, A6 non valide) ; dettes CDC `*-FILE-ONLY` (Basse).
+- **Preuve UI/HTTP reelle manquante**: `D-UI-BADGE-DEGRADE-ABSENT` (partiel), `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE`, `D-MGF-E2-RULES-NON-PROUVE`, `D-MGF-E3-RULES-NON-PROUVE`, dettes CDC `*-NON-PROUVE` (Moyenne).
+- **Signal**: `D-MGF-C1-C2-MEME-POSITION` (Basse).
+- **Autres actives historiques** (voir `docs/etat/DETTES.md`): `D-MGF-CONSENSUS-COUT-LLM`, `D-MGF-RAG-NON-ATTACHE`, `D-MGF-JUSTIFICATION-HORS-SUJET`, `D-LLM-BUDGET-EPUISE`, `D-UI-NETS-REJET-REGENERATION`, etc.
+
+### Prochaine etape (decision coordinateur)
+- Arbitrer: collecte datasheets C1/C2/D1 (hors contrainte no-network) / preuve UI-HTTP CDC1 reel / decision A6 (file-only vs Prisma) / autre chantier.
+- Aucun lot CDC supplementaire sans ordre explicite.
+
+### Limites de preuve
+- Pas de preuve UI navigateur/Tauri automatisee depuis CLI (preuves script direct/HTTP handler quand possible).
+- CDC runtime prouve sur `cmxcgfelq00002ofc4sty18if` avec CDC1/SPEC1 vide local => resultats `incomplete`/unknowns explicites (honnête).
+- A1-A6/A7 non presentes comme validees.
