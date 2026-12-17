@@ -13,6 +13,7 @@ import { buildParameterEngineering } from '@/lib/cdc/parameters';
 import { buildConstraintDependency } from '@/lib/cdc/constraints';
 import { buildSpecVerification } from '@/lib/cdc/spec-verification';
 import { buildSpecRepair } from '@/lib/cdc/spec-repair';
+import { buildSpecCompilation } from '@/lib/cdc/spec-compilation';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
@@ -480,6 +481,31 @@ Règles :
       console.warn('[PCB:ANALYZE] SpecRepair non bloquant', { error: e instanceof Error ? e.message : String(e) });
     }
 
+    // CDC-11 (additif) : Specification Compilation persistée en fichier (pas Prisma, A6 non validé).
+    let specCompilation: ReturnType<typeof buildSpecCompilation> | null = null;
+    try {
+      specCompilation = buildSpecCompilation({
+        projectId,
+        spec: requirements,
+        cdcText: cdc,
+        requirementsStructure,
+        semanticIr,
+        functionalIr,
+        feasibility,
+        parameters: parametersEngineering,
+        constraints: constraintsDependencies,
+        verification: specVerification,
+        repair: specRepair,
+        ragHitsCount: ragCdcHitsCount,
+      });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'spec-compilation.json'), JSON.stringify(specCompilation, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] SpecCompilation', { projectId, status: specCompilation.validation_status, globalReady: specCompilation.globalReady, sections: specCompilation.sections.length, unknowns: specCompilation.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] SpecCompilation non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
       withSource: requirements.filter((r) => r.source && r.source !== 'inféré').length,
@@ -520,6 +546,7 @@ Règles :
       constraintsDependencies,
       specVerification,
       specRepair,
+      specCompilation,
       ragCdcHits: ragCdcHitsCount,
     });
   } finally {

@@ -983,12 +983,14 @@ Section dédiée au chantier NET (CDC v1.1, 5 lots séquentiels). Décisions : `
 
 ## CDC Intelligence Engine — CDC-11 (2026-12-16)
 
-- **Statut :** spec rédigée (lot code à émettre)
+- **Statut :** implémenté (code + tests + preuve script direct)
 - **Objet :** Specification Compilation (E.1-CDC-j) — compiler SPEC1 en un format exploitable par la conception (DESIGN1) : agrégation des IR (Semantic, Functional, Requirements, Feasibility, Parameters, Constraints, RAG) en une spécification compilée.
 - **Entrées :** SPEC1 + CDC2 + RequirementsStructure + SemanticIR + FunctionalIR + Feasibility + ParameterEngineering + ConstraintDependency + SpecificationVerification (CDC-9) + RepairProposal (CDC-10) + RAG.
-- **Sorties :** `CompiledSpecification` (`sections`, `globalReady`, `unknowns`, `validation_status`) — sections : electrical, functional, mechanical, constraints, parameters, etc.
+- **Sorties :** `CompiledSpecification` (`sections`, `globalReady`, `unknowns`, `validation_status`) — sections : electrical, functional, mechanical, constraints, parameters, verification, repair.
 - **Fichier :** `src/lib/cdc/spec-compilation.ts` + test.
 - **Intégration :** `analyze/route.ts` (après CDC-10) — additif, non bloquant.
 - **Persistance :** `data/pcb-cdc/<projectId>/spec-compilation.json` (file-only, A6 non validé).
-- **Dettes attendues :** `D-CDC-SPEC-COMPILATION-NON-PROUVE` (Moyenne), `D-CDC-SPEC-COMPILATION-FILE-ONLY` (Basse).
-- **Commit prévu :** `feat(cdc): CDC-11 - Specification Compilation (E.1-CDC-j)`.
+- **Preuve :** 5 tests PASS (`spec-compilation.test.ts`) ; runtime script direct `cmxcgfelq00002ofc4sty18if` (SPEC1 vide/CDC1 absent => `incomplete`, `globalReady:false`, sections manquantes + unknown explicite) `docs/sessions/preuves/2026-12-15/CDC-11/runtime.json`.
+- **Non-régression :** CDC 10 files/51 tests PASS ; MGF+API+RAG 83 files/784 tests PASS ; typecheck EXIT 0.
+- **Dettes :** `D-CDC-SPEC-COMPILATION-NON-PROUVE` (Moyenne), `D-CDC-SPEC-COMPILATION-FILE-ONLY` (Basse).
+- **Commit :** `feat(cdc): CDC-11 - Specification Compilation (E.1-CDC-j)`.

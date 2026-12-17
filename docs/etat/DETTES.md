@@ -1960,3 +1960,17 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuves :** `src/app/api/pcb/analyze/route.ts`.
 - **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
 
+### `D-CDC-SPEC-COMPILATION-NON-PROUVE` — CDC-11 Specification Compilation non prouvée en runtime HTTP/UI (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-11) :** `buildSpecCompilation` intégré + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => `incomplete`, `globalReady:false`, unknown explicite). Pas de preuve HTTP/UI sur CDC1 réel.
+- **Preuves :** `src/lib/cdc/spec-compilation.ts`, `src/lib/cdc/spec-compilation.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-11/runtime.json`.
+- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1 réel (ou fixture CDC1) montrant compilation cohérente.
+
+### `D-CDC-SPEC-COMPILATION-FILE-ONLY` — CDC-11 persistance file-only (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-16, CDC-11) :** persistance `data/pcb-cdc/<projectId>/spec-compilation.json` (file-only), pas de table Prisma (A6 non validé).
+- **Preuves :** `src/app/api/pcb/analyze/route.ts`.
+- **Condition de résolution :** décision/validation A6 puis migration Prisma si retenue.
+

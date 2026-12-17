@@ -1,0 +1,105 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "note": "direct script no write (real CDC artifacts from data/pcb-cdc; spec empty because CDC1 absent locally)",
+  "inputsPresent": {
+    "requirementsStructure": true,
+    "semanticIr": true,
+    "functionalIr": true,
+    "feasibility": true,
+    "parameters": true,
+    "constraints": true,
+    "specVerification": true,
+    "specVerificationSource": "computed-direct (same inputs; file absent in data dir)",
+    "specRepair": true,
+    "specRepairSource": "computed-direct (same inputs; file absent in data dir)",
+    "specCount": 0,
+    "cdcTextPresent": false
+  },
+  "output": {
+    "sections": [
+      {
+        "name": "electrical",
+        "content": {
+          "items": []
+        },
+        "sources": [
+          "ParameterEngineering",
+          "ConstraintDependency"
+        ],
+        "status": "missing"
+      },
+      {
+        "name": "functional",
+        "content": {
+          "items": []
+        },
+        "sources": [
+          "SemanticIR",
+          "FunctionalIR"
+        ],
+        "status": "missing"
+      },
+      {
+        "name": "mechanical",
+        "content": {
+          "items": []
+        },
+        "sources": [
+          "SPEC1",
+          "CDC2",
+          "RequirementsStructure"
+        ],
+        "status": "missing"
+      },
+      {
+        "name": "constraints",
+        "content": {
+          "items": []
+        },
+        "sources": [
+          "ConstraintDependency"
+        ],
+        "status": "missing"
+      },
+      {
+        "name": "parameters",
+        "content": {
+          "items": []
+        },
+        "sources": [
+          "ParameterEngineering"
+        ],
+        "status": "missing"
+      },
+      {
+        "name": "verification",
+        "content": {
+          "status": "incomplete"
+        },
+        "sources": [
+          "SpecificationVerification"
+        ],
+        "status": "present"
+      },
+      {
+        "name": "repair",
+        "content": {
+          "status": "incomplete"
+        },
+        "sources": [
+          "RepairProposal"
+        ],
+        "status": "present"
+      }
+    ],
+    "globalReady": false,
+    "unknowns": [
+      "SPEC1 absent ou vide: compilation impossible (sections non évaluables)."
+    ],
+    "validation_status": "incomplete",
+    "generatedAt": "2026-12-17T00:08:12.618Z",
+    "projectId": "cmxcgfelq00002ofc4sty18if",
+    "inputHash": "5464dd2ab020ed160b569384ff7b50525c29defc43ce90fbe51a02e6e9e71cd5",
+    "source": "SPEC1+CDC2+RequirementsStructure+SemanticIR+FunctionalIR+Feasibility+ParameterEngineering+ConstraintDependency+SpecificationVerification+RepairProposal+RAG"
+  }
+}
