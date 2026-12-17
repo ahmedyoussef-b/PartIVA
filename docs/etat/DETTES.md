@@ -1711,10 +1711,19 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-PONT-NON-EMIS` — Pont d'approvisionnement spécifié, lots non émis (Moyenne)
 
-- **Statut :** Active (confirmée 2026-12-16)
+- **Statut :** Partiellement résolu (2026-12-17, LOT1 migration + apply local) — reste Active (scripts pont non implémentés, apply postgres non fait)
 - **Cause (2026-12-15, O3) :** Spec `docs/roadmap/PONT_APPROVISIONNEMENT.md` rédigée (5 couches, 17 sources v8.40/ETAT_COURANT, tables/scripts cibles). Aucun script/table créé (A6 non validé).
-- **Vérification (2026-12-16) :** `docs/roadmap/PONT_APPROVISIONNEMENT.md` existe. Aucun `scripts/rag/`, aucun `src/lib/rag/pont*`, aucun script pont commité détecté. Dette toujours active.
-- **Condition de résolution :** émettre lots par couche/tranche verticale avec preuves; toute création table Prisma soumise à validation A6.
+- **Avancement LOT1 (2026-12-17, A6 validé par décision coordinateur pour le pont) :** 3 modèles Prisma manquants ajoutés (`RuleApplication`, `RuleValidation`, `CdcReference`) dans `schema.prisma`, `schema.web.prisma`, `schema.desktop.prisma`; relations `applications/validations` ajoutées sur `Rule`. Les 3 autres tables pont existaient déjà (`Rule`, `RuleCategory`, `ComponentCatalog`). Migration SQL créée `prisma/migrations/20261217025218_add_pont_approvisionnement/migration.sql` (postgres). `prisma validate` OK (web+root+desktop). `prisma generate` (web+root) OK.
+- **Apply local (2026-12-17, consentement explicite coordinateur) :** `prisma db push --schema prisma/schema.prisma` appliqué sur sqlite local `prisma/dev.db` (config temporaire ciblant `file:./prisma/dev.db`; contournement du config par défaut pointant env postgres). Tables présentes en DB locale confirmées (better-sqlite3): `rule_applications`, `rule_validations`, `cdc_references` (+ préexistantes). Tests DB insertion/lecture/relations FK: **7/7 PASS** (`src/lib/rag/pont-migration.test.ts`).
+- **Blocage restant :** apply postgres cible non fait (P1001 DB injoignable). Scripts pont (collector/normalizer/enricher/router/indexer/pipeline) absents.
+- **Reste à faire :** apply postgres (quand DB joignable/CI) ; scripts pont LOT2 ; preuve runtime.
+- **Condition de résolution :** scripts pont implémentés + migration appliquée DB cible + preuves runtime.
+
+### `D-RAG-PONT-APPLY-POSTGRES` — Apply postgres pont non fait (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-17, LOT1) :** `prisma migrate deploy --schema prisma/schema.web.prisma` échoue P1001 (DB postgres injoignable dans l'environnement). Migration SQL prête.
+- **Condition de résolution :** appliquer `20261217025218_add_pont_approvisionnement` sur DB postgres cible (CI/déploiement) + preuve.
 
 ### `D-CDC-FUNCTIONAL-IR-NON-PROUVE` — Functional IR non prouvé en runtime UI (Moyenne)
 

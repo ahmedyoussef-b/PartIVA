@@ -538,10 +538,55 @@ model Rule {
   version     Int          @default(1)
   status      String       @default("active")
   categoryId  String
-  category    RuleCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  category     RuleCategory      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  applications RuleApplication[]
+  validations  RuleValidation[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   @@index([categoryId])
   @@map("rules")
+}
+
+model RuleApplication {
+  id        String   @id @default(cuid())
+  ruleId    String
+  rule      Rule     @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  projectId String?
+  inputs    Json?
+  outputs   Json?
+  appliedAt DateTime @default(now())
+  appliedBy String?
+
+  @@index([ruleId])
+  @@index([projectId])
+  @@map("rule_applications")
+}
+
+model RuleValidation {
+  id             String   @id @default(cuid())
+  ruleId         String
+  rule           Rule     @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  testCase       Json?
+  expectedOutput Json?
+  actualOutput   Json?
+  status         String   @default("pending")
+  testedAt       DateTime?
+
+  @@index([ruleId])
+  @@map("rule_validations")
+}
+
+model CdcReference {
+  id        String   @id @default(cuid())
+  function  String?
+  name      String
+  context   String?
+  sourceUrl String?
+  version   String?
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("cdc_references")
 }
