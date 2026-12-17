@@ -1730,10 +1730,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-PONT-CLI-NON-PROUVE` — CLI pont prouvée en dryRun/DB local uniquement (Basse)
 
-- **Statut :** Partiellement résolu (2026-12-17) — reste Active (preuve postgres Neon/cible déploiement absente)
+- **Statut :** Close (2026-12-17, clarification décision)
 - **Cause (2026-12-17, LOT3) :** CLI `scripts/rag/pont-run.ts` prouvée en dryRun et en enableDb sur sqlite local dev (`prisma/dev.db`). Pas de preuve sur DB postgres cible, pas d'UI.
-- **Avancement (2026-12-17, apply postgres local) :** migration pont appliquée sur postgres local `partiva_test` (inline env). Preuve CLI postgres non exécutée car CLI utilise client local sqlite (`src/lib/prisma-local.ts`, better-sqlite3) — pas de support postgres.
-- **Condition de résolution :** preuve CLI sur cible déploiement/postgres (Neon ou équivalent) ou adaptation CLI client postgres + preuve.
+- **Clarification (2026-12-17) :** CLI `pont-run.ts` **sqlite-only par décision** (dev local, `src/lib/prisma-local.ts` / better-sqlite3). Le postgres est couvert par `prisma migrate deploy` (commit `2ccd2f2`, apply local `partiva_test`, 6 tables vérifiées) + Prisma client web. Pas un oubli.
+- **Réouverture :** seulement si un CLI postgres est explicitement demandé.
 
 ### `D-RAG-PONT-APPLY-POSTGRES` — Apply postgres pont non fait (Basse)
 
