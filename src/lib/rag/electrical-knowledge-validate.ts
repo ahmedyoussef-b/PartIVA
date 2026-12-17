@@ -1,6 +1,6 @@
 import type { PinData } from './electrical-knowledge-extract';
 
-export type ValidationStatus = 'validated' | 'needs_review' | 'unknown';
+export type ValidationStatus = 'validated' | 'needs_review' | 'unknown' | 'fixture';
 
 export type ValidatedPinData = PinData & {
   validation_status: ValidationStatus;
@@ -91,9 +91,15 @@ export function validatePinData(pin: PinData): { validation_status: ValidationSt
     status = 'unknown';
   }
 
+  // Preserve fixture marker (example-only data, not real datasheet)
+  if (pin.verification_status === 'fixture') {
+    notes.push("FIXTURE: valeur d'exemple locale (pas datasheet réelle vérifiée) — à remplacer par datasheet réelle");
+    if (status === 'validated') status = 'fixture';
+  }
+
   // Preserve needs_review from extraction/ambiguity if no hard error but extractor flagged it
   if (status === 'validated' && pin.verification_status === 'needs_review') {
-    notes.push('Hérité LOT2: needs_review (extraction heuristique/non prouvée)');
+    notes.push("Hérité LOT2: needs_review (extraction heuristique/non prouvée)");
     status = 'needs_review';
   }
 
@@ -159,6 +165,7 @@ export function buildValidationResult(pins: PinData[], options: BuildOptions = {
     needs_review: validatedPins.filter((p) => p.validation_status === 'needs_review').length,
     unknown: validatedPins.filter((p) => p.validation_status === 'unknown').length,
     conflicts: report.conflicts.length,
+    fixture: validatedPins.filter((p) => p.validation_status === 'fixture').length,
   };
 
   return { projectId: options.projectId, generatedAt: now.toISOString(), pins: validatedPins, report, unknowns, summary };

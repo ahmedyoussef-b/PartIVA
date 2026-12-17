@@ -69,4 +69,17 @@ describe('RAG-ELK-LOT3 validation', () => {
     const r = validatePinData(pin({ electrical_type: 'unknown', voltage_limits: { min_v: null, max_v: null, nominal_v: null }, current_limits: { min_a: null, max_a: null, nominal_a: null }, source_references: [], verification_status: 'unknown' }));
     expect(r.validation_status).toBe('unknown');
   });
+
+  it('fixture source (valeurs exemple, R1-R3 OK) => validation_status fixture (pas validated)', () => {
+    const r = validatePinData(pin({
+      pin_id: 'C1.1', component_ref: 'C1', pin_number: '1', pin_name: 'PLUS', electrical_type: 'passive',
+      voltage_limits: { min_v: null, max_v: 16, nominal_v: null },
+      current_limits: { min_a: null, max_a: 0, nominal_a: null },
+      source_references: [{ source: 'fixture', ref: 'fixture_c1_capacitor.md', locator: 'fixture locale', confidence: 'low' }],
+      verification_status: 'fixture',
+      notes: '[FIXTURE]'
+    }));
+    expect(r.validation_status).toBe('fixture');
+    expect(r.validation_notes.join(' ')).toContain('FIXTURE');
+  });
 });

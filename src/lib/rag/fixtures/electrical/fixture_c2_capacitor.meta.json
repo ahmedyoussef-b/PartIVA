@@ -1,0 +1,19 @@
+{
+  "id": "fixture_c2_capacitor",
+  "collection": "rag_spec",
+  "module": "spec",
+  "document_type": "datasheet",
+  "title": "FIXTURE C2 Capacitor (example, not real datasheet)",
+  "component": "C2",
+  "function": "Generic capacitor fixture for RAG-ELK pipeline test",
+  "source": "fixture",
+  "source_url": "fixture://local/c2",
+  "canonical_url": "fixture://local/c2",
+  "normalized_path": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+  "tags": ["fixture", "c2", "capacitor", "example"],
+  "status": "fixture",
+  "updated_at": "2026-12-17",
+  "quality_score": 0,
+  "quality_level": "fixture",
+  "quality_issues": ["fixture_not_real_datasheet", "values_example_only"]
+}

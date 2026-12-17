@@ -6,7 +6,7 @@ export type DatasheetManifestEntry = {
   ref: string;
   component?: string;
   source: string; // relative path from workspace root
-  sourceType: 'local-rag';
+  sourceType: 'local-rag' | 'fixture';
   hash: string; // sha256 of content file
   path: string; // absolute/normalized path used
   contentPath?: string;
@@ -31,6 +31,7 @@ export type DatasheetManifest = {
 
 export type CollectDatasheetsOptions = {
   ragRoot?: string;
+  fixturesRoot?: string; // optional extra root for local fixtures (tracked)
   projectId?: string;
   now?: () => Date;
 };
@@ -135,8 +136,10 @@ export async function collectDatasheetsLocal(
   const generatedAt = now.toISOString();
   const uniqRefs = [...new Set(refs.map((r) => r.trim().toUpperCase()).filter(Boolean))];
 
+  const fixturesRoot = options.fixturesRoot ?? path.join(process.cwd(), 'src', 'lib', 'rag', 'fixtures', 'electrical');
   const files = await walk(ragRoot);
-  const metaFiles = files.filter((f) => f.endsWith('.meta.json'));
+  const fixtureFiles = (await walk(fixturesRoot)).filter((f) => !files.includes(f));
+  const metaFiles = [...files, ...fixtureFiles].filter((f) => f.endsWith('.meta.json'));
   const metas: Array<{ meta: MetaLike; metaPath: string }> = [];
   for (const mf of metaFiles) {
     const meta = await readJson<MetaLike>(mf);
@@ -179,11 +182,12 @@ export async function collectDatasheetsLocal(
       return r && !r.startsWith('..') ? r.replace(/\\/g, '/') : p.replace(/\\/g, '/');
     };
 
+    const isFixture = meta.source === 'fixture' || String(meta.source_url || '').startsWith('fixture://') || (meta as any).quality_level === 'fixture' || String(meta.normalized_path || '').includes('fixture_');
     entries.push({
       ref,
       component: meta.component || meta.title || undefined,
-      source: meta.source || meta.source_url || rel(contentPath),
-      sourceType: 'local-rag',
+      source: isFixture ? 'fixture' : (meta.source || meta.source_url || rel(contentPath)),
+      sourceType: isFixture ? 'fixture' : 'local-rag',
       hash,
       path: rel(contentPath),
       contentPath: rel(contentPath),

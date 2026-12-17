@@ -1419,15 +1419,16 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-PIN-DATA-ABSENT` — Pin Intelligence : données électriques indisponibles (Haute)
 
-- **Statut :** Partiellement résolu (2026-12-16, RAG-ELK-LOT1/LOT2/LOT3/LOT4) — reste Active (C1/C2/D1 unknown, valeurs non verified)
+- **Statut :** Partiellement résolu (2026-12-16 RAG-ELK-LOT1..LOT4 ; 2026-12-17 fixtures C1/C2/D1) — reste Active (valeurs C1/C2/D1 = fixtures exemple, non datasheet réelle ; U1/LDO needs_review non vérifiés)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
-- **Cause initiale :** LOT 1/E.3-k exige `electrical_type`, `voltage_limits`, `current_limits`, `functions`, `source_references` sur U1 (>= 3 pins) et C1, avec source datasheet/RAG, tout en interdisant les valeurs par défaut arbitraires. Preuve inventaire : `pcb_pins` = **0 ligne** pour le projet (et colonnes `id, componentId, number, name, type, createdAt, syncedAt` — **aucune coordonnée ni limite électrique**) ; **0 bibliothèque `.pretty`** installée ; `pin-offsets.ts` ne contient que des offsets géométriques statiques.
+- **Cause initiale :** LOT 1/E.3-k exige `electrical_type`, `voltage_limits`, `current_limits`, `functions`, `source_references` sur U1 (>= 3 pins) et C1, avec source datasheet/RAG, tout en interdisant les valeurs par défaut arbitraires. Preuve inventaire : `pcb_pins` = **0 ligne** ; 0 bibliothèque `.pretty` ; `pin-offsets.ts` offsets géométriques statiques.
 - **Avancement LOT1 (2026-12-16, `a74deb6`) :** collecte locale datasheets + manifest hash/source. U1->NE555 datasheet, LDO->AMS1117 datasheet. C1/C2/D1 unknowns (pas de datasheet locale).
-- **Avancement LOT2 (2026-12-16) :** extraction déterministe (pas de LLM) vers candidats pin électriques JSON (`src/lib/rag/electrical-knowledge-extract.ts`). Preuve runtime `cmxcgfelq00002ofc4sty18if`: U1 8 pins partial (VCC 4.5-16V, OUT 225mA max, source_references tracées, verification_status needs_review), LDO 3 pins partial (VIN max 18V, Iout max 1A, needs_review), C1/C2/D1 unknown (aucune datasheet locale). Artefacts: `data/rag-electrical/cmxcgfelq00002ofc4sty18if/pins.json` (gitignored) + `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`.
-- **Avancement LOT3 (2026-12-16, `a5ae037`) :** validation déterministe R1-R4 (`electrical-knowledge-validate.ts`). Runtime: 11 pins needs_review, 0 conflit, C1/C2/D1 unknown candidates. Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json`.
-- **Avancement LOT4 (2026-12-16) :** intégration additive NET/M2 (`electrical-knowledge-integrate.ts` + `design-engine.ts`) : chargement `pins-validated.json`, enrichissement `pinDetails` par pin net, fallback unknown explicite si absent. Runtime `cmxcgfelq00002ofc4sty18if`: U1 enrichi `needs_review` (ex. U1.8), C1/C2/D1 `electrical:null` + unknown. Aucune valeur inventée, pas de duplication `searchRag`. Dette NON close (C1/C2/D1 sans datasheet, valeurs non verified). Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
-- **Reste à faire :** C1/C2/D1 sans datasheet (collecte/téléchargement décidé séparément) ; preuve circuit réel LOT5 ; vérification valeurs (passer needs_review->validated avec source prouvée). Aucune valeur inventée.
-- **Condition de resolution :** fournir une source réelle (datasheet injectée dans le RAG, `ComponentCatalog` enrichi ou table `pcb_pins` alimentée) ou accepter explicitement le statut `UNKNOWN` pour ces champs.
+- **Avancement LOT2 (2026-12-16) :** extraction déterministe (pas de LLM) vers candidats pin électriques JSON. U1 8 pins partial (VCC 4.5-16V, OUT 225mA max, needs_review), LDO 3 pins partial (VIN max 18V, Iout max 1A), C1/C2/D1 unknown. Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/runtime.json`.
+- **Avancement LOT3 (2026-12-16, `a5ae037`) :** validation déterministe R1-R4. 11 pins needs_review, 0 conflit, C1/C2/D1 unknown candidates. Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT3/runtime.json`.
+- **Avancement LOT4 (2026-12-16) :** intégration additive NET/M2 (enrichissement `pinDetails`, fallback unknown explicite). Preuve: `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT4/runtime.json`.
+- **Avancement fixtures (2026-12-17) :** fixtures locales C1/C2/D1 créées (`src/lib/rag/fixtures/electrical/`, marquées `<!-- FIXTURE LOCALE — valeurs d'exemple, pas de datasheet réelle -->`, `source: fixture`, `verification_status: fixture`). Collecteur/extracteur/validation/intégration adaptés (additif). Runtime `cmxcgfelq00002ofc4sty18if`: C1/C2/D1 = 6 pins `fixture` (source fixture), U1 8 pins `needs_review` (datasheet TI), LDO 3 pins `needs_review` (datasheet AMS1117). Aucune valeur réelle inventée, aucun téléchargement réseau.
+- **Reste à faire :** remplacer fixtures C1/C2/D1 par vraies datasheets vérifiées (décision réseau/fixtures réelles) ; vérifier U1/LDO (passer needs_review->validated avec source prouvée). Dette NON close.
+- **Condition de resolution :** fournir sources réelles vérifiées (datasheet injectée dans le RAG / catalogue enrichi / table `pcb_pins` alimentée) ou accepter explicitement le statut fixture/UNKNOWN pour ces champs.
 
 ### `D-NET-RAG-DUP` — LOT 3 brancherait un RAG déjà branché (Moyenne)
 
@@ -1924,6 +1925,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-16, RAG-ELK-LOT5) :** LOT5 consolide les artefacts LOT1-LOT4 sans collecte réseau ni invention. C1/C2/D1 restent unknown (aucune datasheet locale).
 - **Décision :** décision actée (consolidation only), pas un oubli. `D-NET-PIN-DATA-ABSENT` reste Active.
 - **Preuves :** `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/runtime.json`, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/RAPPORT.md`.
+
+### `D-RAG-ELK-FIXTURES-NON-REEL` — C1/C2/D1 alimentés par fixtures locales (pas vraies datasheets) (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-17) :** C1/C2/D1 n'ont pas de datasheet locale/réelle. Fixtures locales créées (`src/lib/rag/fixtures/electrical/`, `source: fixture`, `verification_status: fixture`) pour débloquer le pipeline sans téléchargement réseau et sans invention de valeurs réelles. Les valeurs sont des exemples explicitement marqués fixture.
+- **Preuves :** `src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md`, `fixture_c2_capacitor.md`, `fixture_d1_led.md` (+ .meta.json), `src/lib/rag/electrical-knowledge.ts`, `src/lib/rag/electrical-knowledge-extract.ts`, `src/lib/rag/electrical-knowledge-validate.ts`, `src/lib/rag/electrical-knowledge-integrate.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-FIXTURES-C1-C2-D1/runtime.json`.
+- **Condition de résolution :** remplacer les fixtures par de vraies datasheets vérifiées (si téléchargement réseau autorisé ou sources fournies) puis repasser extraction/validation.
 
 ### `D-CDC-9-NON-SPECIFIE` — CDC-9 (Specification Verification, E.1-CDC-h) non spécifié (Basse)
 

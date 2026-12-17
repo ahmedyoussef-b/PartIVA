@@ -13,7 +13,7 @@ export type PinData = {
   voltage_limits: { min_v: number | null; max_v: number | null; nominal_v: number | null };
   current_limits: { min_a: number | null; max_a: number | null; nominal_a: number | null };
   source_references: Array<{ source: string; ref: string; locator: string; confidence: 'high' | 'medium' | 'low' }>;
-  verification_status: 'verified' | 'needs_review' | 'unknown';
+  verification_status: 'verified' | 'needs_review' | 'unknown' | 'fixture';
   notes: string;
 };
 
@@ -22,7 +22,7 @@ export type PinCandidate = {
   datasheet?: { path: string; hash: string; source: string } | null;
   pins: PinData[];
   unknowns: string[];
-  status: 'extracted' | 'partial' | 'unknown';
+  status: 'extracted' | 'partial' | 'unknown' | 'fixture';
 };
 
 export type PinManifest = {
@@ -152,6 +152,55 @@ function extractGenericUnknown(ref: string, src: DatasheetManifestEntry | null, 
   return { ref, datasheet: src ? { path: src.path, hash: src.hash, source: src.source } : null, pins: [], unknowns: [reason], status: 'unknown' };
 }
 
+function parseFixtureNumber(token: string | undefined): number | null {
+  if (!token) return null;
+  const m = token.match(/-?\d+(?:[.,]\d+)?/);
+  if (!m) return null;
+  const v = Number(m[0].replace(',', '.'));
+  return Number.isFinite(v) ? v : null;
+}
+
+function extractFixture(text: string, ref: string, src: DatasheetManifestEntry): PinCandidate {
+  // Deterministic extraction from local fixture file (NOT a real datasheet).
+  // Values are example-only and explicitly marked fixture.
+  const pins: PinData[] = [];
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    const m = line.match(/^\s*-\s*PIN\s+(\S+)\s+NAME\s+(\S+)\s+TYPE\s+(\S+)(.*)$/i);
+    if (!m) continue;
+    const pinNumber = m[1] ?? '';
+    const pinName = m[2] ?? '';
+    const electricalType = ((m[3] ?? 'unknown').toLowerCase() as ElectricalType);
+    const rest = m[4] || '';
+    const vMax = parseFixtureNumber(rest.match(/V_MAX\s+([^\s]+)/i)?.[1]);
+    const vMin = parseFixtureNumber(rest.match(/V_MIN\s+([^\s]+)/i)?.[1]);
+    const vNom = parseFixtureNumber(rest.match(/V_NOM\s+([^\s]+)/i)?.[1]);
+    const iMax = parseFixtureNumber(rest.match(/I_MAX\s+([^\s]+)/i)?.[1]);
+    const iMin = parseFixtureNumber(rest.match(/I_MIN\s+([^\s]+)/i)?.[1]);
+    const iNom = parseFixtureNumber(rest.match(/I_NOM\s+([^\s]+)/i)?.[1]);
+    const noteMatch = rest.match(/NOTE\s+"([^"]+)"/i);
+    const note = (noteMatch?.[1] || 'Fixture value (example only).') + ' [FIXTURE - NOT REAL DATASHEET]';
+    const baseRef = { source: 'fixture' as const, ref: src.path, locator: 'fixture locale (valeurs exemple, non datasheet réelle)', confidence: 'low' as const };
+    pins.push(makePin(ref, pinNumber, pinName, electricalType, src, {
+      voltage_limits: { min_v: vMin, max_v: vMax, nominal_v: vNom },
+      current_limits: { min_a: iMin, max_a: iMax, nominal_a: iNom },
+      source_references: [baseRef],
+      verification_status: 'fixture',
+      notes: note,
+    }));
+  }
+  const unknowns: string[] = [];
+  if (pins.length === 0) unknowns.push('Fixture présente mais aucun pin parsé (format fixture invalide).');
+  unknowns.push('FIXTURE: valeurs d\'exemple uniquement, pas de datasheet réelle vérifiée.');
+  return {
+    ref,
+    datasheet: { path: src.path, hash: src.hash, source: src.source },
+    pins,
+    unknowns,
+    status: pins.length > 0 ? 'fixture' : 'unknown',
+  };
+}
+
 export async function extractPinData(datasheetPath: string, ref: string, src: DatasheetManifestEntry): Promise<PinCandidate> {
   let text = '';
   try {
@@ -161,6 +210,8 @@ export async function extractPinData(datasheetPath: string, ref: string, src: Da
   }
   const refUp = ref.toUpperCase();
   const hay = `${src.component ?? ''} ${src.path} ${src.source} ${text.slice(0, 2000)}`.toLowerCase();
+  const isFixture = src.source === 'fixture' || src.sourceType === 'fixture' || hay.includes('fixture locale') || hay.includes('fixture://');
+  if (isFixture) return extractFixture(text, ref, src);
   if (refUp === 'U1' || hay.includes('ne555') || hay.includes('lm555')) return extractNE555(text, ref, src);
   if (refUp === 'LDO' || hay.includes('ams1117') || hay.includes('ldo')) return extractAMS1117(text, ref, src);
   return extractGenericUnknown(ref, src, 'No deterministic extractor for this component/datasheet; needs_review.');
@@ -191,6 +242,7 @@ export async function buildPinManifest(
     extracted: candidates.filter((c) => c.status === 'extracted').length,
     partial: candidates.filter((c) => c.status === 'partial').length,
     unknown: candidates.filter((c) => c.status === 'unknown').length,
+    fixture: candidates.filter((c) => c.status === 'fixture').length,
     pins: candidates.reduce((acc, c) => acc + c.pins.length, 0),
   };
   return { projectId: options.projectId ?? manifestLOT1.projectId, generatedAt: now.toISOString(), refs: uniqRefs, candidates, summary };

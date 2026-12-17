@@ -17,7 +17,7 @@ export interface DesignPinElectrical {
     current_limits: { min_a: number | null; max_a: number | null; nominal_a: number | null };
     source_references: Array<{ source: string; ref: string; locator: string; confidence: string }>;
     verification_status: string;
-    validation_status: 'validated' | 'needs_review' | 'unknown';
+    validation_status: 'validated' | 'needs_review' | 'unknown' | 'fixture';
     validation_notes: string[];
   } | null;
   unknown: string | null;

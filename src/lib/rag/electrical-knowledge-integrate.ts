@@ -30,7 +30,7 @@ export type IntegrationResult = {
   sourceFile: string | null;
   nets: EnrichedNet[];
   unknowns: string[];
-  summary: { nets: number; pins: number; enriched: number; unknown: number; needs_review: number };
+  summary: { nets: number; pins: number; enriched: number; unknown: number; needs_review: number; fixture: number };
 };
 
 export type LoadedValidatedPins = {
@@ -150,6 +150,7 @@ export function enrichNetlist(
       enriched: allPins.filter((p) => p.electrical !== null).length,
       unknown: allPins.filter((p) => p.electrical === null).length,
       needs_review: allPins.filter((p) => p.electrical?.validation_status === 'needs_review').length,
+      fixture: allPins.filter((p) => p.electrical?.validation_status === 'fixture').length,
     },
   };
 }

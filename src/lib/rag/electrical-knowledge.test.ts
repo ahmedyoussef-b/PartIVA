@@ -48,7 +48,7 @@ describe('collectDatasheetsLocal (RAG-ELK-LOT1)', () => {
 
   it('retourne unknown explicite quand aucune datasheet locale ne correspond', async () => {
     const root = await mkTmp();
-    const manifest = await collectDatasheetsLocal(['C1', 'D1'], { ragRoot: root, now: () => new Date('2026-12-16T00:00:00.000Z') });
+    const manifest = await collectDatasheetsLocal(['C1', 'D1'], { ragRoot: root, fixturesRoot: path.join(root, 'no-fixtures'), now: () => new Date('2026-12-16T00:00:00.000Z') });
     expect(manifest.entries).toHaveLength(0);
     expect(manifest.unknowns).toHaveLength(2);
     expect(manifest.unknowns[0].ref).toBe('C1');
@@ -89,5 +89,20 @@ describe('collectDatasheetsLocal (RAG-ELK-LOT1)', () => {
     expect(manifest.entries).toHaveLength(0);
     expect(manifest.unknowns).toHaveLength(1);
     expect(manifest.unknowns[0].ref).toBe('XYZ123');
+  });
+
+  it('collecte les fixtures locales C1/C2/D1 (source fixture, pas de réseau)', async () => {
+    const root = await mkTmp(); // empty rag root
+    const manifest = await collectDatasheetsLocal(['C1', 'C2', 'D1'], { ragRoot: root, projectId: 'pfx', now: () => new Date('2026-12-17T00:00:00.000Z') });
+    expect(manifest.unknowns).toHaveLength(0);
+    expect(manifest.entries).toHaveLength(3);
+    for (const e of manifest.entries) {
+      expect(e.source).toBe('fixture');
+      expect(e.sourceType).toBe('fixture');
+      expect(e.hash).toMatch(/^[a-f0-9]{64}$/);
+      expect(e.path).toContain('fixture_');
+    }
+    const refs = manifest.entries.map(e => e.ref).sort();
+    expect(refs).toEqual(['C1','C2','D1']);
   });
 });

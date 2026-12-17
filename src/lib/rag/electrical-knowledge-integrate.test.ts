@@ -75,6 +75,20 @@ describe('electrical-knowledge-integrate', () => {
       { name: 'VCC_5V', pins: ['U1.8', 'J1.1'] },
       { name: 'VOUT', pins: ['U2.2'] },
     ], loaded);
-    expect(result.summary).toEqual({ nets: 2, pins: 3, enriched: 2, unknown: 1, needs_review: 2 });
+    expect(result.summary).toEqual({ nets: 2, pins: 3, enriched: 2, unknown: 1, needs_review: 2, fixture: 0 });
+  });
+
+  it('fixture pin enrichie (source fixture, non datasheet réelle) => electrical présent + validation_status fixture', () => {
+    const C1_1: ValidatedPinData = {
+      pin_id: 'C1.1', component_ref: 'C1', pin_number: '1', pin_name: 'PLUS', electrical_type: 'passive',
+      voltage_limits: { min_v: null, max_v: 16, nominal_v: null },
+      current_limits: { min_a: null, max_a: 0, nominal_a: null },
+      source_references: [{ source: 'fixture', ref: 'src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md', locator: 'fixture locale', confidence: 'low' }],
+      verification_status: 'fixture', notes: '[FIXTURE]', validation_status: 'fixture', validation_notes: ['R1-R3 OK', 'FIXTURE'],
+    };
+    const res = enrichNetPins({ name: 'N1', pins: ['C1.1'] }, [C1_1]);
+    expect(res.pinDetails[0].unknown).toBeNull();
+    expect(res.pinDetails[0].electrical?.validation_status).toBe('fixture');
+    expect(res.pinDetails[0].electrical?.source_references[0].source).toBe('fixture');
   });
 });

@@ -101,4 +101,22 @@ describe('RAG-ELK-LOT2 extraction déterministe', () => {
     expect(out.summary.pins).toBe(8);
     expect(out.candidates.find(c=>c.ref==='C1')?.status).toBe('unknown');
   });
+
+  it('extrait fixture C1 (source fixture) => status fixture, verification_status fixture, source_references fixture', async () => {
+    const ds = path.join(process.cwd(), 'src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md');
+    const res = await extractPinData(ds, 'C1', { ref: 'C1', source: 'fixture', sourceType: 'fixture', hash: 'h', path: ds, collectedAt: '2026-12-17T00:00:00Z', matchedBy: 'c1' });
+    expect(res.status).toBe('fixture');
+    expect(res.pins.length).toBeGreaterThan(0);
+    expect(res.pins[0].verification_status).toBe('fixture');
+    expect(res.pins[0].source_references[0].source).toBe('fixture');
+    expect(res.unknowns.join(' ')).toContain('FIXTURE');
+  });
+
+  it('buildPinManifest avec fixture C1 => candidate fixture (pas unknown)', async () => {
+    const ds = path.join(process.cwd(), 'src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md');
+    const manifest: DatasheetManifest = { projectId: 'p', generatedAt: '2026-12-17T00:00:00Z', refs: ['C1'], entries: [{ ref: 'C1', source: 'fixture', sourceType: 'fixture', hash: 'h', path: ds, collectedAt: '2026-12-17T00:00:00Z', matchedBy: 'c1' }], unknowns: [] };
+    const out = await buildPinManifest(['C1'], manifest, { projectId: 'p', now: () => new Date('2026-12-17T00:00:00Z') });
+    expect(out.candidates[0].status).toBe('fixture');
+    expect(out.candidates[0].pins.length).toBeGreaterThan(0);
+  });
 });
