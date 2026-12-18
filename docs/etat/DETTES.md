@@ -2060,19 +2060,19 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuves :** PR #299 / merge commit `b711c321ef0d394ad541bea5bf44b24efcb7af24`; fichier mergǸ contient `<REDACTED>` (pas le secret).
 - **R��gle/process :** scripts de preuve doivent lire les credentials depuis env/.env.local (�� renforcer sǸparǸment si besoin).
 
-### `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` — Fallback placement peut produire C1-C2 en chevauchement (1.0 mm) (Haute)
+### `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` - Fallback placement produisait C1-C2 en chevauchement (1.0 mm) (Haute)
 
-- **Statut :** Active
-- **Cause (2026-12-18, E5) :** le flux réel de placement (fallback déterministe) a placé C2 à (56.31,46.19) puis C1 à (55.31,46.19) — distance ancre-à-ancre 1.0 mm, insuffisant pour deux disques 5 mm.
-- **Preuves :** `docs/sessions/preuves/2026-12-18/V8-MGF-RUNTIME-VALIDATION-E3E4/E5-place-sequence.json`, `E5-summary.json`, `E5-state-before-reopt-c1.json`.
-- **Condition de résolution :** garde collision bbox/pin-à-pin effective dans le fallback/placement + test runtime prouvant refus/ajustement du cas C1-C2.
+- **Statut :** RǸsolu (2026-12-18, PR #301 mergǸe)
+- **Cause :** fallback placement pouvait placer C2 �� (56.31,46.19) puis C1 �� (55.31,46.19) (distance centre-centre 1.0 mm, disques 5 mm). Fallback sans garde bbox bloquante; `verifyPlacement` non appliquǸ au fallback; `estimateFootprintSize` dǸfaut 2x2 pour THT; r��gle courtyard proxy `d<0.1`.
+- **Correctif (commit `c1bb2bf`, PR #301 / merge `5394841a5e050c0953b9624616e85bda5c174b78`) :** `estimateFootprintSize` THT connus + `boxesOverlap` + `PLACEMENT_CLEARANCE_MM=0.25`; `fallbackPosition` recherche spirale dǸterministe (10mm/400 candidats) sans repli en collision, retourne null si no_safe_position; route valide bbox/clearance commun LLM+fallback avant `markFixed` (422 `placement_failed/no_safe_position`); `ruleCourtyardCollision` en bbox+clearance.
+- **Preuves :** tests ciblǸs 56 PASS (place-component/assembly-rules/placement-verify/route); `docs/sessions/preuves/2026-12-18/V8-MGF-COLLISION-FIX/runtime-proof.json` (ancien 1.0mm overlap true -> nouveau C2 54.31,44.19 / C1 60.31,42.19 overlap false, verifyOk/courtyardOk true; no_safe_position null).
 
-### `D-MGF-COLLISION-GUARD-INSUFFISANT` — Proxy collision centre-à-centre insuffisant (d<0.1 trop permissif) (Moyenne)
+### `D-MGF-COLLISION-GUARD-INSUFFISANT` - Proxy collision centre-centre insuffisant (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-18, audit/E5) :** la détection collision utilisée comme proxy centre-à-centre (<0.1mm) ne couvre pas le chevauchement réel des empreintes (ex. C1-C2 à 1.0mm, disques 5mm). Pin-à-pin/bbox non calculé.
-- **Preuves :** E4/E5 preuves distances; `D-MGF-C1-C2-MEME-POSITION`.
-- **Condition de résolution :** implémenter mesure bbox/pin-à-pin (ou clearance footprint réelle) et l'utiliser comme garde bloquante.
+- **Statut :** RǸsolu (2026-12-18, PR #301 mergǸe)
+- **Cause :** proxy centre-centre (<0.1mm) ne couvrait pas chevauchement rǸel des empreintes (C1-C2 �� 1.0mm).
+- **Correctif :** `ruleCourtyardCollision` utilise bbox+clearance basǸ sur tailles estimǸes; helper partagǸ `boxesOverlap` + `PLACEMENT_CLEARANCE_MM=0.25`; garde commune route/fallback.
+- **Preuves :** T3 assembly-rules (C1/C2 1.0mm dǸtectǸ); runtime proof collision-fix.
 
 ### `D-CI-LINT-REPO-WIDE` — Lint CI repo-wide en échec sur avance locale (431 erreurs) (Moyenne)
 
