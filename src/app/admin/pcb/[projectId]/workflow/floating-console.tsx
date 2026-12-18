@@ -69,13 +69,12 @@ function fmtTs(ts: string) {
 }
 
 export function FloatingConsoleDock() {
-  const [pos, setPos] = useState<Pos>(defaultPos);
-  const [entries, setEntries] = useState<ConsoleEntry[]>([]);
+  const [pos, setPos] = useState<Pos>(() => loadPos());
+  const [entries, setEntries] = useState<ConsoleEntry[]>(() => getConsoleEntries());
   const [filter, setFilter] = useState<'TOUT' | ConsoleEntryType>('TOUT');
   const [expanded, setExpanded] = useState<string | null>(null);
   const dragRef = useRef<{ mode: 'drag' | 'resize'; sx: number; sy: number; origin: Pos } | null>(null);
 
-  useEffect(() => { setPos(loadPos()); setEntries(getConsoleEntries()); }, []);
   useEffect(() => subscribeConsole(setEntries), []);
   useEffect(() => { if (typeof window !== 'undefined') savePos(pos); }, [pos]);
 

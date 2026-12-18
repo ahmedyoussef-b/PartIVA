@@ -249,10 +249,10 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
             count,
             fallback,
             placed: placedArr,
-            verdict: (json as any)?.verdict ?? null,
-            state: (json as any)?.state ? {
-              currentIndex: (json as any).state.currentIndex,
-              components: ((json as any).state.components || []).map((c: any) => ({ ref: c.ref, x: c.x, y: c.y, status: c.status, score: c.score })),
+            verdict: (json as { verdict?: unknown }).verdict ?? null,
+            state: (json as { state?: { currentIndex?: number; components?: Array<{ ref?: string; x?: number; y?: number; status?: string; score?: number | null }> } }).state ? {
+              currentIndex: (json as { state: { currentIndex?: number } }).state.currentIndex,
+              components: (((json as { state: { components?: Array<{ ref?: string; x?: number; y?: number; status?: string; score?: number | null }> } }).state.components) || []).map((c) => ({ ref: c.ref, x: c.x, y: c.y, status: c.status, score: c.score })),
             } : null,
           },
           impact: fallback ? 'Mode dégradé (fallback LLM)' : 'Placement MGF',

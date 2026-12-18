@@ -255,7 +255,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       });
       const contentType = res.headers.get('content-type') || '';
       const bodyText = await res.text();
-      let json: any = null;
+      let json: { ok?: boolean; error?: string; [k: string]: unknown } | null = null;
       if (contentType.includes('application/json')) {
         try {
           json = JSON.parse(bodyText);
