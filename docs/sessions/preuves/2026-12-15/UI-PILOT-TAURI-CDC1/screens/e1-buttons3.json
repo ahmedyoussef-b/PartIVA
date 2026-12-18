@@ -1,0 +1,42 @@
+{
+  "url": "http://localhost:3100/admin/pcb/cmxcgfelq00002ofc4sty18if/workflow",
+  "buttons": [
+    {
+      "text": "Déconnexion",
+      "disabled": false,
+      "visible": true
+    },
+    {
+      "text": "Basculer la navigation",
+      "disabled": false,
+      "visible": true
+    },
+    {
+      "text": "Changer le mode d'affichage",
+      "disabled": false,
+      "visible": true
+    },
+    {
+      "text": "Déconnexion",
+      "disabled": false,
+      "visible": true
+    },
+    {
+      "text": "Réinitialiser",
+      "disabled": false,
+      "visible": true
+    },
+    {
+      "text": "CDC validé ✓",
+      "disabled": true,
+      "visible": true
+    },
+    {
+      "text": "Générer les composants",
+      "disabled": false,
+      "visible": true
+    }
+  ],
+  "bodyLen": 3287,
+  "bodyExcerpt": "PartIVA\nATELIER ADMIN\nOPÉRATIONS\nVue d’ensemble\nPCB Studio\nJournal d’Audit\nParamètres\nTéléchargements\nBDD\nMagasin\nRAG\nVoir le site public\nDéconnexion\nBasculer la navigation\nPoste de Contrôle Atelier\nMode Web Admin\nChanger le mode d'affichage\nADM\nahmed\nDéconnexion\nLayout PCB 1 (nouveau workflow)\nCoût BOM : 0.00 DT (≈0.00 EUR)\nOuvrir le layout historique\nFenêtre KiCad vide (aucun composant généré)\nRésultat CDC ✓\n40 exigence(s)\nBloc 1 — Contexte d'usage\n**Extrait client :**\n- usage_type : prototype\n- temp_range : 0-70°C\n- environment : intérieur, pas de vibrations, humidité < 60%\n- lifetime : 5 ans\n**Propositions ingénieur (à valider) :**\n- Tension d'alimentation : 5 V USB (proposition)\n- Courant maximal prévu : ≤30 mA (proposition)\n\nBloc 2 — Fonctionnel\n**Extrait client :**\n- main_functions : Faire clignoter une LED rouge à ~1 Hz\n- inputs : aucun\n- outputs : LED\n- communications : aucune\n**Propositions ingénieur (à valider) :**\n- Aucun besoin d'interface d'entrée supplémentaire (proposition)\n- Sortie unique LED rouge, pilotée par NE555 (proposition)\n- Pas de communication requise (proposition)\n\nBloc 3 — Électronique\n**Extrait client :**\n- Alimentation 5 V, ≤30 mA (proposé)\n**Propositions ingénieur (à valider) :**\n- NE555 en mode astable, R1=10 kΩ, R2=10 kΩ, C=10 µF → f≈1 Hz (proposition)\n- Résistance série LED ≈ 220 Ω (proposition, calcul : (5 V‑2 V)/0.015 A)\n- Condensateur de découplage 0,1 µF près du NE555 (proposition)\n- LED rouge 2 V, 15 mA (proposition)\n\nBloc 4 — Mécanique\n**Extrait client :**\n- dimensions : 30 mm x 20 mm x 1.6 mm\n- mounting : vis\n- connector_position : bord latéral\n- aesthetics : boîtier noir, LED visible\n**Propositions ingénieur (à valider) :**\n- Boîtier en plastique ABS noir, ouverture pour LED (proposition)\n- Fixation par 2 vis M2 (proposition)\n- Connecteur d'alimentation micro‑USB sur le bord latéral (proposition)\n\nBloc 5 - Fabrication\n**Extrait client :**\n- Non renseigné par le client\n**Propositions ingénieur (à valider) :**\n- Quantité prévue : 105 (à valider)\n- Budget approximatif par carte : 2 DT (à valider)\n- Fabricant : JLCPCB (à valider)\n- Délai souhaité : 1 semaines (à valider)\n\nBloc 6 — Qualité\n**Extrait client :**\n- Non renseigné par le client\n**Propositions ingénieur (à valider) :**\n- Tests fonctionnels : clignotement à 1 Hz, mesure courant <30 mA, test de température 0‑70 °C (proposition)\n- Fiabilité : MTBF > 10 000 h, conformité à durée de vie 5 ans (proposition)\n- Normes : CE, RoHS (proposition)\n\nBloc 7 - Coût\n**Extrait client :**\n- Non renseigné par le client\n**Propositions ingénieur (à valider) :**\n- Coût estimé des composants (NE555, LED, résistances, condensateurs, connecteur USB) : ~0,80 DT par unité - proposition\n- Coût de fabrication PCB 2 couches (fabricant JLCPCB, 105 pièces, 10 mm×10 mm) : ~0,50 DT par carte - proposition\n- Coût d'assemblage (SMT + main‑d'œuvre) : ~0,70 DT par carte - proposition\n- Coût total estimé par carte (composants + PCB + assemblage) : ~2,00 DT - à valider\n- Budget cible recommandé (en incluant marge 10 %) : ~2,20 DT par carte - à valider\nAucun résultat de pipeline : lancez la génération.\nRepartir du CDC validé\nRéinitialiser\n1. Cahier des charges\nCDC validé.\nCDC validé ✓\n2. Générer les composants\nGénérer les composants du board (LLM).\nGénérer les composants"
+}

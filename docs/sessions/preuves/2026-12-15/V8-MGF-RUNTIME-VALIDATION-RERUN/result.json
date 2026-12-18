@@ -1,0 +1,331 @@
+{
+  "loginStatus": 200,
+  "nav0": {
+    "ok": true,
+    "attempt": 2,
+    "len": 576,
+    "url": "http://localhost:3100/admin/pcb/cmxcgfelq00002ofc4sty18if/workflow"
+  },
+  "resetVisible": true,
+  "resetApi": {
+    "error": "TimeoutError: page.waitForResponse: Timeout 120000ms exceeded while waiting for event \"response\""
+  },
+  "stateExistsAfterReset": true,
+  "nav1": {
+    "ok": true,
+    "attempt": 1,
+    "len": 594,
+    "url": "http://localhost:3100/admin/pcb/cmxcgfelq00002ofc4sty18if/workflow"
+  },
+  "genVisible": true,
+  "genApiStatus": null,
+  "genApiError": "TimeoutError: page.waitForResponse: Timeout 300000ms exceeded while waiting for event \"response\"",
+  "stateExistsAfterGenerate": true,
+  "stateAfterGenerate": {
+    "currentIndex": 8,
+    "board": {
+      "widthMm": 70,
+      "heightMm": 55,
+      "originX": 0,
+      "originY": 0
+    },
+    "order": [
+      "U1",
+      "C2",
+      "R1",
+      "R2",
+      "C1",
+      "R3",
+      "D1",
+      "J1"
+    ],
+    "comps": [
+      {
+        "ref": "U1",
+        "x": 50,
+        "y": 52,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : U1 positionné à (50, 52) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "R1",
+        "x": 52,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : R1 conforme (distance pins 2.8 mm <= 10 mm)."
+      },
+      {
+        "ref": "R2",
+        "x": 59.62,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : R2 conforme (distance pins 2.8 mm <= 10 mm)."
+      },
+      {
+        "ref": "R3",
+        "x": 23,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : R3 positionné à (23, 22) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "C1",
+        "x": 55.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : C1 conforme (distance pins 7.2 mm <= 10 mm)."
+      },
+      {
+        "ref": "C2",
+        "x": 56.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : C2 conforme (distance pins 2.0 mm <= 5 mm)."
+      },
+      {
+        "ref": "D1",
+        "x": 38,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : D1 positionné à (38, 22) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "J1",
+        "x": 3,
+        "y": 39,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : J1 positionné à (3, 39) mm en fonction des composants déjà fixés."
+      }
+    ]
+  },
+  "placeVisible": false,
+  "placeApiStatus": null,
+  "placeApiError": null,
+  "stateAfterPlace": {
+    "currentIndex": 8,
+    "board": {
+      "widthMm": 70,
+      "heightMm": 55,
+      "originX": 0,
+      "originY": 0
+    },
+    "order": [
+      "U1",
+      "C2",
+      "R1",
+      "R2",
+      "C1",
+      "R3",
+      "D1",
+      "J1"
+    ],
+    "comps": [
+      {
+        "ref": "U1",
+        "x": 50,
+        "y": 52,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : U1 positionné à (50, 52) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "R1",
+        "x": 52,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : R1 conforme (distance pins 2.8 mm <= 10 mm)."
+      },
+      {
+        "ref": "R2",
+        "x": 59.62,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : R2 conforme (distance pins 2.8 mm <= 10 mm)."
+      },
+      {
+        "ref": "R3",
+        "x": 23,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : R3 positionné à (23, 22) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "C1",
+        "x": 55.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : C1 conforme (distance pins 7.2 mm <= 10 mm)."
+      },
+      {
+        "ref": "C2",
+        "x": 56.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : C2 conforme (distance pins 2.0 mm <= 5 mm)."
+      },
+      {
+        "ref": "D1",
+        "x": 38,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : D1 positionné à (38, 22) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "J1",
+        "x": 3,
+        "y": 39,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : J1 positionné à (3, 39) mm en fonction des composants déjà fixés."
+      }
+    ]
+  },
+  "reoptVisible": false,
+  "reoptApiStatus": null,
+  "reoptApiError": null,
+  "stateAfterReopt": {
+    "currentIndex": 8,
+    "board": {
+      "widthMm": 70,
+      "heightMm": 55,
+      "originX": 0,
+      "originY": 0
+    },
+    "order": [
+      "U1",
+      "C2",
+      "R1",
+      "R2",
+      "C1",
+      "R3",
+      "D1",
+      "J1"
+    ],
+    "comps": [
+      {
+        "ref": "U1",
+        "x": 50,
+        "y": 52,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : U1 positionné à (50, 52) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "R1",
+        "x": 52,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : R1 conforme (distance pins 2.8 mm <= 10 mm)."
+      },
+      {
+        "ref": "R2",
+        "x": 59.62,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : R2 conforme (distance pins 2.8 mm <= 10 mm)."
+      },
+      {
+        "ref": "R3",
+        "x": 23,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : R3 positionné à (23, 22) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "C1",
+        "x": 55.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : C1 conforme (distance pins 7.2 mm <= 10 mm)."
+      },
+      {
+        "ref": "C2",
+        "x": 56.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "cascade_revalidated : C2 conforme (distance pins 2.0 mm <= 5 mm)."
+      },
+      {
+        "ref": "D1",
+        "x": 38,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : D1 positionné à (38, 22) mm en fonction des composants déjà fixés."
+      },
+      {
+        "ref": "J1",
+        "x": 3,
+        "y": 39,
+        "status": "fixed",
+        "rotation": 0,
+        "score": 70,
+        "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : J1 positionné à (3, 39) mm en fonction des composants déjà fixés."
+      }
+    ]
+  },
+  "badge": {
+    "count": 0,
+    "visible": false,
+    "text": ""
+  },
+  "hasAppliquer": false,
+  "bodyExcerpt": [
+    "**Propositions ingénieur (à valider) :**",
+    "**Propositions ingénieur (à valider) :**",
+    "**Propositions ingénieur (à valider) :**",
+    "- NE555 en mode astable, R1=10 kΩ, R2=10 kΩ, C=10 µF → f≈1 Hz (proposition)",
+    "**Propositions ingénieur (à valider) :**",
+    "**Propositions ingénieur (à valider) :**",
+    "- Quantité prévue : 105 (à valider)",
+    "- Budget approximatif par carte : 2 DT (à valider)",
+    "- Fabricant : JLCPCB (à valider)",
+    "- Délai souhaité : 1 semaines (à valider)",
+    "**Propositions ingénieur (à valider) :**",
+    "**Propositions ingénieur (à valider) :**",
+    "- Coût total estimé par carte (composants + PCB + assemblage) : ~2,00 DT - à valider",
+    "- Budget cible recommandé (en incluant marge 10 %) : ~2,20 DT par carte - à valider"
+  ]
+}
