@@ -25,7 +25,8 @@ vi.mock('@/lib/pcb/place-component', () => ({
     components: [{ ref, ...point, status: 'fixed', score, rationale }],
   })),
 }));
-vi.mock('@/lib/pcb/placement-verify', () => ({ verifyPlacement: vi.fn(() => ({ ok: true })) }));
+vi.mock('@/lib/pcb/placement-verify', () => ({
+  PLACEMENT_CLEARANCE_MM: 0.25, verifyPlacement: vi.fn(() => ({ ok: true })) }));
 vi.mock('@/lib/pcb/mgf-prompts', () => ({ buildComponentPlacementPrompt: vi.fn(() => 'prompt') }));
 vi.mock('@/lib/pcb/mgf-schemas', () => ({ parseComponentPlacement: vi.fn(() => ({ ref: 'U2', xMm: 1, yMm: 2, rotationDeg: 0, rationale: 'x' })) }));
 vi.mock('@/lib/pcb/placement-judge', () => ({ buildPlacementVerdict: vi.fn(() => ({ accepted: false, score: 40, rationale: 'bad' })) }));

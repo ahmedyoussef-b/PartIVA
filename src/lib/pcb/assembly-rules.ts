@@ -1,5 +1,6 @@
 import type { Design1 } from './design/types';
 import type { PlacementState } from './placement-state';
+import { boxesOverlap, estimateFootprintSize, PLACEMENT_CLEARANCE_MM } from './placement-verify';
 
 export type AssemblySeverity = 'error' | 'warning' | 'info';
 
@@ -130,25 +131,38 @@ export function checkBoardClearance(comps: Comp[], board: PlacementState['board'
 }
 
 export function checkCourtyard(comps: Comp[]): AssemblyRuleResult {
-  // Pas de géométrie courtyard disponible dans placement-state/design1.
-  // Vérification déterministe possible: détecter collisions centre-centre exactes / quasi nulles.
+  // Verification bbox/clearance basee sur tailles estimees (THT connus + defaut).
   const collisions: Array<Record<string, unknown>> = [];
   for (let i = 0; i < comps.length; i++) {
     for (let j = i + 1; j < comps.length; j++) {
       const a = comps[i]!, b = comps[j]!;
-      const d = Math.hypot(a.xMm - b.xMm, a.yMm - b.yMm);
-      if (d < 0.1) collisions.push({ a: a.ref, b: b.ref, centerDistanceMm: Number(d.toFixed(3)) });
+      const sa = estimateFootprintSize(a.footprint);
+      const sb = estimateFootprintSize(b.footprint);
+      const overlap = boxesOverlap(
+        { xMm: a.xMm, yMm: a.yMm, ...sa },
+        { xMm: b.xMm, yMm: b.yMm, ...sb },
+        PLACEMENT_CLEARANCE_MM,
+      );
+      if (overlap) {
+        collisions.push({
+          a: a.ref,
+          b: b.ref,
+          centerDistanceMm: Number(Math.hypot(a.xMm - b.xMm, a.yMm - b.yMm).toFixed(3)),
+          boxA: sa,
+          boxB: sb,
+        });
+      }
     }
   }
   return {
     rule: 'courtyard_ipc7351_level_b',
     ok: collisions.length === 0,
-    severity: collisions.length > 0 ? 'error' : 'warning',
+    severity: collisions.length > 0 ? 'error' : 'info',
     message: collisions.length > 0
-      ? `Collision centre-centre détectée (proxy courtyard): ${collisions.map((c) => `${c.a}/${c.b}`).join(', ')}.`
-      : 'Courtyard IPC-7351 Level B non vérifiable finement (pas de géométrie courtyard). Aucun chevauchement centre-centre détecté.',
-    details: { collisions, requiredClearanceMm: 0.25, basis: 'center-distance proxy; courtyard geometry missing' },
-    needs_review: true,
+      ? `Collision bbox/clearance detectee: ${collisions.map((c) => `${c.a}/${c.b}`).join(', ')}.`
+      : 'Aucun chevauchement bbox/clearance detecte (verification basee sur tailles estimees).',
+    details: { collisions, requiredClearanceMm: PLACEMENT_CLEARANCE_MM, basis: 'bbox-overlap + clearance (estimated sizes)' },
+    needs_review: collisions.length > 0,
   };
 }
 

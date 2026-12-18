@@ -82,15 +82,25 @@ describe('assembly-rules E.2', () => {
     expect(pass.needs_review).toBe(false);
   });
 
-  it('courtyard: pass (proxy) when no center collision', () => {
-    const r = checkCourtyard([{ ref: 'U1', xMm: 35, yMm: 30, rotationDeg: 0 }, { ref: 'R1', xMm: 37, yMm: 26, rotationDeg: 0 }]);
+  it('courtyard: pass bbox/clearance when no overlap', () => {
+    const r = checkCourtyard([{ ref: 'U1', xMm: 35, yMm: 30, rotationDeg: 0, footprint: 'Package_DIP:DIP-8_W7.62mm' }, { ref: 'R1', xMm: 50, yMm: 26, rotationDeg: 0, footprint: 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' }]);
     expect(r.ok).toBe(true);
-    expect(r.needs_review).toBe(true);
+    expect(r.details?.collisions).toHaveLength(0);
   });
 
   it('courtyard: fail when centers collide', () => {
-    const r = checkCourtyard([{ ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0 }, { ref: 'R1', xMm: 10, yMm: 10, rotationDeg: 0 }]);
+    const r = checkCourtyard([{ ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0, footprint: 'Package_DIP:DIP-8_W7.62mm' }, { ref: 'R1', xMm: 10, yMm: 10, rotationDeg: 0, footprint: 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' }]);
     expect(r.ok).toBe(false);
+    expect(r.details?.collisions).toHaveLength(1);
+  });
+
+  it('T3: courtyard bbox detecte collision C1/C2 a 1.0mm (cas E5)', () => {
+    const r = checkCourtyard([
+      { ref: 'C2', xMm: 56.31, yMm: 46.19, rotationDeg: 0, footprint: 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm' },
+      { ref: 'C1', xMm: 55.31, yMm: 46.19, rotationDeg: 0, footprint: 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm' },
+    ]);
+    expect(r.ok).toBe(false);
+    expect(r.severity).toBe('error');
     expect(r.details?.collisions).toHaveLength(1);
   });
 

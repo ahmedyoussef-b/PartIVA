@@ -12,7 +12,7 @@ import {
 } from '@/lib/pcb/place-component';
 import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
-import { verifyPlacement } from '@/lib/pcb/placement-verify';
+import { verifyPlacement, PLACEMENT_CLEARANCE_MM } from '@/lib/pcb/placement-verify';
 import { buildPlacementVerdict } from '@/lib/pcb/placement-judge';
 import { revalidateDependents } from '@/lib/pcb/place-cascade';
 import { evaluateAssemblyRules } from '@/lib/pcb/assembly-rules';
@@ -141,6 +141,12 @@ export async function POST(req: Request) {
     fallbackReason?: 'llm_rejected' | 'llm_unavailable';
   }> = [];
 
+  const footprintsByRef: Record<string, string | undefined> = {};
+  for (const c of design.netlist?.components ?? []) {
+    footprintsByRef[c.ref] = c.footprint;
+    footprintsByRef[c.ref.trim().toUpperCase()] = c.footprint;
+  }
+
   for (const ref of refs) {
     const initial = design.placement.components.find(
       (c) => c.ref.trim().toUpperCase() === ref.trim().toUpperCase(),
@@ -162,7 +168,7 @@ export async function POST(req: Request) {
         targetComponent: {
           ref,
           name: initial?.name ?? ref,
-          footprint: initial?.name,
+          footprint: footprintsByRef[ref] ?? initial?.name,
         },
         placedSoFar: fixed,
         ragHits: mappedRagHits,
@@ -213,12 +219,44 @@ export async function POST(req: Request) {
 
     if (!point) {
       if (!fallbackReason) fallbackReason = llmCalled ? 'llm_rejected' : 'llm_unavailable';
-      point = fallbackPosition(state, ref, { reoptimize: !!body.ref });
+      point = fallbackPosition(state, ref, { reoptimize: !!body.ref, footprintsByRef, clearanceMm: PLACEMENT_CLEARANCE_MM });
+      if (!point) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: 'placement_failed',
+            reason: 'no_safe_position',
+            details: { ref, tried: 400, clearanceMm: PLACEMENT_CLEARANCE_MM },
+          },
+          { status: 422 },
+        );
+      }
       rationale = ruleViolation
-        ? `${ruleViolation} — repli déterministe (LLM appelé, verdict rejeté) : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en respectant les composants déjà fixés.`
+        ? `${ruleViolation} - repli déterministe (LLM appelé, verdict rejeté) : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en respectant les composants déjà fixés.`
         : fallbackReason === 'llm_rejected'
-          ? `Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en fonction des composants déjà fixés.`
+          ? `Placement deterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en fonction des composants déjà fixés.`
           : `Placement déterministe de repli (LLM indisponible) : ${ref} positionné à (${point.xMm}, ${point.yMm}) mm en fonction des composants déjà fixés.`;
+    } else {
+      // Garde commune (LLM path): verifier bbox/clearance avant fixation.
+      const candidate = adopted.components.map((c) =>
+        c.ref.trim().toUpperCase() === ref.trim().toUpperCase()
+          ? { ...c, xMm: point!.xMm, yMm: point!.yMm, rotationDeg: point!.rotationDeg }
+          : { ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg },
+      );
+      const v = verifyPlacement(candidate, adopted);
+      if (!v.ok) {
+        const alt = fallbackPosition(state, ref, { reoptimize: !!body.ref, footprintsByRef, clearanceMm: PLACEMENT_CLEARANCE_MM });
+        if (!alt) {
+          return NextResponse.json(
+            { ok: false, error: 'placement_failed', reason: 'no_safe_position', details: { ref, tried: 400, clearanceMm: PLACEMENT_CLEARANCE_MM, verifyErrors: v.errors } },
+            { status: 422 },
+          );
+        }
+        point = alt;
+        source = 'fallback';
+        fallbackReason = 'llm_rejected';
+        rationale = `Placement LLM rejete par verification bbox/clearance (${v.errors.join('; ')}) - repli deterministe: ${ref} positionne a (${point.xMm}, ${point.yMm}) mm.`;
+      }
     }
 
     const finalScore = source === 'llm' && verdictScore !== null ? verdictScore : 70;

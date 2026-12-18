@@ -1,0 +1,51 @@
+{
+  "p1_case_e5": {
+    "c2": {
+      "x": 54.31,
+      "y": 44.19
+    },
+    "c1": {
+      "x": 60.31,
+      "y": 42.19
+    },
+    "dx": 6,
+    "dy": 2,
+    "overlap": false,
+    "verifyOk": true,
+    "verifyErrors": [],
+    "courtyardOk": true,
+    "courtyard": {
+      "collisions": [],
+      "requiredClearanceMm": 0.25,
+      "basis": "bbox-overlap + clearance (estimated sizes)"
+    }
+  },
+  "p3_no_safe_position": {
+    "result": null,
+    "expected": null
+  },
+  "sizes": {
+    "c1": {
+      "widthMm": 5.2,
+      "heightMm": 5.2
+    },
+    "c2": {
+      "widthMm": 5.2,
+      "heightMm": 5.2
+    },
+    "clearanceMm": 0.25
+  },
+  "comparison_e5_old": {
+    "c2": {
+      "x": 56.31,
+      "y": 46.19
+    },
+    "c1": {
+      "x": 55.31,
+      "y": 46.19
+    },
+    "centerDistanceMm": 1,
+    "overlap": true
+  },
+  "note": "New positions avoid bbox overlap (C1 bbox 5.2x5.2 + clearance 0.25). C2 base (56.31,46.19) also overlaps U1 bbox under same guard, so spiral picks nearest safe point."
+}

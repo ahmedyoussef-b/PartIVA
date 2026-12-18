@@ -122,34 +122,40 @@ describe('place-component (Etape C - 1 clic = 1 composant)', () => {
   });
 
   it('9. repli C2 respecte la distance pins meme avec un overlap', async () => {
-    const { state } = await freshState();
+    const { state, design } = await freshState();
+    const footprintsByRef = Object.fromEntries(design.netlist.components.map((c) => [c.ref, c.footprint]));
     let s = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 95, 'IC', true);
     s = markFixed(s, 'R3', { xMm: 53, yMm: 50, rotationDeg: 0 }, 70, 'overlap', true);
-    const p = fallbackPosition(s, 'C2');
-    expect(decouplingGap(p.xMm, p.yMm, 50, 50)).toBeLessThanOrEqual(5);
+    const p = fallbackPosition(s, 'C2', { footprintsByRef });
+    expect(p).not.toBeNull();
+    expect(decouplingGap(p!.xMm, p!.yMm, 50, 50)).toBeLessThanOrEqual(5);
   });
 
   it('8. violation decoupling_distance -> repli accepte, sans 2e appel LLM', async () => {
     const { state, design } = await freshState();
+    const footprintsByRef = Object.fromEntries(design.netlist.components.map((c) => [c.ref, c.footprint]));
     const fixedState = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 95, 'IC', true);
     const fixed = placedSoFar(fixedState);
     const bad = evaluateCandidate('C2', { xMm: 62.31, yMm: 46.19, rotationDeg: 0 }, fixed, design);
     expect(bad.accepted).toBe(false);
     expect(bad.violations[0]?.code).toContain('decoupling_distance');
-    const fallback = fallbackPosition(fixedState, 'C2');
-    expect(evaluateCandidate('C2', fallback, fixed, design).accepted).toBe(true);
-    expect(decouplingGap(fallback.xMm, fallback.yMm, 50, 50)).toBeLessThanOrEqual(5);
+    const fallback = fallbackPosition(fixedState, 'C2', { footprintsByRef });
+    expect(fallback).not.toBeNull();
+    expect(evaluateCandidate('C2', fallback!, fixed, design).accepted).toBe(true);
+    expect(decouplingGap(fallback!.xMm, fallback!.yMm, 50, 50)).toBeLessThanOrEqual(5);
   });
 
   it('11. repli re-optimisation : U1 au coin (8,8) revient au centre, pas (8,8)', async () => {
     const { state } = await freshState();
     const corner = markFixed(state, 'U1', { xMm: 8, yMm: 8, rotationDeg: 0 }, 70, 'ancien repli', false);
     const re = fallbackPosition(corner, 'U1', { reoptimize: true });
-    expect(re.xMm).toBe(35);
-    expect(re.yMm).toBe(27.5);
+    expect(re).not.toBeNull();
+    expect(re!.xMm).toBe(35);
+    expect(re!.yMm).toBe(27.5);
     const fresh = fallbackPosition(state, 'U1');
-    expect(fresh.xMm).toBe(8);
-    expect(fresh.yMm).toBe(8);
+    expect(fresh).not.toBeNull();
+    expect(fresh!.xMm).toBe(8);
+    expect(fresh!.yMm).toBe(8);
   });
 
   it('12. markFixed arrondit x/y a 2 decimales', async () => {
@@ -167,5 +173,40 @@ describe('place-component (Etape C - 1 clic = 1 composant)', () => {
     expect(adopted.board).toEqual({ originX: 0, originY: 0, widthMm: 70, heightMm: 55 });
     expect(adopted.anchors).toEqual([]);
     expect(adopted.components).toHaveLength(8);
+  });
+});
+
+describe('V8-MGF-COLLISION-FIX', () => {
+  it('T1: C1 fallback ne chevauche pas C2 (cas E5)', async () => {
+    const { state, design } = await freshState();
+    const footprintsByRef = Object.fromEntries(design.netlist.components.map((c) => [c.ref, c.footprint]));
+    let s = markFixed(state, 'U1', { xMm: 50, yMm: 50, rotationDeg: 0 }, 100, 'seed', true);
+    s = markFixed(s, 'C2', { xMm: 56.31, yMm: 46.19, rotationDeg: 0 }, 70, 'seed', true);
+    const p = fallbackPosition(s, 'C1', { footprintsByRef });
+    expect(p).not.toBeNull();
+    // ne doit pas retomber sur l'ancien point en collision
+    expect(!(Math.abs(p!.xMm - 55.31) < 0.01 && Math.abs(p!.yMm - 46.19) < 0.01)).toBe(true);
+    const dx = Math.abs(p!.xMm - 56.31);
+    const dy = Math.abs(p!.yMm - 46.19);
+    // bbox C_Disc 5.2x5.2 + clearance 0.25 => overlap si dx < 5.45 et dy < 5.45
+    const overlap = dx < 5.45 && dy < 5.45;
+    expect(overlap).toBe(false);
+  });
+
+  it('T4: retourne null quand aucun point sur n est libre (placement impossible)', async () => {
+    const { state, design } = await freshState();
+    const footprintsByRef = Object.fromEntries(design.netlist.components.map((c) => [c.ref, c.footprint]));
+    // Plateau minuscule + gros composants fixes => pas de place
+    let s = {
+      ...state,
+      board: { originX: 0, originY: 0, widthMm: 10, heightMm: 10 },
+    };
+    s = markFixed(s, 'U1', { xMm: 5, yMm: 5, rotationDeg: 0 }, 100, 'seed', true);
+    // Remplir quasi tout le plateau
+    const blockers = ['R1','R2','R3','C2','C1','D1'];
+    const coords = [[5,2],[5,8],[2,5],[8,5],[2,2],[8,8]];
+    blockers.forEach((ref, i) => { s = markFixed(s, ref, { xMm: coords[i][0], yMm: coords[i][1], rotationDeg: 0 }, 70, 'b', true); });
+    const p = fallbackPosition(s, 'J1', { footprintsByRef });
+    expect(p).toBeNull();
   });
 });
