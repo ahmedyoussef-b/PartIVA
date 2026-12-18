@@ -1701,3 +1701,9 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - E2/E3/E4/E6/E7 prouves; E3c cascade prouvee (test valide: re-opt U1 avec R1/R2/C1/C2 fixes => R2 deplace, R1/C1/C2 conformes). E5: sequence invalide pour cascade U1-only mais a reproduit C1-C2 1.0mm (dette active).
 - Preuves: `docs/sessions/preuves/2026-12-18/V8-MGF-RUNTIME-VALIDATION-E3E4/`, `docs/sessions/preuves/2026-12-18/V8-UI-PROPOSITION-INITIALE-E1E4/`.
 - Dettes ouvertes liees: `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` (Haute), `D-MGF-COLLISION-GUARD-INSUFFISANT` (Moyenne), `D-UI-HYDRATATION-FLAKE` (Moyenne), `D-CI-LINT-REPO-WIDE` (Moyenne).
+
+### V8-MGF-COLLISION-FIX (cloture 2026-12-18)
+- PR #301 mergee sur master (merge commit `5394841a5e050c0953b9624616e85bda5c174b78`, fix `c1bb2bf`).
+- C1-C4: tailles THT connues + `boxesOverlap`/`PLACEMENT_CLEARANCE_MM=0.25`; fallback spirale deterministe sans repli en collision (null si no_safe_position); garde bbox/clearance commune route LLM+fallback (422 placement_failed/no_safe_position); `ruleCourtyardCollision` bbox+clearance.
+- T1-T5: 56 tests cibles PASS. P1/P3: runtime proof `docs/sessions/preuves/2026-12-18/V8-MGF-COLLISION-FIX/runtime-proof.json` (E5 ancien overlap 1.0mm -> nouveau sans overlap, no_safe_position null).
+- Dettes fermees: `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` (Haute), `D-MGF-COLLISION-GUARD-INSUFFISANT` (Moyenne).
