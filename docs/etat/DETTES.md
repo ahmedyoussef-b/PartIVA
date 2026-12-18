@@ -2035,3 +2035,19 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Résolution (2026-12-17) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma). Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
 - **Preuves :** `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-FILE-ONLY-CLARIFICATION/RAPPORT.md`.
 
+### `D-UI-HYDRATATION-FLAKE` — Flake hydratation/rendu partiel workflow (bodyLen ~11) (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-18, V8-PCB-BOARD-RENDER-FIX / V8-UI-PROPOSITION-INITIALE smoke) :** En pilotage Playwright sur `/admin/pcb/[projectId]/workflow` (localhost:3100), la page charge parfois en rendu partiel (`bodyLen=11`, contenu `Chargement...`) au lieu du workflow complet. 3 occurrences observées sur la session. Cause probable : timing hydratation Next.js / WebView Tauri (non isolée). Contournement : readiness guard (retry jusqu'à `bodyLen>200` + sélecteur attendu présent, ex. `workflow-console-toggle`).
+- **Impact :** Bloque les preuves UI automatisées sans garde de readiness; peut masquer des régressions (faux négatifs DOM).
+- **Preuves :** `docs/sessions/preuves/2026-12-18/V8-PCB-BOARD-RENDER-FIX/after-d2-ready.json` (attempt 2), `docs/sessions/preuves/2026-12-18/V8-PCB-BOARD-RENDER-FIX/screens/after-proposal-smoke.png` (rendu OK après garde).
+- **Condition de résolution :** stabiliser le rendu/hydratation (attente explicite robuste intégrée au harness de preuve, ou correction cause racine) + preuve UI sans retry manuel.
+
+### `D-MGF-BOUTON-PLACER-SUIVANT-VALIDE-TOUT` — Bouton "Placer le composant suivant" branché sur validation globale (8/8 fixed) (Haute)
+
+- **Statut :** Résolu (2026-12-18, correctif code + preuve UI runtime)
+- **Preuve résolution :** `docs/sessions/preuves/2026-12-18/V8-UI-PROPOSITION-INITIALE-RERUN3/E7-summary.json` (login 200, MGF visible, proposition initiale acceptée, clic `workflow-place-next-btn` => POST place-component 200, 0/8 -> 1/8 fixed, currentIndex 0->1, U1 score=100 rationale présente, autres pending) + captures `screens/E3-after-accept.png`, `screens/E6-after-place-next.png`, `screens/E7-console.png`.
+- **Cause (2026-12-18, repro Q5) :** Dans `src/app/admin/pcb/[projectId]/workflow/workflow-steps.tsx` (avant correctif), le bouton `workflow-mgf-btn` affichait "Placer le composant suivant (U1)" mais appelait `handleValidatePlacement()` -> `placeComponents({ validate: true })`. L'API `/api/pcb/flux/place-component` (route `validate===true`) marque alors TOUS les composants `fixed` sans calcul de position/score/rationale. Symptôme: 1 clic => 8/8 fixed, `currentIndex=0`, positions inchangées, scores/rationales null.
+- **Preuve cause racine :** code `workflow-steps.tsx` (handleValidatePlacement/placeComponents validate), `src/app/api/pcb/flux/place-component/route.ts` (branche validate), preuve API normale séparée: `docs/sessions/preuves/2026-12-18/V8-UI-PROPOSITION-INITIALE-RERUN/Q5-api-response.json` (ref U1 => 1/8 fixed, score=100, rationale présente).
+- **Correctif code (2026-12-18, ce lot) :** bouton `workflow-place-next-btn` appelle `placeComponents()` (sans ref/all, next pending); bouton séparé `workflow-validate-placement-btn` appelle `handleValidatePlacement()` (validate:true) uniquement quand plus aucun pending.
+- **Condition de résolution :** preuve UI runtime: clic "Placer le composant suivant (U1)" sur état 0/8 pending => 1/8 fixed + score/rationale + position recalculée; bouton "Valider l'emplacement (E.2/E.3)" distinct et non confondu.

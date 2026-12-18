@@ -1,0 +1,293 @@
+{
+  "attempt": 1,
+  "ok": true,
+  "bodyLen": 2322,
+  "textHead": "PartIVA\nATELIER ADMIN\nOPÉRATIONS\nVue d’ensemble\nPCB Studio\nJournal d’Audit\nParamètres\nTéléchargements\nBDD\nMagasin\nRAG\nVoir le site public\nDéconnexion\nBasculer la navigation\nPoste de Contrôle Atelier\nMode Web Admin\nChanger le mode d'affichage\nADM\nahmed\nDéconnexion\nLayout PCB 1 (nouveau workflow)\nCoût BOM : 0.53 DT· 8 comp. (5/8 valorisé)\nConsole\nOuvrir le layout historique\n▾ Contrôles\n+\n−\n100%\nFit\nReset vue\nPan\nDéplacer\nGrille\nPads\nSoie\nRefs\nFab\nNets\nCuivre\nRafraîchir\nVue 3D\nKiCad\n8 composants · 100%\nCurseur hors plateau\nComposants du résultat (8)\nU1\nNE555\nPackage_DIP:DIP-8_W7.62mm\nAbsent du stock\n(20, 20) mm · 0°\nValidé ✓\nRejeter\nRe-optimiser\nR1\n1k\nResistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal\nAbsent du stock\n(6, 6) mm · 0°\nValidé ✓\nRejeter\nRe-optimiser\nR2\n100k\nResistor_TH",
+  "hasConsole": true,
+  "hasMgf": true,
+  "hasComponents": true,
+  "hasCdc": true,
+  "hasInit": true,
+  "hasAccept": true,
+  "hasRefuse": true,
+  "hasPlaceNext": true,
+  "hasApply": false,
+  "hasComponentsBtn": true,
+  "btns": [
+    {
+      "t": "Déconnexion",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Basculer la navigation",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Changer le mode d'affichage",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Déconnexion",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Console",
+      "testid": "workflow-console-toggle",
+      "dis": false
+    },
+    {
+      "t": "▾ Contrôles",
+      "testid": "pcb-toolbar-toggle",
+      "dis": false
+    },
+    {
+      "t": "+",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "−",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "100%",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Fit",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Reset vue",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Pan",
+      "testid": "pcb-btn-pan",
+      "dis": false
+    },
+    {
+      "t": "Déplacer",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Grille",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Pads",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Soie",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Refs",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Fab",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Nets",
+      "testid": "pcb-btn-nets",
+      "dis": false
+    },
+    {
+      "t": "Cuivre",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Rafraîchir",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Vue 3D",
+      "testid": "pcb-btn-3d",
+      "dis": false
+    },
+    {
+      "t": "KiCad",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Validé ✓",
+      "testid": null,
+      "dis": true
+    },
+    {
+      "t": "Rejeter",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Re-optimiser",
+      "testid": "component-reoptimize-U1",
+      "dis": false
+    },
+    {
+      "t": "Validé ✓",
+      "testid": null,
+      "dis": true
+    },
+    {
+      "t": "Rejeter",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Re-optimiser",
+      "testid": "component-reoptimize-R1",
+      "dis": false
+    },
+    {
+      "t": "Validé ✓",
+      "testid": null,
+      "dis": true
+    },
+    {
+      "t": "Rejeter",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Re-optimiser",
+      "testid": "component-reoptimize-R2",
+      "dis": false
+    },
+    {
+      "t": "Validé ✓",
+      "testid": null,
+      "dis": true
+    },
+    {
+      "t": "Rejeter",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Re-optimiser",
+      "testid": "component-reoptimize-R3",
+      "dis": false
+    },
+    {
+      "t": "Validé ✓",
+      "testid": null,
+      "dis": true
+    },
+    {
+      "t": "Rejeter",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Re-optimiser",
+      "testid": "component-reoptimize-C1",
+      "dis": false
+    },
+    {
+      "t": "Validé ✓",
+      "testid": null,
+      "dis": true
+    },
+    {
+      "t": "Rejeter",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Re-optimiser",
+      "testid": "component-reoptimize-C2",
+      "dis": false
+    },
+    {
+      "t": "Validé ✓",
+      "testid": null,
+      "dis": true
+    },
+    {
+      "t": "Rejeter",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Re-optimiser",
+      "testid": "component-reoptimize-D1",
+      "dis": false
+    },
+    {
+      "t": "Validé ✓",
+      "testid": null,
+      "dis": true
+    },
+    {
+      "t": "Rejeter",
+      "testid": null,
+      "dis": false
+    },
+    {
+      "t": "Re-optimiser",
+      "testid": "component-reoptimize-J1",
+      "dis": false
+    },
+    {
+      "t": "Réinitialiser",
+      "testid": "workflow-reset-btn",
+      "dis": false
+    },
+    {
+      "t": "CDC validé ✓",
+      "testid": "workflow-cdc-btn",
+      "dis": true
+    },
+    {
+      "t": "Générer les composants ✓",
+      "testid": "workflow-components-btn",
+      "dis": true
+    },
+    {
+      "t": "Placer le composant suivant (U1)",
+      "testid": "workflow-place-next-btn",
+      "dis": false
+    },
+    {
+      "t": "Valider l'emplacement (E.2/E.3)",
+      "testid": "workflow-validate-placement-btn",
+      "dis": true
+    },
+    {
+      "t": "Placer tout",
+      "testid": "workflow-place-all-btn",
+      "dis": false
+    },
+    {
+      "t": "Accepter",
+      "testid": "workflow-initial-proposal-accept",
+      "dis": false
+    },
+    {
+      "t": "Refuser",
+      "testid": "workflow-initial-proposal-refuse",
+      "dis": false
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "loginStatus": 200,
+  "ready": {
+    "attempt": 1,
+    "ok": true,
+    "bodyLen": 4059,
+    "hasInit": true,
+    "hasMgf": true,
+    "hasComponents": true,
+    "hasPlaceNext": true,
+    "hasValidateBtn": true,
+    "hasApply": false
+  },
+  "accepted": true,
+  "e3": {
+    "hasInit": false,
+    "hasPlaceNext": true,
+    "hasPlaceAll": true,
+    "hasApply": false,
+    "hasValidateBtn": true,
+    "localStorageAccepted": "accepted"
+  },
+  "clickResult": {
+    "clicked": true,
+    "label": "Placer le composant suivant (U1)",
+    "status": 200,
+    "body": {
+      "ok": true
+    }
+  },
+  "stateBeforeClick": {
+    "count": 8,
+    "fixed": 0,
+    "currentIndex": 0
+  },
+  "stateAfterClick": {
+    "count": 8,
+    "fixed": 1,
+    "currentIndex": 1,
+    "components": [
+      {
+        "ref": "U1",
+        "status": "fixed",
+        "x": 50,
+        "y": 50,
+        "score": 100,
+        "hasRationale": true
+      },
+      {
+        "ref": "R1",
+        "status": "pending",
+        "x": 6,
+        "y": 6,
+        "score": null,
+        "hasRationale": false
+      },
+      {
+        "ref": "R2",
+        "status": "pending",
+        "x": 20,
+        "y": 42,
+        "score": null,
+        "hasRationale": false
+      },
+      {
+        "ref": "R3",
+        "status": "pending",
+        "x": 45,
+        "y": 24,
+        "score": null,
+        "hasRationale": false
+      },
+      {
+        "ref": "C1",
+        "status": "pending",
+        "x": 6,
+        "y": 42,
+        "score": null,
+        "hasRationale": false
+      },
+      {
+        "ref": "C2",
+        "status": "pending",
+        "x": 38,
+        "y": 8,
+        "score": null,
+        "hasRationale": false
+      },
+      {
+        "ref": "D1",
+        "status": "pending",
+        "x": 60,
+        "y": 22,
+        "score": null,
+        "hasRationale": false
+      },
+      {
+        "ref": "J1",
+        "status": "pending",
+        "x": 6,
+        "y": 24,
+        "score": null,
+        "hasRationale": false
+      }
+    ]
+  },
+  "posts": [
+    {
+      "url": "http://localhost:3100/api/pcb/flux/place-component",
+      "status": 200
+    }
+  ],
+  "consoleTextHead": "Console workflow (CDC → netlist)\n5/5\nCopier\nJSON\nVider\n×\nTOUT\nACTION\nAPI\nGÉNÉRATION\nPLACEMENT\nRE-OPT\nVERDICT\nRAG\nERREUR\nCDC\n11:44:36\nPLACEMENT\nPlacer le composant suivant — résultat (1 composant(s), fallback=false)\n+\nimpact: Placement MGF\n11:44:36\nPLACEMENT\nPlacer le composant suivant — réponse 200\n+\nimpact: Flux MGF placement/validation\n11:44:31\nPLACEMENT\nPlacer le composant suivant — requête POST\n+\nimpact: Flux MGF placement/validation\n11:44:31\nPLACEMENT\nPlacer le composant suivant — demandé\n+\nimpact: Flux MGF placement\n11:44:29\nACTION\nProposition initiale acceptée\n+\nimpact: Mode placement activé (base conservée)"
+}

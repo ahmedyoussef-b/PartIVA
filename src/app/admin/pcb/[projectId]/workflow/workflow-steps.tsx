@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
 import type { PlacementState } from '@/lib/pcb/placement-state';
 import { nextPendingRef, placementProgress } from '@/lib/pcb/placement-ui';
+import { emitConsoleEntry, loggedFetch } from './workflow-console';
 
 const NEXT_LABELS: Record<string, { label: string; anchor: string }> = {
   components: { label: 'Générer les composants', anchor: 'card-sourcing' },
@@ -63,10 +64,20 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   });
   // Etape C - placement d'un seul composant a la fois.
   const [placementState, setPlacementState] = useState<PlacementState | null>(null);
+  const [initialProposalHandled, setInitialProposalHandled] = useState<'accepted' | 'refused' | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const v = window.localStorage.getItem(`pcb-initial-proposal:${projectId}`);
+    return v === 'accepted' || v === 'refused' ? v : null;
+  });
   const [placeComponentMsg, setPlaceComponentMsg] = useState<string | null>(null);
   const [lastPlacementFallback, setLastPlacementFallback] = useState(false);
   const nextRef = nextPendingRef(placementState);
   const progress = placementProgress(placementState);
+  const initialProposal = !!placementState &&
+    Array.isArray(placementState.components) &&
+    placementState.components.length > 0 &&
+    (placementState.components.every((c) => c.status === 'pending') && (placementState.currentIndex ?? 0) === 0);
+  const initialProposalActive = initialProposal && !initialProposalHandled;
   const [allComponentsValidated, setAllComponentsValidated] = useState(false);
   // P2.6 - nets : generation, affichage, validation/rejet par net, application.
   const [netsBusy, setNetsBusy] = useState(false);
@@ -159,20 +170,24 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   const generateComponents = async () => {
     setGenerating(true);
     setResetError(null);
+    emitConsoleEntry({ type: 'GÉNÉRATION', summary: 'Génération des composants demandée', impact: 'CDC → DESIGN1 / composants' });
     try {
-      const res = await fetch('/api/pcb/design', {
+      const res = await loggedFetch('/api/pcb/design', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ projectId }),
-      });
+      }, { type: 'GÉNÉRATION', summary: 'Générer les composants', impact: 'Flux CDC → netlist/composants' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.message || json.error || `Erreur ${res.status}`);
       window.localStorage.setItem(`pcb-workflow-generated:${projectId}`, '1');
       setGenerated(true);
+      emitConsoleEntry({ type: 'GÉNÉRATION', summary: 'Composants générés (réponse OK)', detail: { keys: Object.keys((json as Record<string, unknown>) || {}) }, impact: 'Étape suivante: placement/validation' });
       window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
     } catch (e) {
-      setResetError(e instanceof Error ? e.message : 'Génération impossible');
+      const msg = e instanceof Error ? e.message : 'Génération impossible';
+      setResetError(msg);
+      emitConsoleEntry({ type: 'ERREUR', summary: 'Génération composants échouée', detail: { error: msg } });
     } finally {
       setGenerating(false);
     }
@@ -202,20 +217,46 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       setMgfBusy(true);
       setMgfError(null);
       setPlaceComponentMsg(null);
+      const actionType = opts.validate ? 'VERDICT' : opts.ref ? 'RE-OPT' : 'PLACEMENT';
+      const summary = opts.validate
+        ? 'Validation emplacement (E.2/E.3)'
+        : opts.ref
+          ? `Re-optimiser ${opts.ref}`
+          : opts.all
+            ? 'Placer tous les composants'
+            : 'Placer le composant suivant';
+      emitConsoleEntry({ type: actionType, summary: `${summary} — demandé`, detail: opts, impact: 'Flux MGF placement' });
       try {
-        const res = await fetch('/api/pcb/flux/place-component', {
+        const res = await loggedFetch('/api/pcb/flux/place-component', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ projectId, ...opts }),
-        });
+        }, { type: actionType, summary, impact: 'Flux MGF placement/validation' });
         const json = await res.json().catch(() => ({}));
         if (!res.ok || json.ok === false) {
           throw new Error(json.error || `Erreur ${res.status}`);
         }
         setPlacementState(json.state as PlacementState);
-        const placedArr = Array.isArray(json.placed) ? (json.placed as Array<{ source?: string }>) : [];
+        const placedArr = Array.isArray(json.placed) ? (json.placed as Array<{ ref?: string; x?: number; y?: number; source?: string; score?: number; rationale?: string }>) : [];
         const count = placedArr.length;
-        setLastPlacementFallback(placedArr.some((p) => p?.source === 'fallback'));
+        const fallback = placedArr.some((p) => p?.source === 'fallback');
+        setLastPlacementFallback(fallback);
+        emitConsoleEntry({
+          type: opts.validate ? 'VERDICT' : actionType,
+          summary: `${summary} — résultat (${count} composant(s), fallback=${fallback})`,
+          detail: {
+            opts,
+            count,
+            fallback,
+            placed: placedArr,
+            verdict: (json as any)?.verdict ?? null,
+            state: (json as any)?.state ? {
+              currentIndex: (json as any).state.currentIndex,
+              components: ((json as any).state.components || []).map((c: any) => ({ ref: c.ref, x: c.x, y: c.y, status: c.status, score: c.score })),
+            } : null,
+          },
+          impact: fallback ? 'Mode dégradé (fallback LLM)' : 'Placement MGF',
+        });
         setPlaceComponentMsg(
           opts.validate
             ? (json?.verdict?.assembly?.globalOk && json?.verdict?.quality?.globalOk
@@ -387,12 +428,17 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     }
     setResetting(true);
     setResetError(null);
+    setMgfError(null);
+    setPlaceComponentMsg(null);
+    setPlacementState(null);
+    setLastPlacementFallback(false);
     try {
-      const res = await fetch(`/api/pcb/projects/${projectId}/board`, {
+      emitConsoleEntry({ type: 'ACTION', summary: 'Réinitialisation workflow demandée', detail: { projectId }, impact: 'Reset CDC→placement (archive flux)' });
+      const res = await loggedFetch(`/api/pcb/projects/${projectId}/board`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'reset' }),
-      });
+      }, { type: 'ACTION', summary: 'Reset board/projet', impact: 'Retour état post-CDC' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
       window.localStorage.removeItem(`pcb-workflow-generated:${projectId}`);
@@ -503,20 +549,25 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
           </div>
           <button
             type="button"
-            data-testid="workflow-mgf-btn"
-            disabled={mgfBusy || appliedRunId !== null}
-            onClick={handleValidatePlacement}
-            className={`w-full rounded px-2 py-1 text-xs font-medium ${
-              appliedRunId !== null
-                ? 'border border-emerald-300 bg-emerald-50 text-emerald-700 disabled:opacity-100'
-                : 'bg-primary text-primary-foreground disabled:opacity-50'
-            }`}
+            data-testid="workflow-place-next-btn"
+            disabled={mgfBusy || !placementState || !nextRef}
+            onClick={() => placeComponents()}
+            className="w-full rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
           >
-            {mgfBusy
+            {mgfBusy && nextRef
               ? 'Placement…'
               : nextRef
                 ? `Placer le composant suivant (${nextRef})`
-                : 'Placement terminé ✓'}
+                : 'Tous les composants sont placés'}
+          </button>
+          <button
+            type="button"
+            data-testid="workflow-validate-placement-btn"
+            disabled={mgfBusy || !placementState || !!nextRef}
+            onClick={handleValidatePlacement}
+            className="mt-1 w-full rounded border border-emerald-600 px-2 py-1 text-[11px] font-medium text-emerald-700 disabled:opacity-50"
+          >
+            {mgfBusy && !nextRef ? 'Validation…' : "Valider l'emplacement (E.2/E.3)"}
           </button>
           <button
             type="button"
@@ -565,15 +616,51 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
               ))}
             </div>
           )}
-          <div className="mt-1 text-[11px] text-muted-foreground" data-testid="workflow-proposals-counter">
-            {proposalsCount > 0 ? `Proposition #${proposalCycle}/10` : "Aucune proposition pour l'instant"}
-          </div>
+          {initialProposalActive ? (
+            <div className="mt-2 space-y-1 rounded border bg-background p-2 text-[11px]" data-testid="workflow-initial-proposal">
+              <div className="font-semibold">Proposition initiale (placement-state)</div>
+              <div className="text-muted-foreground">
+                {placementState?.components?.length ?? 0} composants · tous en attente · ordre: {(placementState?.order || []).join(', ')}
+              </div>
+              <div className="text-muted-foreground">Accepter = garder cette base et passer au placement. Refuser = passer aussi au placement (repositionnement manuel/séquentiel).</div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  data-testid="workflow-initial-proposal-accept"
+                  className="rounded border border-emerald-600 px-2 py-1 text-emerald-700"
+                  onClick={() => {
+                    setInitialProposalHandled('accepted');
+                    window.localStorage.setItem(`pcb-initial-proposal:${projectId}`, 'accepted');
+                    emitConsoleEntry({ type: 'ACTION', summary: 'Proposition initiale acceptée', detail: { projectId }, impact: 'Mode placement activé (base conservée)' });
+                  }}
+                >
+                  Accepter
+                </button>
+                <button
+                  type="button"
+                  data-testid="workflow-initial-proposal-refuse"
+                  className="rounded border border-amber-600 px-2 py-1 text-amber-700"
+                  onClick={() => {
+                    setInitialProposalHandled('refused');
+                    window.localStorage.setItem(`pcb-initial-proposal:${projectId}`, 'refused');
+                    emitConsoleEntry({ type: 'ACTION', summary: 'Proposition initiale refusée', detail: { projectId }, impact: 'Mode placement activé (repositionnement)' });
+                  }}
+                >
+                  Refuser
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-1 text-[11px] text-muted-foreground" data-testid="workflow-proposals-counter">
+              {proposalsCount > 0 ? `Proposition #${proposalCycle}/10` : "Aucune proposition pour l'instant"}
+            </div>
+          )}
           {mgfError && (
             <div className="mt-2 rounded border border-red-200 bg-red-50 p-1.5 text-[11px] text-red-700">
               {mgfError}
             </div>
           )}
-          {placeProposal && (
+          {!initialProposalActive && placeProposal && (
             <div
               className="mt-2 space-y-1 rounded border bg-background p-1.5 text-[11px]"
               data-testid="workflow-placement-proposal"

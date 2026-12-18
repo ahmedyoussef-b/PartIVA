@@ -10,6 +10,7 @@ import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
 import { WorkflowPreview } from './workflow-preview';
 import { VerticalSplit } from './vertical-split';
+import { FloatingConsoleDock } from './floating-console';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +43,7 @@ export default async function PcbWorkflowPage({
         </h1>
         <div className="flex flex-wrap items-center gap-3">
           <WorkflowCostCounter projectId={projectId} />
+          <FloatingConsoleDock />
           <Link
             href={`/admin/pcb/${projectId}`}
             className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"

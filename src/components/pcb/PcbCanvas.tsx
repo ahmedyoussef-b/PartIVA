@@ -253,8 +253,24 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       const res = await fetch(url, {
         cache: 'no-store',
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      const contentType = res.headers.get('content-type') || '';
+      const bodyText = await res.text();
+      let json: any = null;
+      if (contentType.includes('application/json')) {
+        try {
+          json = JSON.parse(bodyText);
+        } catch {
+          const excerpt = bodyText.slice(0, 160).replace(/\s+/g, ' ').trim();
+          throw new Error(`HTTP ${res.status} — JSON invalide (${excerpt})`);
+        }
+      } else if (!res.ok) {
+        const excerpt = bodyText.slice(0, 160).replace(/\s+/g, ' ').trim();
+        throw new Error(`HTTP ${res.status} — réponse non-JSON (${contentType || 'sans content-type'}): ${excerpt}`);
+      } else {
+        const excerpt = bodyText.slice(0, 160).replace(/\s+/g, ' ').trim();
+        throw new Error(`HTTP ${res.status} — réponse non-JSON inattendue (${contentType || 'sans content-type'}): ${excerpt}`);
+      }
+      if (!res.ok) throw new Error(json?.error || `Erreur ${res.status}`);
       setData(json as BoardData);
       setError(null);
     } catch (e) {

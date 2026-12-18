@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 import { generateDesign } from '@/lib/pcb/design/design-engine';
 import { getDesign } from '@/lib/pcb/design/design-store';
+import { initPlacementState } from '@/lib/pcb/placement-state';
 
 export const runtime = 'nodejs';
 
@@ -19,6 +20,13 @@ export async function POST(req: Request) {
     const projectId = String(body.projectId || '').trim();
     if (!projectId) return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
     const design = await generateDesign(projectId);
+
+    // B: initialiser la proposition de placement (8 pending) pour le workflow MGF.
+    try {
+      await initPlacementState(projectId);
+    } catch (e) {
+      console.warn('[PCB:DESIGN] initPlacementState échoué', e);
+    }
 
     // A2 — Propager le board DESIGN1 vers le projet, uniquement si le projet
     // n'a pas déjà un board référencé (préserver un upload manuel).
