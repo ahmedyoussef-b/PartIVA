@@ -2051,3 +2051,25 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuve cause racine :** code `workflow-steps.tsx` (handleValidatePlacement/placeComponents validate), `src/app/api/pcb/flux/place-component/route.ts` (branche validate), preuve API normale séparée: `docs/sessions/preuves/2026-12-18/V8-UI-PROPOSITION-INITIALE-RERUN/Q5-api-response.json` (ref U1 => 1/8 fixed, score=100, rationale présente).
 - **Correctif code (2026-12-18, ce lot) :** bouton `workflow-place-next-btn` appelle `placeComponents()` (sans ref/all, next pending); bouton séparé `workflow-validate-placement-btn` appelle `handleValidatePlacement()` (validate:true) uniquement quand plus aucun pending.
 - **Condition de résolution :** preuve UI runtime: clic "Placer le composant suivant (U1)" sur état 0/8 pending => 1/8 fixed + score/rationale + position recalculée; bouton "Valider l'emplacement (E.2/E.3)" distinct et non confondu.
+
+### `D-PREUVES-SECRET-EN-CLAIR` — Secret en clair dans un script de preuve (Haute)
+
+- **Statut :** Active (redigé localement, non commité)
+- **Cause (2026-12-18, scan avant commit preuves 2026-12-15) :** `docs/sessions/preuves/2026-12-15/UI-PILOT-TAURI-CDC1/capture-ui.mjs` contenait un mot de passe en clair (détecté par scan). Risque de fuite si commité/poussé.
+- **Action immédiate :** valeur redigée en `<REDACTED>` dans le fichier local; re-scan ciblé sans hit restant.
+- **Preuves :** rapport d'audit session (scan ciblé), fichier local redigé (ne pas recopier le secret).
+- **Condition de résolution :** re-scan clean confirmé, commit ne contenant pas le secret, règle/process: scripts de preuve doivent lire les credentials depuis env/.env.local.
+
+### `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` — Fallback placement peut produire C1-C2 en chevauchement (1.0 mm) (Haute)
+
+- **Statut :** Active
+- **Cause (2026-12-18, E5) :** le flux réel de placement (fallback déterministe) a placé C2 à (56.31,46.19) puis C1 à (55.31,46.19) — distance ancre-à-ancre 1.0 mm, insuffisant pour deux disques 5 mm.
+- **Preuves :** `docs/sessions/preuves/2026-12-18/V8-MGF-RUNTIME-VALIDATION-E3E4/E5-place-sequence.json`, `E5-summary.json`, `E5-state-before-reopt-c1.json`.
+- **Condition de résolution :** garde collision bbox/pin-à-pin effective dans le fallback/placement + test runtime prouvant refus/ajustement du cas C1-C2.
+
+### `D-MGF-COLLISION-GUARD-INSUFFISANT` — Proxy collision centre-à-centre insuffisant (d<0.1 trop permissif) (Moyenne)
+
+- **Statut :** Active
+- **Cause (2026-12-18, audit/E5) :** la détection collision utilisée comme proxy centre-à-centre (<0.1mm) ne couvre pas le chevauchement réel des empreintes (ex. C1-C2 à 1.0mm, disques 5mm). Pin-à-pin/bbox non calculé.
+- **Preuves :** E4/E5 preuves distances; `D-MGF-C1-C2-MEME-POSITION`.
+- **Condition de résolution :** implémenter mesure bbox/pin-à-pin (ou clearance footprint réelle) et l'utiliser comme garde bloquante.

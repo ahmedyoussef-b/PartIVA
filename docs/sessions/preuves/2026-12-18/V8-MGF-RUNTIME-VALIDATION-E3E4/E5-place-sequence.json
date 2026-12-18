@@ -1,0 +1,66 @@
+[
+  {
+    "label": "place-C2",
+    "status": 200,
+    "ok": true,
+    "placed": [
+      {
+        "ref": "C2",
+        "x": 56.31,
+        "y": 46.19,
+        "source": "fallback",
+        "score": 70
+      }
+    ],
+    "fixedAfter": 2,
+    "currentIndex": 2
+  },
+  {
+    "label": "place-R1",
+    "status": 200,
+    "ok": true,
+    "placed": [
+      {
+        "ref": "R1",
+        "x": 56.5,
+        "y": 53,
+        "source": "llm",
+        "score": 88.2
+      }
+    ],
+    "fixedAfter": 3,
+    "currentIndex": 3
+  },
+  {
+    "label": "place-R2",
+    "status": 200,
+    "ok": true,
+    "placed": [
+      {
+        "ref": "R2",
+        "x": 53,
+        "y": 8,
+        "source": "fallback",
+        "score": 70
+      }
+    ],
+    "fixedAfter": 4,
+    "currentIndex": 4
+  },
+  {
+    "label": "place-C1",
+    "status": 200,
+    "ok": true,
+    "placed": [
+      {
+        "ref": "C1",
+        "x": 55.31,
+        "y": 46.19,
+        "source": "fallback",
+        "score": 70
+      }
+    ],
+    "fixedAfter": 5,
+    "currentIndex": 5
+  }
+]
