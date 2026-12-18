@@ -2052,13 +2052,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Correctif code (2026-12-18, ce lot) :** bouton `workflow-place-next-btn` appelle `placeComponents()` (sans ref/all, next pending); bouton séparé `workflow-validate-placement-btn` appelle `handleValidatePlacement()` (validate:true) uniquement quand plus aucun pending.
 - **Condition de résolution :** preuve UI runtime: clic "Placer le composant suivant (U1)" sur état 0/8 pending => 1/8 fixed + score/rationale + position recalculée; bouton "Valider l'emplacement (E.2/E.3)" distinct et non confondu.
 
-### `D-PREUVES-SECRET-EN-CLAIR` — Secret en clair dans un script de preuve (Haute)
+### `D-PREUVES-SECRET-EN-CLAIR` - Secret en clair dans un script de preuve (Haute)
 
-- **Statut :** Active (redigé localement, non commité)
-- **Cause (2026-12-18, scan avant commit preuves 2026-12-15) :** `docs/sessions/preuves/2026-12-15/UI-PILOT-TAURI-CDC1/capture-ui.mjs` contenait un mot de passe en clair (détecté par scan). Risque de fuite si commité/poussé.
-- **Action immédiate :** valeur redigée en `<REDACTED>` dans le fichier local; re-scan ciblé sans hit restant.
-- **Preuves :** rapport d'audit session (scan ciblé), fichier local redigé (ne pas recopier le secret).
-- **Condition de résolution :** re-scan clean confirmé, commit ne contenant pas le secret, règle/process: scripts de preuve doivent lire les credentials depuis env/.env.local.
+- **Statut :** RǸsolu (2026-12-18, redaction mergǸe sur master)
+- **Cause (2026-12-18, scan avant commit preuves 2026-12-15) :** `docs/sessions/preuves/2026-12-15/UI-PILOT-TAURI-CDC1/capture-ui.mjs` contenait un mot de passe en clair (dǸtectǸ par scan). Risque de fuite si commitǸ/poussǸ.
+- **Action :** valeur redigǸe en `<REDACTED>` localement; re-scan ciblǸ clean; commit `0347718` (preuve/redaction) inclus dans PR #299 mergǸe (`b711c32`).
+- **Preuves :** PR #299 / merge commit `b711c321ef0d394ad541bea5bf44b24efcb7af24`; fichier mergǸ contient `<REDACTED>` (pas le secret).
+- **R��gle/process :** scripts de preuve doivent lire les credentials depuis env/.env.local (�� renforcer sǸparǸment si besoin).
 
 ### `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` — Fallback placement peut produire C1-C2 en chevauchement (1.0 mm) (Haute)
 

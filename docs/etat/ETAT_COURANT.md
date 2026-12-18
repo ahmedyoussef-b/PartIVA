@@ -1695,3 +1695,9 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - À la décision du coordinateur : A1 (endpoint pont) / DB postgres joignable / preuve UI+navigateur+CDC1 réel / bbox canonique / autorisation réseau datasheets. Aucune action code sans décision explicite.
 - **2026-12-17 (RAG-PONT-APPLY-POSTGRES-LOCAL, inline env, configs intactes)** : `prisma migrate deploy --schema prisma/schema.web.prisma` exécuté sur postgres local `partiva_test` (localhost:5432) via `DATABASE_URL` inline (sans modifier .env/.env.local/.env.test/schema). Migrations appliquées: `20261211103120_sync_web_schema_drift` + `20261217025218_add_pont_approvisionnement`. 6 tables pont vérifiées présentes. CLI postgres non prouvée (client local sqlite). `D-RAG-PONT-APPLY-POSTGRES` close (local). Neon distant toujours P1001 depuis cette machine.
 - **2026-12-17 (RAG-PONT-CLI-CLARIFICATION, docs-only)** : `D-RAG-PONT-CLI-NON-PROUVE` close par clarification (CLI `pont-run.ts` sqlite-only par décision, dev local ; postgres couvert par migrate deploy `2ccd2f2` + client web). Pas un oubli. Réouverture seulement si CLI postgres explicitement demandé.
+
+### V8-MGF-RUNTIME-VALIDATION (cloture 2026-12-18)
+- PR #299 mergee sur master (merge commit `b711c321ef0d394ad541bea5bf44b24efcb7af24`).
+- E2/E3/E4/E6/E7 prouves; E3c cascade prouvee (test valide: re-opt U1 avec R1/R2/C1/C2 fixes => R2 deplace, R1/C1/C2 conformes). E5: sequence invalide pour cascade U1-only mais a reproduit C1-C2 1.0mm (dette active).
+- Preuves: `docs/sessions/preuves/2026-12-18/V8-MGF-RUNTIME-VALIDATION-E3E4/`, `docs/sessions/preuves/2026-12-18/V8-UI-PROPOSITION-INITIALE-E1E4/`.
+- Dettes ouvertes liees: `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` (Haute), `D-MGF-COLLISION-GUARD-INSUFFISANT` (Moyenne), `D-UI-HYDRATATION-FLAKE` (Moyenne), `D-CI-LINT-REPO-WIDE` (Moyenne).
