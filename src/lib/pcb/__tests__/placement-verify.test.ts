@@ -143,8 +143,17 @@ describe('computeLocalScore', () => {
   });
 
   it('16. condensateur a 3mm de son IC -> bonus decouplage, score > 90', () => {
+    const local: AdoptedFlux = {
+      ...ADOPTED_LOCAL,
+      components: [
+        { ref: 'U1', name: 'IC', footprint: 'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', xMm: 10, yMm: 10, rotationDeg: 0 },
+        { ref: 'C1', name: 'Cap', footprint: 'Capacitor_SMD:C_0603_1608Metric', xMm: 10, yMm: 13, rotationDeg: 0 },
+      ],
+      anchors: [],
+    };
+    const u1 = { ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0 };
     const c1 = { ref: 'C1', xMm: 10, yMm: 13, rotationDeg: 0 };
-    const result = computeLocalScore(c1, [U1, c1], ADOPTED_LOCAL, NETS);
+    const result = computeLocalScore(c1, [u1, c1], local, [{ ref: 'N1', connections: [{ component: 'U1', pin: '1' }, { component: 'C1', pin: '1' }] }]);
     expect(result.score).toBeGreaterThan(90);
     expect(result.reasons.join(' ')).toContain('decouplage de U1');
   });
@@ -239,5 +248,13 @@ describe('estimateRoutability', () => {
     ]);
     expect(ok.maxDensity).toBeCloseTo(6.5, 1);
     expect(ok.warnings).toEqual([]);
+  });
+});
+
+describe('estimateFootprintSize - THT connus', () => {
+  it('T2: THT connus du projet', () => {
+    expect(estimateFootprintSize('Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm')).toEqual({ widthMm: 5.2, heightMm: 5.2 });
+    expect(estimateFootprintSize('Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal')).toEqual({ widthMm: 11.8, heightMm: 2.7 });
+    expect(estimateFootprintSize('Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical')).toEqual({ widthMm: 2.54, heightMm: 5.08 });
   });
 });

@@ -3,6 +3,7 @@ import type { AdoptedFlux } from './adopted-flux';
 import type { Design1 } from './design/types';
 import type { PlacementState, PlacementStateComponent } from './placement-state';
 import { pinOffset, rotateOffset } from './pin-offsets';
+import { boxesOverlap, estimateFootprintSize, PLACEMENT_CLEARANCE_MM } from './placement-verify';
 
 export interface ComponentPoint {
   ref: string;
@@ -106,10 +107,11 @@ export function synthesizeAdopted(state: PlacementState, design: Design1): Adopt
     runId: 'placement-state',
     components: state.components.map((c) => {
       const initial = design.placement.components.find((p) => upper(p.ref) === upper(c.ref));
+      const net = design.netlist.components.find((n) => upper(n.ref) === upper(c.ref));
       return {
         ref: c.ref,
-        name: initial?.name ?? c.ref,
-        footprint: initial?.name,
+        name: initial?.name ?? net?.name ?? c.ref,
+        footprint: net?.footprint ?? initial?.name,
         xMm: c.x,
         yMm: c.y,
         rotationDeg: c.rotation,
@@ -127,20 +129,60 @@ export function synthesizeAdopted(state: PlacementState, design: Design1): Adopt
 export function fallbackPosition(
   state: PlacementState,
   ref: string,
-  opts: { reoptimize?: boolean } = {},
-): Omit<ComponentPoint, 'ref'> {
+  opts: {
+    reoptimize?: boolean;
+    footprintsByRef?: Record<string, string | undefined>;
+    clearanceMm?: number;
+  } = {},
+): Omit<ComponentPoint, 'ref'> | null {
   const b = state.board;
+  const clearanceMm = opts.clearanceMm ?? PLACEMENT_CLEARANCE_MM;
   const clampX = (v: number) =>
     Math.min(Math.max(v, b.originX + 3), b.originX + b.widthMm - 3);
   const clampY = (v: number) =>
     Math.min(Math.max(v, b.originY + 3), b.originY + b.heightMm - 3);
   const u1 = componentByRef(state, 'U1');
   const fixed = placedSoFar(state, ref);
-  const collides = (x: number, y: number) =>
-    fixed.some((p) => Math.abs(p.xMm - x) < 2.5 && Math.abs(p.yMm - y) < 2.5);
+  const footprintOf = (r: string) =>
+    opts.footprintsByRef?.[r] ??
+    opts.footprintsByRef?.[r.trim().toUpperCase()] ??
+    opts.footprintsByRef?.[r.trim().toLowerCase()];
+  const sizeOf = (r: string) => estimateFootprintSize(footprintOf(r));
+  const refSize = sizeOf(ref);
 
-  // Decouplage E.1 : C2.1 doit etre pres de U1.8 (offsets statiques).
-  // Le repli ne doit jamais s'eloigner pour eviter un overlap.
+  const collides = (xMm: number, yMm: number) =>
+    fixed.some((p) => {
+      const s = sizeOf(p.ref);
+      return boxesOverlap(
+        { xMm, yMm, ...refSize },
+        { xMm: p.xMm, yMm: p.yMm, ...s },
+        clearanceMm,
+      );
+    });
+
+  const findFreeNear = (baseX: number, baseY: number, rotationDeg: number): Omit<ComponentPoint, 'ref'> | null => {
+    const seen = new Set<string>();
+    let tried = 0;
+    for (let radius = 0; radius <= 10; radius += 1) {
+      const ring = radius === 0 ? [0] : [-radius, 0, radius];
+      for (const dy of ring) {
+        for (const dx of ring) {
+          if (radius !== 0 && Math.abs(dx) !== radius && Math.abs(dy) !== radius) continue;
+          const xMm = round2(clampX(baseX + dx));
+          const yMm = round2(clampY(baseY + dy));
+          const key = `${xMm}|${yMm}|${rotationDeg}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          tried += 1;
+          if (tried > 400) return null;
+          if (!collides(xMm, yMm)) return { xMm, yMm, rotationDeg };
+        }
+      }
+    }
+    return null;
+  };
+
+  // Decouplage E.1 : C doit etre pres de U1.8 (offsets statiques).
   if (upper(ref).startsWith('C') && u1?.status === 'fixed') {
     const u1Pin = rotateOffset(
       pinOffset('Package_DIP:DIP-8_W7.62mm', '8') ?? { dx: 0, dy: 0 },
@@ -151,28 +193,12 @@ export function fallbackPosition(
       x: u1.x + u1Pin.dx - capPin.dx,
       y: u1.y + u1Pin.dy - capPin.dy,
     };
-    const options = [
-      base,
-      { x: base.x, y: base.y + 1 },
-      { x: base.x, y: base.y - 1 },
-      { x: base.x + 1, y: base.y },
-      { x: base.x - 1, y: base.y },
-      { x: base.x + 2, y: base.y + 2 },
-    ].map((p) => ({ xMm: clampX(p.x), yMm: clampY(p.y) }));
-    const chosen =
-      options.find((o) => !collides(o.xMm, o.yMm)) ??
-      [...options].sort(
-        (a, b) =>
-          Math.hypot(a.xMm - u1.x, a.yMm - u1.y) - Math.hypot(b.xMm - u1.x, b.yMm - u1.y),
-      )[0]!;
-    return { xMm: round2(chosen.xMm), yMm: round2(chosen.yMm), rotationDeg: 0 };
+    return findFreeNear(base.x, base.y, 0);
   }
 
   const current = componentByRef(state, ref);
   let base: { xMm: number; yMm: number; rotationDeg: number };
   if (opts.reoptimize && current?.status === 'fixed') {
-    // Re-optimisation : rester autour de la position courante. Un IC déjà
-    // poussé dans un coin est ramené au centre du plateau (jamais (8,8)).
     const nearCorner =
       current.x < b.originX + 15 || current.y < b.originY + 15;
     base = /^U/i.test(ref.trim()) && nearCorner
@@ -197,20 +223,5 @@ export function fallbackPosition(
       rotationDeg: 0,
     };
   }
-  const options = [
-    base,
-    { ...base, yMm: base.yMm + 3 },
-    { ...base, yMm: base.yMm - 3 },
-    { ...base, xMm: base.xMm + 3 },
-    { ...base, xMm: base.xMm - 3 },
-  ].map((p) => ({
-    xMm: clampX(p.xMm),
-    yMm: clampY(p.yMm),
-    rotationDeg: p.rotationDeg,
-  }));
-  const chosen =
-    options.find((o) => !collides(o.xMm, o.yMm)) ??
-    options.find((o) => o.xMm === clampX(base.xMm) && o.yMm === clampY(base.yMm)) ??
-    options[0]!;
-  return { xMm: round2(chosen.xMm), yMm: round2(chosen.yMm), rotationDeg: chosen.rotationDeg };
+  return findFreeNear(base.xMm, base.yMm, base.rotationDeg);
 }
