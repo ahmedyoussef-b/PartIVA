@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { pcbLog } from '@/lib/pcb/log';
 import { requireAdmin } from '@/lib/auth-admin';
 import { prisma } from '@/lib/prisma';
 
@@ -6,6 +7,7 @@ export const runtime = 'nodejs';
 
 /** Confirme en une action toutes les exigences proposées ou à vérifier. */
 export async function POST(req: Request) {
+  const t0 = Date.now();
   try {
     await requireAdmin();
   } catch (error) {
@@ -28,5 +30,6 @@ export async function POST(req: Request) {
     data: { status: 'confirmed' },
   });
   console.info('[PCB:CDC] Confirmation en masse', { projectId, count: updated.count });
-  return NextResponse.json({ ok: true, confirmed: updated.count });
+  pcbLog('M2','CONFIRM_ALL',{event:'confirm_all.done',projectId: projectId || '-',status:'ok',durationMs:Date.now()-t0});
+    return NextResponse.json({ ok: true, confirmed: updated.count });
 }

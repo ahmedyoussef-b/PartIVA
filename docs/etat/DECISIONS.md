@@ -599,3 +599,495 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 | RPO-3 | Donnees pieces historiques archivees (dump date) avant suppression par migration additive | Risque d'irreversibilite en production |
 | RPO-4 | `RequestType.PIECE` conserve marque deprecated, aucune nouvelle creation, ecrans filtres sur `PCB` | Compatibilite des anciennes lignes, zero migration de conversion |
 | RPO-5 | Execution par phases P0 a P7 avec revue utilisateur et PR verifiable par phase | Risques R1 (flux PCB) et R3 (drop BDD) |
+| (ar) | Web = CDC uniquement (Étapes 1-2), Desktop = Conception/Pose-Routage/Gerber (Étapes 3-4). Le web ne doit pas embarquer les bibliothèques KiCad (415 MB, incompatible Vercel). Synchronisation via `/api/pcb/projects/[id]/sync` (GET CDC/SPEC/DESIGN/GERBER, POST DESIGN1/GERBER1). Réf. : limitation web 2026-12-07. |
+| (as) | Sync unidirectionnelle web -> local : web (Postgres/Neon) = source de vérité CDC (étapes 1-2). Local SQLite (`prisma/dev.db`, cible alignée sidecar Tauri) = source de vérité conception (étapes 3-4). Sync via `/api/pcb/sync/web-to-local` (POST, projets `requirements_validated`, marque `syncedAt`, pas de suppression ; cible par défaut `prisma/dev.db`, override `DESKTOP_DB_PATH`). Purge web via `/api/pcb/sync/purge-web` (POST, dry-run par défaut, confirmation `PURGE_WEB_SYNCED` requise, supprime uniquement projets marqués synced). Mise à jour P2-B (2026-12-08, décision A/B = B) : alignement sur `prisma/dev.db` (sidecar prod déjà configuré via `%APPDATA%\PartIVA\db.toml` ; acceptation SQLite `file:` prouvée P4-reprise). P3 reste requis pour migrer `cmxcgfelq...` depuis `desktop.db` vers `prisma/dev.db`. |
+| (aw) | M2.4 — préservation `confirmed` et sémantique `missing` : le forçage `to_verify` des contradictions croisées s'applique uniquement aux `answers` de statut `proposed` ou `to_verify`. Il ne rétrograde jamais `confirmed` (C6) et ne convertit jamais `missing` en `to_verify` (un champ "À préciser" doit rester identifiable comme non renseigné). Le trou C6 du chemin global (perte de `confirmed` via `buildAnswers`) est tracé séparément en dette `D-C6-GLOBAL-PATH-CONFIRMED` — il n'est pas corrigé par M2.4. |
+
+### `(ax)` — C9 — Badges santé board (validé partiellement)
+
+- **Date :** 2026-12-10
+- **Décision :** Endpoint `GET /api/pcb/projects/[id]/health` (contrat figé : `board`, `drc`, `routing`, `design1`), composant `BoardHealthBadges` (4 badges, `data-testid` + `data-state`), intégration sous le stepper D10 (`page.tsx` +`space-y-2` +1 ligne). 5/5 tests unitaires, `tsc --noEmit` 0 erreur, E2E DOM validé sur projet vide. **Périmètre disjoint** avec `PcbWizard.tsx` L.332 (D3=iii) : C9 n'affiche pas DRC/composants, il ajoute Board + Routage + DESIGN1. **Dette ouverte** : `D-C9-SYNCED-NOT-PROVEN-E2E` (mapping `footprint`/`libName` non prouvé sur DESIGN1 réel). Décisions D1-D5 : β (endpoint dédié), b (badge DESIGN1 dans C9), iii (périmètre disjoint), sous stepper D10, 3 états board.
+
+### `(ay)` — A2 — Propagation `design.kicadPcbPath` → `project.kicadFilePath`
+
+- **Date :** 2026-12-10
+- **Décision :** propagation dans `POST /api/pcb/design/route.ts` après `generateDesign`, **uniquement si `project.kicadFilePath` est null ou vide** (préserver un upload manuel). Best-effort (`try/catch` + `console.warn`). Aucune modification de `design-engine.ts` (la lib reste pure). Test 4/4, E2E : `null` → `F:\PartIVA\data\pcb-boards\cmxcgfelq00002ofc4sty18if\cmxcgfelq00002ofc4sty18if.kicad_pcb`. **Débloque la preuve E2E de C9.**
+
+### `(az)` — C9 — Badges santé board (validé E2E complet)
+
+- **Date :** 2026-12-10
+- **Décision :** C9 passe de « validé partiellement » à **« validé E2E complet »**. `GET /api/pcb/projects/[id]/health` retourne `design1.status='synced'` sur `cmxcgfelq00002ofc4sty18if` (8 footprints, board chargé). Les 4 badges DOM sont corrects (`board=done`, `drc=done`, `routing=neutral`, `design1=done`). Mapping `footprint` corrigé en 2.B-ter (`Library:Name`). `D-C9-SYNCED-NOT-PROVEN-E2E` résolue.
+
+### `(ba)` — C8 — Tests E2E éditeur (smoke) : implémenté, E2E non prouvé
+
+- **Date :** 2026-12-10
+- **Décision :** C8 est **implémenté** : 4 `data-testid` (`pcb-btn-pan`, `pcb-btn-nets`, `pcb-btn-3d`, `pcb-pipeline-stepper`), spec `e2e/pcb/editor-smoke.spec.ts` (6 tests), `tsc` 0 erreur. Les 6 comportements sont **prouvés manuellement** dans l'UI (board chargé, Pan/Nets/3D réactifs, stepper D10, badges C9). **Le spec Playwright n'a pas tourné** — dette `D-C8-SEED-SQLITE-CLIENT-VS-PG` tracée (ex-`D-C8-E2E-NOT-PROVEN`, requalifiée le 2026-12-10). Périmètre : A (littéral roadmap), board réel, `data-testid` ajoutés.
+
+### `(bb)` — `playwright.config.ts` `webServer.timeout` : 10 min → 20 min
+
+- **Date :** 2026-12-10
+- **Décision :** `webServer.timeout` passe de `600_000` à `1_200_000`. Motif : ce disque dépasse systématiquement 10 min de build (mesuré 2 fois le 2026-12-10). Aucun impact sémantique sur les tests, aucun changement de `reuseExistingServer`/`baseURL`/port. **Ne pas confondre avec un contournement** : c'est un déblocage d'infrastructure, pas un ajustement de test.
+
+### `(bc)` — E2E C8 vs PostgreSQL Docker : requalification (seed sqlite ↔ adapter PG)
+
+- **Date :** 2026-12-10
+- **Contexte :** exécution du spec C8 contre une base PostgreSQL jetable (Docker), après P2-bis (`PRISMA_SCHEMA`).
+- **Constat :** 40/40 migrations appliquées (`MIGRATE_EXIT:0`, image `pgvector/pgvector:pg16` requise), `webServer` buildé et démarré (`Ready in 1227ms`), puis `global-setup` échoue au seed : `PrismaClientInitializationError: The Driver Adapter @prisma/adapter-pg ... is not compatible with the provider sqlite` (`getPrismaClient.ts:445`, `seed.ts:23`). Aucun des 6 tests n'a été exécuté.
+- **Décision :** **ne pas patcher le code** (ni `seed.ts`, ni `global-setup.ts`). Requalifier la dette `D-C8-E2E-NOT-PROVEN` → `D-C8-SEED-SQLITE-CLIENT-VS-PG`, tracer les 2 écarts d'environnement (`D-C8-E2E-PGVECTOR-REQUIRED`, `D-PRISMA-MIGRATE-DOTENV-NEON`), et laisser les 4 pistes (a)-(d) à arbitrer en session ultérieure.
+- **Leçon :** « un échec d'environnement n'est pas un échec de code » — confirmée une 2e fois. Ne pas requalifier un échec d'infrastructure en échec de code, et ne pas corriger à l'aveugle un seed dont le client/adaptateur sont incohérents par construction.
+
+### `(bd)` — Re-run E2E C8 après correction seed : requalification + ouverture `D-E2E-TEST-DB-SCHEMA-DRIFT`
+
+- **Date :** 2026-12-11
+- **Contexte :** re-run E2E C8 après correction du seed (`41a6529`, `seed.ts` → `@/lib/prisma`).
+- **Constat :** le seed **se connecte à PG** (`Datasource "db": PostgreSQL database "partiva_test" ... localhost:5433`), crée les users (`✅ Admin réel créé`, `✅ E2E users créés`), mais échoue sur des tables absentes : `P2021 TableDoesNotExist` sur `ruleCategory.create` (`seed.rules.ts` L.337) et `rule.count` (`seed.ts` L.258). Preuves : `psql \dt` → 27 tables, aucune `rule*` (toutes casses) ; `git grep -i "rule" -- prisma/migrations/` → exit 1, aucune sortie ; `model Rule`/`RuleCategory` présents identiquement dans `schema.prisma` (L.518/529) et `schema.web.prisma` (L.518/529), les deux schémas ne différant que par `provider`/`output`. **H1a confirmée** (migration manquante), H1b exclue (pas de divergence de schémas), H2/H3 exclues (aucune table `rule*`, aucune migration).
+- **Décision :** requalifier `D-C8-SEED-SQLITE-CLIENT-VS-PG` → **Résolue** (cause client/adaptateur corrigée, prouvée) ; ouvrir `D-E2E-TEST-DB-SCHEMA-DRIFT` (**Active**) ; **ne pas patcher à l'aveugle** (ni `global-setup.ts` ni `seed.ts` ni `schema.web.prisma`).
+- **Leçon :** « corriger une cause peut révéler la suivante » — ne pas confondre « la première erreur a disparu » avec « le problème est résolu ». Rappel `dotenv/config` fusionné dans `D-PRISMA-MIGRATE-DOTENV-NEON`.
+
+### `(be)` — Requalification `D-E2E-TEST-DB-SCHEMA-DRIFT` : cause unique `3e9894a`, 5 points
+
+- **Date :** 2026-12-11
+- **Contexte :** tentative de migration ciblée `rules`/`rule_categories` via `migrate diff` + shadow DB.
+- **Constat :** le delta contient **5 points**, pas 1 — `cdc_documents`, `cdc_selections`, `rules`, `rule_categories`, colonnes `pcb_checkpoints` (+ 4 `DROP DEFAULT` `pcb_routing_attempts`). **Cause unique :** `schema.web.prisma` créé dans `3e9894a` (2026-12-04, `--diff-filter=A`, 547 insertions, 0 suppression) après la dernière migration (2026-12-02), sans régénération des migrations. H-B (réécriture d'historique) exclue.
+- **Décision :** requalifier `D-E2E-TEST-DB-SCHEMA-DRIFT` en **une seule dette** (pas de scission), documenter les 5 points, **ne pas créer de migration fourre-tout**. La migration ciblée sera un prompt séparé, point par point.
+- **Leçon :** « un critère d'acceptation restrictif est un garde-fou, pas une formalité » — il a évité une migration fourre-tout. Et « ne pas multiplier les dettes sans cause distincte » — la scission proposée était artificielle.
+
+### `(bf)` — Migration `sync_web_schema_drift` : `D-E2E-TEST-DB-SCHEMA-DRIFT` résolue
+
+- **Date :** 2026-12-11
+- **Contexte :** migration ciblée du drift web (5 points, cause unique `3e9894a`).
+- **Constat :** delta `migrate diff` = exactement les 5 points (vérifié ligne à ligne), 41/41 migrations appliquées, tables/colonnes/défauts conformes sur la base de test.
+- **Décision :** migration unique `20261211103120_sync_web_schema_drift` (commit `197724f`), preuve SQL versionnée dans `docs/etat/preuves/2026-12-11-migrate-diff.sql`. `D-E2E-TEST-DB-SCHEMA-DRIFT` → **Résolue**.
+- **Leçon :** « une preuve versionnée doit être collée intégralement, pas seulement déclarée » — la réserve a été levée en collant le fichier (`git show 197724f:...`).
+
+### `(bg)` — C8 : spec obsolète après le gate M2 (nouvelle dette)
+
+- **Date :** 2026-12-11
+- **Contexte :** re-run E2E C8 sous `--project=pcb` après correction `ids-setup`.
+- **Constat :** auth OK, projet créé, board généré, mais page `/cahier-des-charges` chargée → 6 sélecteurs introuvables. Hypothèse : gate CDC M2 redirige (`parse` ne valide plus).
+- **Décision :** créer `D-C8-SPEC-OBSOLETE-GATE-M2` (nouvelle dette, cause distincte de `D-C8-SEED-SQLITE-CLIENT-VS-PG` qui reste Résolue) ; cadrage lecture seule avant toute correction ; ne pas patcher à l'aveugle.
+- **Leçon :** « un spec qui suppose un parcours utilisateur doit être aligné sur le parcours réel — le gate M2 a changé le parcours, le spec ne l'a pas suivi ».
+
+### `(bh)` — C8 prouvé E2E (6/6) : `D-C8-SPEC-OBSOLETE-GATE-M2` résolue
+
+- **Date :** 2026-12-11
+- **Contexte :** re-run E2E C8 sous `--project=pcb` après correction du sélecteur test 5 (`8a18d35`).
+- **Constat :** **10 passed, 0 failed** (`PLAYWRIGHT_EXIT:0`, 13.8m) ; les 6 tests C8 sont verts (board, Pan, Nets, 3D, stepper, badges). Migrations 41/41 (`MIGRATE_EXIT:0`), seed OK (`users: 4 · rules: 27`), aucun conteneur orphelin, HEAD `8a18d35`.
+- **Décision :** `D-C8-SPEC-OBSOLETE-GATE-M2` → **Résolue**. Ouvrir `D-CDC-GATE-VS-VALIDATE-INCONSISTENCY` (`validate` refuse 0 requirement, `evaluateCdcGate` l'accepte avec statut validé).
+- **Leçon :** la preuve E2E a demandé 5 couches successives (schéma, seed, ids-setup, gate, sélecteur) ; chaque couche corrigée révélait la suivante. Ne pas conclure avant la mesure finale.
+
+### `(bi)` — `D-CDC-GATE-VS-VALIDATE-INCONSISTENCY` : asymétrie entrée/sortie documentée, pas d'alignement
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule après ouverture de la dette (`d318b5c`).
+- **Constat :** `validate` (porte d'entrée) exige un CDC complet ; `evaluateCdcGate` (porte de sortie) tolère 0 requirement + statut validé pour les projets historiques. Comportement documenté (`cdc-gate.ts` L.84-86), testé (`cdc-gate.test.ts` L.75), et **le cas existe en base web** : 1 projet réel à 0 exigence + statut validé (`cmwqv2v98003no0fcggt14nns`, requête lecture seule via `pg`). `board/route.ts` L.313 `reset` pose le statut hors `validate` (contournement E2E), seule branche du handler concernée, protégée par `requireAdmin`.
+- **Décision :** documenter la coexistence (option 3). Ne pas aligner `validate` sur le gate (ouvrirait la validation de CDC vides) ni le gate sur `validate` (casserait les projets historiques).
+- **Leçon :** « deux fonctions qui décident du même gate ne sont pas forcément en contradiction : elles peuvent répondre à deux questions différentes (entrée vs sortie) ».
+
+### `(bj)` — `D-C8-E2E-FALSE-POSITIVE-TIMEOUT` requalifiée « Non applicable » (prémisse fausse)
+
+- **Date :** 2026-12-11
+- **Contexte :** premier geste sur la dette (effort faible annoncé) avant tout correctif.
+- **Constat :** `git grep "Chargement" -- "e2e/**"` → une seule occurrence, `e2e/admin/dashboard.spec.ts` L.8 (`toHaveCount(0)`, mécanisme différent et légitime) ; `git grep "textGone" -- "e2e/**"` → aucune occurrence (`EXIT:1`). Le spec C8 ne contient pas l'attente décrite.
+- **Décision :** requalifier « Non applicable » par preuve, sans correctif de code.
+- **Leçon :** « vérifier la prémisse d'une dette contre le code avant d'ouvrir un chantier — une dette non relue est une dette fantôme. »
+
+### `(bk)` — `D-C8-E2E-PGVECTOR-REQUIRED` résolue : image PG de test formalisée
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule (image `pgvector/pgvector:pg16` nécessaire mais non formalisée).
+- **Constat :** migration `20261010133855` exige `CREATE EXTENSION vector`, colonne `vector(768)`, index HNSW → dépendance réelle. Aucune référence à l'image dans `playwright.config.ts`, `e2e/`, CI, ni compose. CI : placeholders (`ci.yml` L.52-53), aucun service PG.
+- **Décision :** formaliser par `docker-compose.test.yml` versionné (port 5433, healthcheck) + note dans `playwright.config.ts`. **Ne pas** provisionner la CI dans ce prompt (décision d'infra séparée) → ouvrir `D-CI-PG-SERVICE-MISSING`.
+- **Leçon :** « un prérequis exécutable (lancer une image) se versionne dans un compose, pas dans une phrase de README — la doc dérive, le compose non. »
+
+### `(bl)` — `D-SOURCING-NETS-SLOW` requalifiée « Non reproduit à chaud » (artefact de compilation dev)
+
+- **Date :** 2026-12-11
+- **Contexte :** profilage lecture + mesure, avant toute optimisation (Charte : mesurer avant de conclure).
+- **Constat :** BDD ~7 ms (SQLite, 5 mesures) ; endpoint à chaud 89-185 ms (appels 2-3), appel 1 froid 1732 ms ; chiffre historique 3437 ms = premier appel dev (compilation à froid). Aucun goulot de 3,4 s en régime établi.
+- **Décision :** requalifier « Non reproduit à chaud » avec réserve prod tracée (mesure SQLite dev, PG prod non mesurée). **Pas d'optimisation de code** ; **pas de dette dérivée préventive** (rouvrir sur signal prod).
+- **Leçon :** « mesurer en régime établi avant de conclure sur une performance — un premier appel en dev mesure la compilation, pas le traitement. »
+
+### `(bm)` — Passage docs de consolidation après 9 requalifications
+
+- **Date :** 2026-12-11
+- **Contexte :** après une série de requalifications, vérifier la cohérence des renvois croisés dans `docs/etat/`.
+- **Constat (cartographie `rg`) :** une seule incohérence de renvoi — `DETTES.md` L.840 citait encore l'ancienne description de `D-SOURCING-NETS-SLOW` (3,4 s, à optimiser). Les autres mentions (`D-C8-E2E-FALSE-POSITIVE-TIMEOUT`, `D-C8-E2E-PGVECTOR-REQUIRED` → Résolue, `D-CDC-GATE…` → Résolue, décisions `(bj)`-`(bl)`) sont cohérentes. `.env.test.example` L.1 avait `DATABASE_URL=` vide alors que `docker-compose.test.yml` fixe `:5433`.
+- **Décision :** corrections ciblées uniquement — L.840 alignée sur le statut actuel ; `.env.test.example` renseigné avec l'URL de test du compose (`postgresql://partiva_test:partiva_test@localhost:5433/partiva_test`). Pas de réécriture de masse.
+- **Leçon :** « les listes agrégées et les renvois croisés dérivent plus vite que les entrées qu'ils citent — une passe de consolidation après une série de requalifications évite qu'une dette fantôme réapparaisse par copier-coller. »
+
+### `(bn)` — `D-PRISMA-MIGRATE-DOTENV-NEON` résolue : `db:migrate:web` sécurisé par script + garde
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule (cartographie dotenv + chemins `migrate deploy`).
+- **Constat :** `global-setup.ts` protégé (`.env.test` `override: true`) ; chemin dangereux = `npm run db:migrate:web` (`.env` Neon, pas de forçage). Autres chemins échouent sur sqlite avec URL Neon (`P1013`).
+- **Décision :** (E1) script `db:migrate:test` (URL locale `:5433`) + (E3) doc + garde localisée `scripts/migrate-web-guard.mjs` (bloque si URL non locale et `PARTIVA_ALLOW_REMOTE_MIGRATE !== 'true'`). **(E2) garde globale refusée** (risque de faux positif CI/staging).
+- **Leçon :** « un chemin de migration dangereux se sécurise par un script dédié et une garde explicite, pas par une consigne dans un README — la doc dérive, le script bloque. »
+
+### `(bo)` — `D-CI-PG-SERVICE-MISSING` résolue (G2) + retrait du job `e2e` mort
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule (`ci.yml`, `gh run list`, `global-setup.ts`).
+- **Constat :** job `e2e` en `workflow_dispatch` uniquement (jamais sur push/PR) ; aucun run E2E récent ; **incompatibilité factuelle** `global-setup.ts` L.8-9 (exige `localhost/partiva_test`) ↔ secrets Neon (L.69-71) → job inopérant ; pas d'étape `migrate deploy`.
+- **Décision :** G2 — E2E local-only documenté ; job `e2e` **retiré** de `ci.yml` (squelette mort) ; `D-E2E-CI-JOB-DEAD` ouverte pour trancher réparer-vs-supprimer en session dédiée.
+- **Leçon :** « un job CI qui ne peut pas fonctionner est plus dangereux qu'un job absent — il donne l'illusion d'une couverture. Retirer le squelette mort avant de documenter la décision. »
+
+### `(bp)` — `D-E2E-CI-JOB-DEAD` fermée (H2) : E2E local-only acté, job `e2e` non réintégré
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule après retrait du job `e2e` (`b774034`).
+- **Constat :** conditions R1-R4 aucune satisfaite — aucun service PG, pas de `migrate deploy`, `DATABASE_URL` distante, `seed.ts` L.257 ne crée aucune `request` et `ids.setup.ts` L.15 exige `requests.length >= 1`. H1 (réparer) exigerait de toucher le seed (code métier) ou `ids.setup.ts` (code de test) ou les dépendances `ids-setup` — hors périmètre d'une réparation CI.
+- **Décision :** H2 — suppression définitive. E2E local-only documenté (`deployment.md` § 5.4) ; `D-E2E-CI-JOB-DEAD` fermée ; **aucune dette dérivée** (pas de dette préventive). Les prérequis d'une éventuelle réouverture sont tracés **dans** le bloc de dette résolue.
+- **Leçon :** « une dette non actionnable se ferme avec ses prérequis tracés, pas en la laissant Active indéfiniment — un registre de dettes n'est pas une archive de questions ouvertes. »
+
+### `(bq)` — B4 (Layout Snapshot) requalifié : cadrage fonctionnel avant code (`D-B4-SNAPSHOT-SCOPE`)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule de B4 (roadmap L.259) avant tout chantier.
+- **Constat :** B4 partiellement implémenté — `PcbCheckpoint.snapshot` (schema.prisma L.330), `PcbVersion.snapshot` (L.347), `POST /api/pcb/checkpoint`, `POST /api/pcb/rollback`, `CapitalizeButton` (`checkpointId`). **3 questions non tranchées** : source de vérité (DB vs fichier KiCad vs double), déclencheur de capture, sémantique du rollback. **Aucune dépendance B4↔C7 documentée** (l'affirmation antérieure était une inférence).
+- **Décision :** ouvrir `D-B4-SNAPSHOT-SCOPE` (cadrage fonctionnel, effort faible) **avant** tout code B4 ; annoter la roadmap ; ne pas lancer de chantier B4 tant que les 3 questions ne sont pas tranchées.
+- **Leçon :** « cadrer avant de coder — un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées, pas dans le code à écrire. »
+
+### `(br)` — B4 découpé en 3 lots : B4.1 fait, B4.2 auto, B4.3 KiCad optionnel
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule `D-B4-SNAPSHOT-SCOPE` (3 questions).
+- **Constat :** snapshot actuel = DB seule (`checkpoint.ts` L.4-22), manuel (`POST /api/pcb/checkpoint`), rollback DB seule (L.48-68). Fichier KiCad jamais capturé ; restauration fichier **impossible** sans nouveau code. ≈ 7 points d'écriture `PcbComponent` + ≈ 10+ `PcbNet` sans point commun.
+- **Décision :** découper B4 en 3 lots — **B4.1** (manuel DB-only) **déjà fait** ; **B4.2** (auto sur déclencheur unique, candidat `board/reset`) → `D-B4-AUTO-SNAPSHOT` ; **B4.3** (fichier KiCad + checksum, optionnel) → `D-B4-KICAD-SNAPSHOT`. Fermer `D-B4-SNAPSHOT-SCOPE`. Ne pas lancer B4 comme chantier unique.
+- **Leçon :** « un chantier dont la moitié existe déjà cache ses difficultés dans les décisions non tranchées — découper en lots livrables plutôt que promettre un bloc irréaliste. »
+
+### `(bs)` — B4.2 spécifié : déclencheur `board/reset`, libellé `auto-reset-<ISO>`, rétention 10, snapshot transactionnel
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule `D-B4-AUTO-SNAPSHOT` (3 questions).
+- **Constat :** `board/reset` est le seul point qui supprime composants + nets + réinitialise `kicadFilePath` ; `createCheckpoint` non transactionnel (`checkpoint.ts` L.4-30) et sans client `tx` ; identité utilisateur non exposée au handler ; aucune rétention générale.
+- **Décision :** (Q1) déclencheur = `board/reset` seul, snapshot avant `writeFileSync` L.285 ; (Q2) libellé = `auto-reset-<ISO>` ; (Q3) rétention = 10 derniers `auto-reset-*`, purge à la création, snapshots manuels non concernés. **Contrainte :** ajouter un paramètre `tx` à `createCheckpoint` pour rendre le snapshot atomique avec `reset`. Ouvrir `D-B4-AUTO-SNAPSHOT-IMPL`.
+- **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — sinon il peut capturer un état partiel. Trancher la transaction avant le déclencheur. »
+
+### `(bt)` — B4.2 implémenté : snapshot transactionnel sur `board/reset`, rétention 10 (commit `c4d0c49`)
+
+- **Date :** 2026-12-11
+- **Contexte :** implémentation du cadrage `D-B4-AUTO-SNAPSHOT` (commit `c4d0c49`).
+- **Constat :** `createCheckpoint` accepte `tx?` (comportement sans `tx` inchangé) ; `purgeAutoCheckpoints` garde 10 `auto-reset-*`, ne touche pas aux manuels ; `board/reset` crée le snapshot en **première** opération de la transaction (avant `deleteMany`), purge après. **16/16 tests passés**, `TSC_EXIT:0`.
+- **Décision :** `D-B4-AUTO-SNAPSHOT-IMPL` → **Résolue**. Friction de convention (`npm run test` absent) tracée, non bloquante.
+- **Leçon :** « un snapshot préalable à une suppression doit être atomique avec elle — le test qui vérifie l'ordre prouve l'atomicité, pas l'affirmation. »
+
+### `(bu)` — B4.3 cadré et requalifié « optionnel, non planifié » (condition de déclenchement)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule `D-B4-KICAD-SNAPSHOT` (3 questions).
+- **Constat :** rien n'est stocké du fichier KiCad (plateau sur disque, `kicadFilePath`) ; `AUCUN_CHECKSUM` du plateau ; rollback DB seule (`checkpoint.ts` L.80-100). Plateau reconstructible depuis DESIGN1 mais **pas** depuis `PcbComponent`+`PcbNet`. Taille du `snapshot` Json non mesurée. `PcbVersion` sans writer trouvé.
+- **Décision :** (Q1) stockage = extension du `snapshot` Json existant (pas de migration) ; (Q2) checksum = SHA-256 du contenu fichier ; (Q3) rollback = DB seule + avertissement si divergence (atomique seulement si valeur métier). **B4.3 requalifié « optionnel, non planifié »** — condition de déclenchement : besoin métier documenté. Pas de dette préventive.
+- **Leçon :** « une option technique sans besoin métier documenté n'est pas une dette à planifier — c'est une réserve à tracer. Rouvrir quand le besoin apparaît, pas avant. »
+
+### `(bv)` — Roadmap corrigée : B5/D10 implémentés, B6 bloqué par M2.3 (`D-M2.3-WHATIF-SCOPE`)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule B5/D10/B6.
+- **Constat :** **B5** (validation croisée board ↔ DESIGN1) est implémenté (`board-design-diff.ts`, `BoardDesignComparisonPanel.tsx`, 6 tests, `af0da30`) ; **D10** (assistant guidé CDC→Gerber) est implémenté (`pipeline-steps.ts`, `PcbPipelineStepper.tsx`, 6 tests, `d46bbd9`). La roadmap les disait « À planifier » (L.260, L.275) — **statut obsolète**. **B6** (What-If layout) dépend de **M2.3** (non implémenté, définition d'une ligne, L.80) — **non cadrable**.
+- **Décision :** corriger la roadmap (B5/D10 → Implémenté, B6 → Bloqué M2.3) ; ouvrir `D-M2.3-WHATIF-SCOPE` (cadrage fonctionnel M2.3) ; ne pas cadrer B6 avant M2.3.
+- **Leçon :** « un chantier dont la définition tient en une ligne n'est pas cadrable — il faut d'abord cadrer son prérequis. Et une roadmap qui dit "À planifier" sur du code livré est une roadmap qui ment. »
+
+### `(bw)` — M2.3 requalifié « cadrage approfondi requis, non planifié » (B6 = sous-ensemble)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule `D-M2.3-WHATIF-SCOPE` (4 questions).
+- **Constat :** M2.3 = une ligne (L.80), **ex nihilo** (aucun moteur de simulation, aucune UI graphique — aucune lib de charts installée, aucun critère d'acceptation). Briques existantes : `estimateJlcpcbQuote` (surface/couches/quantité), `getBomCost`, `price-total.ts`, `sourcingCache`. Delta CDC (`compile-delta.ts`) mais pas delta layout. **B6/M2.3 ambigus** dans la roadmap — relation non documentée.
+- **Décision :** (Q1) périmètre = coût + surface + couches (BOM exclu) ; (Q2) source = cache + invalidation ciblée, assemblage des briques existantes (pas de recalcul complet, pas de delta layout) ; (Q3) UI = décision reportée (choix de bibliothèque à trancher avec le cadrage final) ; (Q4) **B6 = sous-ensemble de M2.3**. **M2.3 requalifié « cadrage approfondi requis, non planifié »** — condition de déclenchement : besoin métier + décision UI + cadrage fonctionnel détaillé. Pas de dette préventive.
+- **Leçon :** « un chantier ex nihilo sans définition fonctionnelle ni décision UI n'est pas cadrable — il faut d'abord produire le cadrage, pas coder le chantier. »
+
+### `(by)` — Bloc E « Workflow layout PCB » ajouté à la roadmap (10 innovations, 4 phases)
+
+- **Date :** 2026-12-11
+- **Contexte :** analyse de la page `/admin/pcb/[projectId]` (empilement de panneaux, absence de guidage, stock/prix non exploités visuellement).
+- **Constat :** l'existant couvre déjà partiellement les besoins (`wizard-state.nextActionId`, `PcbComponent.status`, `ComponentPrice.stock`, `price-total.ts`, `PcbCheckpoint`). **Risque de duplication** si un nouveau système de progression est créé. Les 10 innovations réutilisent l'existant.
+- **Décision :** ajouter le Bloc E (E1-E10), séquencé en 4 phases par dépendances. Chaque lot est livrable indépendamment, avec cadrage lecture seule avant code. Ambiguïtés à trancher : E6 (BOM vs fabrication), E9 (charge runtime polling).
+- **Leçon :** « organiser une page dense sans dupliquer l'existant — réutiliser les briques (`wizard-state`, `price-total`, `sourcing-engine`) avant d'en créer de nouvelles. »
+
+### `(bz)` — RAG routing diagnostic requalifié optionnel (corpus sans corrections) ; E1 = unification, pas duplication
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule A (RAG diagnostic routage) + B (Bloc E1).
+- **Constat A :** RAG de correction de netlist **impossible** (0/8 rapports DRC contiennent `net`/`pin`). RAG de **diagnostic de routage** faisable (corpus 8 rapports, indexation textuelle), mais **aucune correction validée** → le RAG propose des diagnostics, pas des corrections. Client d'embedding partiel (local-hash), route API absente, UI partielle.
+- **Constat B :** deux systèmes de progression concurrents existent (`PcbWizard` 5 étapes cliquables via `wizard-state`, `PcbPipelineStepper` 5 étapes D10 calculées serveur). **E1 doit unifier, pas dupliquer.** Mapping `nextActionId` (6) ↔ étapes D10 (5) à trancher.
+- **Décision :** A → `D-RAG-ROUTING-DIAGNOSE` (optionnel, non planifié, condition de déclenchement : besoin métier). B → E1 requalifié « unification », pas duplication. Aucune dette préventive.
+- **Leçon :** « un RAG sans corrections validées ne peut proposer que des diagnostics — ne pas promettre la correction automatique. Et unifier deux systèmes de progression, pas en créer un troisième. »
+
+### `(ca)` — E1 tranché : composition (Option C), pas de fusion `nextActionId` ↔ D10
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule E1 (mapping `nextActionId` 6 ↔ étapes D10 5).
+- **Constat :** **pas de bijection** — `components`, `nets`, `place` (wizard-state) n'ont **aucun équivalent D10** ; `analyze`↔`cdc`, `route`↔`fab`, `review`↔`gerber` ne sont que **partiels** (mesures différentes : contenu board vs artefacts). Option A (nextActionId→D10) et B (D10→nextActionId) perdent de l'information ; Option D (fusion) est disproportionnée.
+- **Décision :** **Option C** — les deux sources restent indépendantes, la vue E1 les **compose** (deux barres côte à côte, libellés « Conception » vs « Livrables »). Réutiliser `PcbWizard` + `PcbPipelineStepper` sans duplication. Emplacement : header L.203-206 (déjà occupé par le stepper + badges C9). Réserve : `validatedSteps` incomplet (ids PcbWizard ≠ nextActionId) — la vue unifiée gérera les étapes non validables (`components`, `place`) en les grisant.
+- **Leçon :** « deux systèmes qui mesurent des choses différentes ne se fusionnent pas — ils se composent. Fusionner, c'est perdre de l'information. »
+
+### `(cb)` — E3 décomposé en 3 lots (panneau, API, canvas) — connexion, pas création ex nihilo
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule E3 (validation composants + statut canvas).
+- **Constat :** `PcbComponent.status` existe (`schema.prisma` L.247), le clic canvas existe (`onMouseDown` L.538), le placement individuel existe (`ComponentSourcingPanel` L.456+). **Manque :** bouton Valider/Rejeter (panneau), `status` dans `boardData` (API), coloration canvas (E3.3). `boardData` ne transmet pas le statut → canvas ne peut pas colorer sans enrichissement.
+- **Décision :** décomposer E3 en 3 lots indépendants — **E3.1** panneau (boutons), **E3.2** API (`status` dans `boardData`), **E3.3** canvas (coloration). Ordre : E3.1 → E3.2 → E3.3. Réserve : rafraîchissement canvas après validation à trancher (`router.refresh` vs `usePcbLiveState` vs re-fetch).
+- **Leçon :** « un statut qui existe en DB mais n'est pas transmis à l'UI est un statut invisible — la connexion API est le vrai chantier, pas la création du statut. »
+
+### `(cc)` — E4 requalifié : E4.1 canvas seul, E4.2 panneau reporté (`D-E4.2-STOCK-PANEL`)
+
+- **Date :** 2026-12-11
+- **Contexte :** implémentation E4 (badge stock) — STOP avant écriture.
+- **Constat :** `ComponentPrice.stock` existe (`sourcing-engine.ts` L.78), mais `ComponentSourcingPanel` consomme `source-components` dont la réponse **ne contient pas `stock`** (contrat `{ components, nets, netsMissing, netlistError }`). Le type `Candidate` (L.20-28) n'a pas `stock`. `board/render` ne lit que `reference`, `footprint`, `status`. **E4 tel que spécifié exige 4 fichiers, pas 3.**
+- **Décision :** **E4.1 (canvas seul)** — enrichir `board/render` avec `stock` (via `catalogId` → `ComponentPrice` ou `sourcingCache`), colorer `PcbCanvas`. **E4.2 (panneau) reporté** → `D-E4.2-STOCK-PANEL` (condition : besoin métier ou E5). Le STOP avant écriture est conforme à la contrainte du prompt.
+- **Leçon :** « un badge qui dépend d'une donnée non transmise par le contrat API est un chantier de contrat, pas un chantier UI — le STOP avant écriture évite de coder à l'aveugle. »
+
+### `(cd)` — E2 décomposé : E2.1 toggle Guidé/Expert, E2.2 panneau contextuel
+
+- **Date :** 2026-12-12
+- **Contexte :** cadrage lecture seule E2 (panneau contextuel « Next Action »).
+- **Constat :** `nextActionId` existe (6 valeurs, `wizard-state.ts` L.109-119), `PcbWorkflowBar` (E1) l'utilise déjà (L.32-36, monté `page.tsx` L.227-229). **Manque :** panneau contextuel (aucun panneau filtré), toggle « Tout afficher » (aucun toggle), colonne de droite conditionnelle (empilement simple L.256-259). E2 est une **création structurelle**, pas une connexion.
+- **Décision :** décomposer E2 en 2 lots — **E2.1** toggle « Guidé / Expert » (état persisté, débloque E2.2 et E8) ; **E2.2** filtrage de la colonne de droite par `nextActionId`, réutilisation de `PcbWorkflowBar`. Ordre : E2.1 → E2.2.
+- **Leçon :** « un panneau contextuel sans toggle casse l'accès aux panneaux existants — le toggle est le prérequis structurel, pas une option. »
+
+### `(ce)` — E2.2 requalifié : refonte structurelle (contexte client + mapping), non planifié
+
+- **Date :** 2026-12-12
+- **Contexte :** implémentation E2.2 — STOP avant écriture.
+- **Constat :** `page.tsx` est un server component (pas de `useState`). `PcbWorkflowBar` (E2.1) est monté dans `ActionProgressProvider` (L.225-256), mais `onModeChange` n'est pas branché. Conditionner les 10 cartes (L.256-360) exige un contexte client, un wrapper, et un mapping `nextActionId` → cartes (ambiguïté `nets`/`route`). Le STOP est justifié par la limite de contexte et le risque de casser la page layout sans vérification runtime.
+- **Décision :** E2.1 est **livré** (toggle fonctionnel). E2.2 est **requalifié en refonte structurelle** → `D-E2.2-CONTEXT-REFACTOR` (Active, non planifiée, session fraîche). Aucune dette préventive — la dette est une conséquence directe du STOP.
+- **Leçon :** « un conditionnement de 10 cartes dans un server component n'est pas un ajout local — c'est une refonte de contexte. Le STOP évite de casser la page layout sans vérification runtime. »
+
+### `(bx)` — C7 et C9 requalifiés non planifiés (C7 orphelin, C9 consolidation)
+
+- **Date :** 2026-12-11
+- **Contexte :** cadrage lecture seule C7 (Versioning board) puis C9 (Indicateurs santé).
+- **Constat C7 :** modèle `PcbVersion` existe (`schema.prisma` L.342-354) mais **orphelin** — `AUCUN_WRITER`, `AUCUNE_ROUTE`, aucune UI, aucun diff. `PcbCheckpoint` (B4.1) couvre partiellement le besoin (snapshots étiquetés + rollback). Relation non documentée.
+- **Constat C9 :** **déjà largement implémenté** — `/health` (contrat 4 blocs), `BoardHealthBadges` (4 badges), DRC, validation croisée. Manque : DFM non intégré, pas de score global, emplacement sous vs dans le stepper.
+- **Décision :** C7 → `D-C7-VERSIONING-SCOPE` (cadrage fonctionnel requis, non planifié, condition : besoin métier + relation avec `PcbCheckpoint`). C9 → `D-C9-HEALTH-CONSOLIDATION` (consolidation requise, non planifiée, condition : besoin métier documenté). **Aucune dette préventive.** Aucun chantier actionnable immédiatement — la roadmap attend des besoins métier.
+- **Leçon :** « un modèle orphelin n'est pas un chantier, c'est un emplacement réservé ; un chantier déjà implémenté n'est pas ex nihilo, c'est une consolidation. Cadrer la relation avec l'existant avant de coder. »
+
+---
+
+## 17. Décisions RAG - Piste A et alignement R20 (2026-12-12)
+
+> **Note d'ID.** La séquence demandée `(ar)`-`(av)` entre en collision avec `(ar)`, `(as)`, `(at)` déjà attribués (§13, Desktop Tauri, L.408-435). Le bloc est enregistré à la suite du dernier ID séquentiel `(ce)` : `(cf)`-`(cj)`.
+
+### `(cf)` - Techno index RAG = fichiers JSON + embedding local-hash (pas SQLite-vec/LanceDB)
+
+- **Date :** 2026-12-12
+- **Décision :** l'index vectoriel RAG local est constitué de fichiers JSON (`vector/rag_cdc.index.json`, `vector/rag_spec.index.json`) avec un embedding local-hash 256 dims. Ni SQLite-vec, ni LanceDB.
+- **Justification :** `src/lib/rag/vector.ts` L.32-50 (`embedText`), L.61-93 (`readVectorIndex`/`writeVectorIndex`, L.81 = vecteur par chunk), L.83 = chemin `vector/<collection>.index.json` ; index reconstruit le 2026-12-12 (787 entrées, rapport Piste A §4).
+- **Conséquences :** la mention « SQLite + extension vectorielle ou LanceDB » est corrigée dans `PROMPT_DE_REPRISE.md` v8.33 et `ROADMAP_EVOLUTION.md` §Architecture RAG locale.
+
+### `(cg)` - `module` au niveau chunk ET document - pas d'ajout de `step`
+
+- **Date :** 2026-12-12
+- **Décision :** `module` existe au niveau **chunk** (`RagChunk`, `src/lib/rag/types.ts` L.66) ET **document** (`RagDocumentMeta`, L.35) ; `document_type` au niveau document seulement ; `domain_tag` et `step` absents (pas d'ajout en l'état).
+- **Justification :** `types.ts` L.35, L.66 ; grep 2026-12-12 : aucune occurrence de `domain_tag`/`step` dans `src/lib/rag/`.
+- **Conséquences :** tout filtrage futur doit s'appuyer sur `collection` (séparation RAG) ou `module` (tri), pas sur `step`.
+
+### `(ch)` - Piste A close : retrieval PERTINENT, pas de Piste B
+
+- **Date :** 2026-12-12
+- **Décision :** la Piste A (ingestion sans code) est **close**. Le retrieval est **PERTINENT** (5/5 hits via/annular ring/clearance, top 1.1953) : la Piste B (`searchRag(module)` + `excludeSections`) n'est **pas ouverte**.
+- **Justification :** rapport Piste A 2026-12-12 §5 (requête `via annular ring clearance thermal`, limit 5).
+- **Conséquences :** le filtre par module reste à l'état de spec non écrite ; le doublon de titre est tracé en dette `D-RAG-DOUBLON-TITRE`.
+
+### `(ci)` - Smoke test KO sur requête `cdc` pour doc `spec` = faux positif, non bloquant
+
+- **Date :** 2026-12-12
+- **Décision :** le smoke KO (0/1, `cdc` → 0.69) n'est **pas une dette** : il traduit une requête smoke générique (issue de `tags[0]=cdc`) qui récupère `manufacturing-export.md` au lieu du document testé. Le document est `reviewed`, qualité 100, retrieval réel pertinent.
+- **Justification :** `smoke-tests` du meta `rag_spec_board-spec_mxkpkjq9` : `{"query":"cdc","ok":false,"top_score":0.6925,"top_title":"manufacturing-export.md","discriminant":true}` ; `src/app/api/rag/smoke-test/route.ts` L.29 (queries sans contenu) + `quality.ts` L.131-142 (tag utilisé comme query).
+- **Conséquences :** améliorer la sélection des tags/requêtes smoke, pas le document ; aucune action de correction RAG requise.
+
+### `(cj)` - Ingestion `ipc-2221.md` : contenu §1-7 uniquement, module=spec, qualité=100, 16 chunks
+
+- **Date :** 2026-12-12
+- **Décision :** `ipc-2221.md` est ingéré filtré (§8-9 exclues), `collection=rag_spec`, `module=spec`, `document_type=rule` via l'UI `/admin/rag` (pipeline URL complet).
+- **Justification :** document `rag_spec_board-spec_mxkpkjq9` : statut `reviewed`, `quality_score=100`, **16 chunks, 0 chunk §8-9** ; index `rag_spec` 787 entrées dont 16 pour ce document (rapport Piste A §3-4).
+- **Conséquences :** `module:spec` passe à 14 documents ; corpus = 38 documents (`cdc 9 / fab 15 / spec 14`).
+
+### `(ck)` - `PARTIVA_MGF_PROVIDERS` explicite obligatoire
+
+- **Date :** 2026-12-13
+- **Décision :** le MGF n'utilise que les fournisseurs listés dans `PARTIVA_MGF_PROVIDERS` quand la variable est définie (sinon les 3 premiers disponibles). Les providers par défaut sont ignorés.
+- **Justification :** `src/lib/pcb/mgf.ts` (`pickMfgProviders`) ; pool contenant des clés mortes (`.env` : together 401, deepinfra/mistral/sambanova 402) ; 2 providers sains au 2026-12-13 (groq, gemini).
+- **Conséquences :** configuration explicite requise ; dette `D-MGF-ENV-MORTS-POOL` tracée.
+
+### `(cl)` - `PARTIVA_MGF_JUDGE_PROVIDER` consommé par le code
+
+- **Date :** 2026-12-13
+- **Décision :** le juge utilise `deps.judgeProvider ?? PARTIVA_MGF_JUDGE_PROVIDER ?? premier provider hors fan-out ?? premier provider`.
+- **Justification :** la variable était inerte avant correction ; run du 2026-12-13 : juge `groq`, `judgeError: null`, `cand-1` sélectionné (note 9 vs 7).
+- **Conséquences :** juge configurable sans changement de code.
+
+### `(cm)` - Parsing MGF durci
+
+- **Date :** 2026-12-13
+- **Décision :** `extractJsonObject` retire les fences markdown et le texte autour du JSON ; en cas d'échec, `rawContent` tronqué (500) est conservé sur le candidat et loggué `[MGF][PARSE][INVALID_JSON]`.
+- **Justification :** sortie groq non-JSON au run du 2026-12-13 16:02 (contenu brut perdu, diagnostic impossible) ; test 14 (14/14).
+- **Conséquences :** prochain échec de parsing directement diagnosticable.
+
+### `(cp)` - `AdoptedFlux` = référence unique du placement initial
+
+- **Date :** 2026-12-13
+- **Décision :** le flux adopté (`AdoptedFlux`) devient la référence du placement initial, à la place des sources concurrentes `DESIGN1` + `selectedId`.
+- **Justification :** rapport d'analyse 2026-12-13 (I1) ; `PROMPT_DE_REPRISE.md` §2.
+- **Conséquences :** nécessite une action d'adoption explicite (A.1).
+
+### `(cq)` - 1 clic = 1 proposition persistée et indexée
+
+- **Date :** 2026-12-13
+- **Décision :** « Valider emplacement » produit une proposition par clic, persistée et indexée (pas 10 variantes d'un coup).
+- **Justification :** clarification coordinateur du 2026-12-13.
+- **Conséquences :** `#n/10` devient un compteur d'itérations.
+
+### `(cr)` - `#n/10` = compteur d'itérations dérivé de l'index persisté
+
+- **Date :** 2026-12-13
+- **Décision :** le compteur est dérivé de l'historique persisté, plus de `localStorage` seul.
+- **Justification :** état client actuel non reconductible après rechargement.
+- **Conséquences :** dépend de A.6.
+
+### `(cs)` - Le RAG alimente le prompt LLM, pas l'optimiseur déterministe
+
+- **Date :** 2026-12-13
+- **Décision :** le RAG enrichit le prompt des IA ; `optimizePlacement` reste géométrique et reçoit la proposition LLM comme amorce.
+- **Justification :** `placement.ts` L.804 n'a aucune interface textuelle ; rapport d'analyse I2.
+- **Conséquences :** dette `D-MGF-PLACEMENT-RAG-SCOPE` statuée.
+
+### `(ct)` - Les `anchors` (connecteurs, ICs) sont figés
+
+- **Date :** 2026-12-13
+- **Décision :** les composants critiques (connecteurs, ICs) ne sont pas déplacés par l'optimisation.
+- **Justification :** contrainte mécanique/thermique ; connecteurs sur le bord.
+- **Conséquences :** A.4.
+
+### `(cu)` - La vérification (chevauchement/hors-cadre) est bloquante
+
+- **Date :** 2026-12-13
+- **Décision :** aucune proposition avec chevauchement ou hors-cadre n'est acceptée.
+- **Justification :** rapport d'analyse I5/A.5 ; charte §10.
+- **Conséquences :** A.5.
+
+### `(cv)` - Placement composant par composant (pas global)
+
+- **Date :** 2026-12-13
+- **Décision :** le MGF place un composant à la fois (les autres figés) et vérifie l'état après chaque mouvement.
+- **Justification :** Innovation #11 ; zéro chevauchement garanti, feedback précis en cas d'invalidité.
+- **Conséquences :** A.7 ; dette `D-MGF-PLACEMENT-GLOBAL-NON-COMPOSANT`.
+
+### `(cw)` - Score incrémental par composant
+
+- **Date :** 2026-12-13
+- **Décision :** un score local est calculé après chaque placement ; sous le seuil, le composant est rejeté et reproposé seul.
+- **Justification :** Innovation #13 ; identification des composants fautifs.
+- **Conséquences :** B.5 ; dette `D-MGF-SCORE-NON-INCREMENTAL`.
+
+### `(cx)` - Correction ciblée (ne régénérer que les fautifs)
+
+- **Date :** 2026-12-13
+- **Décision :** la correction ne relance le LLM que pour les composants au score local insuffisant.
+- **Justification :** Innovation #14 ; temps proportionnel au nombre de fautifs.
+- **Conséquences :** C.6 ; dette `D-MGF-CORRECTION-NON-CIBLEE`.
+
+### `(cy)` - Consensus par composant (3 LLM → médiane)
+
+- **Date :** 2026-12-13
+- **Décision :** pour un composant donné, 3 LLM proposent une position puis vote/médiane.
+- **Justification :** Innovation #15 ; robustesse aux hallucinations.
+- **Conséquences :** C.7 ; dette `D-MGF-CONSENSUS-NON-COMPOSANT`.
+
+### `(cz)` - Feedback loop injecté dans le prompt
+
+- **Date :** 2026-12-13
+- **Décision :** les paires (rejetée, appliquée) sont stockées dans `feedback.json` et les 3 dernières sont injectées dans les prompts de placement.
+- **Justification :** C.2 (`044c228`), tests d'injection.
+- **Conséquences :** section « EXEMPLES DE PRÉFÉRENCES UTILISATEUR ».
+
+### `(da)` - Routabilité : proxy Manhattan, seuil 80 %
+
+- **Date :** 2026-12-13
+- **Décision :** estimation par HPWL réparti sur une grille 10×10, capacité 10 mm/cellule, rejet 422 si congestion > 0.8.
+- **Justification :** C.3 (`99e4ac2`), 22/22 tests.
+- **Conséquences :** rejet avant persistance.
+
+### `(db)` - Consensus additif : A.7 préservé
+
+- **Date :** 2026-12-13
+- **Décision :** les raffinements globaux + cross-review s'ajoutent au placement assemblé A.7 (jamais de remplacement) ; repli sur `assembled` si le cross-review échoue.
+- **Justification :** décision coordinateur (A) du 2026-12-13 ; C.4 (`0160685`).
+- **Conséquences :** `(cv)` respectée.
+
+### `(dc)` - Cache d'optimisation par hash d'entrée
+
+- **Date :** 2026-12-13
+- **Décision :** hash sha256 canonique (composants/règles/hits triés) vérifié avant tout appel LLM ; hit → retour immédiat `cached: true`.
+- **Justification :** C.5 (`09134c1`), 18/18 tests.
+- **Conséquences :** seules les propositions validées sont cachées.
+
+### `(dd)` - Correction ciblée (score local < 50)
+
+- **Date :** 2026-12-13
+- **Décision :** seuls les composants au score local < 50 sont replacés, max 3 itérations, garde contre la modification des non-fautifs, meilleur placement conservé.
+- **Justification :** C.6 (`26b28ea`), tests de prompt 21/21.
+- **Conséquences :** aucun placement dégradé accepté.
+
+### `(de)` - Consensus par composant (médiane)
+
+- **Date :** 2026-12-13
+- **Décision :** 3 IA proposent une position par composant, médiane retenue ; relance contrainte si divergence > 10 mm ; repli sur la position existante.
+- **Justification :** C.7 (`6e05af4`), tests 24/24.
+- **Conséquences :** coût LLM tracé (`D-MGF-CONSENSUS-COUT-LLM`).
+
+### `(df)` - P2 (MGF Netlist) : génération déterministe + validation
+
+- **Date :** 2026-12-14
+- **Décision :** la génération de netlist utilise une génération unique + validation déterministe (`validateNetlist`, route `nets-only`) ; le fan-out 3 IA est **rejeté par défaut** et réservé à l'**arbitrage de conflit** après échec de validation.
+- **Justification :** un net est une contrainte de connectivité (correct ou faux), pas un choix créatif ; coût LLM et risque d'incohérence réduits.
+- **Conséquences :** P2 simplifié (`PcbNet` existe déjà, `schema.prisma` L.274).
+
+### `(dg)` - C.4 (consensus global) déprécié au profit de C.7
+
+- **Date :** 2026-12-14
+- **Décision :** C.4 est déprécié ; C.7 (consensus par composant) est la référence. Le code C.4 est conservé mais **retiré du chemin par défaut après mesure du coût**.
+- **Justification :** redondance fonctionnelle et surcoût LLM (4 appels par proposition).
+- **Conséquences :** roadmap Chantier 5 - #6 requalifiée ; dette `D-MGF-CONSENSUS-COUT-LLM`.
+
+### `(dh)` - UI nets : application seulement si tous les nets sont validés
+
+- **Date :** 2026-12-14
+- **Décision :** `apply-nets` n'est proposé que si **tous** les nets sont validés (aucun rejeté). Un rejet exige une régénération complète.
+- **Justification :** `apply-nets` applique le fichier entier (pas de patch partiel) ; le gating évite d'appliquer un net rejeté.
+- **Conséquences :** limitation UX tracée (`D-UI-NETS-REJET-REGENERATION`) ; apply partiel possible dans une future itération.
+
+### `(dk)` - Ordre de placement par centralité (2026-12-14)
+
+- **Date :** 2026-12-14 (étape A du flux composant par composant).
+- **Décision :** ordre de placement = centralité (nombre de paires `(ref, pin)` distinctes dans la netlist, décroissant), départage **IC > connecteur > passif**, puis **ordre de déclaration DESIGN1** (pas alphabétique). Sur le projet de référence : `U1, J1, R1, R2, R3, C1, C2, D1`.
+- **Justification :** l'ordre de déclaration est déterministe, reproductible et cohérent avec la logique fonctionnelle du design ; le critère explicite du prompt primait sur la mention « alphabétique » (ambiguïté signalée par l'IA interne).
+- **Conséquences :** `computeOrderFromNetlist` (`src/lib/pcb/placement-state.ts`) ; état persistant `placement-state.json` avec statuts `fixed`/`pending` et `currentIndex`. Le départage alphabétique est écarté. **(Remplacée pour l'ordre global par `(dp)` — `(dk)` ne conserve que le départage IC > connecteur > passif.)**
+
+### `(dl)` - Portée des règles DESIGN1 et repli C2 (2026-12-15)
+
+- **Date :** 2026-12-15 (axe 2).
+- **Décision :** `validateDesignRules` est limitée aux règles concernant le candidat (`focusRef`) ; le repli C2 essaie 6 positions à ≤ 5 mm de U1 avant de choisir la plus proche.
+- **Justification :** une violation préexistante chez un composant fixé (ex. boucle LED de R3) ne doit pas rejeter le candidat courant (C2) ; le décalage anti-overlap seul éloignait C2 à 8 mm en runtime.
+- **Conséquences :** règle « C2 ≤ 5 mm de U1 » respectée en runtime (3 mm mesurés) ; `verifyPlacement` inchangé.
+
+### `(dm)` - Juge de placement déterministe (2026-12-15)
+
+- **Date :** 2026-12-15 (étape D).
+- **Décision :** juge de placement **déterministe** : `buildPlacementVerdict` (pur, aucun LLM) combine `computeAllLocalScores`, `estimateRoutability` et `validateDesignRules` → verdict `accepted/rejected`, score 0–100 et rationale française sur le placement. Le juge LLM est différé (Option 2, si budget arbitré et critère coût revisé à 2 appels/composant).
+- **Justification :** budget LLM épuisé sur groq/cloudflare, gemini proche du plafond ; préserver le critère « 1 appel LLM par composant » de l'étape C ; les briques déterministes existantes suffisent à juger qualité et règles.
+- **Conséquences :** rejet → `fallbackPosition` avec raison traçable (`design_rule_violated` / `quality_rejected`) ; `placement-judge.ts` n'appelle aucun LLM.
+
+### `(do)` - Phase E — Règles d'art avancées MGF (2026-12-15)
+
+- **Date :** 2026-12-15 (roadmap Chantier 6, Phase E).
+- **Décision :** la Phase E ajoute 20 innovations (10 initiales + 10 nouvelles) au Chantier 6, en 3 vagues : E.1 règles électriques critiques, E.2 règles d'assemblage, E.3 règles de qualité. Priorité E.1.
+- **Justification :** le placement est aujourd'hui géométrique (chevauchement, cadre, HPWL) ; les règles électriques, d'assemblage et de qualité doivent être vérifiées explicitement.
+- **Conséquences :** section « Phase E » dans `docs/roadmap/ROADMAP_EVOLUTION.md` ; les anciens éléments différés #4, #6, #9, #10 sont absorbés par E.2/E.3 (File FIFO et fantôme drag restent différés).
+
+### `(dp)` - Ordre électrique de placement (2026-12-15)
+
+- **Date :** 2026-12-15 (Phase E.1).
+- **Décision :** l'ordre **électrique** `U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1` remplace l'ordre centralité `(dk)` pour l'ordre **global** : découplage avant timing, timing avant charge, charge avant connecteur. `(dk)` reste valide pour le **départage** (IC > connecteur > passif, puis ordre de déclaration DESIGN1).
+- **Justification :** le découplage doit être placé avant les composants de temporisation, eux-mêmes avant la charge ; c'est l'ordre fonctionnel du circuit, pas la centralité topologique.
+- **Conséquences :** `computeOrderFromNetlist` (`placement-state.ts`) classé par rôle électrique ; `EXPECTED_ORDER` des tests mis à jour ; `placement-state.json` rafraîchi sans écraser les statuts `fixed`/`pending` ni `currentIndex` (idempotence Étape B).

@@ -18,6 +18,8 @@ import {
 import { getFootprintPadNumbers } from '@/lib/pcb/kicad-footprints';
 import { diagnosePins, isBlockingPinIssue } from '@/lib/pcb/pin-diagnostics';
 import type { NetlistReport } from '@/lib/pcb/netlist-validation';
+import { repairNetlist, summarizeRepair } from '@/lib/pcb/netlist-repair';
+
 
 export const runtime = 'nodejs';
 // Une seule transaction, mais relecture du projet + écriture du cache JSON.
@@ -413,4 +415,79 @@ export async function PATCH(req: Request) {
   });
   console.info('[PCB:NETS] Modification manuelle (PATCH)', { projectId, action, name });
   return NextResponse.json({ ok: true, nets: result.nets, netlistReport: result.netlistReport });
+}
+
+
+/** Réparation déterministe/heuristique sûre de la netlist (N1+heuristiques contrôlées). */
+export async function POST(req: Request) {
+  const unauthorized = await requireAdminOrResponse();
+  if (unauthorized) return unauthorized;
+
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
+  const mode = body.mode === 'safe' ? 'safe' : 'safe_plus_heuristics';
+  const apply = body.apply !== false; // default true
+  if (!projectId) return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
+
+  const result = await prisma.$transaction(async (tx) => {
+    const components = await tx.pcbComponent.findMany({
+      where: { projectId },
+      select: { reference: true, footprint: true },
+      orderBy: { reference: 'asc' },
+    });
+    if (components.length === 0) {
+      return { error: 'Aucun composant trouvé pour ce projet', status: 400 as const };
+    }
+    const rows = await tx.pcbNet.findMany({ where: { projectId }, select: NET_SELECT, orderBy: { name: 'asc' } });
+    const nets = rows.map(toNetRow);
+    const { padsByRef, footprintsByRef } = await readFootprintContext(tx, projectId);
+    const padsMap = new Map(Object.entries(padsByRef));
+    const fpMap = new Map(Object.entries(footprintsByRef));
+
+    const repaired = repairNetlist(
+      components.map((c) => ({ reference: c.reference, footprint: c.footprint })),
+      nets.map((n) => ({ name: n.name, pins: n.pins })),
+      { padsByRef: padsMap, footprintsByRef: fpMap, mode },
+    );
+
+    if (!apply) {
+      return { ok: true as const, projectId, mode, apply, repaired, summary: summarizeRepair(repaired) };
+    }
+
+    // Replace nets with repaired set (deterministic). Preserve ids where name matches.
+    const existingByName = new Map(nets.map((n) => [n.name.toLowerCase(), n]));
+    const keptNames = new Set<string>();
+    for (const net of repaired.nets) {
+      const key = net.name.toLowerCase();
+      keptNames.add(key);
+      const existing = existingByName.get(key);
+      if (existing) {
+        const changed = JSON.stringify([...(existing.pins||[])].sort()) !== JSON.stringify([...net.pins].sort());
+        if (changed) {
+          await tx.pcbNet.update({ where: { id: existing.id }, data: { pins: net.pins as object, source: existing.source ?? 'repair', status: 'manual' } });
+        }
+      } else {
+        await tx.pcbNet.create({ data: { projectId, name: net.name, pins: net.pins as object, source: 'repair', status: 'manual' } });
+      }
+    }
+    for (const n of nets) {
+      if (!keptNames.has(n.name.toLowerCase())) {
+        await tx.pcbNet.delete({ where: { id: n.id } });
+      }
+    }
+
+    const synced = await syncCacheWithNets(tx, projectId);
+    const report = synced.netlistReport ? { ...synced.netlistReport, stale: false, repaired: repaired.actions.length > 0, code: undefined } : synced.netlistReport;
+    // persist refreshed report
+    const project = await tx.pcbProject.findUnique({ where: { id: projectId }, select: { sourcingCache: true } });
+    const cache = (project?.sourcingCache ?? {}) as Record<string, unknown>;
+    await tx.pcbProject.update({ where: { id: projectId }, data: { sourcingCache: { ...cache, nets: synced.nets, netlistReport: report } as never } });
+
+    console.info('[PCB:NETS] Réparation netlist', { projectId, mode, summary: summarizeRepair(repaired), actions: repaired.actions.length, unresolved: repaired.unresolved.length });
+    return { ok: true as const, projectId, mode, apply, repaired, summary: summarizeRepair(repaired), nets: synced.nets, netlistReport: report };
+  });
+
+  if ('error' in result) return NextResponse.json({ error: result.error }, { status: result.status });
+  await clearLlmCacheAsync().catch(() => {});
+  return NextResponse.json(result);
 }

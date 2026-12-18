@@ -1,0 +1,7 @@
+﻿### `D-CDC-CONSTRAINTS-FILE-ONLY` â€” Constraint & Dependency en JSON fichier, pas Prisma (Basse)
+
+- **Statut :** Active
+- **Cause (2026-12-15, CDC-7) :** persistance `data/pcb-cdc/<projectId>/constraints.json` (choix CDC-1 conservÃ© ; A6 non validÃ©).
+- **Condition de rÃ©solution :** migrer vers modÃ¨le Prisma dÃ©diÃ© aprÃ¨s validation A6.
+
+

@@ -1,0 +1,401 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "note": "direct script no write (runtime proof). No network. Fixtures locales used for C1/C2/D1 (NOT real datasheets).",
+  "refs": [
+    "U1",
+    "C1",
+    "C2",
+    "D1",
+    "LDO"
+  ],
+  "manifest": {
+    "entries": [
+      {
+        "ref": "U1",
+        "source": "url",
+        "sourceType": "local-rag",
+        "hash": "24eb7c46d8ecbf717656d7cc1c97e08a848e4ce020ea458c81417e1e4c6852a9",
+        "path": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+        "matchedBy": "ne555"
+      },
+      {
+        "ref": "C1",
+        "source": "fixture",
+        "sourceType": "fixture",
+        "hash": "39992ea3d6df42b27200750121bdf91607251c4080e9a4ba00a6d1e044a68c88",
+        "path": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+        "matchedBy": "c1"
+      },
+      {
+        "ref": "C2",
+        "source": "fixture",
+        "sourceType": "fixture",
+        "hash": "54f6d95e24acf7fd384a43994b67b5dc1ba793c225af0fda569e11798bbfc80b",
+        "path": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+        "matchedBy": "c2"
+      },
+      {
+        "ref": "D1",
+        "source": "fixture",
+        "sourceType": "fixture",
+        "hash": "dd06e942151d7dcf2dd7e2f4d3d10b30e0fb3082b8b3a3399d696537085172b2",
+        "path": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+        "matchedBy": "d1"
+      },
+      {
+        "ref": "LDO",
+        "source": "url",
+        "sourceType": "local-rag",
+        "hash": "3ed2b14214bc31c71f9f604b88c96bd3e672cf17c2621a365d13709f3aff43c7",
+        "path": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+        "matchedBy": "ams1117"
+      }
+    ],
+    "unknowns": []
+  },
+  "pinExtraction": {
+    "summary": {
+      "extracted": 0,
+      "partial": 2,
+      "unknown": 0,
+      "fixture": 3,
+      "pins": 17
+    },
+    "candidates": [
+      {
+        "ref": "U1",
+        "status": "partial",
+        "pins": 8,
+        "unknowns": [],
+        "samplePin": {
+          "pin_id": "U1.1",
+          "verification_status": "needs_review",
+          "source": "datasheet"
+        }
+      },
+      {
+        "ref": "C1",
+        "status": "fixture",
+        "pins": 2,
+        "unknowns": [
+          "FIXTURE: valeurs d'exemple uniquement, pas de datasheet réelle vérifiée."
+        ],
+        "samplePin": {
+          "pin_id": "C1.1",
+          "verification_status": "fixture",
+          "source": "fixture"
+        }
+      },
+      {
+        "ref": "C2",
+        "status": "fixture",
+        "pins": 2,
+        "unknowns": [
+          "FIXTURE: valeurs d'exemple uniquement, pas de datasheet réelle vérifiée."
+        ],
+        "samplePin": {
+          "pin_id": "C2.1",
+          "verification_status": "fixture",
+          "source": "fixture"
+        }
+      },
+      {
+        "ref": "D1",
+        "status": "fixture",
+        "pins": 2,
+        "unknowns": [
+          "FIXTURE: valeurs d'exemple uniquement, pas de datasheet réelle vérifiée."
+        ],
+        "samplePin": {
+          "pin_id": "D1.1",
+          "verification_status": "fixture",
+          "source": "fixture"
+        }
+      },
+      {
+        "ref": "LDO",
+        "status": "partial",
+        "pins": 3,
+        "unknowns": [
+          "AMS1117 variant (fixed voltage vs adjustable) not resolved from project; pin 1/output voltage need review."
+        ],
+        "samplePin": {
+          "pin_id": "LDO.1",
+          "verification_status": "needs_review",
+          "source": "datasheet"
+        }
+      }
+    ]
+  },
+  "validation": {
+    "summary": {
+      "total": 17,
+      "validated": 0,
+      "needs_review": 11,
+      "unknown": 0,
+      "conflicts": 0,
+      "fixture": 6
+    },
+    "pins": [
+      {
+        "pin_id": "U1.1",
+        "electrical_type": "ground",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": false
+      },
+      {
+        "pin_id": "U1.2",
+        "electrical_type": "input",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": false
+      },
+      {
+        "pin_id": "U1.3",
+        "electrical_type": "output",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": true
+      },
+      {
+        "pin_id": "U1.4",
+        "electrical_type": "input",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": false
+      },
+      {
+        "pin_id": "U1.5",
+        "electrical_type": "bidirectional",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": false
+      },
+      {
+        "pin_id": "U1.6",
+        "electrical_type": "input",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": false
+      },
+      {
+        "pin_id": "U1.7",
+        "electrical_type": "output",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": false
+      },
+      {
+        "pin_id": "U1.8",
+        "electrical_type": "power_in",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": true,
+        "hasCurrent": false
+      },
+      {
+        "pin_id": "C1.1",
+        "electrical_type": "passive",
+        "verification_status": "fixture",
+        "validation_status": "fixture",
+        "source": "fixture",
+        "hasVoltage": true,
+        "hasCurrent": true
+      },
+      {
+        "pin_id": "C1.2",
+        "electrical_type": "passive",
+        "verification_status": "fixture",
+        "validation_status": "fixture",
+        "source": "fixture",
+        "hasVoltage": true,
+        "hasCurrent": true
+      },
+      {
+        "pin_id": "C2.1",
+        "electrical_type": "passive",
+        "verification_status": "fixture",
+        "validation_status": "fixture",
+        "source": "fixture",
+        "hasVoltage": true,
+        "hasCurrent": true
+      },
+      {
+        "pin_id": "C2.2",
+        "electrical_type": "passive",
+        "verification_status": "fixture",
+        "validation_status": "fixture",
+        "source": "fixture",
+        "hasVoltage": true,
+        "hasCurrent": true
+      },
+      {
+        "pin_id": "D1.1",
+        "electrical_type": "passive",
+        "verification_status": "fixture",
+        "validation_status": "fixture",
+        "source": "fixture",
+        "hasVoltage": true,
+        "hasCurrent": true
+      },
+      {
+        "pin_id": "D1.2",
+        "electrical_type": "passive",
+        "verification_status": "fixture",
+        "validation_status": "fixture",
+        "source": "fixture",
+        "hasVoltage": true,
+        "hasCurrent": true
+      },
+      {
+        "pin_id": "LDO.1",
+        "electrical_type": "ground",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": false
+      },
+      {
+        "pin_id": "LDO.2",
+        "electrical_type": "power_out",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": false,
+        "hasCurrent": true
+      },
+      {
+        "pin_id": "LDO.3",
+        "electrical_type": "power_in",
+        "verification_status": "needs_review",
+        "validation_status": "needs_review",
+        "source": "datasheet",
+        "hasVoltage": true,
+        "hasCurrent": false
+      }
+    ]
+  },
+  "integrationSample": [
+    {
+      "name": "VCC_5V",
+      "pins": [
+        {
+          "pin": "U1.8",
+          "enriched": true,
+          "validation_status": "needs_review",
+          "source": "datasheet",
+          "unknown": null
+        },
+        {
+          "pin": "LDO.2",
+          "enriched": true,
+          "validation_status": "needs_review",
+          "source": "datasheet",
+          "unknown": null
+        },
+        {
+          "pin": "C1.1",
+          "enriched": true,
+          "validation_status": "fixture",
+          "source": "fixture",
+          "unknown": null
+        }
+      ]
+    },
+    {
+      "name": "GND",
+      "pins": [
+        {
+          "pin": "U1.1",
+          "enriched": true,
+          "validation_status": "needs_review",
+          "source": "datasheet",
+          "unknown": null
+        },
+        {
+          "pin": "LDO.1",
+          "enriched": true,
+          "validation_status": "needs_review",
+          "source": "datasheet",
+          "unknown": null
+        },
+        {
+          "pin": "C1.2",
+          "enriched": true,
+          "validation_status": "fixture",
+          "source": "fixture",
+          "unknown": null
+        },
+        {
+          "pin": "C2.2",
+          "enriched": true,
+          "validation_status": "fixture",
+          "source": "fixture",
+          "unknown": null
+        },
+        {
+          "pin": "D1.2",
+          "enriched": true,
+          "validation_status": "fixture",
+          "source": "fixture",
+          "unknown": null
+        }
+      ]
+    },
+    {
+      "name": "SIG",
+      "pins": [
+        {
+          "pin": "U1.3",
+          "enriched": true,
+          "validation_status": "needs_review",
+          "source": "datasheet",
+          "unknown": null
+        },
+        {
+          "pin": "D1.1",
+          "enriched": true,
+          "validation_status": "fixture",
+          "source": "fixture",
+          "unknown": null
+        }
+      ]
+    },
+    {
+      "name": "IN",
+      "pins": [
+        {
+          "pin": "LDO.3",
+          "enriched": true,
+          "validation_status": "needs_review",
+          "source": "datasheet",
+          "unknown": null
+        },
+        {
+          "pin": "C2.1",
+          "enriched": true,
+          "validation_status": "fixture",
+          "source": "fixture",
+          "unknown": null
+        }
+      ]
+    }
+  ]
+}

@@ -85,7 +85,7 @@ export default function PcbStudioPage() {
       <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-card p-5">
         <FrameCorners tone="forest" size="sm" />
         <Link
-          href="/admin/pcb/bibliotheque"
+          href="/admin/magasin"
           className="flex items-center justify-between gap-4 text-sm font-medium"
         >
           <span className="flex items-center gap-2.5">

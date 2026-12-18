@@ -95,19 +95,22 @@ export default defineConfig({
       name: 'pcb',
       testDir: './e2e/pcb',
       use: { ...devices['Desktop Chrome'], storageState: '.auth/admin.json' },
-      dependencies: ['setup', 'ids-setup'],
+      dependencies: ['setup'],
       retries: 1,
     },
   ],
+  // Prérequis : PostgreSQL de test avec extension pgvector.
+  // Lancer : docker compose -f docker-compose.test.yml up -d
+  // DATABASE_URL doit pointer sur localhost:5433 (voir .env.test si présent).
   webServer: {
     command: 'npm run build && npm run start',
     url: 'http://localhost:3000',
     reuseExistingServer: false,
     stdout: 'pipe',
     stderr: 'pipe',
-    // 600_000 : décision mesurée (P6.1a-i, 2026-11-17) — cache froid > 300 s
-    // (mesure #2 : compile 3,2 min + TypeScript) ; 300_000 insuffisant.
-    timeout: 600_000,
+    // 1_200_000 : ce disque dépasse systématiquement 10 min de build (mesuré 2 fois
+    // le 2026-12-10). 600_000 insuffisant. Aucun impact sémantique sur les tests.
+    timeout: 1_200_000,
     env: {
       E2E_DISABLE_RATE_LIMIT: 'true',
       BETTER_AUTH_URL: 'http://localhost:3000',

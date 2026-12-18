@@ -1,0 +1,5 @@
+npm error Missing script: "tauri"
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: C:\Users\pc\AppData\Local\npm-cache\_logs\2026-12-04T14_11_43_366Z-debug-0.log

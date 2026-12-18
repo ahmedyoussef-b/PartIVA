@@ -1,0 +1,6 @@
+﻿APPROVE_CONTRAINTES_READY_TO_COMPILE=true
+APPROVE_CONTRAINTES_GATE={"ok":false,"errors":[],"warnings":[],"completenessIssues":4,"compatibility":"needs_review","constraints":"pass","traceability":"pass"}
+APPROVE_CONTRAINTES_EXPECTED_HTTP=422
+REJECT_MINIMAL_BEFORE={"approvedId":null,"rejectedIds":[]}
+REJECT_MINIMAL_AFTER={"approvedId":null,"rejectedIds":["proposal:cmxcgfelq00002ofc4sty18if:minimal"]}
+REJECT_MINIMAL_EXPECTED_HTTP=200

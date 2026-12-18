@@ -193,3 +193,10 @@ Noms canoniques des fonctionnalités traitées, avec les sessions correspondante
 - **Perimetre :** A2.5 (saisie kicadFilePath), multi-provider LLM (Groq -> Cerebras -> OpenRouter -> Google -> OpenAI), compilation IA optimisee (6 categories, completude 100%), sourcing composants avec placement par composant dans KiCad. E2E valide techniquement (dry-run + placement reel + verification 0,01 mm + resolution d'empreintes IA).
 - **Branche :** `fast-track/p7-dashboard-pcb` (memes commits que Fast-Track P7).
 - **Traces :** `docs/etat/DECISIONS.md` sections 15.4 (V45-V49) et 15.5 (Phase C/D/E) ; `docs/etat/DETTES.md` section "Dettes Fast-Track P7" (dettes Phase D/E).
+### Chantier NET Intelligence Engine (2026-12-15) — CLOS
+
+- **Rapport :** preuves et rapports dans `docs/sessions/preuves/2026-12-15/` ; bilan dans `docs/etat/ETAT_COURANT.md` (section "Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)").
+- **Statut :** CLOS (côté code/preuves) — 2026-12-15.
+- **Périmètre :** LOTS 1-6-c (E.3-a/k/n/f/m/h/l/p/q/r/i/j/u-bis/u/t/s + UI diagnostics/optimisation). 8 lots, 8 commits (`e5da1bd`..`c8bddf9`), 118 tests cumul verts (dernier run), 13 dettes soldées, 12 dettes NET actives.
+- **Branche :** `master`.
+- **Traces :** `docs/roadmap/ROADMAP_EVOLUTION.md` (section "NET Intelligence Engine — CLOS") ; `docs/etat/DETTES.md` (note de synthèse NET post-clôture).

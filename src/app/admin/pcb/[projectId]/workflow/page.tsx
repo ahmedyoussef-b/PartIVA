@@ -1,0 +1,99 @@
+import Link from 'next/link';
+import { computeWizardState } from '@/lib/pcb/wizard-state';
+import { prisma } from '@/lib/prisma';
+import { PcbEditorProvider } from '@/components/pcb/PcbEditorProvider';
+import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
+import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
+import { PcbCanvas } from '@/components/pcb/PcbCanvas';
+import { WorkflowCostCounter } from '@/components/pcb/WorkflowCostCounter';
+import { EnsureBoard } from './ensure-board';
+import { WorkflowSteps } from './workflow-steps';
+import { WorkflowPreview } from './workflow-preview';
+import { VerticalSplit } from './vertical-split';
+import { FloatingConsoleDock } from './floating-console';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * Layout PCB 1 (nouvelle page, Bloc E).
+ * La page layout historique (`../page.tsx`) est gelée : elle reste fonctionnelle
+ * et inchangée. Les évolutions du workflow se développent ici, par petits lots.
+ */
+export default async function PcbWorkflowPage({
+  params,
+}: {
+  params: Promise<{ projectId: string }>;
+}) {
+  const { projectId } = await params;
+  const wizardState = await computeWizardState(projectId);
+  if (!wizardState) {
+    return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
+  }
+  const project = await prisma.pcbProject.findUnique({
+    where: { id: projectId },
+    select: { description: true, initialDescription: true },
+  });
+  const cdcText = project?.description ?? project?.initialDescription ?? '';
+
+  return (
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
+        <h1 className="truncate text-lg leading-tight font-bold text-foreground">
+          Layout PCB 1 (nouveau workflow)
+        </h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <WorkflowCostCounter projectId={projectId} />
+          <FloatingConsoleDock />
+          <Link
+            href={`/admin/pcb/${projectId}`}
+            className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
+          >
+            Ouvrir le layout historique
+          </Link>
+        </div>
+      </div>
+
+      <PcbEditorProvider>
+        <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
+          <ActionProgressProvider>
+            <EnsureBoard projectId={projectId} />
+            <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
+              <ActionProgressBar />
+              <div className="flex min-h-0 flex-1 gap-4 xl:flex-row flex-col">
+                {/* Volet gauche : fenêtre KiCad + carte vide, séparateur déplaçable */}
+                <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card p-3 sm:p-4">
+                  <VerticalSplit
+                    top={
+                      wizardState.componentsCount > 0 ? (
+                        <PcbCanvas projectId={projectId} />
+                      ) : (
+                        <div
+                          data-testid="workflow-canvas-empty"
+                          className="flex h-full w-full items-center justify-center text-xs text-muted-foreground"
+                        >
+                          Fenêtre KiCad vide (aucun composant généré)
+                        </div>
+                      )
+                    }
+                    bottom={
+                      <div data-testid="workflow-left-empty" className="h-full w-full">
+                        <WorkflowPreview projectId={projectId} cdcText={cdcText} />
+                      </div>
+                    }
+                  />
+                </div>
+                {/* Volet droit : assistant séquentiel (Bloc E) */}
+                <div
+                  data-testid="workflow-right-pane"
+                  className="min-h-0 overflow-y-auto rounded-lg border bg-muted/20 p-3 xl:w-1/4 xl:shrink-0"
+                >
+                  <WorkflowSteps projectId={projectId} />
+                </div>
+              </div>
+            </div>
+          </ActionProgressProvider>
+        </PcbLiveStateProvider>
+      </PcbEditorProvider>
+    </div>
+  );
+}

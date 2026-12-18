@@ -1,15 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.19
-**Date :** 2026-12-03
-**Commit HEAD :** `8f3a11a` (feat(llm): instrumentation logs [LLM:cache], [LLM:budget:read], [LLM:cooldown:read|clear])
-**Branche :** fix/admin-shell-header-junction
-**Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)**.
-**Dernière étape close :** 2.1 (instrumentation logs LLM, commit `8f3a11a`) + 2.2 (validation runtime du coupe-circuit 200 000 tokens/jour) — préc. PR #153 (live KiCad sync, P11 A→J).
-**Prochaine étape :** à définir par le coordinateur (ex. P12, clôture de session, ou reprise du chantier sidebar).
-
----
+**Version :** 8.40
+**Date :** 2026-12-15
+**Commit HEAD :** `8e32187` (fix(pcb): empilement reoptimise - repli local, cascade dependants, arrondi 2 decimales)
+**Branche :** master
+**Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
+**Dernière étape close :** **Correctif empilement / ré-optimisation (2026-12-15)** — commit `8e32187` : `fallbackPosition` local en ré-optimisation, cascade de re-validation des dépendants (R1/R2/C1/C2 vs U1), arrondi 2 décimales, isolation des tests (`placement-state.test.ts` sauvegarde/restaure l'état réel). Clôture des dettes `D-MGF-PLACEMENT-EMPILE`, `D-MGF-REOPTIMIZE-CASCADE`, `D-UI-FLOTTANTS-NON-ARRONDIS`. 82 tests MGF verts.
+**Prochaine étape :** validation runtime UI du correctif (`Re-optimiser U1` → U1 au centre + cascade visible à 2 mm), puis **Phase E.2** (règles d'assemblage : courtyard IPC-7351, clearance de bord, orientation, THT, tombstoning, via-in-pad), **E.3** (regroupement fonctionnel, thermique, fiduciaux), puis axes 6-10 (ragHits, libellé Valider emplacement, itération 0, badge dégradé, congestion proxy).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -35,7 +33,7 @@
 3. Vérifier `git log --oneline -3` (HEAD).
 4. Émettre le prompt de la prochaine étape (§4).
 
-> **CLAUSE DE CLÔTURE** — cette régénération v8.19 est déclenchée par la validation coordinateur des sous-étapes 2.1 (instrumentation logs LLM, commit `8f3a11a`), 2.2 (validation runtime du coupe-circuit), 2.3-A (doc seuil 200k corrigée) et 2.3-B (dette `D-LLM-MODELES-OBSOLETES` créée), le 2026-12-03. Le seuil du coupe-circuit est acté à **200 000 tokens/jour** (décision coordinateur 2026-12-03). Elle ne déclenche AUCUNE autre étape.
+> **CLAUSE DE CLÔTURE** — cette régénération v8.34 est déclenchée par la clôture du module `kicad-tools` M3 sur le code (2026-12-12). Elle ne déclenche AUCUNE autre étape. Session vérifiée : `git status --short` vide, HEAD unique `2a1cc54`, 3 stashes tracés (R8 levé).
 
 ---
 
@@ -51,10 +49,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | --- | --- |
 | **Projet** | PartIVA |
 | **Version** | V7 close — V8 close (V8-B-6 intégralement clôturée) — V8-C-2a close — V8-D-4 close (dette requalifiée « résolution partielle ») — V8-D-5 / TÂCHE 1/2/3 closes — V8-D-7 PCB Design Studio close (a→g) — V8-D-8 → V8-D-13-b tracés (`DECISIONS.md` §14) — P5 (cartographie) close — **V8-D-14 close** — **P6.3 → P10 closes (2026-11-19)** — **Fast-Track P7 close (Phases A-E, V1-V44)** — **post-Fast-Track commité (SYNC-3)** — **fix chemin plateau KiCad (PR #143)** — **fix normalizeBoardPath platform-aware (PR #146)** — **bundle du plateau KiCad réel dans le build (PR #148)** — **clôture documentaire SYNC-1 → SYNC-4** |
-| **HEAD** | `8f3a11a` (feat(llm): instrumentation logs, 2026-12-03) |
-| **Dernière étape close** | **2.1** (instrumentation logs LLM, commit `8f3a11a`) + **2.2** (validation runtime coupe-circuit 200 000 tokens/jour) — préc. PR #153 (live KiCad sync, P11 A→J) |
-| **Prochaine étape** | À définir par le coordinateur (ex. P12, clôture de session, ou reprise du chantier sidebar) |
-
+| **HEAD** | `8e32187` (fix(pcb): empilement reoptimise - repli local, cascade dependants, arrondi 2 decimales) |
+| **Dernière étape close** | **Correctif empilement / ré-optimisation** (`8e32187`) — chaîne MGF A → B → C → axe 2 → D → fix canvas → Phase E roadmap → E.1 → fix UI compteur → fix empilement complète et validée (82 tests verts) |
+| **Prochaine étape** | validation runtime UI du correctif, puis Phase E.2 (règles d'assemblage), E.3 (qualité), axes 6-10 |
+| **Commit HEAD** | `8e32187` (dernier commit) |
 ### Dettes haute / moyenne / basse actives
 
 | ID | Sévérité | Objet |
@@ -88,6 +86,13 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | `D-V8-D-5-USE-AI-CHAT-UNIFY` | Basse | Double implémentation chat (`handleSend` fetch direct vs `useAiChat`). |
 | `D-AI-MOCK-NON-CABLÉ` | Basse | Drapeau `AI_MOCK` non câblé en E2E ni en `.env.example`. |
 | `D-PCB-AUTOROUTER-ABSENT` | Basse | Pas d'autorouteur IPC natif ; Freerouting externe |
+| `D-RAG-M1-M2-NON-BRANCHE` | Moyenne | `searchRag` absent de `analyze/route.ts` et `requirements/compile/route.ts` (actif en DESIGN1/M3, fab M4, sourcing) |
+| `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` | Moyenne | `validateLlmNetlist` (`design-engine.ts` L.221-232) sans test cité |
+| `D-RAG-DOUBLON-TITRE` | Basse | Deux documents « IPC Standards for PCB Design (IPC-2221) » (`mxcd1qhs` ancien + `mxkpkjq9` nouveau) — `findDuplicateByHash` non joué |
+| `D-RAG-UI-KEY-DUPLICATE` | Basse | Clé React dupliquée `6_smoke_tests` dans le résultat pipeline (console navigateur) |
+| `D-KCT-PLACEMENT-NON-E2E-LOCAL` | Basse | E2E placement `kct` skip si `kct` absent (non couvert en CI) |
+| `D-KCT-CHECK-NON-E2E-LOCAL` | Basse | E2E `check-kct` absent (Postgres test indisponible) |
+| `D-KCT-DRC-DOUBLE-ENGINE` | Basse | `kct check` consultatif vs DRC `kicad-cli` référent — concordance non étudiée (D1) |
 
 *Note v8.9 (2026-11-19) : `D-CLOUDINARY-KEY-LOGGED` **retirée** (résolue — PR #133, suppression du `console.log` dans `src/lib/cloudinary.ts`). `D-NEXT-IMAGES-DOMAINS-DEPRECATED` **retirée** (résolue — PR #133, retrait de `images.domains`, `remotePatterns` conservé). `D-V8-D-4-COMPARE-VISUAL-VALIDATION` maintenue — plan de résolution référencé vers `docs/roadmap/P7_ROADMAP.md` §4.*
 
@@ -145,6 +150,127 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | (ap-3) | `D-V8-D-4-COMPARE-VISUAL-VALIDATION` maintenue OUVERTE, requalifiée « résolution partielle v2 » (PR #128 `621e1a4` + PR #131 `7b5a7eb` : rendu **SVG géométrique** 4 couches ; reste schématique, logs `[OCCT:compare]` absents en Desktop). Fermeture impossible sans preuve (charte §10). |
 | (ap-4) | Leçon L61 — en Mode R2, si le prompt unitaire et le READY sont reçus dans le même tour, l'IA interne signale l'écart dans l'accusé et poursuit. L60 reste attribuée (pas de backtick dans guillemets doubles). |
 | (aq) | Seuil du coupe-circuit journalier = **200 000 tokens/jour** (statu quo du code, `DEFAULT_DAILY_TOKEN_BUDGET`), doc v8.17 (100 k) corrigée. Preuve runtime : `[LLM:budget] Fournisseur épuisé { provider: 'groq', used: 202757, budget: 200000 }`. |
+| (cf) | Techno index RAG = **fichiers JSON + embedding local-hash** (`vector.ts` L.32-50, L.75-93), pas SQLite-vec/LanceDB. Index `vector/{rag_cdc,rag_spec}.index.json`. |
+| (cg) | `module` existe au niveau **chunk** (`RagChunk` L.66) ET **document** (`RagDocumentMeta` L.35) ; `document_type` au document seulement ; `domain_tag`/`step` absents. |
+| (ch) | **Piste A close** : retrieval PERTINENT (5/5 hits), **pas de Piste B** (filtre `searchRag(module)` prématuré). |
+| (ci) | Smoke test KO (`cdc` → 0.69 sur doc `spec`) = **faux positif**, non bloquant, non-dette. |
+| (cj) | Ingestion `ipc-2221.md` : contenu §1-7 uniquement, `module=spec`, qualité 100, 16 chunks, 0 chunk §8-9. |
+| (dk) | Ordre de placement par centralité (pins distincts décroissants), départage IC > connecteur > passif puis ordre de déclaration DESIGN1. **Remplacé pour l'ordre global par (dp)** ; conservé pour le départage. |
+| (dl) | `validateDesignRules` limitée aux règles concernant le candidat (`focusRef`) ; repli C2 = 6 positions à ≤ 5 mm de U1, choix de la plus proche. |
+| (dm) | Juge de placement **déterministe** (`buildPlacementVerdict`, aucun LLM) : 0,5×score local + 0,3×routabilité + 0,2×règles → verdict FR. Juge LLM différé (Option 2, si budget arbitré). |
+| (do) | Phase E — 20 innovations MGF en 3 vagues : E.1 électrique, E.2 assemblage, E.3 qualité. Anciens différés #4/#6/#9/#10 absorbés par E.2/E.3. |
+| (dp) | Ordre **électrique** `U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1` (découplage → timing → charge → connecteur) remplace (dk) pour l'ordre global. |
+| (dq) | Ré-optimisation d'un composant référence : repli autour de la position courante (centre pour un IC au coin), cascade de re-validation des `fixed` dépendants à 2 mm de la broche cible, arrondi 2 décimales. |
+
+### Cartographie du flux
+
+Le flux global est :
+
+`CDC1 → [IA + Module 1] → CDC2 → [IA + Module 2] → SPEC1 → [IA + Module 3] → DESIGN1 → [IA + Module 4] → GERBER1`
+
+1. **CDC** : `CDC1` (texte libre) → `CDC2` (cahier des charges structuré).
+2. **Compilation** : `CDC2` → `SPEC1` (spécification technique semi-structurée).
+3. **Conception** : `SPEC1` → `DESIGN1` (design complet).
+4. **Pose/Routage** : `DESIGN1` → `GERBER1` (fichiers de fabrication).
+
+Chaque module est autonome et interchangeable ; l'IA est présente aux 4 étapes (compréhension, traduction, génération, optimisation).
+
+### Module 1 — CDC : architecture à 3 niveaux
+
+Le Module 1 transforme `CDC1` (texte libre) en `CDC2` (cahier des charges structuré et éditable) via 3 niveaux :
+
+- **Niveau 1 — Moteur de Règles** : règles d'art déterministes ("si... alors...") codées en dur, garantissant la cohérence minimale.
+- **Niveau 2 — Système Intelligent** : base de connaissances (corpus, datasheets, projets similaires) + apprentissage des corrections de l'utilisateur.
+- **Niveau 3 — Système Créatif** : génération de solutions nouvelles et optimisation multi-critères (coût, taille, consommation, fiabilité).
+
+À partir de `CDC1`, le Module 1 identifie 4 types de points : **clairs** (explicites), **flous** (ambigus), **absents** (manquants), **contradictoires** (incohérents). `CDC2` est éditable par l'utilisateur, et ses corrections alimentent l'apprentissage (Niveau 2).
+
+### Architecture RAG locale
+
+La BDD vectorielle est locale (poste Tauri), découplée de la BDD relationnelle web (Neon).
+
+- **Technologie (aligné code, 2026-12-12)** : fichiers JSON + embedding local-hash — pas de SQLite-vec ni LanceDB. `src/lib/rag/vector.ts` L.32-50 (`embedText`, 256 dims) et L.75-93 (`writeVectorIndex`, L.81 = vecteur par chunk) ; index `vector/rag_cdc.index.json` et `vector/rag_spec.index.json`.
+- **Périmètre réel de `searchRag` (2026-12-12)** : actif dans `source-components/route.ts` L.375, `design-engine.ts` L.254-255, `fab-engine.ts` L.80-81 (+ smoke `pipeline/url` L.254 et route `/api/rag/search` L.23) ; **absent de `analyze/route.ts` et `requirements/compile/route.ts`** (dette `D-RAG-M1-M2-NON-BRANCHE`).
+- **Structure de citation** : `DesignSourceCitation` (`design/types.ts` L.43, L.82) couvre **DESIGN1 uniquement** ; **CDC2/SPEC1 n'ont pas de citation**.
+- **Métadonnées** : `module` au niveau **chunk** (`RagChunk` L.66) et **document** (`RagDocumentMeta` L.35) ; `document_type` au niveau document seulement ; `domain_tag`/`step` **absents**.
+- **Corpus (2026-12-12)** : **38 documents**, `module=cdc 9 / fab 15 / spec 14` (preuve : rapport Piste A §4, `META_TOTAL=38`).
+- **Arborescence réelle (aligné code, 2026-12-12)** : `rag_data/rag_spec/{application_note,correction,datasheet,rule,standard}/` et `rag_data/rag_cdc/cdc_reference/` ; index vectoriel dans `vector/`. Les noms de fichiers et de dossiers portent le contexte.
+- **3 sources prioritaires** : JLCPCB-KiCad-Library, CircuitSnips, TI Application Notes.
+
+### Boucle de validation du Module 1
+
+Le Module 1 fonctionne en boucle : chaque validation de l'utilisateur déclenche une nouvelle passe, jusqu'à un verdict VERT.
+
+- **Flux** : `CDC1` → Module 1 (Passe 1) → `CDC2` préliminaire → Édition utilisateur → Module 1 (Passe 2) → Verdict **VERT/ROUGE`.
+- **Interface** : liste rétractable de propositions à sélectionner (obligatoire / contextuel / optionnel).
+- **CDC2** : texte technique rédigé par PartIVA, structuré en 7 sections (Contexte, Fonctionnel, Électronique, Mécanique, Fabrication, Qualité, Coût), avec sources citées.
+- **Stockage** : `CDC2` + sélections + sources + horodatage.
+
+### Innovations pour la coordination Modules 1-2
+
+Les 8 innovations suivantes perfectionnent le passage, la coordination et les performances entre les Modules 1 (CDC) et 2 (Compilation).
+
+| Innovation | Problème résolu | Impact |
+|---|---|---|
+| 1. Contexte Partagé (ProjectContext) | Rupture de contexte | Cohérence |
+| 2. Cache de Calcul (CalculationCache) | Recalculs inutiles | Performance |
+| 3. Négociation M1-M2 | CDC irréaliste | Cohérence |
+| 4. Versionnage Sémantique | Pas de traçabilité | Traçabilité |
+| 5. RAG Partagé avec Filtres | Duplication | Maintenance |
+| 6. Feedback Loop SPEC1→CDC2 | Pas d'apprentissage | Apprentissage |
+| 7. Tableau de Bord unifié | Pas de visibilité | UX |
+| 8. Mode Simulation (dry-run) | Pas d'exploration | UX |
+
+### Pont d'approvisionnement
+
+Pipeline de normalisation en 5 couches qui transforme les données hétérogènes (PDF, HTML, Markdown, GitHub) en objets structurés pour la BDD relationnelle (règles d'art) et la BDD vectorielle (RAG_CDC, RAG_SPEC).
+
+- **Architecture en 5 couches** : Collecteur → Normaliseur → Enrichisseur → Routeur → Indexeur.
+- **Structure de données** : tables `Rule`, `RuleCategory`, `RuleApplication`, `RuleValidation`, `CdcReference`, `ComponentCatalog` (relationnelle) + table `chunks` (vectorielle).
+- **Arborescence physique** : `rag_data/` (`RAG_CDC`, `RAG_SPEC`).
+- **Scripts** : `collector.ts`, `normalizer.ts`, `enricher.ts`, `router.ts`, `indexer.ts`, `pipeline.ts`.
+- **17 sources web identifiées** (JLCPCB-KiCad-Library, CircuitSnips, TI Application Notes, PCB Parts MCP Server, KiCad Custom DRC, JLCPCB DRC, Footprintku AI, Awesome PCB Workflow, Awesome KiCad Projects, pcb-designs (mp-se), AtlasPCB, T/ZSA 304-2025, IPC Standards, DigiKey/Octopart/Mouser, Archive Team, FireFish, KiCad Documentation).
+- **Défis et mitigations** : hétérogénéité des formats, qualité des sources, volume, chunking sémantique, cohérence des embeddings, mise à jour périodique, doublons, licences.
+
+### Boucle de validation du Module 3 (Conception)
+
+La boucle du Module 3 fonctionne comme celles des Modules 1 et 2 : l'utilisateur modifie `DESIGN1`, clique sur « Vérifier », le Module 3 (Passe 2) rend un verdict VERT/ROUGE. La boucle ne s'arrête que sur un verdict VERT.
+
+- **Flux** : `[SPEC1 + ProjectContext]` → Module 3 (Passe 1 : Génération) → `DESIGN1` préliminaire → Édition utilisateur → Module 3 (Passe 2 : Verdict) → VERT → `DESIGN1` validé → Module 4 (ROUGE → retour à l'édition).
+- **Interface** : liste rétractable de propositions à sélectionner, critères typés (obligatoire Niveau 1, contextuel Niveau 2, optionnel Niveau 3) — ex: Netlist complète, Placement dans le cadre 30x30mm, Connecteur sur le bord supérieur, DRC/ERC, Simulation first-pass, Optimisations.
+- **Verdict** : statut global VERT/ROUGE ; points bloquants (netlist incomplète, hors cadre, chevauchement, contrainte violée, DRC/ERC échoué, simulation échouée) ; points d'attention (optimisations refusées, points non traités, alternatives) ; historique (diff + décisions).
+- **Stockage** : `DesignValidation` (id, design_id, verdict, points_bloquants, points_attention, optimisations_acceptees, optimisations_refusees, validated_by, validated_at, diff_from_previous) + `DesignSelection` (id, validation_id, criterion_id, selected_option, justification, selected_at).
+- **Liens** : met à jour `ProjectContext`, réutilise `CalculationCache`, peut déclencher une négociation avec le Module 2, versionne `DESIGN1`, alimente le Tableau de Bord et le Mode Simulation.
+- **Défis** : performance (< 5 s), complexité de l'interface (8 critères), négociation, traçabilité.
+
+### Outils open source pour le Module 3 (Placement + Netlist)
+
+Outils open source facilitant la pose (placement) et la génération de netlist pour le Module 3 (Conception), mostly Python natifs compatibles KiCad.
+
+- **Traceforge** : agent IA open source KiCad (schémas, placement, routage, DRC/ERC depuis langage naturel). Architecture spec → schéma → PCB → pose/routage → vérification, proche du flux `SPEC1 → DESIGN1`. Peut servir de serveur MCP.
+- **kicad-tools** : boîte à outils Python pour agents IA, sorties JSON, sans GUI KiCad. `PlacementOptimizer` (force-directed + algorithmes évolutifs), interface de raisonnement pour LLM, parse schématiques → netlist. **Option A privilégiée** (moteur d'exécution).
+- **pyplacer** : placement autonome (BSD) par recuit simulé, lit `.kicad_pcb` non placé → nouveau fichier placé. Léger, cartes peu denses. **Option C** (placement rapide).
+- **circuit-weaver** : automatisation KiCad, commande `optimize-placement` depuis YAML, génère `.kicad_sch` + validation stricte, compétence `kicad_pcb_place` (placement guidé).
+
+**Recommandation** : `kicad-tools` (moteur d'exécution) et `Traceforge` (référence workflow complet) sont les plus adaptés au flux « IA + règles + BDD ».
+
+### État réel de l'implémentation (2026-12-04)
+
+Les Modules 1-3 sont implémentés dans les chemins réels (pas dans les dossiers canoniques). Voir `docs/roadmap/ROADMAP_EVOLUTION.md` section « État réel de l'implémentation (2026-12-04) » pour le détail complet (chemins, tables Prisma, tests, dettes).
+
+Tables Prisma : 30 modèles dont `CDCDocument` et `CDCSelection`. Architecture BDD hybride documentée dans `docs/ARCHITECTURE_BDD.md`.
+
+### Règles d'or (version 2026-12-04)
+
+Les 20 règles d'or transversales (R1 à R18 conservées, R19 conservée, **R20 — Alignement Documentaire sur le Code** ajoutée) sont définies dans `docs/gouvernance/REGLES_OR.md`.
+
+### Règles d'or
+
+Les 19 règles d'or transversales (dont R11 — Guidage par les Règles d'Art, R12 — RAG Local et Structuré, R13 — Validation Itérative du CDC, R14 — Contexte Partagé et Négociation, R15 — Versionnage et Traçabilité des Décisions, R16 et R17 — Pont d'Approvisionnement et Qualité des Données, R18 — Validation Itérative du Design et R19 — Outils d'Exécution du Module 3) sont définies dans `docs/gouvernance/REGLES_OR.md`.
+
+### Roadmap d'évolution
+
+La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLUTION.md`.
 
 ### 5 dernières sessions
 
@@ -178,6 +304,11 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | PCB desktop (PR #153) | 2026-11-23 → 2026-11-24 | `tauri dev`, drag-drop live, sync KiCad IPC, audit magasin DT, netlist LLM + placement déterministe | ✅ |
 | P11 A→J (PR #153) | 2026-11-24 | Anti-fuite quota LLM : 0 appel sur CDC inchangé, cooldown/cache L2 persistants, coupe-circuit 200 k tokens/jour (200 000 tokens, cf. DEFAULT_DAILY_TOKEN_BUDGET dans src/lib/utils/llm-budget.ts), fallback 9 providers, build Turbopack corrigé — merge `fbf4daa` | ✅ |
 | 2.1 / 2.2 / 2.3-A / 2.3-B / 2.3-C | 2026-12-03 | Instrumentation LLM + validation coupe-circuit 200k + dette modèles obsolètes + régénération v8.19 — commit `8f3a11a` | ✅ |
+| RAG Piste A + R20 | 2026-12-12 | Ingestion `ipc-2221.md` filtrée §1-7 (16 chunks, 0 §8-9), index 787, retrieval PERTINENT ; alignement R20, 4 dettes, 5 décisions, v8.33 | ✅ |
+| kicad-tools M3 (lots 0-2) | 2026-12-12 | Évaluation 4 outils de pose (kicad-tools 3.00/3 retenu), spec v1.2, bridge `kct` (doctor/placement/check), 2 routes API, 10/10 tests, doc `PARTIVA_KCT_CLI`, clôture sur le code — runtime suspendu (Docker) | ✅ |
+| MGF Axe 1 → D + fix canvas | 2026-12-14 | Board réel 70×55, juge de placement FR, erreurs `R1`/`R1-bis`, netlist déterministe, placement-state, canvas lit l'état — commits `1d14c40` → `f433e78` | ✅ |
+| Phase E roadmap + E.1 | 2026-12-15 | `(do)`/`(dp)` tracés, ordre électrique, table d'offsets de pins statique, distances broche-à-broche (découplage/timing) — `2d85f1d` | ✅ |
+| Fix UI compteur + empilement | 2026-12-15 | `nextRef` = premier pending, compteur = fixed/total, repli local, cascade dépendants, arrondi 2 décimales, isolation tests — `d0b62dc`, `8e32187` | ✅ |
 
 ---
 
@@ -186,6 +317,10 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.40 (2026-12-15)** : la chaîne MGF complète est validée côté code et API (82 tests verts, HEAD `8e32187`). Dernier correctif : ré-optimisation sans empilement (repli local + cascade des dépendants + arrondi). Prochaine action = **validation runtime UI** du correctif (`Re-optimiser U1` → U1 au centre, R1/R2/C1/C2 recalculés à ~2 mm), puis **Phase E.2** (courtyard IPC-7351, bords, orientation, THT, tombstoning, via-in-pad), **E.3** (regroupement fonctionnel, thermique, fiduciaux) et axes 6-10. Le shell `tauri dev` a été annulé par un redémarrage du serveur : **relancer `npm run tauri:dev` depuis `F:\PartIVA\desktop` avec `PARTIVA_DEV_WEBPACK=1`** avant tout test runtime. Historique v8.34 conservé ci-dessous.
+
+**Note v8.34 (2026-12-12)** : module `kicad-tools` M3 clos sur le code (lots 0-2 + note §8.1), validation runtime suspendue faute de Docker/Postgres. Prochaine action = choix coordinateur : lever Docker pour reprendre (c)→(a)→(b), ou nouveau chantier. Historique conservé ci-dessous.
 
 **Migrations LLM appliquées (2026-11-24)** : `20261124120000_add_llm_state` (cooldown + cache L2 + `cdcHash`) et `20261124130000_add_llm_daily_usage` (compteur journalier) déployées avec succès ; `prisma migrate status` = *Database schema is up to date*. Drift historique résolu : `migrate resolve --applied` sur `20261123130000_add_component_type`, `20261123140000_add_component_stock`, `20261123150000_add_sourcing_cache` (colonnes déjà présentes en base). Prochaine action : revalider le coupe-circuit et le cache partagé en environnement réel (logs `[LLM:usage]`, `[LLM:budget]`).
 
@@ -213,6 +348,8 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 - `docs/etat/DETTES.md` — dettes complètes
 - `docs/etat/DECISIONS.md` — décisions complètes
 - `docs/sessions/INDEX.md` — historique sessions
+- `docs/roadmap/ROADMAP_EVOLUTION.md` — feuille de route 4 chantiers
+- `docs/gouvernance/REGLES_OR.md` — 10 règles d'or transversales
 
 **Instruction** : si l'IA externe a besoin de détails, demander à l'utilisateur de coller le fichier. Ne pas supposer.
 
@@ -238,3 +375,74 @@ Structure à mettre à jour :
 - **L59** : substituer tout placeholder `<hash>` / `<PR_NUMBER>` avant exécution.
 - **L60** : pas de backtick `` ` `` dans les chaînes à guillemets doubles — utiliser `[char]96`.
 - **L88** (à consigner en P7, proposition IA externe 2026-11-19) : `Select-String -Pattern '^## X'` sur `Get-Content -Raw` ne matche pas les débuts de ligne (mode `-Raw` = chaîne unique). Utiliser `Select-String -Path` (ligne par ligne) ou `(?m)^## X` (mode multiline). Preuve : Bloc 3 vs [5.1] de la session P6.3-a.
+
+---
+
+## État au 2026-12-15 (fin de session)
+
+### Dépôt
+- HEAD : `8e32187`
+- Arbre : propre
+- Stashes : 3 intacts
+- Flag : `PARTIVA_MGF_AUTO_ADJUST` = **OFF**
+- Tests MGF : **82/82 verts** (11 fichiers : mgf, mgf-judge, mgf-board, placement-state, place-component, design-rules, placement-judge, board-render-state, pin-offsets, placement-ui, place-cascade)
+- Typecheck / lint : OK
+
+### Chaîne MGF (workflow nouveau) — statut
+| Étape | Objet | Commit |
+|---|---|---|
+| A | `placement-state.json`, ordre par centralité `(dk)` | `e71763f` |
+| B | `initPlacementState` branché dans `generate`, idempotent | `57122c8` |
+| C | 1 clic = 1 composant, `Placer tout`, `Re-optimiser` | `c732ca4` |
+| Axe 2 | Règles DESIGN1 vérifiées (C2 ≤ 5 mm de U1) | `ea39532` |
+| D | Juge de placement déterministe (FR, score combiné) | `3dceb45` |
+| Fix canvas | `board/render` lit `placement-state.json` (proposition > état > BDD) | `f433e78` |
+| Phase E | Roadmap `(do)` + ordre électrique `(dp)` + E.1 pin-offsets | `2d85f1d` |
+| Fix UI | `nextRef` = premier pending, compteur = fixed/total | `d0b62dc` |
+| Fix empilement | Repli local, cascade dépendants, arrondi 2 décimales | `8e32187` |
+
+### Conditions de reprise (runtime UI)
+- Lancer `tauri dev` : `cd F:\PartIVA\desktop` puis `$env:PARTIVA_DEV_WEBPACK='1'; npm run tauri:dev` (port **3100**, IPv6 `[::1]`).
+- Auth admin Tauri : `/api/auth/sign-in/email` avec `PARTIVA_LOCAL_ADMIN_*` de `.env.local` (session `better-auth.session_token`).
+- Projet testé : `cmxcgfelq00002ofc4sty18if` ; BDD locale `prisma/dev.db` ; board réel 70×55 origine (0,0) via `resolveMfgBoard`.
+- État courant : `placement-state.json` = 8 `fixed`, `currentIndex=1`, `order=U1,C2,R1,R2,C1,R3,D1,J1` ; U1(35,27.5), R1(37,26.23), R2(40.81,30.04), C1(43.31,28.77), C2(43.31,23.69), D1(38,22), J1(3,39). `adopted.json` / `placement-proposals.json` absents.
+- Ne pas cliquer « Appliquer cette proposition » (chemin obsolète) ; utiliser les boutons du flux `placement-state`.
+- Budgets LLM (UTC 2026-12-15) : gemini ~42k / 200k, groq/cloudflare épuisés la veille → repli déterministe possible.
+
+### Reste à faire
+- Validation runtime UI du correctif (`Re-optimiser U1` → pas `(8,8)`, cascade visible, `PIN_GAP ≈ 2 mm`).
+- Phase E.2 (assemblage) puis E.3 (qualité).
+- Axes 6-10 : `ragHits` persistés au run initial, bouton « Valider emplacement » réactivé, itération 0 persistée, badge mode dégradé, réétalonnage du proxy de congestion.
+- Dettes ouvertes notables : `D-MGF-CONSENSUS-COUT-LLM`, `D-MGF-RAG-NON-ATTACHE`, `D-MGF-JUSTIFICATION-HORS-SUJET` (partiellement traitée par E.1), `D-LLM-BUDGET-EPUISE`, `D-UI-NETS-REJET-REGENERATION`.
+
+---
+
+## État au 2026-12-14 (fin de session) — historique
+
+### Dépôt
+- HEAD : `a029227`
+- Arbre : propre
+- Stashes : 3 intacts
+- Flag : `PARTIVA_MGF_AUTO_ADJUST` = **OFF**
+
+### Chantier 6 - Middlewares de jugement MGF
+| Phase | Statut | Commits |
+|---|---|---|
+| A - `ensureBoardFresh` | ✅ Clos | `68c11b2` |
+| B - correction séquentielle persistée | ✅ Clos | `a6c7a80` + `c94156f` |
+| C - `evaluate-move` + verrouillage + rapport | ✅ Clos (partiel) | `99d1ff2` + `b4e76c5` + `9d87f1b` + `0c63430` |
+| C-bis - flag + auto-adjust + audit | 🔄 En cours | `70da17f` + `a029227` |
+
+### C-bis - reste à faire (session fraîche)
+- Étape 3 (flag OFF) : provoquer un blocage spatial → `autoAdjustment` calculé, `applied:false`, badge, aucune application, audit `mgf-auto applied:false`.
+- Étape 4 (flag ON) : `PARTIVA_MGF_AUTO_ADJUST=true`, redémarrer le serveur, rejouer → `applied:true`, boutons Appliquer/Rejeter, application canvas (`place/batch`), audit `mgf-auto applied:true` ; rejet → rollback, audit `user-reject`.
+- Étape 5 : flag OFF restauré.
+
+### Conditions de reprise
+- Auth admin Tauri : session API ADMIN « ahmed » via `/api/auth/sign-in/email` (identifiants dans `.env.local`, `PARTIVA_LOCAL_ADMIN_*`).
+- Instance Tauri : `localhost:3100`, projet `cmxcgfelq00002ofc4sty18if`.
+- `appliedRunId` (localStorage `pcb-mgf-applied:<pid>`) : `e211977f-d4f6-44be-9f86-b33e39a62206` (proposition #6).
+- `adopted.json` : runId #6.
+
+### Dettes actives
+`D-MGF-CANVAS-MOVE-NO-UNIT-TEST`, `D-UI-P0-RUNTIME-NON-PROUVE`, `D-MGF-SHORT-FAUX-POSITIFS`, `D-UI-PLACEMENT-CARD-NONDETERMINISTE`, `D-MGF-MOVE-EMPREINTE-BBOX`, `D-UI-TEST-AUTOMATISE-BOUTON-ABSENT`.

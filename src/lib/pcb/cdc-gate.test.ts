@@ -77,3 +77,57 @@ describe('evaluateCdcGate', () => {
     );
   });
 });
+
+describe('cdc gate category aliases', () => {
+  const compiledCategories = [
+    'usage',
+    'functional',
+    'electronic',
+    'mechanical',
+    'manufacturing',
+    'quality',
+    'cost',
+  ];
+
+  it('reconnaît functional/electronic comme function/processing', () => {
+    const requirements = ['usage', 'functional', 'electronic', 'mechanical', 'manufacturing', 'quality'].map(
+      (c) => confirmed(c),
+    );
+    const result = evaluateCdcCompleteness(requirements);
+    expect(result.ready).toBe(true);
+    expect(result.missing).not.toContain('function');
+    expect(result.missing).not.toContain('processing');
+  });
+
+  it('reconnaît toujours les catégories legacy function/processing', () => {
+    expect(evaluateCdcCompleteness(complete).ready).toBe(true);
+  });
+
+  it('ignore la catégorie cost (non exigée)', () => {
+    const withCost = [...complete, confirmed('cost')];
+    const result = evaluateCdcCompleteness(withCost);
+    expect(result.ready).toBe(true);
+    expect(result.missing).not.toContain('cost');
+  });
+
+  it('accepte un projet compilé complet (7 catégories, 40 confirmés)', () => {
+    const requirements = Array.from({ length: 40 }, (_, i) =>
+      confirmed(compiledCategories[i % compiledCategories.length], `key_${i}`),
+    );
+    const gate = evaluateCdcGate({ status: 'requirements_validated', requirements });
+    expect(gate.ready).toBe(true);
+    expect(gate.missing).toEqual([]);
+  });
+
+  it('signale uniquement les champs non confirmés (pas de catégorie manquante)', () => {
+    const requirements = Array.from({ length: 40 }, (_, i) => ({
+      ...confirmed(compiledCategories[i % compiledCategories.length], `key_${i}`),
+      status: 'proposed',
+    }));
+    const result = evaluateCdcCompleteness(requirements);
+    expect(result.ready).toBe(false);
+    expect(result.missing.some((m) => m.includes('confirmer'))).toBe(true);
+    expect(result.missing).not.toContain('function');
+    expect(result.missing).not.toContain('processing');
+  });
+});

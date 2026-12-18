@@ -25,6 +25,44 @@ export async function supprimerProjetBrouillon(formData: FormData) {
   revalidatePath('/admin/pcb/projets');
 }
 
+/** Purge les projets PCB vides (aucune exigence, aucun composant, aucun net). */
+export async function purgerProjetsVides() {
+  try {
+    await requireAdmin();
+  } catch {
+    return { ok: false as const, error: 'Unauthorized' };
+  }
+  const res = await prisma.pcbProject.deleteMany({
+    where: {
+      requirements: { none: {} },
+      components: { none: {} },
+      nets: { none: {} },
+    },
+  });
+  console.info('[PCB:PROJETS] Purge projets vides', { deleted: res.count });
+  revalidatePath('/admin/pcb/projets');
+  return { ok: true as const, deleted: res.count };
+}
+
+/** Purge les brouillons/tests abandonnés: pas de composants, pas de nets, statut pré-layout. */
+export async function purgerBrouillonsAbandonnes() {
+  try {
+    await requireAdmin();
+  } catch {
+    return { ok: false as const, error: 'Unauthorized' };
+  }
+  const res = await prisma.pcbProject.deleteMany({
+    where: {
+      components: { none: {} },
+      nets: { none: {} },
+      status: { in: ['draft', 'requirements_review', 'requirements_validated', 'in_progress'] },
+    },
+  });
+  console.info('[PCB:PROJETS] Purge brouillons abandonnés', { deleted: res.count });
+  revalidatePath('/admin/pcb/projets');
+  return { ok: true as const, deleted: res.count };
+}
+
 export async function concevoirDepuisDemande(formData: FormData) {
   const requestId = String(formData.get('requestId') || '');
   if (!requestId) return;

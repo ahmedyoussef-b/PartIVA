@@ -1,0 +1,2196 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "proof": "RAG-PONT-LOT2-SCRIPTS runtime (script direct, no network)",
+  "ok": true,
+  "runId": "pont-1797473997454",
+  "collectedAt": "2026-12-17T02:19:57.454Z",
+  "options": {
+    "roots": [
+      "rag_data",
+      "src/lib/rag/fixtures/electrical"
+    ],
+    "dryRun": true,
+    "noNetwork": true
+  },
+  "collected": [
+    {
+      "id": "2f307b55aef08625",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_doc-md.cd1lyk.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_doc-md.cd1lyk.md",
+      "sourceType": "markdown",
+      "contentHash": "ca3b61f29c27572e3bf6a3a6a117d9189ec4232272e6dd4c5d75aabb606d59d6",
+      "sizeBytes": 2054,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_doc-md.cd1lyk.md"
+      }
+    },
+    {
+      "id": "f210bb741fe6290c",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cd1nhj.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cd1nhj.md",
+      "sourceType": "markdown",
+      "contentHash": "73b066d770bd369e1aa35cd9400e0b0ab65d8f85027b42c713b4a59689f33446",
+      "sizeBytes": 8174,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cd1nhj.md"
+      }
+    },
+    {
+      "id": "060bebe91391b1e5",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cdo3u1.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdo3u1.md",
+      "sourceType": "markdown",
+      "contentHash": "f10631e358154137fb025d3b6a6262777b7fab0444a3dcb8271135c145578195",
+      "sizeBytes": 1728,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdo3u1.md"
+      }
+    },
+    {
+      "id": "e7efc2cae72666fd",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cdxzjp.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdxzjp.md",
+      "sourceType": "markdown",
+      "contentHash": "c3600a185072d58d8599ac232552ecf072d97df273a288675995a70d75a7af14",
+      "sizeBytes": 15276,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdxzjp.md"
+      }
+    },
+    {
+      "id": "ced2cc4623ed0a22",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cee81e.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee81e.md",
+      "sourceType": "markdown",
+      "contentHash": "4a952080072218a19b4d51b6db036d01101e880bb6dca79e5221492a160837fa",
+      "sizeBytes": 17271,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee81e.md"
+      }
+    },
+    {
+      "id": "cb05f0f11ad72dc5",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cee9ly.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee9ly.md",
+      "sourceType": "markdown",
+      "contentHash": "de8e5ee70b28d82eb62abdd8f03c3e05b84acfebdff9646059a3b835f6347f5d",
+      "sizeBytes": 12719,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee9ly.md"
+      }
+    },
+    {
+      "id": "01091499ba191eaf",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.ceebde.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.ceebde.md",
+      "sourceType": "markdown",
+      "contentHash": "7bb660efb8ddc87993bfbbb406bda584dcf8f3cb1a7cfcf306146f8e2e0be2c7",
+      "sizeBytes": 10828,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.ceebde.md"
+      }
+    },
+    {
+      "id": "89caceecaa8abb31",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_stm32-usb-development-board-blue-pill-style-pcb.cd1kdo.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_stm32-usb-development-board-blue-pill-style-pcb.cd1kdo.md",
+      "sourceType": "markdown",
+      "contentHash": "4c0dc87bdde48ffe8a80da4c9c9db1b352133489af56851ddb3b0e1177a7d57c",
+      "sizeBytes": 43235,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_stm32-usb-development-board-blue-pill-style-pcb.cd1kdo.md"
+      }
+    },
+    {
+      "id": "93263d5e800f8926",
+      "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_usb-c-breakout-md.cd9i2p.md",
+      "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_usb-c-breakout-md.cd9i2p.md",
+      "sourceType": "markdown",
+      "contentHash": "b8109ff26a0c4c8dd46e5319b4d95e3fe9791af75c1506e6821bf430dbf2bbf9",
+      "sizeBytes": 1763,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_cdc/cdc_reference/cdc_usb-c-breakout-md.cd9i2p.md"
+      }
+    },
+    {
+      "id": "07d92034b5d07f06",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\fab_manufacturing-export-md.cddzbj.md",
+      "relativePath": "rag_data/rag_spec/application_note/fab_manufacturing-export-md.cddzbj.md",
+      "sourceType": "markdown",
+      "contentHash": "f9960cd1ab06ecde2921c1d593b2ef6509ae283f73ac488c4bcee24ecec50df8",
+      "sizeBytes": 80542,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/application_note/fab_manufacturing-export-md.cddzbj.md"
+      }
+    },
+    {
+      "id": "1d21288aadbc9e7e",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\fab_pcb-dfm-checklist-atlaspcb.ce7wyl.md",
+      "relativePath": "rag_data/rag_spec/application_note/fab_pcb-dfm-checklist-atlaspcb.ce7wyl.md",
+      "sourceType": "markdown",
+      "contentHash": "1062b304575b1dc06dfaa9f3e9fa280d0a8418d622a9a314e043df336afc8b73",
+      "sizeBytes": 17803,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/application_note/fab_pcb-dfm-checklist-atlaspcb.ce7wyl.md"
+      }
+    },
+    {
+      "id": "61f9debff8a508f2",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\fab_skill-md.cde10f.md",
+      "relativePath": "rag_data/rag_spec/application_note/fab_skill-md.cde10f.md",
+      "sourceType": "markdown",
+      "contentHash": "9ccb324c4c8421daf8122a10c30e59b7ac52bd62be72aa64777a5d0d65473007",
+      "sizeBytes": 5651,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/application_note/fab_skill-md.cde10f.md"
+      }
+    },
+    {
+      "id": "fb9073060571d53e",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\spec_en-dm00115714-pdf.cf6637.md",
+      "relativePath": "rag_data/rag_spec/application_note/spec_en-dm00115714-pdf.cf6637.md",
+      "sourceType": "markdown",
+      "contentHash": "c5bbe57defcf11ca210b04a5bf652d364f8f8522f85a9beca71080795cb4882b",
+      "sizeBytes": 74415,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/application_note/spec_en-dm00115714-pdf.cf6637.md"
+      }
+    },
+    {
+      "id": "d7d229604b45139d",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\spec_schematic-checklist-rst.cdaeg1.md",
+      "relativePath": "rag_data/rag_spec/application_note/spec_schematic-checklist-rst.cdaeg1.md",
+      "sourceType": "markdown",
+      "contentHash": "57e607f7938940b56c61f0180308605417b7b2510c407e790e3e89e71638035f",
+      "sizeBytes": 33720,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/application_note/spec_schematic-checklist-rst.cdaeg1.md"
+      }
+    },
+    {
+      "id": "ab1fc6c10edb3b4d",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\spec_skill-md.ce7ndk.md",
+      "relativePath": "rag_data/rag_spec/application_note/spec_skill-md.ce7ndk.md",
+      "sourceType": "markdown",
+      "contentHash": "c6c82f30fe31a09f1df8bf7e63d479493d8c74962a3c4b3108405cf5478d3f3d",
+      "sizeBytes": 4506,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/application_note/spec_skill-md.ce7ndk.md"
+      }
+    },
+    {
+      "id": "6241b4e193ebbce1",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\correction\\fab_fabrication-spec-md.cd1ozr.md",
+      "relativePath": "rag_data/rag_spec/correction/fab_fabrication-spec-md.cd1ozr.md",
+      "sourceType": "markdown",
+      "contentHash": "bdbdbe0eeef90030127720c88459f53028d78e4eb50b7bf013c9bf382514a6dc",
+      "sizeBytes": 4834,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/correction/fab_fabrication-spec-md.cd1ozr.md"
+      }
+    },
+    {
+      "id": "a6bbf4f479f12638",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\fixtures\\fixture_c1_capacitor.md",
+      "relativePath": "rag_data/rag_spec/datasheet/fixtures/fixture_c1_capacitor.md",
+      "sourceType": "markdown",
+      "contentHash": "39992ea3d6df42b27200750121bdf91607251c4080e9a4ba00a6d1e044a68c88",
+      "sizeBytes": 554,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/fixtures/fixture_c1_capacitor.md"
+      }
+    },
+    {
+      "id": "0c6855e88ad854c1",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\fixtures\\fixture_c2_capacitor.md",
+      "relativePath": "rag_data/rag_spec/datasheet/fixtures/fixture_c2_capacitor.md",
+      "sourceType": "markdown",
+      "contentHash": "54f6d95e24acf7fd384a43994b67b5dc1ba793c225af0fda569e11798bbfc80b",
+      "sizeBytes": 554,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/fixtures/fixture_c2_capacitor.md"
+      }
+    },
+    {
+      "id": "e6eec5978b3dc776",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\fixtures\\fixture_d1_led.md",
+      "relativePath": "rag_data/rag_spec/datasheet/fixtures/fixture_d1_led.md",
+      "sourceType": "markdown",
+      "contentHash": "dd06e942151d7dcf2dd7e2f4d3d10b30e0fb3082b8b3a3399d696537085172b2",
+      "sizeBytes": 547,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/fixtures/fixture_d1_led.md"
+      }
+    },
+    {
+      "id": "56a706fe7f329ddd",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_5bds-011-5d-20texas-20instruments-20tps62130-pdf.cf7z3i.md",
+      "relativePath": "rag_data/rag_spec/datasheet/spec_5bds-011-5d-20texas-20instruments-20tps62130-pdf.cf7z3i.md",
+      "sourceType": "markdown",
+      "contentHash": "b17db8f203ce09ebbb3593d34eeae21e69dad96e78b9c1109110d4385d626652",
+      "sizeBytes": 79781,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/spec_5bds-011-5d-20texas-20instruments-20tps62130-pdf.cf7z3i.md"
+      }
+    },
+    {
+      "id": "7520837c616e82df",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_5bds-037-5d-20stm32c011f4-pdf.cf7uvn.md",
+      "relativePath": "rag_data/rag_spec/datasheet/spec_5bds-037-5d-20stm32c011f4-pdf.cf7uvn.md",
+      "sourceType": "markdown",
+      "contentHash": "286800836a365691454444d92a59bcc077af69e0df6a10bad1ea3dd5a9db6000",
+      "sizeBytes": 80442,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/spec_5bds-037-5d-20stm32c011f4-pdf.cf7uvn.md"
+      }
+    },
+    {
+      "id": "d0b452eb14503764",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+      "relativePath": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+      "sourceType": "markdown",
+      "contentHash": "3ed2b14214bc31c71f9f604b88c96bd3e672cf17c2621a365d13709f3aff43c7",
+      "sizeBytes": 8646,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md"
+      }
+    },
+    {
+      "id": "df2aa4ac636c4056",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_ao3401a-datasheet-pdf.cf63qy.md",
+      "relativePath": "rag_data/rag_spec/datasheet/spec_ao3401a-datasheet-pdf.cf63qy.md",
+      "sourceType": "markdown",
+      "contentHash": "a727ce98f584b1fe47968a40a21b8f5d5981edc1a9da6a5b289af651117f4e64",
+      "sizeBytes": 6802,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/spec_ao3401a-datasheet-pdf.cf63qy.md"
+      }
+    },
+    {
+      "id": "fd0147a10e60db5e",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_ne555-timer-datasheet-ti.cf9axu.md",
+      "relativePath": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+      "sourceType": "markdown",
+      "contentHash": "24eb7c46d8ecbf717656d7cc1c97e08a848e4ce020ea458c81417e1e4c6852a9",
+      "sizeBytes": 56607,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md"
+      }
+    },
+    {
+      "id": "b6740af8836ded42",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_stm32f103c8-datasheet-st.cf9dc5.md",
+      "relativePath": "rag_data/rag_spec/datasheet/spec_stm32f103c8-datasheet-st.cf9dc5.md",
+      "sourceType": "markdown",
+      "contentHash": "df0030c207603e923972c0b1fa973bfdad20846015f0842b3d4cab6c70e708ad",
+      "sizeBytes": 80142,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/datasheet/spec_stm32f103c8-datasheet-st.cf9dc5.md"
+      }
+    },
+    {
+      "id": "2a0dd65101e7d2a5",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_generic-kicad-dru.cddxri.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_generic-kicad-dru.cddxri.md",
+      "sourceType": "markdown",
+      "contentHash": "431d24143f9d72ea8b218899438e68139dd96ee20582055f88db0684c4d9b97c",
+      "sizeBytes": 17065,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_generic-kicad-dru.cddxri.md"
+      }
+    },
+    {
+      "id": "6cb200aaef97f6f3",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_jlcpcb-2l-1oz-kicad-dru.celcpf.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_jlcpcb-2l-1oz-kicad-dru.celcpf.md",
+      "sourceType": "markdown",
+      "contentHash": "b75f61d9ff9158d2640aa3a0a4c17d109e2ecd4a3445e0161ecbdd55ad77219b",
+      "sizeBytes": 15347,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_jlcpcb-2l-1oz-kicad-dru.celcpf.md"
+      }
+    },
+    {
+      "id": "25f1e0d5a5a78c5b",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_jlcpcb-4l-2oz-kicad-dru.celekg.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_jlcpcb-4l-2oz-kicad-dru.celekg.md",
+      "sourceType": "markdown",
+      "contentHash": "62a5e6ac49bc1d4af105ee24ba6d2650053d2a88cb2eefb76c5aa52d8199cfdf",
+      "sizeBytes": 15812,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_jlcpcb-4l-2oz-kicad-dru.celekg.md"
+      }
+    },
+    {
+      "id": "fe00b364eb4c830a",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_jlcpcb-kicad-dru.cd9min.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_jlcpcb-kicad-dru.cd9min.md",
+      "sourceType": "markdown",
+      "contentHash": "003e6f566171ab2641dd51371a9c79e7fd0eace8f9cc14768e57ca1ebefd8662",
+      "sizeBytes": 15796,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_jlcpcb-kicad-dru.cd9min.md"
+      }
+    },
+    {
+      "id": "c1eb89f8cae8685b",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_manufacturers-md.cd1t2v.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_manufacturers-md.cd1t2v.md",
+      "sourceType": "markdown",
+      "contentHash": "08b0169c6540048984320dae3d22142b0e99a970c2771febf7001d32a9620601",
+      "sizeBytes": 8030,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_manufacturers-md.cd1t2v.md"
+      }
+    },
+    {
+      "id": "d07faba6abc155df",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcb-generic-2layer-toml.ce7san.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_pcb-generic-2layer-toml.ce7san.md",
+      "sourceType": "markdown",
+      "contentHash": "50dac71b6322ac7df491ff518e19f8bf1037736c2d0ddb1dec8d05b5a2b1f9a5",
+      "sizeBytes": 1189,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_pcb-generic-2layer-toml.ce7san.md"
+      }
+    },
+    {
+      "id": "81b02403b3914436",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcb-generic-4layer-toml.ce7tsy.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_pcb-generic-4layer-toml.ce7tsy.md",
+      "sourceType": "markdown",
+      "contentHash": "f13b8eb585bcb57eeb2ff6e43a0fcf5dbee55e6bce56ae07130dd6cad2b35361",
+      "sizeBytes": 1231,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_pcb-generic-4layer-toml.ce7tsy.md"
+      }
+    },
+    {
+      "id": "0e8092c3908a6893",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcb-jlcpcb-toml.ce7p3v.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_pcb-jlcpcb-toml.ce7p3v.md",
+      "sourceType": "markdown",
+      "contentHash": "ee20674c0b8b2c454acbf4be05ddf774831a1c3dda7127489ebba3726fbe4c44",
+      "sizeBytes": 1170,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_pcb-jlcpcb-toml.ce7p3v.md"
+      }
+    },
+    {
+      "id": "e6b609f24b9f4b01",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcb-pcbway-toml.ce7qq0.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_pcb-pcbway-toml.ce7qq0.md",
+      "sourceType": "markdown",
+      "contentHash": "25fb7bc8ea1f9343ac69346aa5de78f0d61f846a8ebcce107b5be5c0d2026009",
+      "sizeBytes": 1211,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_pcb-pcbway-toml.ce7qq0.md"
+      }
+    },
+    {
+      "id": "52670ce1d47e19c8",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcbway-2l-1oz-kicad-dru.celg6i.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_pcbway-2l-1oz-kicad-dru.celg6i.md",
+      "sourceType": "markdown",
+      "contentHash": "8a5c20896f0fb3995daeba77609fd88e0c98f833c66c1ddb7629c3ad6b317acd",
+      "sizeBytes": 12008,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_pcbway-2l-1oz-kicad-dru.celg6i.md"
+      }
+    },
+    {
+      "id": "0a874fd861f303bb",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcbway-kicad-dru.cddvze.md",
+      "relativePath": "rag_data/rag_spec/rule/fab_pcbway-kicad-dru.cddvze.md",
+      "sourceType": "markdown",
+      "contentHash": "b33ce64867146fcc29d3087174dfb002896166e0c0df67b38a759c5536778a3c",
+      "sizeBytes": 12662,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/fab_pcbway-kicad-dru.cddvze.md"
+      }
+    },
+    {
+      "id": "0ea98d9b488b9ea7",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\spec_ipc-standards-for-pcb-design-ipc-2221.kpkjq9.md",
+      "relativePath": "rag_data/rag_spec/rule/spec_ipc-standards-for-pcb-design-ipc-2221.kpkjq9.md",
+      "sourceType": "markdown",
+      "contentHash": "bc0de7d651b37e61be514f55a61d72e0ea27664c198469df033d166a665f3fb5",
+      "sizeBytes": 18796,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/spec_ipc-standards-for-pcb-design-ipc-2221.kpkjq9.md"
+      }
+    },
+    {
+      "id": "676ea43ffe232b7e",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\spec_ipc-standards-md.cd9kjk.md",
+      "relativePath": "rag_data/rag_spec/rule/spec_ipc-standards-md.cd9kjk.md",
+      "sourceType": "markdown",
+      "contentHash": "b96a225905fa8bd70bc0066161fce2c94327b1a30ea1af11e4b8cc09ccb35816",
+      "sizeBytes": 11558,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/spec_ipc-standards-md.cd9kjk.md"
+      }
+    },
+    {
+      "id": "ef0f3e9a11eb70e7",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\spec_oculink-m2-kicad-dru.cd1ul7.md",
+      "relativePath": "rag_data/rag_spec/rule/spec_oculink-m2-kicad-dru.cd1ul7.md",
+      "sourceType": "markdown",
+      "contentHash": "676cd69a6eeff4350c830b0b652b0b8069222aeac925d63e3b259846f77b13c3",
+      "sizeBytes": 8012,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/spec_oculink-m2-kicad-dru.cd1ul7.md"
+      }
+    },
+    {
+      "id": "28eadf80a6fa676f",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\spec_pcb-design-rules-atlaspcb.ce7vi7.md",
+      "relativePath": "rag_data/rag_spec/rule/spec_pcb-design-rules-atlaspcb.ce7vi7.md",
+      "sourceType": "markdown",
+      "contentHash": "32b5426503d008d63e57bdce66d6182abb49e833a9e5ec58f71ca1f654c28d91",
+      "sizeBytes": 12967,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/rule/spec_pcb-design-rules-atlaspcb.ce7vi7.md"
+      }
+    },
+    {
+      "id": "311cc73a766dee92",
+      "path": "F:\\PartIVA\\rag_data\\rag_spec\\standard\\spec_ipc-standards-for-pcb-design-ipc-2221.cd1qhs.md",
+      "relativePath": "rag_data/rag_spec/standard/spec_ipc-standards-for-pcb-design-ipc-2221.cd1qhs.md",
+      "sourceType": "markdown",
+      "contentHash": "739c64fb85e0425f3c428a830bd55f7ea5f84ad69b415ff6fdfdd27ac86bcd77",
+      "sizeBytes": 24503,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "rag_data/rag_spec/standard/spec_ipc-standards-for-pcb-design-ipc-2221.cd1qhs.md"
+      }
+    },
+    {
+      "id": "772cdc391956ffe4",
+      "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_c1_capacitor.md",
+      "relativePath": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+      "sourceType": "datasheet_fixture",
+      "contentHash": "39992ea3d6df42b27200750121bdf91607251c4080e9a4ba00a6d1e044a68c88",
+      "sizeBytes": 554,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+        "note": "fixture locale (non datasheet réelle)"
+      }
+    },
+    {
+      "id": "0235bf689c691569",
+      "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_c2_capacitor.md",
+      "relativePath": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+      "sourceType": "datasheet_fixture",
+      "contentHash": "54f6d95e24acf7fd384a43994b67b5dc1ba793c225af0fda569e11798bbfc80b",
+      "sizeBytes": 554,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+        "note": "fixture locale (non datasheet réelle)"
+      }
+    },
+    {
+      "id": "21ba12e1655c6262",
+      "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_d1_led.md",
+      "relativePath": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+      "sourceType": "datasheet_fixture",
+      "contentHash": "dd06e942151d7dcf2dd7e2f4d3d10b30e0fb3082b8b3a3399d696537085172b2",
+      "sizeBytes": 547,
+      "collectedAt": "2026-12-17T02:19:57.455Z",
+      "provenance": {
+        "kind": "local_file",
+        "locator": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+        "note": "fixture locale (non datasheet réelle)"
+      }
+    }
+  ],
+  "normalized": [
+    {
+      "source": {
+        "id": "2f307b55aef08625",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_doc-md.cd1lyk.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_doc-md.cd1lyk.md",
+        "sourceType": "markdown",
+        "contentHash": "ca3b61f29c27572e3bf6a3a6a117d9189ec4232272e6dd4c5d75aabb606d59d6",
+        "sizeBytes": 2054,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_doc-md.cd1lyk.md"
+        }
+      },
+      "title": "doc.md",
+      "documentType": "cdc_reference",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 5
+    },
+    {
+      "source": {
+        "id": "f210bb741fe6290c",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cd1nhj.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cd1nhj.md",
+        "sourceType": "markdown",
+        "contentHash": "73b066d770bd369e1aa35cd9400e0b0ab65d8f85027b42c713b4a59689f33446",
+        "sizeBytes": 8174,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cd1nhj.md"
+        }
+      },
+      "title": "README.md",
+      "documentType": "cdc_reference",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 30
+    },
+    {
+      "source": {
+        "id": "060bebe91391b1e5",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cdo3u1.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdo3u1.md",
+        "sourceType": "markdown",
+        "contentHash": "f10631e358154137fb025d3b6a6262777b7fab0444a3dcb8271135c145578195",
+        "sizeBytes": 1728,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdo3u1.md"
+        }
+      },
+      "title": "README.md",
+      "documentType": "cdc_reference",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 4
+    },
+    {
+      "source": {
+        "id": "e7efc2cae72666fd",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cdxzjp.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdxzjp.md",
+        "sourceType": "markdown",
+        "contentHash": "c3600a185072d58d8599ac232552ecf072d97df273a288675995a70d75a7af14",
+        "sizeBytes": 15276,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdxzjp.md"
+        }
+      },
+      "title": "README.md",
+      "documentType": "cdc_reference",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 15
+    },
+    {
+      "source": {
+        "id": "ced2cc4623ed0a22",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cee81e.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee81e.md",
+        "sourceType": "markdown",
+        "contentHash": "4a952080072218a19b4d51b6db036d01101e880bb6dca79e5221492a160837fa",
+        "sizeBytes": 17271,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee81e.md"
+        }
+      },
+      "title": "README.md",
+      "documentType": "standard",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 19
+    },
+    {
+      "source": {
+        "id": "cb05f0f11ad72dc5",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cee9ly.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee9ly.md",
+        "sourceType": "markdown",
+        "contentHash": "de8e5ee70b28d82eb62abdd8f03c3e05b84acfebdff9646059a3b835f6347f5d",
+        "sizeBytes": 12719,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee9ly.md"
+        }
+      },
+      "title": "README.md",
+      "documentType": "standard",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 16
+    },
+    {
+      "source": {
+        "id": "01091499ba191eaf",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.ceebde.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.ceebde.md",
+        "sourceType": "markdown",
+        "contentHash": "7bb660efb8ddc87993bfbbb406bda584dcf8f3cb1a7cfcf306146f8e2e0be2c7",
+        "sizeBytes": 10828,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.ceebde.md"
+        }
+      },
+      "title": "README.md",
+      "documentType": "cdc_reference",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 30
+    },
+    {
+      "source": {
+        "id": "89caceecaa8abb31",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_stm32-usb-development-board-blue-pill-style-pcb.cd1kdo.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_stm32-usb-development-board-blue-pill-style-pcb.cd1kdo.md",
+        "sourceType": "markdown",
+        "contentHash": "4c0dc87bdde48ffe8a80da4c9c9db1b352133489af56851ddb3b0e1177a7d57c",
+        "sizeBytes": 43235,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_stm32-usb-development-board-blue-pill-style-pcb.cd1kdo.md"
+        }
+      },
+      "title": "STM32 USB Development Board: Blue Pill Style PCB",
+      "documentType": "standard",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 48
+    },
+    {
+      "source": {
+        "id": "93263d5e800f8926",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_usb-c-breakout-md.cd9i2p.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_usb-c-breakout-md.cd9i2p.md",
+        "sourceType": "markdown",
+        "contentHash": "b8109ff26a0c4c8dd46e5319b4d95e3fe9791af75c1506e6821bf430dbf2bbf9",
+        "sizeBytes": 1763,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_usb-c-breakout-md.cd9i2p.md"
+        }
+      },
+      "title": "usb-c-breakout.md",
+      "documentType": "cdc_reference",
+      "collectionHint": "rag_cdc",
+      "warnings": [],
+      "chunkCount": 6
+    },
+    {
+      "source": {
+        "id": "07d92034b5d07f06",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\fab_manufacturing-export-md.cddzbj.md",
+        "relativePath": "rag_data/rag_spec/application_note/fab_manufacturing-export-md.cddzbj.md",
+        "sourceType": "markdown",
+        "contentHash": "f9960cd1ab06ecde2921c1d593b2ef6509ae283f73ac488c4bcee24ecec50df8",
+        "sizeBytes": 80542,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/application_note/fab_manufacturing-export-md.cddzbj.md"
+        }
+      },
+      "title": "manufacturing-export.md",
+      "documentType": "application_note",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 88
+    },
+    {
+      "source": {
+        "id": "1d21288aadbc9e7e",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\fab_pcb-dfm-checklist-atlaspcb.ce7wyl.md",
+        "relativePath": "rag_data/rag_spec/application_note/fab_pcb-dfm-checklist-atlaspcb.ce7wyl.md",
+        "sourceType": "markdown",
+        "contentHash": "1062b304575b1dc06dfaa9f3e9fa280d0a8418d622a9a314e043df336afc8b73",
+        "sizeBytes": 17803,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/application_note/fab_pcb-dfm-checklist-atlaspcb.ce7wyl.md"
+        }
+      },
+      "title": "PCB DFM Checklist — AtlasPCB",
+      "documentType": "standard",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 12
+    },
+    {
+      "source": {
+        "id": "61f9debff8a508f2",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\fab_skill-md.cde10f.md",
+        "relativePath": "rag_data/rag_spec/application_note/fab_skill-md.cde10f.md",
+        "sourceType": "markdown",
+        "contentHash": "9ccb324c4c8421daf8122a10c30e59b7ac52bd62be72aa64777a5d0d65473007",
+        "sizeBytes": 5651,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/application_note/fab_skill-md.cde10f.md"
+        }
+      },
+      "title": "SKILL.md",
+      "documentType": "standard",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 8
+    },
+    {
+      "source": {
+        "id": "fb9073060571d53e",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\spec_en-dm00115714-pdf.cf6637.md",
+        "relativePath": "rag_data/rag_spec/application_note/spec_en-dm00115714-pdf.cf6637.md",
+        "sourceType": "markdown",
+        "contentHash": "c5bbe57defcf11ca210b04a5bf652d364f8f8522f85a9beca71080795cb4882b",
+        "sizeBytes": 74415,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/application_note/spec_en-dm00115714-pdf.cf6637.md"
+        }
+      },
+      "title": "en.DM00115714.pdf",
+      "documentType": "application_note",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 52
+    },
+    {
+      "source": {
+        "id": "d7d229604b45139d",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\spec_schematic-checklist-rst.cdaeg1.md",
+        "relativePath": "rag_data/rag_spec/application_note/spec_schematic-checklist-rst.cdaeg1.md",
+        "sourceType": "markdown",
+        "contentHash": "57e607f7938940b56c61f0180308605417b7b2510c407e790e3e89e71638035f",
+        "sizeBytes": 33720,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/application_note/spec_schematic-checklist-rst.cdaeg1.md"
+        }
+      },
+      "title": "schematic-checklist.rst",
+      "documentType": "application_note",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 32
+    },
+    {
+      "source": {
+        "id": "ab1fc6c10edb3b4d",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\application_note\\spec_skill-md.ce7ndk.md",
+        "relativePath": "rag_data/rag_spec/application_note/spec_skill-md.ce7ndk.md",
+        "sourceType": "markdown",
+        "contentHash": "c6c82f30fe31a09f1df8bf7e63d479493d8c74962a3c4b3108405cf5478d3f3d",
+        "sizeBytes": 4506,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/application_note/spec_skill-md.ce7ndk.md"
+        }
+      },
+      "title": "SKILL.md",
+      "documentType": "application_note",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 12
+    },
+    {
+      "source": {
+        "id": "6241b4e193ebbce1",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\correction\\fab_fabrication-spec-md.cd1ozr.md",
+        "relativePath": "rag_data/rag_spec/correction/fab_fabrication-spec-md.cd1ozr.md",
+        "sourceType": "markdown",
+        "contentHash": "bdbdbe0eeef90030127720c88459f53028d78e4eb50b7bf013c9bf382514a6dc",
+        "sizeBytes": 4834,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/correction/fab_fabrication-spec-md.cd1ozr.md"
+        }
+      },
+      "title": "FABRICATION_SPEC.md",
+      "documentType": "correction",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 6
+    },
+    {
+      "source": {
+        "id": "a6bbf4f479f12638",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\fixtures\\fixture_c1_capacitor.md",
+        "relativePath": "rag_data/rag_spec/datasheet/fixtures/fixture_c1_capacitor.md",
+        "sourceType": "markdown",
+        "contentHash": "39992ea3d6df42b27200750121bdf91607251c4080e9a4ba00a6d1e044a68c88",
+        "sizeBytes": 554,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/fixtures/fixture_c1_capacitor.md"
+        }
+      },
+      "title": "FIXTURE C1 — Generic Capacitor (EXAMPLE ONLY)",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 3
+    },
+    {
+      "source": {
+        "id": "0c6855e88ad854c1",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\fixtures\\fixture_c2_capacitor.md",
+        "relativePath": "rag_data/rag_spec/datasheet/fixtures/fixture_c2_capacitor.md",
+        "sourceType": "markdown",
+        "contentHash": "54f6d95e24acf7fd384a43994b67b5dc1ba793c225af0fda569e11798bbfc80b",
+        "sizeBytes": 554,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/fixtures/fixture_c2_capacitor.md"
+        }
+      },
+      "title": "FIXTURE C2 — Generic Capacitor (EXAMPLE ONLY)",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 3
+    },
+    {
+      "source": {
+        "id": "e6eec5978b3dc776",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\fixtures\\fixture_d1_led.md",
+        "relativePath": "rag_data/rag_spec/datasheet/fixtures/fixture_d1_led.md",
+        "sourceType": "markdown",
+        "contentHash": "dd06e942151d7dcf2dd7e2f4d3d10b30e0fb3082b8b3a3399d696537085172b2",
+        "sizeBytes": 547,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/fixtures/fixture_d1_led.md"
+        }
+      },
+      "title": "FIXTURE D1 — Generic LED (EXAMPLE ONLY)",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 3
+    },
+    {
+      "source": {
+        "id": "56a706fe7f329ddd",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_5bds-011-5d-20texas-20instruments-20tps62130-pdf.cf7z3i.md",
+        "relativePath": "rag_data/rag_spec/datasheet/spec_5bds-011-5d-20texas-20instruments-20tps62130-pdf.cf7z3i.md",
+        "sourceType": "markdown",
+        "contentHash": "b17db8f203ce09ebbb3593d34eeae21e69dad96e78b9c1109110d4385d626652",
+        "sizeBytes": 79781,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/spec_5bds-011-5d-20texas-20instruments-20tps62130-pdf.cf7z3i.md"
+        }
+      },
+      "title": "%5BDS-011%5D%20Texas%20Instruments%20TPS62130.pdf",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 56
+    },
+    {
+      "source": {
+        "id": "7520837c616e82df",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_5bds-037-5d-20stm32c011f4-pdf.cf7uvn.md",
+        "relativePath": "rag_data/rag_spec/datasheet/spec_5bds-037-5d-20stm32c011f4-pdf.cf7uvn.md",
+        "sourceType": "markdown",
+        "contentHash": "286800836a365691454444d92a59bcc077af69e0df6a10bad1ea3dd5a9db6000",
+        "sizeBytes": 80442,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/spec_5bds-037-5d-20stm32c011f4-pdf.cf7uvn.md"
+        }
+      },
+      "title": "%5BDS-037%5D%20STM32C011F4.pdf",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 56
+    },
+    {
+      "source": {
+        "id": "d0b452eb14503764",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+        "relativePath": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md",
+        "sourceType": "markdown",
+        "contentHash": "3ed2b14214bc31c71f9f604b88c96bd3e672cf17c2621a365d13709f3aff43c7",
+        "sizeBytes": 8646,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/spec_ams1117-ldo-regulator-datasheet.cfedwt.md"
+        }
+      },
+      "title": "AMS1117 LDO Regulator Datasheet",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 6
+    },
+    {
+      "source": {
+        "id": "df2aa4ac636c4056",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_ao3401a-datasheet-pdf.cf63qy.md",
+        "relativePath": "rag_data/rag_spec/datasheet/spec_ao3401a-datasheet-pdf.cf63qy.md",
+        "sourceType": "markdown",
+        "contentHash": "a727ce98f584b1fe47968a40a21b8f5d5981edc1a9da6a5b289af651117f4e64",
+        "sizeBytes": 6802,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/spec_ao3401a-datasheet-pdf.cf63qy.md"
+        }
+      },
+      "title": "AO3401A_datasheet.pdf",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 5
+    },
+    {
+      "source": {
+        "id": "fd0147a10e60db5e",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_ne555-timer-datasheet-ti.cf9axu.md",
+        "relativePath": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md",
+        "sourceType": "markdown",
+        "contentHash": "24eb7c46d8ecbf717656d7cc1c97e08a848e4ce020ea458c81417e1e4c6852a9",
+        "sizeBytes": 56607,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md"
+        }
+      },
+      "title": "NE555 Timer Datasheet (TI)",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 39
+    },
+    {
+      "source": {
+        "id": "b6740af8836ded42",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\datasheet\\spec_stm32f103c8-datasheet-st.cf9dc5.md",
+        "relativePath": "rag_data/rag_spec/datasheet/spec_stm32f103c8-datasheet-st.cf9dc5.md",
+        "sourceType": "markdown",
+        "contentHash": "df0030c207603e923972c0b1fa973bfdad20846015f0842b3d4cab6c70e708ad",
+        "sizeBytes": 80142,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/datasheet/spec_stm32f103c8-datasheet-st.cf9dc5.md"
+        }
+      },
+      "title": "STM32F103C8 Datasheet (ST)",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 56
+    },
+    {
+      "source": {
+        "id": "2a0dd65101e7d2a5",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_generic-kicad-dru.cddxri.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_generic-kicad-dru.cddxri.md",
+        "sourceType": "markdown",
+        "contentHash": "431d24143f9d72ea8b218899438e68139dd96ee20582055f88db0684c4d9b97c",
+        "sizeBytes": 17065,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_generic-kicad-dru.cddxri.md"
+        }
+      },
+      "title": "Generic.kicad_dru",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 44
+    },
+    {
+      "source": {
+        "id": "6cb200aaef97f6f3",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_jlcpcb-2l-1oz-kicad-dru.celcpf.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_jlcpcb-2l-1oz-kicad-dru.celcpf.md",
+        "sourceType": "markdown",
+        "contentHash": "b75f61d9ff9158d2640aa3a0a4c17d109e2ecd4a3445e0161ecbdd55ad77219b",
+        "sizeBytes": 15347,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_jlcpcb-2l-1oz-kicad-dru.celcpf.md"
+        }
+      },
+      "title": "JLCPCB-2L-1oz.kicad_dru",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 40
+    },
+    {
+      "source": {
+        "id": "25f1e0d5a5a78c5b",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_jlcpcb-4l-2oz-kicad-dru.celekg.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_jlcpcb-4l-2oz-kicad-dru.celekg.md",
+        "sourceType": "markdown",
+        "contentHash": "62a5e6ac49bc1d4af105ee24ba6d2650053d2a88cb2eefb76c5aa52d8199cfdf",
+        "sizeBytes": 15812,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_jlcpcb-4l-2oz-kicad-dru.celekg.md"
+        }
+      },
+      "title": "JLCPCB-4L-2oz.kicad_dru",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 41
+    },
+    {
+      "source": {
+        "id": "fe00b364eb4c830a",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_jlcpcb-kicad-dru.cd9min.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_jlcpcb-kicad-dru.cd9min.md",
+        "sourceType": "markdown",
+        "contentHash": "003e6f566171ab2641dd51371a9c79e7fd0eace8f9cc14768e57ca1ebefd8662",
+        "sizeBytes": 15796,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_jlcpcb-kicad-dru.cd9min.md"
+        }
+      },
+      "title": "JLCPCB.kicad_dru",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 41
+    },
+    {
+      "source": {
+        "id": "c1eb89f8cae8685b",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_manufacturers-md.cd1t2v.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_manufacturers-md.cd1t2v.md",
+        "sourceType": "markdown",
+        "contentHash": "08b0169c6540048984320dae3d22142b0e99a970c2771febf7001d32a9620601",
+        "sizeBytes": 8030,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_manufacturers-md.cd1t2v.md"
+        }
+      },
+      "title": "manufacturers.md",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 27
+    },
+    {
+      "source": {
+        "id": "d07faba6abc155df",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcb-generic-2layer-toml.ce7san.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_pcb-generic-2layer-toml.ce7san.md",
+        "sourceType": "markdown",
+        "contentHash": "50dac71b6322ac7df491ff518e19f8bf1037736c2d0ddb1dec8d05b5a2b1f9a5",
+        "sizeBytes": 1189,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_pcb-generic-2layer-toml.ce7san.md"
+        }
+      },
+      "title": "pcb-generic-2layer.toml",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 1
+    },
+    {
+      "source": {
+        "id": "81b02403b3914436",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcb-generic-4layer-toml.ce7tsy.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_pcb-generic-4layer-toml.ce7tsy.md",
+        "sourceType": "markdown",
+        "contentHash": "f13b8eb585bcb57eeb2ff6e43a0fcf5dbee55e6bce56ae07130dd6cad2b35361",
+        "sizeBytes": 1231,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_pcb-generic-4layer-toml.ce7tsy.md"
+        }
+      },
+      "title": "pcb-generic-4layer.toml",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 1
+    },
+    {
+      "source": {
+        "id": "0e8092c3908a6893",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcb-jlcpcb-toml.ce7p3v.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_pcb-jlcpcb-toml.ce7p3v.md",
+        "sourceType": "markdown",
+        "contentHash": "ee20674c0b8b2c454acbf4be05ddf774831a1c3dda7127489ebba3726fbe4c44",
+        "sizeBytes": 1170,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_pcb-jlcpcb-toml.ce7p3v.md"
+        }
+      },
+      "title": "pcb-jlcpcb.toml",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 1
+    },
+    {
+      "source": {
+        "id": "e6b609f24b9f4b01",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcb-pcbway-toml.ce7qq0.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_pcb-pcbway-toml.ce7qq0.md",
+        "sourceType": "markdown",
+        "contentHash": "25fb7bc8ea1f9343ac69346aa5de78f0d61f846a8ebcce107b5be5c0d2026009",
+        "sizeBytes": 1211,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_pcb-pcbway-toml.ce7qq0.md"
+        }
+      },
+      "title": "pcb-pcbway.toml",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 1
+    },
+    {
+      "source": {
+        "id": "52670ce1d47e19c8",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcbway-2l-1oz-kicad-dru.celg6i.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_pcbway-2l-1oz-kicad-dru.celg6i.md",
+        "sourceType": "markdown",
+        "contentHash": "8a5c20896f0fb3995daeba77609fd88e0c98f833c66c1ddb7629c3ad6b317acd",
+        "sizeBytes": 12008,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_pcbway-2l-1oz-kicad-dru.celg6i.md"
+        }
+      },
+      "title": "PCBWay-2L-1oz.kicad_dru",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 32
+    },
+    {
+      "source": {
+        "id": "0a874fd861f303bb",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\fab_pcbway-kicad-dru.cddvze.md",
+        "relativePath": "rag_data/rag_spec/rule/fab_pcbway-kicad-dru.cddvze.md",
+        "sourceType": "markdown",
+        "contentHash": "b33ce64867146fcc29d3087174dfb002896166e0c0df67b38a759c5536778a3c",
+        "sizeBytes": 12662,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/fab_pcbway-kicad-dru.cddvze.md"
+        }
+      },
+      "title": "PCBWay.kicad_dru",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 34
+    },
+    {
+      "source": {
+        "id": "0ea98d9b488b9ea7",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\spec_ipc-standards-for-pcb-design-ipc-2221.kpkjq9.md",
+        "relativePath": "rag_data/rag_spec/rule/spec_ipc-standards-for-pcb-design-ipc-2221.kpkjq9.md",
+        "sourceType": "markdown",
+        "contentHash": "bc0de7d651b37e61be514f55a61d72e0ea27664c198469df033d166a665f3fb5",
+        "sizeBytes": 18796,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/spec_ipc-standards-for-pcb-design-ipc-2221.kpkjq9.md"
+        }
+      },
+      "title": "IPC Standards for PCB Design (IPC-2221)",
+      "documentType": "standard",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 14
+    },
+    {
+      "source": {
+        "id": "676ea43ffe232b7e",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\spec_ipc-standards-md.cd9kjk.md",
+        "relativePath": "rag_data/rag_spec/rule/spec_ipc-standards-md.cd9kjk.md",
+        "sourceType": "markdown",
+        "contentHash": "b96a225905fa8bd70bc0066161fce2c94327b1a30ea1af11e4b8cc09ccb35816",
+        "sizeBytes": 11558,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/spec_ipc-standards-md.cd9kjk.md"
+        }
+      },
+      "title": "ipc-standards.md",
+      "documentType": "standard",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 18
+    },
+    {
+      "source": {
+        "id": "ef0f3e9a11eb70e7",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\spec_oculink-m2-kicad-dru.cd1ul7.md",
+        "relativePath": "rag_data/rag_spec/rule/spec_oculink-m2-kicad-dru.cd1ul7.md",
+        "sourceType": "markdown",
+        "contentHash": "676cd69a6eeff4350c830b0b652b0b8069222aeac925d63e3b259846f77b13c3",
+        "sizeBytes": 8012,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/spec_oculink-m2-kicad-dru.cd1ul7.md"
+        }
+      },
+      "title": "oculink_m2.kicad_dru",
+      "documentType": "rule",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 25
+    },
+    {
+      "source": {
+        "id": "28eadf80a6fa676f",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\rule\\spec_pcb-design-rules-atlaspcb.ce7vi7.md",
+        "relativePath": "rag_data/rag_spec/rule/spec_pcb-design-rules-atlaspcb.ce7vi7.md",
+        "sourceType": "markdown",
+        "contentHash": "32b5426503d008d63e57bdce66d6182abb49e833a9e5ec58f71ca1f654c28d91",
+        "sizeBytes": 12967,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/rule/spec_pcb-design-rules-atlaspcb.ce7vi7.md"
+        }
+      },
+      "title": "PCB Design Rules — AtlasPCB",
+      "documentType": "standard",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 9
+    },
+    {
+      "source": {
+        "id": "311cc73a766dee92",
+        "path": "F:\\PartIVA\\rag_data\\rag_spec\\standard\\spec_ipc-standards-for-pcb-design-ipc-2221.cd1qhs.md",
+        "relativePath": "rag_data/rag_spec/standard/spec_ipc-standards-for-pcb-design-ipc-2221.cd1qhs.md",
+        "sourceType": "markdown",
+        "contentHash": "739c64fb85e0425f3c428a830bd55f7ea5f84ad69b415ff6fdfdd27ac86bcd77",
+        "sizeBytes": 24503,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_spec/standard/spec_ipc-standards-for-pcb-design-ipc-2221.cd1qhs.md"
+        }
+      },
+      "title": "IPC Standards for PCB Design (IPC-2221)",
+      "documentType": "standard",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 19
+    },
+    {
+      "source": {
+        "id": "772cdc391956ffe4",
+        "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_c1_capacitor.md",
+        "relativePath": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+        "sourceType": "datasheet_fixture",
+        "contentHash": "39992ea3d6df42b27200750121bdf91607251c4080e9a4ba00a6d1e044a68c88",
+        "sizeBytes": 554,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md",
+          "note": "fixture locale (non datasheet réelle)"
+        }
+      },
+      "title": "FIXTURE C1 — Generic Capacitor (EXAMPLE ONLY)",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 3
+    },
+    {
+      "source": {
+        "id": "0235bf689c691569",
+        "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_c2_capacitor.md",
+        "relativePath": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+        "sourceType": "datasheet_fixture",
+        "contentHash": "54f6d95e24acf7fd384a43994b67b5dc1ba793c225af0fda569e11798bbfc80b",
+        "sizeBytes": 554,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "src/lib/rag/fixtures/electrical/fixture_c2_capacitor.md",
+          "note": "fixture locale (non datasheet réelle)"
+        }
+      },
+      "title": "FIXTURE C2 — Generic Capacitor (EXAMPLE ONLY)",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 3
+    },
+    {
+      "source": {
+        "id": "21ba12e1655c6262",
+        "path": "F:\\PartIVA\\src\\lib\\rag\\fixtures\\electrical\\fixture_d1_led.md",
+        "relativePath": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+        "sourceType": "datasheet_fixture",
+        "contentHash": "dd06e942151d7dcf2dd7e2f4d3d10b30e0fb3082b8b3a3399d696537085172b2",
+        "sizeBytes": 547,
+        "collectedAt": "2026-12-17T02:19:57.455Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+          "note": "fixture locale (non datasheet réelle)"
+        }
+      },
+      "title": "FIXTURE D1 — Generic LED (EXAMPLE ONLY)",
+      "documentType": "datasheet",
+      "collectionHint": "rag_spec",
+      "warnings": [],
+      "chunkCount": 3
+    }
+  ],
+  "enrichedSummary": {
+    "rules": 1,
+    "references": 9,
+    "components": 6,
+    "needsReview": 10
+  },
+  "routedSummary": {
+    "rag": 44,
+    "prismaRules": 1,
+    "prismaRefs": 9,
+    "prismaComponents": 6
+  },
+  "indexReports": [
+    {
+      "sourceId": "2f307b55aef08625",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "f210bb741fe6290c",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "060bebe91391b1e5",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "e7efc2cae72666fd",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "ced2cc4623ed0a22",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "cb05f0f11ad72dc5",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "01091499ba191eaf",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "89caceecaa8abb31",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "93263d5e800f8926",
+      "ragIndexed": false,
+      "ragCollection": "rag_cdc",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "07d92034b5d07f06",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "1d21288aadbc9e7e",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "61f9debff8a508f2",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "fb9073060571d53e",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "d7d229604b45139d",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "ab1fc6c10edb3b4d",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "6241b4e193ebbce1",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "a6bbf4f479f12638",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "0c6855e88ad854c1",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "e6eec5978b3dc776",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "56a706fe7f329ddd",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "7520837c616e82df",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "d0b452eb14503764",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "df2aa4ac636c4056",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "fd0147a10e60db5e",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "b6740af8836ded42",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "2a0dd65101e7d2a5",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "6cb200aaef97f6f3",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "25f1e0d5a5a78c5b",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "fe00b364eb4c830a",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "c1eb89f8cae8685b",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "d07faba6abc155df",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "81b02403b3914436",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "0e8092c3908a6893",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "e6b609f24b9f4b01",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "52670ce1d47e19c8",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "0a874fd861f303bb",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "0ea98d9b488b9ea7",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "676ea43ffe232b7e",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "ef0f3e9a11eb70e7",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "28eadf80a6fa676f",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "311cc73a766dee92",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "772cdc391956ffe4",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "0235bf689c691569",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    },
+    {
+      "sourceId": "21ba12e1655c6262",
+      "ragIndexed": false,
+      "ragCollection": "rag_spec",
+      "dbIndexed": false,
+      "db": {
+        "ruleCategories": 0,
+        "rules": 0,
+        "cdcReferences": 0,
+        "components": 0,
+        "ruleApplications": 0,
+        "ruleValidations": 0
+      },
+      "artifacts": [],
+      "warnings": []
+    }
+  ],
+  "warnings": []
+}

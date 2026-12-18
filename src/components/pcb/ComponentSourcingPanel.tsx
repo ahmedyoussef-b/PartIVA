@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { usePcbEditor } from './PcbEditorProvider';
 import { NetlistEditorModal } from './NetlistEditorModal';
-import { LlmProvidersHealth } from './LlmProvidersHealth';
 import { useActionProgress } from './ActionProgressProvider';
 import { createKicadFile } from '@/lib/pcb/client/kicad-file';
 import { validateNetlist } from '@/lib/pcb/netlist-validation';
@@ -52,6 +51,7 @@ interface Selection {
   xMm: number;
   yMm: number;
   rotation: number;
+  catalogId?: string | null;
 }
 
 const PX_PER_MM = 3.78;
@@ -95,6 +95,13 @@ function assertJsonResponse(res: Response): void {
   );
 }
 
+function drcViolationCount(drc?: { violations?: number; categories?: Partial<Record<string, number>> | null } | null): number {
+  const cat = drc?.categories;
+  const sum = cat ? Object.values(cat).reduce<number>((acc, v) => acc + (typeof v === 'number' ? v : 0), 0) : null;
+  if (typeof drc?.violations === 'number') return Math.max(drc.violations, sum ?? 0);
+  return sum ?? 0;
+}
+
 /** Résumé lisible des violations DRC catégorisées. */
 function formatDrcCategories(drc: {
   categories?: Record<string, number>;
@@ -122,13 +129,17 @@ export function ComponentSourcingPanel({
   const cdcHint = cdcValidated
     ? ''
     : 'Complétez et validez le cahier des charges avant de générer le PCB';
-  const { state: liveState, refresh: refreshLiveState } = usePcbLiveState();
+  const { state: liveState } = usePcbLiveState();
   const activeAction = liveState.nextActionId;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [components, setComponents] = useState<ProposedComponent[]>([]);
   const [selections, setSelections] = useState<Record<number, number>>({});
   const [placing, setPlacing] = useState<number | null>(null);
+  const [statusBusy, setStatusBusy] = useState<number | null>(null);
+  // Statut persisté par référence : une composante validée/rejetée ne peut plus
+  // être re-validée/re-rejetée (bouton désactivé), y compris après rechargement.
+  const [statusByRef, setStatusByRef] = useState<Record<string, 'validated' | 'rejected'>>({});
   const [placingAll, setPlacingAll] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [generatingNets, setGeneratingNets] = useState(false);
@@ -298,6 +309,34 @@ export function ComponentSourcingPanel({
     };
   }, [fetchComponents]);
 
+  // Statut persisté des composantes (validated/rejected) lu depuis le board
+  // rendu : un bouton Valider/Rejeter ne reste jamais actif après rechargement.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          components?: Array<{ reference?: string; status?: string }>;
+        };
+        const map: Record<string, 'validated' | 'rejected'> = {};
+        for (const c of data.components ?? []) {
+          const ref = c.reference;
+          if (ref && (c.status === 'validated' || c.status === 'rejected')) map[ref] = c.status;
+        }
+        if (!cancelled) setStatusByRef(map);
+      } catch {
+        // best-effort : l'état local suffit si le plateau est illisible
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
+
   // Reset : revenir à l'état initial du Sourcing après un reset du plateau.
   useEffect(() => {
     const handler = () => {
@@ -305,6 +344,7 @@ export function ComponentSourcingPanel({
       setSelections({});
       setPlaced({});
       setPlaceErrors({});
+      setStatusByRef({});
       setNetsMissing(false);
       setHeuristicNets(0);
       setFullFlowDone(false);
@@ -357,6 +397,7 @@ export function ComponentSourcingPanel({
       xMm: comp.xMm,
       yMm: comp.yMm,
       rotation: comp.rotation,
+      catalogId: c.id,
     };
   };
 
@@ -418,7 +459,7 @@ export function ComponentSourcingPanel({
       }
 
       const summary = freeroute
-        ? `Routage complet : ${freeroute.tracks ?? 0} pistes · ${freeroute.wires ?? 0} connexions · ${freeroute.drc?.violations ?? 0} violation(s) DRC`
+        ? `Routage complet : ${freeroute.tracks ?? 0} pistes · ${freeroute.wires ?? 0} connexions · ${drcViolationCount(freeroute.drc)} violation(s) DRC`
         : `Routage assisté : ${routeData.routed ?? 0} pistes · ${routeData.zones ?? 0} zone(s) GND${freerouteError ? ' · Freerouting indisponible' : ''}`;
       setFlowSummary(summary);
       setFullFlowDone(true);
@@ -627,6 +668,51 @@ export function ComponentSourcingPanel({
     }
   };
 
+  // E3.1 : statut individuel du composant (validated/rejected) persisté via
+  // POST /api/pcb/components (route existante, champ `status` L.16/94).
+  // Attention : la route fait un upsert de TOUTE la ligne ; on renvoie donc
+  // les champs connus du panneau pour ne pas les écraser.
+  const handleSetStatus = async (
+    idx: number,
+    comp: ProposedComponent,
+    status: 'validated' | 'rejected',
+  ) => {
+    const s = optionFor(comp, idx);
+    setStatusBusy(idx);
+    try {
+      const res = await fetch('/api/pcb/components', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId,
+          components: [
+            {
+              reference: comp.reference,
+              name: s.value,
+              symbol: `${s.libName}:${s.footprintName}`,
+              footprint: `${s.libName}:${s.footprintName}`,
+              positionX: s.xMm,
+              positionY: s.yMm,
+              rotation: s.rotation,
+              ...(s.catalogId ? { catalogId: s.catalogId } : {}),
+              status,
+            },
+          ],
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`);
+      toast.success(`${comp.reference} ${status === 'validated' ? 'validé' : 'rejeté'}`);
+      setStatusByRef((prev) => ({ ...prev, [comp.reference]: status }));
+      // Le canvas (et le compteur de cout) refetchent immediatement l'etat.
+      window.dispatchEvent(new Event('pcb:board-refresh'));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Statut du composant impossible');
+    } finally {
+      setStatusBusy(null);
+    }
+  };
+
   // Déblocage manuel : relit le .kicad_pcb existant et resynchronise le client,
   // sans écrire dans le fichier ni relancer le routage.
   const handleSyncBoard = async () => {
@@ -641,7 +727,10 @@ export function ComponentSourcingPanel({
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || `Erreur ${res.status}`);
       window.dispatchEvent(new Event('pcb:board-refresh'));
-      await refreshLiveState();
+      // D-SOURCING-TRIPLE-REFRESH : l'événement `pcb:board-refresh` déclenche déjà
+      // `refresh()` via le listener du provider (PcbLiveStateProvider L.74-76) et
+      // `fetchBoard()` via le listener de PcbCanvas (L.244-246). L'appel direct au
+      // refresh du contexte était redondant (2e refresh + rendu serveur).
       router.refresh();
       toast.success(
         `Plateau rechargé : ${data.footprints ?? 0} empreinte(s), ${data.tracks ?? 0} pistes, ${data.zones ?? 0} zone(s).`,
@@ -723,7 +812,7 @@ export function ComponentSourcingPanel({
       router.refresh();
       toast.success(
         `Routage complet : ${data.tracks} pistes · ${data.wires ?? 0} connexions routées · ${
-          data.drc?.violations ?? 0
+          drcViolationCount(data.drc)
         } violations DRC${
           typeof data.score === 'number'
             ? ` · Score de complétion du routage : ${data.score}/1000`
@@ -1032,7 +1121,7 @@ export function ComponentSourcingPanel({
     setResultShown(false);
     setNetlistError(null);
     setPowerFixRefs([]);
-    startProgress('Processus complet : composants (LLM)');
+    startProgress('Pipeline complet — composants (LLM)');
     try {
       await ensureBoard();
       const sourced = await fetchComponents(false, true);
@@ -1067,11 +1156,11 @@ export function ComponentSourcingPanel({
       }
       setValidationIssues([]);
 
-      startProgress('Processus complet : placement sur le layout');
+      startProgress('Pipeline complet — placement sur le layout');
       const items = sourced.components.map((comp, idx) => optionFor(comp, idx, {}));
       await placeComponents(items, { display: false, markPlaced: false });
 
-      startProgress('Processus complet : connexions (GND/VCC)');
+      startProgress('Pipeline complet — connexions (GND/VCC)');
       const netsRes = await fetch('/api/pcb/requirements/nets-only', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1084,7 +1173,7 @@ export function ComponentSourcingPanel({
       setNetsMissing(false);
       setHeuristicNets(netsData.heuristicCount ?? 0);
 
-      startProgress('Processus complet : routage assisté');
+      startProgress('Pipeline complet — routage assisté');
       const routeRes = await fetch('/api/pcb/route', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1108,7 +1197,7 @@ export function ComponentSourcingPanel({
       } | null = null;
       let freerouteError: string | null = null;
       try {
-        startProgress('Processus complet : routage avancé (Freerouting)');
+        startProgress('Pipeline complet — routage avancé (Freerouting)');
         const freeRes = await fetch('/api/pcb/autoroute/freerouting', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1126,7 +1215,7 @@ export function ComponentSourcingPanel({
       }
 
       const summary = freeroute
-        ? `Routage complet : ${freeroute.tracks ?? 0} pistes · ${freeroute.wires ?? 0} connexions · ${freeroute.drc?.violations ?? 0} violation(s) DRC`
+        ? `Routage complet : ${freeroute.tracks ?? 0} pistes · ${freeroute.wires ?? 0} connexions · ${drcViolationCount(freeroute.drc)} violation(s) DRC`
         : `${assistedSummary}${freerouteError ? ' · Freerouting indisponible' : ''}`;
       setFlowSummary(summary);
       finishProgress('done');
@@ -1168,7 +1257,6 @@ export function ComponentSourcingPanel({
   if (components.length === 0) {
     return (
       <>
-        <LlmProvidersHealth />
         <div className="rounded-lg border bg-white">
           <div className="flex flex-col gap-2 border-b bg-gray-50 p-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
@@ -1201,7 +1289,6 @@ export function ComponentSourcingPanel({
 
   return (
     <>
-      <LlmProvidersHealth />
       {!cdcValidated && (
         <div className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-800">
           {cdcHint}
@@ -1483,6 +1570,33 @@ export function ComponentSourcingPanel({
                       ? 'Placé dans KiCad'
                       : 'Valider et placer dans KiCad'}
                 </button>
+
+                <div className="mt-1 flex gap-1">
+                  <button
+                    type="button"
+                    disabled={statusBusy !== null && statusBusy !== idx}
+                    onClick={() => handleSetStatus(idx, comp, 'validated')}
+                    className="flex-1 rounded border border-green-600 px-2 py-1 text-[11px] font-medium text-green-700 disabled:opacity-50"
+                  >
+                    {statusBusy === idx
+                      ? '…'
+                      : statusByRef[comp.reference] === 'validated'
+                        ? 'Validé ✓'
+                        : 'Valider'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={statusBusy !== null && statusBusy !== idx}
+                    onClick={() => handleSetStatus(idx, comp, 'rejected')}
+                    className="flex-1 rounded border border-red-600 px-2 py-1 text-[11px] font-medium text-red-700 disabled:opacity-50"
+                  >
+                    {statusBusy === idx
+                      ? '…'
+                      : statusByRef[comp.reference] === 'rejected'
+                        ? 'Rejeté'
+                        : 'Rejeter'}
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -1553,7 +1667,7 @@ export function ComponentSourcingPanel({
                 <div>Complétion du routage : {lastScore}/1000</div>
                 <div>Pistes : {lastTracks}</div>
                 <div>
-                  Violations : {Object.values(lastDrc?.categories ?? {}).reduce((a, b) => a + b, 0)}
+                  Violations : {drcViolationCount(lastDrc)}
                   {lastDrc?.categories
                     ? ` (${lastDrc.categories.placement ?? 0} placement, ${lastDrc.categories.routage ?? 0} routage)`
                     : ''}

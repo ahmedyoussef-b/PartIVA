@@ -1,0 +1,42 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "note": "direct script no write (real CDC artifacts from data/pcb-cdc; spec empty because CDC1 absent locally)",
+  "inputsPresent": {
+    "requirementsStructure": true,
+    "semanticIr": true,
+    "functionalIr": true,
+    "feasibility": true,
+    "parameters": true,
+    "constraints": true,
+    "specCount": 0,
+    "cdcTextPresent": false
+  },
+  "output": {
+    "checks": [
+      {
+        "id": "SV-001",
+        "name": "SPEC1 présent",
+        "ok": false,
+        "severity": "error",
+        "message": "SPEC1 absent ou vide."
+      },
+      {
+        "id": "SV-002",
+        "name": "CDC2 présent",
+        "ok": false,
+        "severity": "warning",
+        "message": "CDC2 absent (traçabilité limitée)."
+      }
+    ],
+    "globalOk": false,
+    "unknowns": [
+      "SPEC1 absent ou vide: vérification impossible (complétude/cohérence/traçabilité non évaluables)."
+    ],
+    "validation_status": "incomplete",
+    "generatedAt": "2026-12-16T22:34:33.118Z",
+    "projectId": "cmxcgfelq00002ofc4sty18if",
+    "inputHash": "136828ccba66208bbc167968f1a6013cd7b3469e94a261db2da9b9467e3f81d8",
+    "ragHitsCount": 0,
+    "source": "SPEC1+CDC2+RequirementsStructure+SemanticIR+FunctionalIR+Feasibility+ParameterEngineering+ConstraintDependency+RAG"
+  }
+}

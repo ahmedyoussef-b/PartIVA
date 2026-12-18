@@ -139,6 +139,16 @@ npx prisma migrate deploy
 
 **En production :** utiliser `migrate deploy` (pas `migrate dev`).
 
+### 5.3 Migrations locales (base de test) vs distantes
+
+- **Local (sûr)** : `npm run db:migrate:test` → force `DATABASE_URL` vers la base de test de `docker-compose.test.yml` (`localhost:5433`) avant d'appeler Prisma.
+- **Distant (Neon, production/staging)** : `npm run db:migrate:web` → **bloqué par défaut** si l'URL n'est pas locale (`scripts/migrate-web-guard.mjs`) ; relancer avec `PARTIVA_ALLOW_REMOTE_MIGRATE=true` si c'est intentionnel.
+- Référence : `docker-compose.test.yml`, `.env.test.example`.
+
+### 5.4 E2E en CI
+
+**Décision (2026-12-11)** : l'E2E Playwright est **local-only**, exécuté via `docker-compose.test.yml` (`:5433`), **pas en CI**. Le job `e2e` précédemment présent dans `.github/workflows/ci.yml` a été retiré (inopérant : `global-setup.ts` exige `localhost/partiva_test`, incompatible avec les secrets distants ; le seed ne crée pas de `requests` requises par `ids-setup`). **Aucune exécution E2E automatique n'est planifiée.** Une éventuelle réintégration exigerait un service PG local, une étape `migrate deploy`, et la résolution de la contrainte `ids-setup` (voir `D-E2E-CI-JOB-DEAD` dans `DETTES.md`, section Résolues).
+
 ---
 
 ## 6. Monitoring

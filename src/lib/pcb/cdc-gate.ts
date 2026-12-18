@@ -14,6 +14,18 @@ export const CDC_CATEGORIES = [
 /** Catégorie non renseignée par le client : son absence ne bloque pas le gate. */
 export const CDC_OPTIONAL_CATEGORIES = ['quality'] as const;
 
+/** Alias de catégories produits par le compile (référence : COMPILED_BLOC_CATEGORY). */
+const CDC_CATEGORY_ALIASES: Record<string, string> = {
+  functional: 'function',
+  electronic: 'processing',
+};
+
+/** Ramène une catégorie à son nom canonique attendu par le gate. */
+function normalizeCategory(category: string | null | undefined): string {
+  const normalized = String(category ?? '').trim();
+  return CDC_CATEGORY_ALIASES[normalized] ?? normalized;
+}
+
 export const CDC_CATEGORY_LABELS: Record<string, string> = {
   usage: 'Usage',
   function: 'Fonction',
@@ -43,7 +55,7 @@ export interface CdcCompleteness {
 export function evaluateCdcCompleteness(requirements: CdcRequirementView[]): CdcCompleteness {
   const missing: string[] = [];
   for (const category of CDC_CATEGORIES) {
-    const rows = requirements.filter((r) => (r.category ?? '').trim() === category);
+    const rows = requirements.filter((r) => normalizeCategory(r.category) === category);
     if (rows.length === 0) {
       if (!(CDC_OPTIONAL_CATEGORIES as readonly string[]).includes(category))
         missing.push(category);

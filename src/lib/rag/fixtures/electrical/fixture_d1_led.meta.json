@@ -1,0 +1,19 @@
+{
+  "id": "fixture_d1_led",
+  "collection": "rag_spec",
+  "module": "spec",
+  "document_type": "datasheet",
+  "title": "FIXTURE D1 LED (example, not real datasheet)",
+  "component": "D1",
+  "function": "Generic LED fixture for RAG-ELK pipeline test",
+  "source": "fixture",
+  "source_url": "fixture://local/d1",
+  "canonical_url": "fixture://local/d1",
+  "normalized_path": "src/lib/rag/fixtures/electrical/fixture_d1_led.md",
+  "tags": ["fixture", "d1", "led", "diode", "example"],
+  "status": "fixture",
+  "updated_at": "2026-12-17",
+  "quality_score": 0,
+  "quality_level": "fixture",
+  "quality_issues": ["fixture_not_real_datasheet", "values_example_only"]
+}

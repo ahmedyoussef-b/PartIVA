@@ -1,0 +1,48 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "note": "direct script no write (real CDC artifacts from data/pcb-cdc; spec empty because CDC1 absent locally)",
+  "inputsPresent": {
+    "requirementsStructure": true,
+    "semanticIr": true,
+    "functionalIr": true,
+    "feasibility": true,
+    "parameters": true,
+    "constraints": true,
+    "specVerification": true,
+    "specVerificationSource": "computed-direct (same inputs as CDC-9; file absent in data dir)",
+    "specCount": 0,
+    "cdcTextPresent": false
+  },
+  "output": {
+    "proposals": [
+      {
+        "checkId": "SV-001",
+        "source": "CDC-9/SpecificationVerification",
+        "severity": "error",
+        "field": "SPEC1",
+        "currentValue": "absent/vide",
+        "proposedValue": null,
+        "reason": "Fournir un CDC1/SPEC1 exploitable (exigences key/value) puis relancer l’analyse."
+      },
+      {
+        "checkId": "SV-002",
+        "source": "CDC-9/SpecificationVerification",
+        "severity": "warning",
+        "field": "SPEC1.key/value",
+        "currentValue": "champ(s) manquant(s)",
+        "proposedValue": null,
+        "reason": "Compléter les champs key/value manquants. Détail: CDC2 absent (traçabilité limitée)."
+      }
+    ],
+    "globalRepairable": false,
+    "unknowns": [
+      "SPEC1 absent ou vide: réparation automatique impossible (fournir SPEC1/CDC1).",
+      "Aucune proposition automatique applicable sans SPEC1."
+    ],
+    "validation_status": "incomplete",
+    "generatedAt": "2026-12-16T23:47:05.942Z",
+    "projectId": "cmxcgfelq00002ofc4sty18if",
+    "inputHash": "5408099715ceb6bde3fac44c4774caea6748823c45d137bf6123748d2f9de5ac",
+    "source": "SpecificationVerification+SPEC1+CDC2+RAG"
+  }
+}

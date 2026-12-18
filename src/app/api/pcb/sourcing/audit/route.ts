@@ -146,3 +146,48 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'Erreur' }, { status: 500 });
   }
 }
+
+export async function PATCH(req: Request) {
+  try {
+    await requireAdmin();
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Unauthorized';
+    return NextResponse.json({ error: msg }, { status: msg === 'Forbidden' ? 403 : 401 });
+  }
+
+  let body: unknown;
+  try { body = await req.json(); } catch { return NextResponse.json({ error: 'Body JSON invalide' }, { status: 400 }); }
+  const b = (body ?? {}) as Record<string, unknown>;
+  const id = typeof b.id === 'string' ? b.id.trim() : '';
+  if (!id) return NextResponse.json({ error: 'id requis' }, { status: 400 });
+
+  const data: Record<string, unknown> = {};
+  if (typeof b.name === 'string') data.name = b.name.trim();
+  if (typeof b.type === 'string') data.componentType = b.type.trim() || null;
+  if (typeof b.category === 'string') data.category = b.category.trim();
+  if (typeof b.symbol === 'string') data.symbol = b.symbol.trim();
+  if (typeof b.footprint === 'string') data.footprint = b.footprint.trim();
+  if (typeof b.supplier === 'string') data.supplier = b.supplier.trim() || null;
+  if (typeof b.supplierRef === 'string') data.supplierRef = b.supplierRef.trim() || null;
+
+  try {
+    const updated = await prisma.componentCatalog.update({ where: { id }, data });
+    // optional stock/price update
+    const hasPrice = b.price !== undefined || b.stock !== undefined || b.stockStatus !== undefined || b.currency !== undefined;
+    if (hasPrice) {
+      const price = b.price === null || b.price === '' ? 0 : Number(b.price ?? 0);
+      const stock = b.stock === null || b.stock === '' ? 0 : Number(b.stock ?? 0);
+      const currency = typeof b.currency === 'string' && b.currency.trim() ? b.currency.trim() : 'EUR';
+      const stockStatus = typeof b.stockStatus === 'string' && b.stockStatus.trim()
+        ? b.stockStatus.trim()
+        : (stock > 20 ? 'in_stock' : stock > 0 ? 'low_stock' : 'out_of_stock');
+      await prisma.componentPrice.create({
+        data: { catalogId: id, price: Number.isFinite(price) ? price : 0, currency, stockStatus, stock: Number.isFinite(stock) ? stock : 0 },
+      });
+    }
+    return NextResponse.json({ ok: true, id: updated.id });
+  } catch (e) {
+    console.error('[PCB:CATALOG-PATCH] Erreur', e);
+    return NextResponse.json({ error: e instanceof Error ? e.message : 'Erreur' }, { status: 500 });
+  }
+}

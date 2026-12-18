@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateNetlist, validateNetsAgainstFootprints } from './netlist-validation';
+import { validateNetlist, validateNetlistCompleteness, validateNetsAgainstFootprints } from './netlist-validation';
 
 const components = [
   { reference: 'J1', name: '9V', footprint: 'Connector:TerminalBlock' },
@@ -154,5 +154,115 @@ describe('validateNetsAgainstFootprints', () => {
     expect(result.nets).toEqual([{ name: 'GND', pins: ['U2.2', 'C1.2'] }]);
     expect(result.report.repaired).toBe(false);
     expect(result.report.invalidPins).toEqual([]);
+  });
+});
+
+describe('validateNetlist - mode strict (P2)', () => {
+  const COMPONENTS = [{ reference: 'R1' }, { reference: 'R2' }];
+
+  it('strict: court-circuit intra-composant detecte', () => {
+    const r = validateNetlist(
+      COMPONENTS,
+      [{ name: 'N1', pins: ['R1.1', 'R1.2', 'R2.1'] }],
+      { strict: true },
+    );
+    // Warning seulement : liaisons legitimes possibles (pas de blocage).
+    expect(r.warnings.some((e) => e.code === 'SHORT_SAME_COMPONENT')).toBe(true);
+    expect(r.errors.some((e) => e.code === 'SHORT_SAME_COMPONENT')).toBe(false);
+  });
+
+  it('strict: composant orphelin detecte', () => {
+    const r = validateNetlist(COMPONENTS, [{ name: 'N1', pins: ['R1.1', 'R1.2'] }], {
+      strict: true,
+    });
+    expect(r.errors.some((e) => e.code === 'ORPHAN_COMPONENT' && e.message.includes('R2'))).toBe(
+      true,
+    );
+  });
+
+  it('strict: noms de nets dupliques', () => {
+    const r = validateNetlist(
+      COMPONENTS,
+      [
+        { name: 'N1', pins: ['R1.1', 'R2.1'] },
+        { name: 'N1', pins: ['R1.2', 'R2.2'] },
+      ],
+      { strict: true },
+    );
+    expect(r.errors.some((e) => e.code === 'DUPLICATE_NET_NAME')).toBe(true);
+  });
+
+  it('strict: format de broche invalide', () => {
+    const r = validateNetlist(
+      [{ reference: 'U1-4' }, { reference: 'R2' }],
+      [{ name: 'N1', pins: ['U1-4.1', 'R2.1'] }],
+      { strict: true },
+    );
+    expect(r.errors.some((e) => e.code === 'BAD_PIN_FORMAT')).toBe(true);
+  });
+
+  it('defaut (non strict): aucune regle P2 ajoutee', () => {
+    const r = validateNetlist(COMPONENTS, [{ name: 'N1', pins: ['R1.1', 'R1.2', 'R2.1'] }]);
+    expect(r.errors.some((e) => e.code === 'SHORT_SAME_COMPONENT')).toBe(false);
+    expect(r.errors.some((e) => e.code === 'ORPHAN_COMPONENT')).toBe(false);
+    expect(r.errors.some((e) => e.code === 'DUPLICATE_NET_NAME')).toBe(false);
+    expect(r.errors.some((e) => e.code === 'BAD_PIN_FORMAT')).toBe(false);
+  });
+});
+
+describe('validateNetlistCompleteness (R1)', () => {
+  const PADS = new Map([
+    ['U1', ['1', '2', '3', '4', '5', '6', '7', '8']],
+    ['R1', ['1', '2']],
+  ]);
+  const COMPLETE = [
+    { name: 'GND', pins: ['U1.1', 'R1.2'] },
+    { name: 'VCC', pins: ['U1.8', 'R1.1'] },
+    { name: 'SIG', pins: ['U1.2', 'U1.3', 'U1.4', 'U1.5', 'U1.6', 'U1.7'] },
+  ];
+
+  it('netlist complete -> aucune erreur', () => {
+    expect(validateNetlistCompleteness(COMPLETE, PADS)).toEqual([]);
+  });
+
+  it('broches orphelines (U1.2/U1.6 absents) -> PIN_ORPHELIN', () => {
+    const nets = [
+      { name: 'GND', pins: ['U1.1', 'R1.2'] },
+      { name: 'VCC', pins: ['U1.8', 'R1.1'] },
+      { name: 'SIG', pins: ['U1.3', 'U1.4', 'U1.5', 'U1.7'] },
+    ];
+    const issues = validateNetlistCompleteness(nets, PADS);
+    expect(issues.filter((i) => i.code === 'PIN_ORPHELIN').map((i) => i.message)).toEqual([
+      'PIN_ORPHELIN: U1.2',
+      'PIN_ORPHELIN: U1.6',
+    ]);
+  });
+
+  it('net singleton -> NET_SINGLETON', () => {
+    const issues = validateNetlistCompleteness(
+      [{ name: 'X', pins: ['U1.1'] }],
+      new Map([['U1', ['1']]]),
+    );
+    expect(issues.some((i) => i.code === 'NET_SINGLETON')).toBe(true);
+  });
+
+  it('pin dans 2 nets -> PIN_MULTI_NET', () => {
+    const issues = validateNetlistCompleteness(
+      [
+        { name: 'A', pins: ['R1.1', 'R1.2'] },
+        { name: 'B', pins: ['R1.1'] },
+      ],
+      new Map([['R1', ['1', '2']]]),
+    );
+    expect(issues.some((i) => i.code === 'PIN_MULTI_NET')).toBe(true);
+  });
+
+  it('pin no-connect -> pas d erreur', () => {
+    const issues = validateNetlistCompleteness(
+      [{ name: 'A', pins: ['R1.1'] }],
+      new Map([['R1', ['1', '2']]]),
+      new Set(['R1.2']),
+    );
+    expect(issues.filter((i) => i.code === 'PIN_ORPHELIN')).toEqual([]);
   });
 });

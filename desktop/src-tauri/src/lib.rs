@@ -241,7 +241,13 @@ pub fn run() {
       get_audit_logs,
       get_demandes_file,
       search_components,
-      find_similar_projects
+      find_similar_projects,
+      upsert_pcb_project_index,
+      find_reusable_bricks,
+      save_brick_drafts,
+      list_brick_drafts,
+      read_rag_tree,
+      read_vector_tree
     ])
     .build(tauri::generate_context!())
     .expect("error while building tauri application");
@@ -341,4 +347,102 @@ async fn find_similar_projects(
   pcb_search::find_similar(&state.pool, &query, limit)
     .await
     .map_err(|e| e.to_string())
+}
+
+/// S3.0 — indexe/met à jour un projet PCB local + reconstruit FTS (non bloquant côté UI).
+#[tauri::command]
+async fn upsert_pcb_project_index(
+  state: tauri::State<'_, AppState>,
+  project: pcb_search::ProjectIndexInput,
+) -> Result<serde_json::Value, String> {
+  pcb_search::upsert_project_index(&state.pool, project)
+    .await
+    .map(|id| serde_json::json!({ "ok": true, "projectId": id }))
+    .map_err(|e| e.to_string())
+}
+
+/// S3.2 — recherche candidats (similaires globaux / briques réutilisables) en local.
+#[tauri::command]
+async fn find_reusable_bricks(
+  state: tauri::State<'_, AppState>,
+  query: String,
+  exclude_project_id: Option<String>,
+  limit: Option<i64>,
+) -> Result<Vec<pcb_search::BrickCandidate>, String> {
+  let limit = limit.unwrap_or(10).clamp(1, 20);
+  pcb_search::find_reusable_bricks(&state.pool, &query, exclude_project_id.as_deref(), limit)
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// S3.1 — sauvegarde des brouillons de briques (local).
+#[tauri::command]
+async fn save_brick_drafts(
+  state: tauri::State<'_, AppState>,
+  project_id: String,
+  drafts: Vec<pcb_search::BrickDraft>,
+) -> Result<serde_json::Value, String> {
+  pcb_search::save_brick_drafts(&state.pool, &project_id, drafts)
+    .await
+    .map(|count| serde_json::json!({ "ok": true, "count": count }))
+    .map_err(|e| e.to_string())
+}
+
+/// S3.1 — liste des brouillons de briques (local).
+#[tauri::command]
+async fn list_brick_drafts(
+  state: tauri::State<'_, AppState>,
+  project_id: String,
+) -> Result<Vec<pcb_search::BrickDraft>, String> {
+  pcb_search::list_brick_drafts(&state.pool, &project_id)
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// BDD page — lit l'arborescence rag_data/ et la retourne en JSON.
+#[tauri::command]
+fn read_rag_tree() -> Result<serde_json::Value, String> {
+  let base = std::env::current_dir()
+    .map_err(|e| e.to_string())?
+    .join("rag_data");
+  let tree = build_rag_tree(&base, &base)?;
+  Ok(serde_json::json!({ "success": true, "tree": tree }))
+}
+
+fn build_rag_tree(base: &std::path::Path, dir: &std::path::Path) -> Result<Vec<serde_json::Value>, String> {
+  let mut entries = Vec::new();
+  if !dir.exists() {
+    return Ok(entries);
+  }
+  let mut items: Vec<_> = std::fs::read_dir(dir)
+    .map_err(|e| e.to_string())?
+    .filter_map(|e| e.ok())
+    .collect();
+  items.sort_by_key(|e| e.file_name());
+  for item in items {
+    let path = item.path();
+    let name = item.file_name().to_string_lossy().to_string();
+    let rel = path.strip_prefix(base).unwrap_or(&path).to_string_lossy().replace('\\', "/");
+    if path.is_dir() {
+      let children = build_rag_tree(base, &path)?;
+      entries.push(serde_json::json!({
+        "name": name, "type": "folder", "path": rel, "children": children
+      }));
+    } else {
+      entries.push(serde_json::json!({
+        "name": name, "type": "file", "path": rel
+      }));
+    }
+  }
+  Ok(entries)
+}
+
+/// BDD page — lit l'arborescence vector/ et la retourne en JSON.
+#[tauri::command]
+fn read_vector_tree() -> Result<serde_json::Value, String> {
+  let base = std::env::current_dir()
+    .map_err(|e| e.to_string())?
+    .join("vector");
+  let tree = build_rag_tree(&base, &base)?;
+  Ok(serde_json::json!({ "success": true, "tree": tree }))
 }

@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { concevoirDepuisDemande, supprimerProjetBrouillon } from './actions';
+import { concevoirDepuisDemande, supprimerProjetBrouillon, purgerProjetsVides, purgerBrouillonsAbandonnes } from './actions';
 import { PageHeader } from '@/components/layout/page-shell';
+import { SyncPcbButtons } from '@/components/pcb/SyncPcbButtons';
+import { PurgeProjectsButton } from './PurgeProjectsButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +56,35 @@ export default async function PcbProjetsPage() {
           </Link>
         }
       />
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">Synchronisation BDD</h2>
+        <SyncPcbButtons />
+      </section>
+
+      <section className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-amber-900">Nettoyage projets de test</h2>
+            <p className="mt-1 text-xs text-amber-800">
+              Purge les projets PCB inutiles créés pendant les tests. Les projets avec composants/nets ne sont pas supprimés par la purge brouillons.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <PurgeProjectsButton
+              label={`Purger vides masqués (${emptyCount})`}
+              confirmMessage={`Supprimer ${emptyCount} projet(s) PCB vide(s) (aucune exigence, aucun composant, aucun net) ?`}
+              action={purgerProjetsVides}
+            />
+            <PurgeProjectsButton
+              label="Purger brouillons abandonnés"
+              confirmMessage="Supprimer les projets PCB brouillons/abandonnés sans composants et sans nets (draft/review/validated/in_progress) ? Cette action est irréversible."
+              action={purgerBrouillonsAbandonnes}
+              variant="danger"
+            />
+          </div>
+        </div>
+      </section>
 
       {/* Section 1 — Projets reçus */}
       <section className="mb-10">

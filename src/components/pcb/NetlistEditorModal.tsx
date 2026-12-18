@@ -35,6 +35,7 @@ export function NetlistEditorModal({ projectId, onClose, onSaved }: Props) {
   const [pinDrafts, setPinDrafts] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [repairing, setRepairing] = useState(false);
   const { start: startProgress, finish: finishProgress } = useActionProgress();
 
   /** Une seule source de vérité : le GET. Aucune copie locale du rapport. */
@@ -83,6 +84,42 @@ export function NetlistEditorModal({ projectId, onClose, onSaved }: Props) {
     };
   }, [fetchNets]);
 
+
+  const repair = async () => {
+    setRepairing(true);
+    startProgress('Réparation netlist (sûre)');
+    let status: 'done' | 'error' = 'error';
+    try {
+      const res = await fetch('/api/pcb/requirements/nets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, mode: 'safe_plus_heuristics', apply: true }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Réparation impossible');
+      const nets = (data.nets ?? []) as NetRow[];
+      setOriginal(nets);
+      setDraft(nets);
+      setReport((data.netlistReport ?? null) as NetlistReport | null);
+      setServerIssues([]);
+      const actions = data.repaired?.actions ?? [];
+      const unresolved = data.repaired?.unresolved ?? [];
+      status = 'done';
+      toast.success(data.summary || 'Netlist réparée');
+      if (actions.length > 0) {
+        console.info('[NETLIST][REPAIR]', actions);
+      }
+      if (unresolved.length > 0) {
+        toast.warning(unresolved[0]?.message || `${unresolved.length} point(s) à valider manuellement`, { duration: 10000 });
+      }
+      onSaved(nets.length);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Réparation impossible');
+    } finally {
+      finishProgress(status);
+      setRepairing(false);
+    }
+  };
   const reload = async () => {
     try {
       await fetchNets(true);
@@ -241,9 +278,18 @@ export function NetlistEditorModal({ projectId, onClose, onSaved }: Props) {
               type="button"
               className="rounded border px-2 py-0.5 text-[11px] text-gray-600 disabled:opacity-50"
               onClick={reload}
-              disabled={loading || saving}
+              disabled={loading || saving || repairing}
             >
               Recharger
+            </button>
+            <button
+              type="button"
+              className="rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 disabled:opacity-50"
+              onClick={repair}
+              disabled={loading || saving || repairing}
+              title="Applique les corrections sûres (pins invalides, doublons évidents) et signale les ambiguïtés"
+            >
+              {repairing ? 'Réparation…' : 'Réparer (auto)'}
             </button>
             <button type="button" className="text-sm text-gray-500" onClick={onClose}>
               ✕

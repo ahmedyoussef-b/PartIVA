@@ -141,3 +141,24 @@ tools/*.jar
 tools/*.bak
 __pycache__/
 *.pyc
+
+# Artefacts temporaires
+check-get.txt
+debug-dirs.cjs
+add-rule.cjs
+desktop/env.txt
+desktop/tauri-*.txt
+test-led5v*
+test-rules.cjs
+tmp_schema.txt
+write-content.cjs
+pcb-errors.txt
+filepos.txt
+schema_original.txt
+partiva-dev.log
+tmp-*.mts
+
+# Artefacts locaux RAG/boards/gerbers
+data/
+rag_data/
+vector/

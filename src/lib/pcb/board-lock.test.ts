@@ -6,6 +6,7 @@ import {
   assertBoardStamp,
   BoardChangedError,
   BoardLockedByKicadError,
+  ensureBoardFresh,
   lockPathFor,
   readBoardStamp,
   withBoardLock,
@@ -128,3 +129,34 @@ describe('BoardLockedByKicadError', () => {
 function existsLock(): boolean {
   return existsSync(lockPathFor(board));
 }
+
+describe('ensureBoardFresh', () => {
+  it('plateau lisible sans verrou -> ok', () => {
+    const r = ensureBoardFresh(board);
+    expect(r.ok).toBe(true);
+    expect(r.stamp).not.toBeNull();
+    expect(r.changed).toBe(false);
+  });
+
+  it('detecte une modification vs empreinte attendue', async () => {
+    const stamp = readBoardStamp(board);
+    await sleep(15);
+    writeFileSync(board, '(kicad_pcb (version 20240108))\n', 'utf8');
+    const r = ensureBoardFresh(board, stamp);
+    expect(r.changed).toBe(true);
+  });
+
+  it('verrou actif -> ok false', () => {
+    writeFileSync(lockPathFor(board), '999999', 'utf8');
+    const r = ensureBoardFresh(board);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/verrou/);
+    rmSync(lockPathFor(board), { force: true });
+  });
+
+  it('plateau absent -> ok false', () => {
+    const r = ensureBoardFresh(path.join(dir, 'absent.kicad_pcb'));
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/introuvable/);
+  });
+});

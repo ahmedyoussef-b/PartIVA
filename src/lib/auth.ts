@@ -4,6 +4,7 @@ import { prismaAdapter } from '@better-auth/prisma-adapter';
 import { prisma } from '@/lib/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { sendPasswordResetEmail } from '@/lib/mail';
+import { dbProvider } from '@/lib/db/mode';
 
 // Origines de production : BetterAuth refuse tout sign-in dont l'Origin n'est
 // pas whitelistée (403 INVALID_ORIGIN). `BETTER_AUTH_URL` peut être resté sur
@@ -15,7 +16,7 @@ const configuredOrigins = [process.env.BETTER_AUTH_URL, process.env.NEXT_PUBLIC_
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
-    provider: 'postgresql',
+    provider: dbProvider,
   }),
   emailAndPassword: {
     enabled: true,
@@ -30,16 +31,14 @@ export const auth = betterAuth({
       });
     },
   },
-  // E27 — Better Auth limite par défaut /sign-in/* à 3 requêtes / 10 s
-  // (node_modules/better-auth/dist/api/rate-limiter/index.mjs, getDefaultSpecialRules).
-  // La suite Playwright émet ~104 sign-ins par run (authRequest + sign-in directs) :
-  // sans levée explicite, tout appel au-delà du 3e renvoie 429 et masque la cause
-  // réelle des échecs. Levée strictement via E2E_DISABLE_RATE_LIMIT=true (job CI « e2e »
-  // uniquement) — la production conserve la limite par défaut.
+  // T4.0 (V8-D-14) — auth via le sidecar Next.js (Better Auth/Postgres) : le cookie
+  // de session est posé côté navigateur (requis par proxy.ts + getSession). On
+  // n'utilise plus invoke('login') (Rust) car il ne pose pas de cookie navigateur.
   rateLimit:
     process.env.E2E_DISABLE_RATE_LIMIT === 'true'
       ? { customRules: { '/sign-in/email': false } }
       : {},
+
   baseURL: process.env.BETTER_AUTH_URL,
 
   // E9-R2-septies — autoriser localhost et 127.0.0.1 (ports dynamiques sidecar Tauri)
@@ -51,15 +50,16 @@ export const auth = betterAuth({
     'https://portaliv-a.vercel.app',
     ...configuredOrigins,
   ],
-  advanced: {
-    // E9-R2-septies — pas de cookie __Secure- en HTTP local (sidecar 127.0.0.1)
-    useSecureCookies:
-      process.env.NODE_ENV === 'production' &&
-      Boolean(process.env.BETTER_AUTH_URL?.startsWith('https://')),
-  },
+
+  // E9-R2-septies — pas de cookie __Secure- en HTTP local (sidecar 127.0.0.1)
+  useSecureCookies:
+    process.env.NODE_ENV === 'production' &&
+    Boolean(process.env.BETTER_AUTH_URL?.startsWith('https://')),
+
   // E8P-S09-quater-ter — support des tokens Bearer pour le client desktop Rust
   // (sans ce plugin, getSession ne lit QUE le cookie → /api/desktop/sync/* en 401).
   plugins: [bearer(), nextCookies()],
+
   user: {
     additionalFields: {
       role: {

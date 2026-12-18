@@ -1,0 +1,211 @@
+{
+  "placeBtnCount": 0,
+  "placeClicked": false,
+  "reoptCount": 0,
+  "reoptClicked": false,
+  "e1": {
+    "currentIndex": 8,
+    "board": {
+      "widthMm": 70,
+      "heightMm": 55,
+      "originX": 0,
+      "originY": 0
+    },
+    "comps": [
+      {
+        "ref": "U1",
+        "x": 50,
+        "y": 50,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R1",
+        "x": 52,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R2",
+        "x": 59.62,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R3",
+        "x": 23,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "C1",
+        "x": 55.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "C2",
+        "x": 56.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "D1",
+        "x": 38,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "J1",
+        "x": 3,
+        "y": 39,
+        "status": "fixed",
+        "rotation": 0
+      }
+    ]
+  },
+  "e2": {
+    "currentIndex": 8,
+    "board": {
+      "widthMm": 70,
+      "heightMm": 55,
+      "originX": 0,
+      "originY": 0
+    },
+    "comps": [
+      {
+        "ref": "U1",
+        "x": 50,
+        "y": 50,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R1",
+        "x": 52,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R2",
+        "x": 59.62,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R3",
+        "x": 23,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "C1",
+        "x": 55.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "C2",
+        "x": 56.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "D1",
+        "x": 38,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "J1",
+        "x": 3,
+        "y": 39,
+        "status": "fixed",
+        "rotation": 0
+      }
+    ]
+  },
+  "e3": {
+    "currentIndex": 8,
+    "board": {
+      "widthMm": 70,
+      "heightMm": 55,
+      "originX": 0,
+      "originY": 0
+    },
+    "comps": [
+      {
+        "ref": "U1",
+        "x": 50,
+        "y": 50,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R1",
+        "x": 52,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R2",
+        "x": 59.62,
+        "y": 48.73,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "R3",
+        "x": 23,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "C1",
+        "x": 55.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "C2",
+        "x": 56.31,
+        "y": 46.19,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "D1",
+        "x": 38,
+        "y": 22,
+        "status": "fixed",
+        "rotation": 0
+      },
+      {
+        "ref": "J1",
+        "x": 3,
+        "y": 39,
+        "status": "fixed",
+        "rotation": 0
+      }
+    ]
+  },
+  "hasDegradedBadge": false,
+  "hasAppliquer": false,
+  "buttons": [],
+  "bodyExcerpt": []
+}

@@ -1,0 +1,9 @@
+{
+  "name": "connexion_obligatoire_absente",
+  "components": [{"ref":"U1","name":"MCU","footprint":"QFN-32"},{"ref":"R1","name":"R","footprint":"0402"}],
+  "nets": [
+    {"name":"VCC_3V3","type":"power","pins":["U1.1","R1.1"]},
+    {"name":"SIG","type":"signal","pins":["U1.2","R1.2"]}
+  ],
+  "expected": {"valid": false, "conflict": false, "missingGnd": true}
+}

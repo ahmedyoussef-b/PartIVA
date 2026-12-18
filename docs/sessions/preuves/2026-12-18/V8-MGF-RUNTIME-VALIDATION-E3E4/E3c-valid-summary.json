@@ -1,0 +1,88 @@
+{
+  "status": 200,
+  "ok": true,
+  "placed": [
+    {
+      "ref": "U1",
+      "x": 50,
+      "y": 50,
+      "source": "fallback",
+      "score": 70,
+      "fallbackReason": "llm_rejected"
+    }
+  ],
+  "cascades": [
+    {
+      "ref": "R1",
+      "from": {
+        "x": 56.5,
+        "y": 53
+      },
+      "to": {
+        "x": 56.5,
+        "y": 53
+      },
+      "rationale": "cascade_revalidated : R1 conforme (distance pins 7.8 mm <= 10 mm).",
+      "movedRef": "U1"
+    },
+    {
+      "ref": "R2",
+      "from": {
+        "x": 53,
+        "y": 8
+      },
+      "to": {
+        "x": 59.62,
+        "y": 48.73
+      },
+      "rationale": "cascade_revalidated : R2 replacé après déplacement de U1 (distance pins 41.0 mm > 10 mm).",
+      "movedRef": "U1"
+    },
+    {
+      "ref": "C1",
+      "from": {
+        "x": 55.31,
+        "y": 46.19
+      },
+      "to": {
+        "x": 55.31,
+        "y": 46.19
+      },
+      "rationale": "cascade_revalidated : C1 conforme (distance pins 5.2 mm <= 10 mm).",
+      "movedRef": "U1"
+    },
+    {
+      "ref": "C2",
+      "from": {
+        "x": 56.31,
+        "y": 46.19
+      },
+      "to": {
+        "x": 56.31,
+        "y": 46.19
+      },
+      "rationale": "cascade_revalidated : C2 conforme (distance pins 0.0 mm <= 5 mm).",
+      "movedRef": "U1"
+    }
+  ],
+  "fixedBefore": 5,
+  "fixedAfter": 5,
+  "u1Before": {
+    "ref": "U1",
+    "x": 50,
+    "y": 50,
+    "rotation": 0,
+    "status": "fixed",
+    "score": 100,
+    "rationale": "U1 sans composant fixé de référence, aucun chevauchement, score 100/100, HPWL 0 mm — placement accepté."
+  },
+  "u1After": {
+    "ref": "U1",
+    "x": 50,
+    "y": 50,
+    "rotation": 0,
+    "status": "fixed",
+    "score": 70,
+    "rationale": "Placement déterministe de repli (LLM appelé mais réponse inutilisable/rejetée) : U1 positionné à (50, 50) mm en fonction des composants déjà fixés."
+  }
+}

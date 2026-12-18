@@ -801,6 +801,7 @@ function resolveOverlaps(components: PlacementComponent[], board: PlacementBoard
   }
 }
 
+
 export function optimizePlacement(
   components: PlacementComponent[],
   nets: PlacementNet[],

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { prisma } from '@/lib/prisma';
 import CompliancePanel from '@/components/pcb/CompliancePanel';
 import DesignReviewPanel from '@/components/pcb/DesignReviewPanel';
+import BoardDesignComparisonPanel from '@/components/pcb/BoardDesignComparisonPanel';
 import ExportButtons from '@/components/pcb/ExportButtons';
 import VisualComparisonOverlay from '@/components/pcb/VisualComparisonOverlay';
 import { WorkspaceBackButton } from './back-button';
@@ -19,9 +20,18 @@ import { computePriceTotal } from '@/lib/pcb/price-total';
 import { analyzeRealState } from '@/lib/pcb/simulation';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
 import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
+import { getDesign } from '@/lib/pcb/design/design-store';
+import { getGerber } from '@/lib/pcb/fab/fab-store';
+import { computePipelineSteps } from './pipeline-steps';
+import { PcbWorkflowBar } from '@/components/pcb/PcbWorkflowBar';
+import { BoardHealthBadges } from '@/components/pcb/BoardHealthBadges';
+import { LlmProvidersHealth } from '@/components/pcb/LlmProvidersHealth';
+import { PcbCostBadge } from '@/components/pcb/PcbCostBadge';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 
+// Page layout PCB historique GELÉE (2026-12-12) : conservée telle quelle, sans suppression.
+// Les évolutions du workflow (Bloc E) se développent dans ./workflow/page.tsx.
 export const dynamic = 'force-dynamic';
 
 export default async function PcbProjectPage({
@@ -66,6 +76,18 @@ export default async function PcbProjectPage({
     return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
   }
   const { boardWidthMm, boardHeightMm } = wizardState;
+
+  // D10 — états DESIGN1 / GERBER1 lus côté serveur (pas de fetch client).
+  const [design, gerber] = await Promise.all([getDesign(projectId), getGerber(projectId)]);
+  const pipelineSteps = computePipelineSteps({
+    cdcReady: cdcGate.ready,
+    cdcMissing: cdcGate.missing,
+    requirementsValidated: project.status === 'requirements_validated',
+    requirementsCount: project.requirements.length,
+    design,
+    gerber,
+    projectId,
+  });
 
   // V39.1 — coût estimé (PcbComponent sans `quantity` → quantité = 1)
   const priceLines = await prisma.pcbComponent.findMany({
@@ -149,6 +171,13 @@ export default async function PcbProjectPage({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
           <WorkspaceBackButton />
+          <Link
+            href={`/admin/pcb/${projectId}/workflow`}
+            data-testid="open-new-workflow-link"
+            className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
+          >
+            Ouvrir le nouveau workflow
+          </Link>
           <KicadFileInput
             key={project.kicadFilePath ?? 'no-file'}
             projectId={projectId}
@@ -181,28 +210,51 @@ export default async function PcbProjectPage({
         </span>
       </div>
 
+      <div className="border-b border-border px-3 py-2 sm:px-4 space-y-2">
+        <BoardHealthBadges projectId={projectId} />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4">
+        <Link
+          href={`/admin/pcb/${projectId}/design`}
+          title="Étape 3 — Conception (DESIGN1)"
+          className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
+        >
+          Étape 3 — Conception (DESIGN1)
+        </Link>
+        <Link
+          href={`/admin/pcb/${projectId}/fab`}
+          title="Étape 4 — Pose / Routage (GERBER1)"
+          className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
+        >
+          Étape 4 — Pose / Routage (GERBER1)
+        </Link>
+      </div>
+
       <PcbEditorProvider>
-        <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
+        <PcbLiveStateProvider
+          projectId={projectId}
+          initial={wizardState}
+          catalogPrices={catalogPrices}
+          initialBom={priceTotal}
+        >
           <ActionProgressProvider>
+            <div className="border-b border-border px-3 py-2 sm:px-4">
+              <PcbWorkflowBar pipelineSteps={pipelineSteps} />
+            </div>
             <div className="flex flex-1 flex-col gap-4 overflow-hidden p-3 sm:p-4 xl:flex-row">
               {/* Colonne gauche : Layout PCB */}
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-lg border bg-card p-4 sm:p-6">
                 <ActionProgressBar />
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="font-semibold text-foreground">Layout PCB</h2>
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    {priceTotal.lineCount === 0
-                      ? 'Coût : —'
-                      : `Coût estimé : ${(priceTotal.currency === 'EUR'
-                          ? priceTotal.total * 3.3
-                          : priceTotal.total
-                        ).toFixed(
-                          2,
-                        )} ${priceTotal.currency === 'EUR' ? 'DT' : priceTotal.currency}`}
-                  </span>
+                  <PcbCostBadge />
                 </div>
                 <div className="flex flex-1 items-stretch">
                   <PcbCanvas projectId={projectId} wizard={{ projectId }} />
+                </div>
+                <div className="mt-2">
+                  <LlmProvidersHealth />
                 </div>
               </div>
 
@@ -243,6 +295,15 @@ export default async function PcbProjectPage({
                 {/* Étape 5 — Revue de conception */}
                 <div id="card-review">
                   <DesignReviewPanel projectId={projectId} />
+                </div>
+
+                <div id="card-board-comparison" className="overflow-hidden rounded-lg border bg-card">
+                  <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
+                    Comparaison board ↔ DESIGN1
+                  </div>
+                  <div className="p-4">
+                    <BoardDesignComparisonPanel projectId={projectId} />
+                  </div>
                 </div>
 
                 <CapitalizeButton projectId={projectId} />

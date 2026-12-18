@@ -1,7 +1,16 @@
 import { prisma } from '@/lib/prisma';
+import type { Prisma } from '@/generated/prisma/client';
 
-export async function createCheckpoint(projectId: string, label: string) {
-  const project = await prisma.pcbProject.findUnique({
+export const AUTO_RESET_PREFIX = 'auto-reset-';
+export const AUTO_RESET_RETENTION = 10;
+
+export async function createCheckpoint(
+  projectId: string,
+  label: string,
+  tx?: Prisma.TransactionClient,
+) {
+  const client = tx ?? prisma;
+  const project = await client.pcbProject.findUnique({
     where: { id: projectId },
     include: {
       requirements: true,
@@ -21,13 +30,36 @@ export async function createCheckpoint(projectId: string, label: string) {
     createdAt: new Date().toISOString(),
   };
 
-  return prisma.pcbCheckpoint.create({
+  return client.pcbCheckpoint.create({
     data: {
       projectId,
       label,
       snapshot: JSON.parse(JSON.stringify(snapshot)),
     },
   });
+}
+
+/**
+ * Rétention des snapshots automatiques `auto-reset-*` : garde les
+ * AUTO_RESET_RETENTION plus récents, supprime les suivants.
+ * Les snapshots manuels (labels libres, `accomplished`) ne sont jamais purgés.
+ */
+export async function purgeAutoCheckpoints(
+  projectId: string,
+  tx?: Prisma.TransactionClient,
+): Promise<number> {
+  const client = tx ?? prisma;
+  const autos = await client.pcbCheckpoint.findMany({
+    where: { projectId, label: { startsWith: AUTO_RESET_PREFIX } },
+    orderBy: { createdAt: 'desc' },
+    select: { id: true },
+  });
+  const toDelete = autos.slice(AUTO_RESET_RETENTION);
+  if (toDelete.length === 0) return 0;
+  const result = await client.pcbCheckpoint.deleteMany({
+    where: { id: { in: toDelete.map((c) => c.id) } },
+  });
+  return result.count;
 }
 
 export async function rollbackToCheckpoint(checkpointId: string) {

@@ -5,9 +5,23 @@ import { callGroq, hasLlmProvider } from '@/lib/ai/groq-client';
 import { PcbRequirementSchema } from '@/lib/pcb/requirement-schema';
 import { normalizeRequirements, type NormalizedRequirement } from '@/lib/pcb/analyze-mapping';
 import { assessCdcQuality } from '@/lib/pcb/cdc-quality';
+import { buildSemanticIR } from '@/lib/cdc/semantic-ir';
+import { buildFunctionalIR } from '@/lib/cdc/functional-ir';
+import { buildRequirementsStructure } from '@/lib/cdc/requirements-struct';
+import { buildFeasibilityAnalysis } from '@/lib/cdc/feasibility';
+import { buildParameterEngineering } from '@/lib/cdc/parameters';
+import { buildConstraintDependency } from '@/lib/cdc/constraints';
+import { buildSpecVerification } from '@/lib/cdc/spec-verification';
+import { buildSpecRepair } from '@/lib/cdc/spec-repair';
+import { buildSpecCompilation } from '@/lib/cdc/spec-compilation';
+import { buildClarificationQuestions } from '@/lib/cdc/clarification';
+import { buildTraceabilityMatrix } from '@/lib/cdc/traceability';
 import { mergePasses, type Divergence } from '@/lib/pcb/consensus';
 import { buildRankPrompt, parseRankResponse, type RankCandidate } from '@/lib/pcb/rank-candidates';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
+import { searchRag } from '@/lib/rag/store';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
 export const runtime = 'nodejs';
 
@@ -125,10 +139,10 @@ export async function POST(req: Request) {
       const results = await prisma.componentCatalog.findMany({
         where: {
           OR: [
-            { name: { contains: kw, mode: 'insensitive' } },
-            { category: { contains: kw, mode: 'insensitive' } },
-            { footprint: { contains: kw, mode: 'insensitive' } },
-            { supplierRef: { contains: kw, mode: 'insensitive' } },
+            { name: { contains: kw } },
+            { category: { contains: kw } },
+            { footprint: { contains: kw } },
+            { supplierRef: { contains: kw } },
           ],
         },
         select: {
@@ -179,6 +193,23 @@ export async function POST(req: Request) {
 
     console.info('[PCB:ANALYZE] Classement', { ranked: rankedStatus, selected: selected.length });
 
+    // CDC-2 (additif) : RAG M1 (rag_cdc) pour enrichir l'analyse CDC1->CDC2.
+    let ragCdcContext = '';
+    let ragCdcHitsCount = 0;
+    try {
+      const ragQuery = [cdc, clientRequest?.partFunction ?? '', project.name].filter(Boolean).join(' ').slice(0, 1200);
+      const ragHits = await searchRag('rag_cdc', ragQuery, 5);
+      ragCdcHitsCount = ragHits.length;
+      if (ragHits.length > 0) {
+        ragCdcContext = `\nContexte RAG (sources rag_cdc, à utiliser comme références, ne pas inventer) :\n${ragHits
+          .map((h, i) => `- [RAG${i + 1}] ${((h.chunk?.content || (h as any).content || '') as string).slice(0, 350)}`)
+          .join('\n')}\n`;
+      }
+      console.info('[PCB:ANALYZE] RAG M1', { hits: ragCdcHitsCount, queryLen: ragQuery.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] RAG M1 non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
     const candidateBlock =
       selected.length > 0
         ? `\nComposants disponibles dans le catalogue (utilise-les si pertinents, sinon propose des composants génériques) :\n${selected
@@ -195,7 +226,7 @@ Analyse le cahier des charges client suivant et produis une liste d'exigences te
 
 Cahier des charges :
 ${cdc}
-${candidateBlock}
+${candidateBlock}${ragCdcContext}
 
 Fonction principale : ${clientRequest?.partFunction ?? 'non précisée'}
 Matériau suspecté : ${clientRequest?.suspectedMaterial ?? 'non précisé'}
@@ -325,7 +356,211 @@ Règles :
         })),
       });
     }
-    await prisma.pcbProject.update({ where: { id: projectId }, data: { cdcHash } });
+    await prisma.pcbProject.update({ where: { id: projectId }, data: { cdcHash, status: 'requirements_review' } });
+
+    // CDC-1 (additif) : Semantic IR persisté en fichier (pas Prisma, A6 non validé).
+    let semanticIr: Awaited<ReturnType<typeof buildSemanticIR>> | null = null;
+    try {
+      semanticIr = await buildSemanticIR(cdc, { projectId, apiKey });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'semantic-ir.json'), JSON.stringify(semanticIr, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] SemanticIR', { projectId, status: semanticIr.validation_status, unknowns: semanticIr.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] SemanticIR non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-3 (additif) : Functional IR persisté en fichier (pas Prisma, A6 non validé).
+    let functionalIr: Awaited<ReturnType<typeof buildFunctionalIR>> | null = null;
+    try {
+      if (semanticIr) {
+        functionalIr = await buildFunctionalIR(semanticIr, cdc, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'functional-ir.json'), JSON.stringify(functionalIr, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] FunctionalIR', { projectId, status: functionalIr.validation_status, functions: functionalIr.functions.length, unknowns: functionalIr.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] FunctionalIR non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-4 (additif) : Requirements Structure persistée en fichier (pas Prisma, A6 non validé).
+    let requirementsStructure: Awaited<ReturnType<typeof buildRequirementsStructure>> | null = null;
+    try {
+      if (semanticIr && functionalIr) {
+        requirementsStructure = await buildRequirementsStructure(semanticIr, functionalIr, cdc, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'requirements-structure.json'), JSON.stringify(requirementsStructure, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] RequirementsStructure', { projectId, status: requirementsStructure.validation_status, counts: requirementsStructure.counts, unknowns: requirementsStructure.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] RequirementsStructure non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-5 (additif) : Feasibility Analysis persistée en fichier (pas Prisma, A6 non validé).
+    let feasibility: Awaited<ReturnType<typeof buildFeasibilityAnalysis>> | null = null;
+    try {
+      if (semanticIr && functionalIr && requirementsStructure) {
+        feasibility = await buildFeasibilityAnalysis(requirementsStructure, semanticIr, functionalIr, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'feasibility.json'), JSON.stringify(feasibility, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] Feasibility', { projectId, status: feasibility.validation_status, global: feasibility.globalFeasibility, ragHits: feasibility.ragHitsCount, unknowns: feasibility.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] Feasibility non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-6 (additif) : Parameter Engineering persisté en fichier (pas Prisma, A6 non validé).
+    let parametersEngineering: Awaited<ReturnType<typeof buildParameterEngineering>> | null = null;
+    try {
+      if (semanticIr && functionalIr && requirementsStructure && feasibility) {
+        parametersEngineering = await buildParameterEngineering(requirementsStructure, feasibility, semanticIr, functionalIr, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'parameters.json'), JSON.stringify(parametersEngineering, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] ParameterEngineering', { projectId, status: parametersEngineering.validation_status, count: parametersEngineering.parameters.length, ragHits: parametersEngineering.ragHitsCount, unknowns: parametersEngineering.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] ParameterEngineering non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-7 (additif) : Constraint & Dependency persisté en fichier (pas Prisma, A6 non validé).
+    let constraintsDependencies: Awaited<ReturnType<typeof buildConstraintDependency>> | null = null;
+    try {
+      if (semanticIr && functionalIr && requirementsStructure && feasibility && parametersEngineering) {
+        constraintsDependencies = await buildConstraintDependency(requirementsStructure, parametersEngineering, feasibility, semanticIr, functionalIr, { projectId, apiKey });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'constraints.json'), JSON.stringify(constraintsDependencies, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] ConstraintDependency', { projectId, status: constraintsDependencies.validation_status, constraints: constraintsDependencies.constraints.length, dependencies: constraintsDependencies.dependencies.length, ragHits: constraintsDependencies.ragHitsCount, unknowns: constraintsDependencies.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] ConstraintDependency non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-9 (additif) : Specification Verification persistée en fichier (pas Prisma, A6 non validé).
+    let specVerification: ReturnType<typeof buildSpecVerification> | null = null;
+    try {
+      specVerification = buildSpecVerification({
+        projectId,
+        spec: requirements,
+        cdcText: cdc,
+        requirementsStructure,
+        semanticIr,
+        functionalIr,
+        feasibility,
+        parameters: parametersEngineering,
+        constraints: constraintsDependencies,
+        ragHitsCount: ragCdcHitsCount,
+      });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'spec-verification.json'), JSON.stringify(specVerification, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] SpecVerification', { projectId, status: specVerification.validation_status, globalOk: specVerification.globalOk, checks: specVerification.checks.length, unknowns: specVerification.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] SpecVerification non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-10 (additif) : Boucle de réparation persistée en fichier (pas Prisma, A6 non validé).
+    let specRepair: ReturnType<typeof buildSpecRepair> | null = null;
+    try {
+      if (specVerification) {
+        specRepair = buildSpecRepair({
+          projectId,
+          verification: specVerification,
+          spec: requirements,
+          cdcText: cdc,
+          ragHitsCount: ragCdcHitsCount,
+        });
+        const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+        await mkdir(irDir, { recursive: true });
+        await writeFile(path.join(irDir, 'spec-repair.json'), JSON.stringify(specRepair, null, 2), 'utf8');
+        console.info('[PCB:ANALYZE] SpecRepair', { projectId, status: specRepair.validation_status, globalRepairable: specRepair.globalRepairable, proposals: specRepair.proposals.length, unknowns: specRepair.unknowns.length });
+      }
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] SpecRepair non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-11 (additif) : Specification Compilation persistée en fichier (pas Prisma, A6 non validé).
+    let specCompilation: ReturnType<typeof buildSpecCompilation> | null = null;
+    try {
+      specCompilation = buildSpecCompilation({
+        projectId,
+        spec: requirements,
+        cdcText: cdc,
+        requirementsStructure,
+        semanticIr,
+        functionalIr,
+        feasibility,
+        parameters: parametersEngineering,
+        constraints: constraintsDependencies,
+        verification: specVerification,
+        repair: specRepair,
+        ragHitsCount: ragCdcHitsCount,
+      });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'spec-compilation.json'), JSON.stringify(specCompilation, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] SpecCompilation', { projectId, status: specCompilation.validation_status, globalReady: specCompilation.globalReady, sections: specCompilation.sections.length, unknowns: specCompilation.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] SpecCompilation non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-12 (additif) : Système de clarification persisté en fichier (pas Prisma, A6 non validé).
+    let clarificationQuestions: ReturnType<typeof buildClarificationQuestions> | null = null;
+    try {
+      clarificationQuestions = buildClarificationQuestions({
+        projectId,
+        spec: requirements,
+        cdcText: cdc,
+        requirementsStructure,
+        semanticIr,
+        functionalIr,
+        feasibility,
+        parameters: parametersEngineering,
+        constraints: constraintsDependencies,
+        verification: specVerification,
+        repair: specRepair,
+        compilation: specCompilation,
+        ragHitsCount: ragCdcHitsCount,
+      });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'clarification.json'), JSON.stringify(clarificationQuestions, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] Clarification', { projectId, status: clarificationQuestions.validation_status, globalBlocking: clarificationQuestions.globalBlocking, questions: clarificationQuestions.questions.length, unknowns: clarificationQuestions.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] Clarification non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
+
+    // CDC-13 (additif) : Traçabilité CDC1↔CDC2↔SPEC1 persistée en fichier (pas Prisma, A6 non validé).
+    let traceabilityMatrix: ReturnType<typeof buildTraceabilityMatrix> | null = null;
+    try {
+      traceabilityMatrix = buildTraceabilityMatrix({
+        projectId,
+        cdc1Text: '',
+        cdc2Text: cdc,
+        spec: requirements,
+        requirementsStructure,
+        semanticIr,
+        functionalIr,
+        feasibility,
+        parameters: parametersEngineering,
+        constraints: constraintsDependencies,
+        verification: specVerification,
+        repair: specRepair,
+        compilation: specCompilation,
+        clarification: clarificationQuestions,
+        ragHitsCount: ragCdcHitsCount,
+      });
+      const irDir = path.join(process.cwd(), 'data', 'pcb-cdc', projectId);
+      await mkdir(irDir, { recursive: true });
+      await writeFile(path.join(irDir, 'traceability.json'), JSON.stringify(traceabilityMatrix, null, 2), 'utf8');
+      console.info('[PCB:ANALYZE] Traceability', { projectId, status: traceabilityMatrix.validation_status, coverage: traceabilityMatrix.coverage, entries: traceabilityMatrix.entries.length, gaps: traceabilityMatrix.gaps.length, unknowns: traceabilityMatrix.unknowns.length });
+    } catch (e) {
+      console.warn('[PCB:ANALYZE] Traceability non bloquant', { error: e instanceof Error ? e.message : String(e) });
+    }
 
     console.info('[PCB:ANALYZE] Exigences', {
       total: requirements.length,
@@ -338,6 +573,7 @@ Règles :
       doublePass: doublePassStatus,
       ranked: rankedStatus,
       selected: selected.length,
+      ragCdcHits: ragCdcHitsCount,
     });
 
     // 7. Relire et renvoyer
@@ -358,6 +594,18 @@ Règles :
       onlyInPass2,
       ranked: rankedStatus,
       selectedCandidateIds: selected.map((c) => c.id),
+      semanticIr,
+      functionalIr,
+      requirementsStructure,
+      feasibility,
+      parametersEngineering,
+      constraintsDependencies,
+      specVerification,
+      specRepair,
+      specCompilation,
+      clarificationQuestions,
+      traceabilityMatrix,
+      ragCdcHits: ragCdcHitsCount,
     });
   } finally {
     guard.release();

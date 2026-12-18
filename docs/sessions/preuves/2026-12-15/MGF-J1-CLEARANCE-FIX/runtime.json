@@ -1,0 +1,50 @@
+{
+  "j1": {
+    "x": 3.18,
+    "y": 39,
+    "rotation": 0,
+    "status": "fixed"
+  },
+  "board": {
+    "widthMm": 70,
+    "heightMm": 55,
+    "originX": 0,
+    "originY": 0
+  },
+  "checkBoardClearance_J1": {
+    "rule": "clearance_bord",
+    "ok": true,
+    "severity": "info",
+    "message": "Clearance bord OK (contrôle centre-bord) pour 1 composant(s).",
+    "details": {
+      "checked": 1,
+      "unknownRefs": [],
+      "basis": "center-to-edge (no courtyard geometry)"
+    },
+    "needs_review": false
+  },
+  "thresholdMm_125mil": 3.175,
+  "centerToEdgeLeftMm": 3.18,
+  "fullAssemblyRules": {
+    "globalOk": false,
+    "unknowns": [
+      "courtyard_ipc7351_level_b",
+      "tht_perpendiculaire_bord",
+      "tombstoning_pads_symetriques",
+      "via_in_pad_interdit"
+    ],
+    "ruleCount": 6,
+    "clearanceRule": {
+      "rule": "clearance_bord",
+      "ok": true,
+      "severity": "info",
+      "message": "Clearance bord OK (contrôle centre-bord) pour 8 composant(s).",
+      "details": {
+        "checked": 8,
+        "unknownRefs": [],
+        "basis": "center-to-edge (no courtyard geometry)"
+      },
+      "needs_review": false
+    }
+  }
+}

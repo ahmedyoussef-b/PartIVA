@@ -3,6 +3,7 @@ import { ClientSidebar } from '@/components/layout/client-sidebar';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { NotificationBell } from '@/components/layout/notification-bell';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { ClientUserBadge } from '@/components/layout/client-user-badge';
 import { Badge } from '@/components/ui/badge';
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
@@ -31,14 +32,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <NotificationBell />
             <ThemeToggle />
-            <div className="flex items-center gap-2.5 sm:border-l sm:border-border sm:pl-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full border border-tech-primary/30 bg-tech-primary/10 text-xs font-bold text-tech-primary">
-                MB
-              </div>
-              <span className="hidden text-xs font-medium text-muted-foreground lg:inline">
-                M. Ben Salem
-              </span>
-            </div>
+            <ClientUserBadge />
           </div>
         </header>
         <main className="relative flex-1 overflow-y-auto bg-background">

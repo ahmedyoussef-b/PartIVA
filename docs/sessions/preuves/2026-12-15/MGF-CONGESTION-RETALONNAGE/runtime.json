@@ -1,0 +1,17 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "note": "direct script no write (real state+design) - placement-state.json NOT mutated",
+  "constants": {
+    "ROUTABILITY_GRID": 10,
+    "ROUTABILITY_CELL_CAPACITY_MM": 10,
+    "ROUTABILITY_DENSITY_THRESHOLD": 0.7
+  },
+  "routability": {
+    "congestion": 2.305,
+    "totalWirelengthMm": 266.75,
+    "maxDensity": 16.13,
+    "warnings": [
+      "Congestion elevee dans la zone (53, 47)"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html><html><body>
+<div data-testid="diag-optimization">
+<div data-testid="diag-optim-before">{
+  "netCount": 5,
+  "pinCount": 7,
+  "duplicatePins": 1,
+  "emptyNets": 2
+}</div>
+<div data-testid="diag-optim-after">{
+  "netCount": 2,
+  "pinCount": 5,
+  "duplicatePins": 0,
+  "emptyNets": 0
+}</div>
+<div data-testid="diag-optim-actions">[
+  "merge:GND",
+  "drop:net-sans-nom",
+  "drop:SIG:sans-pins"
+]</div>
+<div data-testid="diag-optim-method">method=heuristic-local</div>
+<div data-testid="diag-optim-notes">[
+  "Aucun appel kct/pyplacer (non prouvé disponible dans ce run) — heuristique locale uniquement.",
+  "Aucune fusion inter-nets de noms différents (contrainte dure: pas de conflit inventé)."
+]</div>
+<div data-testid="diag-optim-nets">[
+  {
+    "name": "GND",
+    "pins": [
+      "C1.2",
+      "C2.2",
+      "U1.1"
+    ]
+  },
+  {
+    "name": "VCC",
+    "pins": [
+      "C1.1",
+      "U1.8"
+    ]
+  }
+]</div>
+<div data-testid="diag-optim-changed">changed=true</div>
+</div></body></html>

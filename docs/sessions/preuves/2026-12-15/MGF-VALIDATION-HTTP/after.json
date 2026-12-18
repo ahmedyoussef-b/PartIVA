@@ -1,0 +1,93 @@
+{
+  "board": {
+    "widthMm": 70,
+    "heightMm": 55,
+    "originX": 0,
+    "originY": 0
+  },
+  "order": [
+    "U1",
+    "C2",
+    "R1",
+    "R2",
+    "C1",
+    "R3",
+    "D1",
+    "J1"
+  ],
+  "currentIndex": 1,
+  "components": [
+    {
+      "ref": "U1",
+      "x": 35,
+      "y": 30.5,
+      "rotation": 0,
+      "status": "fixed",
+      "score": 70,
+      "rationale": "Placement déterministe de repli (LLM indisponible) : U1 positionné dans le plateau 70 × 55 en fonction des composants déjà fixés."
+    },
+    {
+      "ref": "R1",
+      "x": 37,
+      "y": 26.23,
+      "rotation": 0,
+      "status": "fixed",
+      "score": 70,
+      "rationale": "cascade_revalidated : R1 replacé après déplacement de U1 (distance pins 36.0 mm > 10 mm)."
+    },
+    {
+      "ref": "R2",
+      "x": 40.81,
+      "y": 30.04,
+      "rotation": 90,
+      "status": "fixed",
+      "score": 70,
+      "rationale": "cascade_revalidated : R2 replacé après déplacement de U1 (distance pins 38.8 mm > 10 mm)."
+    },
+    {
+      "ref": "R3",
+      "x": 12,
+      "y": 8,
+      "rotation": 0,
+      "status": "fixed",
+      "score": 76.6,
+      "rationale": "R3 à 4 mm de U1, aucun chevauchement, score 76.6/100, HPWL 13 mm — placement accepté."
+    },
+    {
+      "ref": "C1",
+      "x": 43.31,
+      "y": 28.77,
+      "rotation": 0,
+      "status": "fixed",
+      "score": 70,
+      "rationale": "cascade_revalidated : C1 replacé après déplacement de U1 (distance pins 36.5 mm > 10 mm)."
+    },
+    {
+      "ref": "C2",
+      "x": 43.31,
+      "y": 23.69,
+      "rotation": 0,
+      "status": "fixed",
+      "score": 70,
+      "rationale": "cascade_revalidated : C2 replacé après déplacement de U1 (distance pins 34.1 mm > 5 mm)."
+    },
+    {
+      "ref": "D1",
+      "x": 38,
+      "y": 22,
+      "rotation": 0,
+      "status": "fixed",
+      "score": 70,
+      "rationale": "Placement déterministe de repli (LLM indisponible) : D1 positionné dans le plateau 70 × 55 en fonction des composants déjà fixés."
+    },
+    {
+      "ref": "J1",
+      "x": 3,
+      "y": 39,
+      "rotation": 0,
+      "status": "fixed",
+      "score": 70,
+      "rationale": "Placement déterministe de repli (LLM indisponible) : J1 positionné dans le plateau 70 × 55 en fonction des composants déjà fixés."
+    }
+  ]
+}

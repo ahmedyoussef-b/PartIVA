@@ -1,8 +1,53 @@
-# État courant du projet
+# ETAT COURANT DU PROJET
 
-**Date de mise à jour :** 2026-12-03
-**Dernière sous-étape :** Système visuel « atelier PCB » (public, auth, client, admin) + corrections responsives admin (déc 2026) — branche `fix/admin-shell-header-junction` **mergeée sur master** (modifications **non commitées** en attente synchronisation master)
-**Branche courante :** `feat/design-revue-sidebar-bg`
+**Date de mise a jour :** 2026-12-17
+**Derniere sous-etape :** SESSION-CLOTURE-2026-12-16-17 (docs/chore) - plan CDC (CDC-1 a CDC-13) clos cote code/spec/tests/preuves locales.
+**Branche courante :** `master`
+**Prochaine etape :** A arbitrer par le coordinateur (decision metier datasheets C1/C2/D1 / preuve UI-HTTP CDC1 reel / decision A6 file-only vs Prisma / autre chantier). Aucun lot CDC supplementaire sans ordre explicite.
+
+## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
+
+| Lot | Commit | Étapes | Dettes soldées |
+|---|---|---|---|
+| LOT 1 v2 | `e5da1bd` | E.3-a, E.3-k | `D-NET-DECOMPOSITION-DUP` |
+| LOT 2 v2 | `63ac123` | E.3-n, E.3-f | — |
+| LOT 3 v2 | `daf5c56` | E.3-m, E.3-h, E.3-l | — |
+| LOT 4 v2 | `6049c32` | E.3-p, E.3-q, E.3-r, E.3-i, E.3-j | — |
+| LOT 5 v2 | `461d1a3` | E.3-u-bis, E.3-u, E.3-t, E.3-s | `D-LLM-NETLIST-VALIDATION-NON-PROUVEE`, `D-NET-VALIDATION-TEST-NON-PROUVE` |
+| LOT 6-a | `c0ea196` | UI décision montée | `D-NET-UI-NON-MONTEE`, `D-NET-PROPOSALS-NON-PROUVE`, `D-NET-VERIF-NON-PROUVE` |
+| LOT 6-b | `2f326a4` | Preuve runtime UI 6 sections | `D-NET-GRAPH-NON-PROUVE`, `D-NET-PIN-NON-PROUVE`, `D-NET-COMPAT-NON-PROUVE`, `D-NET-CONFLICT-NON-PROUVE`, `D-NET-VALID-NON-PROUVE`, `D-NET-INFERENCE-NON-PROUVE` |
+| LOT 6-c | `c8bddf9` | Preuve runtime UI optimisation | `D-NET-OPTIM-NON-PROUVE` |
+
+**Cumul :** 8 lots, 8 commits, 118 tests cumul verts (dernier run), 13 dettes soldées, 12 dettes NET actives.
+
+**MGF (dette requalifiée 2026-12-16) :** `D-MGF-DECOUPLING-DISTANCE` (Moyenne, résolution partielle) - DESIGN1 source centre-à-centre 21.63 mm > 5 mm (inchangé) MAIS runtime pin-à-pin C2.1-U1.8 = 3.606 mm <= 5 mm (contrainte E.1 satisfaite, preuve V2/analyse `c04a1cf`). Référentiel ambigu (DESIGN1 figé vs runtime) tracé par `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU` (Basse).
+**MGF Phase E.2 (2026-12-16, clos code+tests+preuve script) :** 6 règles d'assemblage déterministes (`src/lib/pcb/assembly-rules.ts`, 13 tests) intégrées à `place-component` (`assemblyRules` additif). Preuve script direct état `cmxcgfelq00002ofc4sty18if`: orientation OK, clearance bord J1 violée (centre-bord 3.0mm < 3.175mm, proxy), autres règles needs_review (géométrie absente). Validation UI/C3 non prouvée. Dettes: `D-MGF-E2-RULES-NON-PROUVE`, `D-MGF-E2-RULES-FILE-ONLY`. **Prochaine étape MGF:** Phase E.3 (règles de qualité) après arbitrage; validation UI C3 manuelle reste ouverte.
+**MGF-E3-a (2026-12-16, clos code+tests+preuve script) :** 6 domaines qualité (`src/lib/pcb/quality-rules.ts`, 15 tests) intégrés à `place-component` (`qualityRules` additif). Preuve script direct (design chargé, `cmxcgfelq00002ofc4sty18if`): HPWL 243.05mm OK, cache/feedback OK, regroupement/thermique/fiduciaux needs_review (données absentes). `D-MGF-DECOUPLING-DISTANCE` non couverte. Dettes: `D-MGF-E3-RULES-NON-PROUVE`, `D-MGF-E3-RULES-FILE-ONLY`, `D-MGF-E3-NOMMAGE-COLLISION-NET`. **MGF-AXES-6-8-9 (2026-12-16, clos code+tests+preuve script) :** axe 6 ragHitsCount persisté (pattern CDC count), axe 8 iteration0 snapshot DESIGN1 (build+refresh backfill), axe 9 badge dégradé UI (fallback). Tests placement-state 12/12; PCB+CDC 62/610 PASS; typecheck EXIT 0. **Axes reportés:** 7 "Valider emplacement" ambigu (bouton déjà actif), 10 congestion sans valeurs cibles (dettes Basse). **Prochaine étape MGF:** arbitrage axes 7/10 + validation UI C3 manuelle + D-MGF-DECOUPLING-DISTANCE.
+
+**MGF état placement (clarification doc) :** R3(12,8,rot=0,fixed,score 76.6) présent dans l'état réel (efore.json MGF-VALIDATION-HTTP) ; omission documentaire v8.40 clarifiée.
+
+**MGF-J1-CLEARANCE-FIX (2026-12-16, clos) :** J1 (connecteur, fixed) corrigé par mise à jour contrôlée `placement-state.json` (gitignored) `x: 3.0 -> 3.18` (y=39, rot=0). Re-validation E.2: `checkBoardClearance_J1.ok=true` (3.18mm >= 3.175mm), `clearance_bord` OK. Test `assembly-rules.test.ts` 14/14 PASS. Dette `D-MGF-J1-CLEARANCE-BORD` close. DESIGN1 source inchangé.
+
+**COMPILE-TEST-DESYNC-FIX (2026-12-16, clos) :** 5 tests stale `compile/route.test.ts` alignés sur contrat route v7/v8 (Option A, `route.ts` inchangé). F1 prompt `INTERDICTIONS ABSOLUES`, F2 statut `proposed`, F3 interdiction conservée+`to_verify`, F4 cache v8 delta/init attendu (v7 gate `!needsReview`), F5 cache key `v7`. Ciblé 15/15 PASS; non-régression PCB+API 77 files / 757 tests PASS; typecheck EXIT 0. `D-COMPILE-TEST-DESYNC` close.
+
+**RAG-ELK-LOT1 (2026-12-16, clos) :** collecte datasheets locale (`src/lib/rag/electrical-knowledge.ts`, manifest hash/source) pour refs U1/C1/C2/D1/LDO. Preuve runtime: U1->NE555 datasheet, LDO->AMS1117 datasheet, C1/C2/D1 unknowns explicites (aucune datasheet locale). 5/5 tests PASS. Pas de téléchargement réseau, pas Prisma (A6), pas endpoint (A1). `D-NET-PIN-DATA-ABSENT` reste ouvert (extraction LOT2).
+
+**RAG-ELK-LOT2 (2026-12-16, clos) :** extraction déterministe (pas LLM) des candidats pin électriques depuis datasheets LOT1 (`src/lib/rag/electrical-knowledge-extract.ts`). Preuve runtime: U1 8 pins partial (VCC 4.5-16V, OUT 225mA max, needs_review, source_references), LDO 3 pins partial (VIN max 18V, Iout max 1A), C1/C2/D1 unknowns. 5/5 tests; 79/767 non-régression; typecheck EXIT 0. `D-NET-PIN-DATA-ABSENT` partiellement résolu (reste actif).
+
+**RAG-ELK-LOT3 (2026-12-16, clos) :** validation/résolution conflits déterministe R1-R4 (`src/lib/rag/electrical-knowledge-validate.ts`). Preuve runtime: 11 pins needs_review, 0 validated, 0 unknown pins, 0 conflits, no_conflicts=true; C1/C2/D1 unknown candidates. 6/6 tests; 80/773 non-régression; typecheck EXIT 0. Pas intégration NET/M2 (LOT4).
+
+**RAG-ELK-LOT4 (2026-12-16, clos) :** enrichissement pin (intégration pipeline NET/M2) additif (`src/lib/rag/electrical-knowledge-integrate.ts` + `src/lib/pcb/design/design-engine.ts`). Charge `pins-validated.json` (fallback unknown si absent), enrichit `pinDetails` par pin net. Preuve runtime `cmxcgfelq00002ofc4sty18if`: U1.8/U1.* enrichis `needs_review`, C1/C2/D1 `electrical:null` + unknown explicite. 6/6 tests; 81/779 non-régression; typecheck EXIT 0. Pas duplication `searchRag`, pas endpoint/table (A1/A6). `D-NET-PIN-DATA-ABSENT` reste partiellement résolu (non close).
+
+**RAG-ELK-LOT5 (2026-12-16, clos) :** preuve circuit réel consolidée (`docs/sessions/preuves/2026-12-15/RAG-ELK-LOT5/` runtime.json + state-snapshot.json + RAPPORT.md). Projet test `cmxcgfelq00002ofc4sty18if`: U1 8 pins `needs_review` (source TI), LDO 3 pins `needs_review` (AMS1117), C1/C2/D1 `unknown` explicite. C2 inclus. Aucune invention, pas capture UI. `D-NET-PIN-DATA-ABSENT` reste Active (non close). **Pipeline RAG-ELK LOT1-LOT5 clos.**
+
+**Limites actives tracées (post-clôture) :**
+- `D-NET-PIN-DATA-ABSENT` (Haute) — `voltage_limits`/`current_limits` null partout ; bloque compatibilité électrique réelle.
+- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — fallback graphe prouvé, LLM non relancé.
+- `D-NET-UI-CAPTURE-NON-BROWSER` (Basse) — preuve HTML persistée, pas de capture PNG navigateur/Tauri.
+- A1/A6 non validés (`D-NET-A1-A7-NON-VALIDES`) — pas d’endpoints NET supplémentaires, pas de table Prisma NET.
+- `D-NET-DECOUPLING-DISTANCE` (Moyenne) — écart placement (C2↔U1 21.63 mm > 5 mm), remontée MGF faite (O4) via `D-MGF-DECOUPLING-DISTANCE` (active côté MGF ; trace NET conservée).
+
+**Prochaine étape (séquentiel R2) :** pipeline RAG-ELK LOT1-LOT5 clos. Suite à arbitrer. (O1/CDC-2/O3/O4/O8-a/b/CDC-3/CDC-4/CDC-5/CDC-6/CDC-7/RAG-ELK-LOT1/LOT2/LOT3/LOT4/LOT5 clos.)
 **Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (tous fichiers) · validation Playwright responsive admin sur 3 formats (mobile 390×844, tablette 768×1024, desktop 1440×900) — 0 overflow horizontal · 0 erreur console · tiroir mobile ouvert/fermé · captures ×2 clair/sombre.
 **Statut :** V7 close (V7-A → V7-H validées). V8 close (V8-B-6 intégralement clôturée). V8-C-2a close. V8-D-4 close — correctif `621e1a4` (PR #128) : dette `D-V8-D-4-COMPARE-VISUAL-VALIDATION` **partiellement résolue**. V8-D-5 / TÂCHE 1/2/3 closes. V8-D-7 close (PRs #103 → #109). V8-D-8 → V8-D-13-b **livrés techniquement** (PRs #112 → #127) mais **non tracés** dans ce registre (cf. §« Écarts détectés »). **V8-D-14 close (Desktop Tauri, 2026-11-18)** — sidecar connecté (auth réelle Postgres/Neon), KiCad IPC détecté (named pipe `\\.\pipe\%TEMP%\kicad\api.sock`), healthcheck `/api/health` 200, installeurs NSIS + MSI (fr-FR, en-US), logs JSON. **P6.3 close (2026-11-19)** — P6.3-b-2 (GlbViewer multi-sources, `28198eb`), P6.3-c1 (overlay SVG 4 couches + spec E2E geometric canvas, PR #131), P6.3-c2 (Next 16.4.6 + anti-FOUC next-themes, PR #130). **Design system « atelier PCB » appliqué (2026-12-03)** — correctif racine des tokens HSL, composants décoratifs partagés et refonte de toutes les surfaces (public, auth, client, admin) ; cf. session dédiée ci-dessous.
 
@@ -22,14 +67,50 @@
 | V8 | **CLOS** — V8-B-6 intégralement clôturée (PR #64 → #74) |
 | V8-C | **CLOSE** — V8-C-2a close (pipeline STEP/IGES + page détail) |
 | V8-D | **CLOSE** — V8-D-4 close (comparaison OCCT + layout flex ; correctif `621e1a4` PR #128 — dette validation visuelle **partiellement résolue**), V8-D-5 / TÂCHE 1 close (panneaux rétractables), V8-D-5 / TÂCHE 2 close (assistant IA), V8-D-7 close (PRs #103 → #109), V8-D-8-a → V8-D-13-b **livrés** (PRs #112 → #127), **V8-D-14 close (Desktop Tauri, 2026-11-18)** |
+| **1.1** | **CLOS** — Schéma Prisma CDC + RAG locale finalisé (2026-12-03) — Interface `CdcValidationChecklist.tsx` connectée aux données Prisma réelles (critères 1-5 stockés dans `PcbCheckpoint.criteresValides`, migration `cdc-etag-rag-structure` déployable) |
 
 ---
+
+
+
+## Session 2026-12-15/16 — Récapitulatif (clôture)
+
+- **15 lots clos :** MGF-VALIDATION-HTTP, MGF-DIAG-CASCADE, MGF-VALIDATION-HTTP-V2, MGF-PHASE-E2 (`c8c859d`), MGF-PHASE-E3 (`a246665`), MGF-AXES-6-8-9 (`bae4445`), MGF-DECOUPLING-DISTANCE-REQUALIFICATION (`d5f1693`), MGF-J1-CLEARANCE-FIX (`7c188a3`), COMPILE-TEST-DESYNC-DIAG (`70473ec`), COMPILE-TEST-DESYNC-FIX (`c8c2735`), RAG-ELK-LOT1 (`a74deb6`), RAG-ELK-LOT2 (`68f64b8`), RAG-ELK-LOT3 (`a5ae037`), RAG-ELK-LOT4 (`c2b7a08`), RAG-ELK-LOT5 (`6a45973`).
+- **27 dettes closes / requalifiées :** `D-COMPILE-TEST-DESYNC` résolu ; `D-MGF-J1-CLEARANCE-BORD` résolu ; `D-MGF-DECOUPLING-DISTANCE` close (runtime pin-à-pin fait foi) ; `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU` close (DESIGN1 source = état initial figé).
+- **Pipeline RAG-ELK LOT1-LOT5 clos.** `D-NET-PIN-DATA-ABSENT` partiellement résolu / Active (C1/C2/D1 unknown, U1/LDO needs_review non verified).
+- **MGF :** Phases E.2/E.3 closes (code+tests+preuve script), axes 6-8-9 clos, J1 clearance corrigé. Axes 7/10 restent à arbitrage métier.
+- **CDC-9 :** non spécifié dans le dépôt (`docs/sessions/preuves/2026-12-15/CDC-9-SPEC/RAPPORT.md`, `6610379`) => **BLOQUÉ SPEC** (charte §9). Dette tracée: `D-CDC-9-NON-SPECIFIE` (Basse).
+- **Nettoyage :** artefact smoke Playwright `docs/sessions/preuves/2026-12-16/ui-pilot/` supprimé (hors lot, non commité).
+- **Prochaine étape (à arbitrer) :** spécifier CDC-9 (si souhaité) ou choisir un autre chantier spécifié ; arbitrage axes MGF 7/10 ; éventuelle collecte datasheets C1/C2/D1 si réseau autorisé.
 
 ## Actions critiques
 
 - **Mot de passe admin** : `$env:ADMIN_PASSWORD` doit être défini dans l'environnement avant tout démarrage E2E admin. Les tests admin sont bloqués sans cela.
 - **Hook BOM** : les fichiers doivent être encodés UTF-8 sans BOM. Vérifier avec `Get-Content -Encoding Byte` avant commit.
 - **Nettoyage branches** : `refactor/v7-clean-ui` est obsolète (mergée dans `master` et `origin/master`, aucun commit en avance). Suppression candidate dans la session d'hygiène (`D-GIT-BRANCH-HYGIENE`).
+
+---
+
+### Sous-Étape 1.1 — Schéma Prisma CDC + RAG locale (2026-12-03)
+
+**État :** Terminé — schéma Prisma finalisé avec modèles `CdcDocument`, `CdcSelection` et `VectorConfig`.
+
+**Modifications apportées :**
+- Extension de `PcbCheckpoint` : `cdcVersion`, `criteresValides`, `commentaires`
+- Nouveau modèle `CdcDocument` :texte structuré en 7 sections, sélections, métadonnées de citation
+- Nouveau modèle `CdcSelection` : 8 critères de validation (Passe 2 du Module 1)
+- Critères supplémentaires n°6+ : documentation des critères optionnels (références footprints, optimisations, validation finale)
+- Nouveau modèle `VectorConfig` : configuration de l'index vectoriel local (fichiers JSON + embedding local-hash, `vector/*.index.json`)
+
+**Syntaxe respectée :**
+- `@default(now())` — jamais `now__`
+- `@default(uuid())` — jamais `uuid__`
+- Conventions de relation `@relation` avec noms matching
+
+**Fichiers de gouvernance à jour :**
+- `docs/gouvernance/REGLES_OR.md` : R12 (RAG local), R13 (validation CDC itérative)
+- `docs/roadmap/ROADMAP_EVOLUTION.md` : architecture RAG locale, 10 sources, 3 prioritaires
+- `PROMPT_DE_REPRISE.md` v8.22 : clauses de clôture, architecture RAG documentée
 
 ---
 
@@ -1413,3 +1494,204 @@ TransformControls (move/rotate/scale), redimensionnement canvas, croix fermeture
 8. **Nettoyage des orphelins** : `PcbProjectWorkspace.tsx`, `PcbPriceCounter.tsx`, `PcbProposalDiff.tsx`, `PcbCanvas.addNodeAtCenter`.
 
 *`master` = `fbf4daa` (merge PR #153, 2026-11-24) ; branche protégée (fusion par PR, checks verts : Build/TypeScript/ESLint+Prettier/Vercel). Aucune nouvelle étape code ne doit être inventée sans spec (charte §9).*
+
+---
+
+## Roadmap d'évolution (2026-12-03)
+
+La roadmap en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLUTION.md`. Les principes transversaux sont dans `docs/gouvernance/REGLES_OR.md`. Le coordinateur définit l'ordre de priorité des chantiers.
+
+Le flux global est : `CDC1 → [IA + Module 1] → CDC2 → [IA + Module 2] → SPEC1 → [IA + Module 3] → DESIGN1 → [IA + Module 4] → GERBER1`.
+
+---
+
+## Module 1 — CDC (architecture à 3 niveaux)
+
+Le Module 1 transforme CDC1 (texte libre) en CDC2 (cahier des charges structuré et éditable) via 3 niveaux :
+- Niveau 1 : Moteur de Règles (règles d'art déterministes)
+- Niveau 2 : Système Intelligent (base de connaissances + apprentissage)
+- Niveau 3 : Système Créatif (génération de solutions nouvelles)
+
+Les 4 types de points (clairs, flous, absents, contradictoires) sont identifiés et traités. CDC2 est éditable par l'utilisateur, et ses corrections alimentent l'apprentissage (Niveau 2).
+
+---
+
+## Architecture RAG locale (2026-12-03)
+
+La BDD vectorielle est locale (poste Tauri), découplée de la BDD relationnelle web. Les documents sont organisés selon une arborescence sémantique (`rag_data/rag_spec/{application_note,correction,datasheet,rule,standard}/`, `rag_data/rag_cdc/cdc_reference/`, index `vector/`). Les sources prioritaires sont JLCPCB-KiCad-Library, CircuitSnips et TI Application Notes. Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R12).
+
+---
+
+## Boucle de validation du Module 1 (2026-12-03)
+
+Le Module 1 fonctionne en boucle : CDC1 → Passe 1 → CDC2 préliminaire → Édition utilisateur → Passe 2 (verdict VERT/ROUGE). La boucle ne s'arrête que sur un verdict VERT. L'interface est une liste rétractable de propositions à sélectionner (obligatoires / contextuels / optionnels). CDC2 est un texte technique rédigé par PartIVA, structuré en 7 sections, avec sources citées, stocké en base avec les sélections de l'utilisateur. Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R13).
+
+---
+
+## Innovations pour la coordination Modules 1-2 (2026-12-03)
+
+Les 8 innovations suivantes perfectionnent le passage, la coordination et les performances entre les Modules 1 et 2 :
+1. Contexte Partagé (ProjectContext)
+2. Cache de Calcul (CalculationCache)
+3. Négociation M1-M2
+4. Versionnage Sémantique
+5. RAG Partagé avec Filtres
+6. Feedback Loop SPEC1 → CDC2
+7. Tableau de Bord unifié
+8. Mode Simulation (dry-run)
+
+Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R14, R15).
+
+---
+
+## Pont d'approvisionnement (Data Pipeline) — 2026-12-03
+
+Le pont d'approvisionnement est un pipeline de normalisation en 5 couches (Collecteur → Normaliseur → Enrichisseur → Routeur → Indexeur) qui transforme les données hétérogènes (PDF, HTML, Markdown, GitHub) en objets structurés pour la BDD relationnelle (règles d'art) et la BDD vectorielle (RAG_CDC, RAG_SPEC).
+
+Structure de données : tables `Rule`, `RuleCategory`, `RuleApplication`, `RuleValidation`, `CdcReference`, `ComponentCatalog` (relationnelle) + table `chunks` (vectorielle).
+
+Scripts : `collector.ts`, `normalizer.ts`, `enricher.ts`, `router.ts`, `indexer.ts`, `pipeline.ts`.
+
+Sources web identifiées (17) : JLCPCB-KiCad-Library, CircuitSnips, TI Application Notes, PCB Parts MCP Server, KiCad Custom DRC, KiCAD-Custom-DRC-Rules-for-JLCPCB, Footprintku AI, Awesome PCB Workflow, Awesome KiCad Projects, pcb-designs (mp-se), AtlasPCB, T/ZSA 304-2025, IPC Standards, DigiKey, Octopart, Mouser, Archive Team, FireFish, KiCad Documentation.
+
+Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R17).
+
+---
+
+## Boucle de validation du Module 3 (Conception) — 2026-12-03
+
+La boucle du Module 3 fonctionne comme celles des Modules 1 et 2 : l'utilisateur modifie `DESIGN1`, clique sur « Vérifier », le Module 3 (Passe 2) rend un verdict VERT/ROUGE. La boucle ne s'arrête que sur un verdict VERT.
+
+Flux : `[SPEC1 + ProjectContext]` → Module 3 (Passe 1) → `DESIGN1` préliminaire → Édition utilisateur → Module 3 (Passe 2) → VERT → `DESIGN1` validé → Module 4 (ROUGE → retour à l'édition).
+
+Interface : liste rétractable de propositions à sélectionner, critères typés (obligatoire Niveau 1, contextuel Niveau 2, optionnel Niveau 3). Stockage : tables `DesignValidation` (verdict, points_bloquants, points_attention, optimisations, diff_from_previous) et `DesignSelection` (criterion_id, selected_option, justification). Chaque verdict met à jour `ProjectContext`, réutilise `CalculationCache`, peut déclencher une négociation avec le Module 2, et versionne `DESIGN1`.
+
+Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R18).
+
+---
+
+## Outils open source pour le Module 3 (Placement + Netlist) — 2026-12-03
+
+Outils open source facilitant la pose (placement) et la génération de netlist pour le Module 3 (Conception), majoritairement Python natifs compatibles KiCad :
+1. **Traceforge** — agent IA KiCad complet (schémas, placement, routage, DRC/ERC depuis langage naturel), architecture spec → schéma → PCB → pose/routage → vérification, peut servir de serveur MCP.
+2. **kicad-tools** — boîte à outils Python pour agents IA (sorties JSON, sans GUI), `PlacementOptimizer` (force-directed + évolutif), interface de raisonnement LLM, parse schématiques → netlist. Option A privilégiée.
+3. **pyplacer** — placement par recuit simulé (BSD), léger, cartes peu denses. Option C.
+4. **circuit-weaver** — automatisation KiCad, `optimize-placement` depuis YAML, génère `.kicad_sch` + validation stricte, `kicad_pcb_place` (placement guidé).
+
+Recommandation : `kicad-tools` (moteur d'exécution) et `Traceforge` (référence workflow complet) sont les plus adaptés au flux « IA + règles + BDD ».
+
+Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R19).
+
+## État réel de l'implémentation (2026-12-04)
+
+Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`, `src/app/api/cdc/`. Tables Prisma : 30 modèles, 10 migrations. Architecture BDD hybride (`prisma-local.ts`, `prisma-web.ts`, `schema.web.prisma`) implémentée. HEAD = `76ac454` ; arbre de travail propre (0 modification suivie, 3 stashes) au 2026-12-12. Voir `docs/roadmap/ROADMAP_EVOLUTION.md` et `docs/gouvernance/REGLES_OR.md` (R20).
+
+---
+
+## Suivi RAG Piste A + alignement R20 (2026-12-12)
+
+- **Piste A RAG close** : ingestion de `ipc-2221.md` filtré (§1-7) via l'UI `/admin/rag` (`collection=rag_spec`, `module=spec`, `document_type=rule`) → document `rag_spec_board-spec_mxkpkjq9`, statut `reviewed`, qualité 100, **16 chunks (0 chunk §8-9)**, smoke 0/1 (KO `cdc` 0.69, faux positif de requête générique), **retrieval PERTINENT** (5/5 hits via/annular ring/clearance, top 1.1953). Index `vector/rag_spec.index.json` reconstruit (787 entrées). Corpus : **38 documents** (`module=cdc 9 / fab 15 / spec 14`).
+- **Alignement R20** : `PROMPT_DE_REPRISE.md` v8.33 (architecture RAG réelle : JSON + local-hash ; périmètre `searchRag` ; citations DESIGN1 uniquement ; métadonnées chunk/document ; corpus 38) ; `ROADMAP_EVOLUTION.md` §« Architecture RAG locale » (technologie) ; dettes `D-RAG-M1-M2-NON-BRANCHE`, `D-LLM-NETLIST-VALIDATION-NON-PROUVEE`, `D-RAG-DOUBLON-TITRE`, `D-RAG-UI-KEY-DUPLICATE` ; décisions `(cf)`-`(cj)` dans `DECISIONS.md` §17 (séquence demandée `(ar)`-`(av)` partiellement occupée, cf. §17).
+- **Dépôt** : HEAD `76ac454`, `git status --short` vide, 3 stashes préservés.
+- **2026-12-16 (C3 clarification)** : `D-MGF-VALIDATION-C3-NON-VERIFIABLE` close (doc-only, bbox absent) ; signal `D-MGF-C1-C2-MEME-POSITION` tracé (C1/C2 même coordonnée 55.31,46.19).
+- **2026-12-16 (UI-BADGE-PREUVE)** : `D-UI-BADGE-DEGRADE-ABSENT` reste partiellement résolu (preuve chaîne code+API ajoutée; capture UI manuelle restante, non close).
+- **2026-12-16 (RAG-ELK-LOT1-COLLECTE-CLARIFICATION)** : `D-RAG-ELK-LOT1-COLLECTE-LOCALE` close (décision actée: collecte locale uniquement, pas de téléchargement réseau).
+- **2026-12-16 (RAG-ELK-NON-PROUVE-CLARIFICATION)** : 5 dettes `D-RAG-ELK-LOT1..LOT5-NON-PROUVE` closes (preuve script direct suffisante, backend-only; preuve UI non pertinente).
+- **2026-12-16 (RAG-ELK-BASSE-CLARIFICATION)** : 4 dettes Basse RAG-ELK closes (LOT2-EXTRACTION-DETERMINISTE, LOT3-CONFLITS-NON-TESTES, LOT4-INTEGRATION-ADDITIVE, LOT5-PREUVE-CONSOLIDEE) — décisions actées/clarifiées.
+- **2026-12-16 (RAG-SPEC-PONT-VERIF)** : `D-RAG-ELK-SPEC-NON-EMIS` close (obsolète: spec + LOT1-5 exécutés/commités). `D-RAG-PONT-NON-EMIS` reste Active (spec présente, aucun script/table pont créé; confirmé).
+- **2026-12-16 (UI-VALIDER-EMPLACEMENT-FIX)** : `D-UI-VALIDER-EMPLACEMENT-AMBIGU` close (Option A: `place-component` flag `validate:true` additif -> marque tous fixed + évalue E.2/E.3 + persiste verdict; UI bouton appelle `validate:true`). Dette ajoutée: `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE` (preuve UI manquante).
+- **2026-12-16 (MGF-CONGESTION-RETALONNAGE)** : `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` close (seuil densité 0.8->0.7, grille/capacité conservées; décision coordinateur Option B).
+- **2026-12-16 (CDC-9-SPEC-REDACTION / Option D)** : spec CDC-9 rédigée dans `docs/roadmap/ROADMAP_EVOLUTION.md` (Specification Verification E.1-CDC-h). `D-CDC-9-NON-SPECIFIE` close (blocage spec levé). Prochain lot code à émettre: CDC-9 (`src/lib/cdc/spec-verification.ts` + test + intégration analyze/route.ts), lot séparé.
+- **2026-12-16 (CDC-9 CODE)** : CDC-9 Specification Verification (E.1-CDC-h) implémenté (`spec-verification.ts` + 5 tests + intégration `analyze/route.ts` + persistance file-only). Preuve runtime script direct `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => incomplete+unknown). Non-régression CDC 41 PASS; MGF+API+RAG 784 PASS; typecheck EXIT 0. Dettes ajoutées: `D-CDC-SPEC-VERIFICATION-NON-PROUVE` (Moyenne), `D-CDC-SPEC-VERIFICATION-FILE-ONLY` (Basse).
+- **2026-12-16 (CDC-10-SPEC-REDACTION)** : spec CDC-10 rédigée dans `docs/roadmap/ROADMAP_EVOLUTION.md` (Boucle de réparation E.1-CDC-i). Prochain lot code = CDC-10.
+- **2026-12-16 (CDC-10-CODE)** : CDC-10 Boucle de réparation (E.1-CDC-i) implémenté (`spec-repair.ts` + 5 tests + intégration `analyze/route.ts` après CDC-9 + persistance file-only `spec-repair.json`). Preuve runtime script direct `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => incomplete, globalRepairable:false, unknowns explicites). Non-régression CDC 46 PASS; MGF+API+RAG 784 PASS; typecheck EXIT 0. Dettes ajoutées: `D-CDC-SPEC-REPAIR-NON-PROUVE` (Moyenne), `D-CDC-SPEC-REPAIR-FILE-ONLY` (Basse).
+- **2026-12-16 (CDC-11-SPEC-REDACTION)** : spec CDC-11 rédigée dans `docs/roadmap/ROADMAP_EVOLUTION.md` (Specification Compilation E.1-CDC-j). Prochain lot code = CDC-11.
+- **2026-12-16 (CDC-11-CODE)** : CDC-11 Specification Compilation (E.1-CDC-j) implémenté (`spec-compilation.ts` + 5 tests + intégration `analyze/route.ts` après CDC-10 + persistance file-only `spec-compilation.json`). Preuve runtime script direct `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => incomplete, globalReady:false, unknown explicite). Correction typecheck: comptage `subFunctions` via `functions[].subFunctions`. Non-régression CDC 51 PASS; MGF+API+RAG 784 PASS; typecheck EXIT 0. Dettes ajoutées: `D-CDC-SPEC-COMPILATION-NON-PROUVE` (Moyenne), `D-CDC-SPEC-COMPILATION-FILE-ONLY` (Basse).
+- **2026-12-16 (CDC-12-SPEC-REDACTION)** : spec CDC-12 rédigée dans `docs/roadmap/ROADMAP_EVOLUTION.md` (Système de clarification E.1-CDC-k). Prochain lot code = CDC-12.
+- **2026-12-16 (CDC-12-CODE)** : CDC-12 Système de clarification (E.1-CDC-k) implémenté (`clarification.ts` + 6 tests + intégration `analyze/route.ts` après CDC-11 + persistance file-only `clarification.json`). Preuve runtime script direct `cmxcgfelq00002ofc4sty18if` (CDC2/SPEC1 vides => incomplete, globalBlocking:true, unknown explicite). Non-régression CDC 57 PASS; MGF+API+RAG 784 PASS; typecheck EXIT 0. Dettes ajoutées: `D-CDC-CLARIFICATION-NON-PROUVE` (Moyenne), `D-CDC-CLARIFICATION-FILE-ONLY` (Basse).
+- **2026-12-16 (CDC-13-SPEC-REDACTION)** : spec CDC-13 rédigée dans `docs/roadmap/ROADMAP_EVOLUTION.md` (Traçabilité CDC1↔CDC2↔SPEC1 E.1-CDC-l). Prochain lot code = CDC-13 (dernier du plan CDC).
+- **2026-12-16 (CDC-13-CODE / CLÔTURE CHANTIER CDC)** : CDC-13 Traçabilité CDC1↔CDC2↔SPEC1 (E.1-CDC-l) implémenté (`traceability.ts` + 5 tests + intégration `analyze/route.ts` après CDC-12 + persistance file-only `traceability.json`). Preuve runtime script direct `cmxcgfelq00002ofc4sty18if` (CDC1/CDC2/SPEC1 vides => incomplete, coverage:0, unknowns explicites). Non-régression CDC 62 PASS; MGF+API+RAG 784 PASS; typecheck EXIT 0. Dettes ajoutées: `D-CDC-TRACEABILITY-NON-PROUVE` (Moyenne), `D-CDC-TRACEABILITY-FILE-ONLY` (Basse). **Plan CDC (CDC-1 à CDC-13) clos côté code/spec/tests/preuves locales** ; restent dettes de preuve HTTP/UI CDC1 réel et file-only (A6 non validé).
+
+
+## Session 2026-12-16/17 - Recapitulatif (cloture)
+
+### Perimetre cloture
+- Plan CDC (CDC-1 a CDC-13) **clos** cote code/spec/tests/preuves locales.
+- RAG-ELK LOT1-LOT5 clos (preuves consolidees).
+- MGF: corrections/clarifications/prouves sur axes traites (fallback source, rationals stale, C3 bbox doc, validation emplacement flag, congestion threshold 0.7, decoupling referentiel clarifie, J1 clearance corrige).
+
+### Lots CDC (session)
+| Lot | Commit | Objet | Statut |
+|---|---|---|---|
+| CDC-9-SPEC-REDACTION | `862aedf` | Spec CDC-9 | clos (docs) |
+| CDC-9-CODE | `8d17c2d` | Specification Verification (E.1-CDC-h) | clos (code+tests+preuve script) |
+| CDC-10-SPEC-REDACTION | `21be168` | Spec CDC-10 | clos (docs) |
+| CDC-10-CODE | `00fd44e` | Boucle de reparation (E.1-CDC-i) | clos (code+tests+preuve script) |
+| CDC-11-SPEC-REDACTION | `553eea9` | Spec CDC-11 | clos (docs) |
+| CDC-11-CODE | `15c0d09` | Specification Compilation (E.1-CDC-j) | clos (code+tests+preuve script) |
+| CDC-12-SPEC-REDACTION | `eb95d3a` | Spec CDC-12 | clos (docs) |
+| CDC-12-CODE | `d2e8968` | Systeme de clarification (E.1-CDC-k) | clos (code+tests+preuve script) |
+| CDC-13-SPEC-REDACTION | `3fde31e` | Spec CDC-13 (dernier lot plan CDC) | clos (docs) |
+| CDC-13-CODE | `5804968` | Tracabilite CDC1<->CDC2<->SPEC1 (E.1-CDC-l) | clos (code+tests+preuve script) |
+
+### Lots MGF/RAG-ELK/session (rappel, commits)
+- MGF: `c8c859d`, `a246665`, `bae4445`, `c04a1cf`, `d5f1693`, `fac8c5e`, `7c188a3`, `c8c2735`, `49ad5b3`, `bffc7fe`, `5e76336`, `caeb27f`, `64e48a8`, `1077ae6`, `74abf97`, `c179605`, `7d19b67`, `389454e`.
+- RAG-ELK: `a74deb6` (LOT1), `68f64b8` (LOT2), `a5ae037` (LOT3), `c2b7a08` (LOT4), `6a45973` (LOT5).
+
+### Dettes closes (session 2026-12-15/16, rappel)
+22 dettes closes par ordre alphabetique (MGF + RAG-ELK), dont: `D-COMPILE-TEST-DESYNC`, `D-MGF-CONSTRAINT-WIDTH-MISMATCH`, `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE`, `D-MGF-DECOUPLING-DISTANCE`, `D-MGF-DECOUPLING-REFERENTIEL-AMBIGU`, `D-MGF-E2/E3-RULES-FILE-ONLY`, `D-MGF-E3-NOMMAGE-COLLISION-NET`, `D-MGF-FALLBACK-SOURCE-INCOHERENT`, `D-MGF-ITERATION0-NON-PERSISTEE`, `D-MGF-J1-CLEARANCE-BORD`, `D-MGF-PLACEMENT-STATE-R3-OMIS-DOC`, `D-MGF-RAGHITSCOUNT-PERSISTE-0`, `D-MGF-RATIONALES-STALE`, `D-MGF-VALIDATION-C3-NON-VERIFIABLE`, `D-UI-VALIDER-EMPLACEMENT-AMBIGU`, `D-CDC-9-NON-SPECIFIE` (cloture spec). (Source detaillee: `docs/etat/DETTES.md`.)
+
+### Options executees
+- Option A: `UI-VALIDER-EMPLACEMENT-FIX` (`7d19b67`) - flag `validate:true` additif (API+UI) ; dette `D-UI-VALIDER-EMPLACEMENT-AMBIGU` close.
+- Option B: `MGF-CONGESTION-RETALONNAGE` (`389454e`) - seuil densite 0.8->0.7 ; dette `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` close.
+- Option D: CDC-9 a CDC-13 (spec+code) commits `862aedf`, `8d17c2d`, `21be168`, `00fd44e`, `553eea9`, `15c0d09`, `eb95d3a`, `d2e8968`, `3fde31e`, `5804968`.
+
+### Dettes restantes (a arbitrer / bloquees / preuves manquantes)
+- **Bloquees decision metier/donnees**: `D-NET-PIN-DATA-ABSENT` (Haute, partiellement resolue; C1/C2/D1 sans datasheet locale, no-network).
+- **Bloquees A6/spec**: `D-RAG-PONT-NON-EMIS` (Moyenne, Active, A6 non valide) ; dettes CDC `*-FILE-ONLY` (Basse).
+- **Preuve UI/HTTP reelle manquante**: `D-UI-BADGE-DEGRADE-ABSENT` (partiel), `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE`, `D-MGF-E2-RULES-NON-PROUVE`, `D-MGF-E3-RULES-NON-PROUVE`, dettes CDC `*-NON-PROUVE` (Moyenne).
+- **Signal**: `D-MGF-C1-C2-MEME-POSITION` (Basse).
+- **Autres actives historiques** (voir `docs/etat/DETTES.md`): `D-MGF-CONSENSUS-COUT-LLM`, `D-MGF-RAG-NON-ATTACHE`, `D-MGF-JUSTIFICATION-HORS-SUJET`, `D-LLM-BUDGET-EPUISE`, `D-UI-NETS-REJET-REGENERATION`, etc.
+
+### Prochaine etape (decision coordinateur)
+- Arbitrer: collecte datasheets C1/C2/D1 (hors contrainte no-network) / preuve UI-HTTP CDC1 reel / decision A6 (file-only vs Prisma) / autre chantier.
+- Aucun lot CDC supplementaire sans ordre explicite.
+
+### Limites de preuve
+- Pas de preuve UI navigateur/Tauri automatisee depuis CLI (preuves script direct/HTTP handler quand possible).
+- CDC runtime prouve sur `cmxcgfelq00002ofc4sty18if` avec CDC1/SPEC1 vide local => resultats `incomplete`/unknowns explicites (honnête).
+- A1-A6/A7 non presentes comme validees.
+- **2026-12-17 (CDC-FILE-ONLY-CLARIFICATION)** : 5 dettes CDC `*-FILE-ONLY` closes par clarification (décision A6 non validée, file-only = décision actée, pas un oubli). Dettes: `D-CDC-SPEC-VERIFICATION-FILE-ONLY`, `D-CDC-SPEC-REPAIR-FILE-ONLY`, `D-CDC-SPEC-COMPILATION-FILE-ONLY`, `D-CDC-CLARIFICATION-FILE-ONLY`, `D-CDC-TRACEABILITY-FILE-ONLY`. Réouverture seulement si A6 validé + demande explicite.
+- **2026-12-17 (RAG-ELK-FIXTURES-C1-C2-D1)** : fixtures locales C1/C2/D1 créées (marquées fixture, pas de réseau, pas de valeurs réelles inventées) + collector/extract/validate/integrate adaptés. Runtime `cmxcgfelq00002ofc4sty18if`: C1/C2/D1 = 6 pins fixture, U1 8 needs_review, LDO 3 needs_review. `D-NET-PIN-DATA-ABSENT` reste partiellement résolue (non close). Dette ajoutée: `D-RAG-ELK-FIXTURES-NON-REEL` (Basse).
+- **2026-12-17 (RAG-PONT-LOT1, A6 validé pour pont, consentement explicite apply local)** : ajout modèles Prisma pont manquants `RuleApplication`/`RuleValidation`/`CdcReference` (+ relations Rule) dans 3 schémas + migration SQL postgres `20261217025218_add_pont_approvisionnement`. `prisma validate` OK (web+root+desktop), `prisma generate` web+root OK. Apply local sqlite `prisma/dev.db` OK via `db push` (config temporaire ciblant sqlite local; contournement config par défaut env postgres; consentement explicite coordinateur). Tables confirmées en DB locale. Tests DB insertion/lecture/relations FK 7/7 PASS. Postgres cible non appliqué (P1001). `D-RAG-PONT-NON-EMIS` partiellement résolue (reste active: scripts pont absents + apply postgres). `D-RAG-PONT-APPLY-POSTGRES` ajoutée (Basse).
+- **2026-12-17 (RAG-PONT-LOT2-SCRIPTS, no-network/local-only)** : scripts pont 5 couches créés (`pont-types/collector/normalizer/enricher/router/indexer/pipeline`) + tests 6/6 PASS. Runtime script direct (dryRun, no-network) sur sources locales: collected=44 normalized=44 rules=1 references=9 components=6 needsReview=10 rag=44 warnings=0 (preuve `docs/sessions/preuves/2026-12-15/RAG-PONT-LOT2-SCRIPTS/runtime.json`, projectId=cmxcgfelq00002ofc4sty18if). Indexeur safe (pas de mutation rag_data par défaut). `D-RAG-PONT-NON-EMIS` partiellement résolu (reste active); `D-RAG-PONT-SCRIPTS-NON-PROUVE` ajoutée (Moyenne).
+- **2026-12-17 (RAG-PONT-LOT3-INTEGRATION, CLI local no-network)** : `scripts/rag/pont-run.ts` (CLI locale, pas d'endpoint A1). Preuve dryRun: collected=44 normalized=44 rules=1 references=9 components=6 needsReview=10 rag=44 dbIndexed=0 warnings=0. Preuve enableDb sqlite local (fixtures limit=3): dryRun=false dbIndexed=3 (C1/C2/D1 upsertés en `prisma/dev.db`). Tests `pont-cli.test.ts` 4/4 PASS. `D-RAG-PONT-NON-EMIS` et `D-RAG-PONT-SCRIPTS-NON-PROUVE` partiellement résolus (restent actifs: pas UI/endpoint, apply postgres). `D-RAG-PONT-CLI-NON-PROUVE` (Basse) ajoutée.
+
+## Session 2026-12-17 — Récapitulatif final (clôture)
+
+### Pont d'approvisionnement (A6 validé pour périmètre pont uniquement) — livré code/CLI, prouvé localement
+- **LOT1** (commit `5c39fd0`) : 3 modèles Prisma ajoutés (`RuleApplication`, `RuleValidation`, `CdcReference`) + relations `Rule.applications/validations` dans les 3 schémas ; migration SQL `prisma/migrations/20261217025218_add_pont_approvisionnement/migration.sql` ; apply local sqlite `prisma/dev.db` OK (consentement explicite coordinateur, config temporaire ciblant sqlite local) ; tests DB 7/7 PASS ; `prisma validate`/generate OK.
+- **LOT2** (commit `5880867`) : scripts 5 couches `pont-types/collector/normalizer/enricher/router/indexer/pipeline` (local-only, no-network, safe-by-default) ; tests 6/6 PASS ; runtime dryRun: collected=44 normalized=44 rules=1 references=9 components=6 needsReview=10 rag=44 warnings=0 (projectId=cmxcgfelq00002ofc4sty18if).
+- **LOT3** (commit `59f911b`) : CLI locale `scripts/rag/pont-run.ts` (pas d'endpoint, A1 non validé) ; tests 4/4 PASS ; preuve dryRun (44 sources, dbIndexed=0) + preuve enableDb sqlite local fixtures limit=3 (dbIndexed=3, C1/C2/D1 upsertés en DB locale).
+- **Limites pont** : pas d'apply postgres (P1001, DB injoignable) ; pas d'UI/endpoint (A1 non validé) ; indexeur ne mute pas `rag_data` par défaut.
+
+### Plan CDC
+- Plan CDC (CDC-1 à CDC-13) **clos** côté code/spec/tests/preuves locales (commits CDC-9..13: `862aedf`, `8d17c2d`, `21be168`, `00fd44e`, `553eea9`, `15c0d09`, `eb95d3a`, `d2e8968`, `3fde31e`, `5804968`; clôture session `f7c66eb`).
+
+### Fixtures RAG-ELK
+- Fixtures locales C1/C2/D1 intégrées (commit `767f9ca`, marqueurs fixture, no-network, pas de valeurs réelles inventées). `D-NET-PIN-DATA-ABSENT` reste **partiellement résolue / Active** (fixtures != datasheets réelles).
+
+### Dettes closes cette session (clarification A6 / décisions actées)
+- `D-CDC-SPEC-VERIFICATION-FILE-ONLY`, `D-CDC-SPEC-REPAIR-FILE-ONLY`, `D-CDC-SPEC-COMPILATION-FILE-ONLY`, `D-CDC-CLARIFICATION-FILE-ONLY`, `D-CDC-TRACEABILITY-FILE-ONLY` — closes (commit `e1f0326`, clarification A6 non validé / file-only par décision).
+
+### Dettes restantes bloquées (décision coordinateur requise)
+- **A1 (endpoint, non validé)** : `D-RAG-PONT-NON-EMIS` (Moyenne, partiellement résolue, Active), `D-RAG-PONT-SCRIPTS-NON-PROUVE` (Moyenne, partiellement résolue, Active), `D-RAG-PONT-CLI-NON-PROUVE` (Basse, Active).
+- **Postgres cible injoignable (P1001)** : `D-RAG-PONT-APPLY-POSTGRES` (Basse, Active) — migration SQL prête.
+- **Preuve UI/navigateur/CDC1 réel** : `D-CDC-FUNCTIONAL-IR-NON-PROUVE`, `D-CDC-CONSTRAINTS-NON-PROUVE`, `D-CDC-SPEC-REPAIR-NON-PROUVE`, `D-CDC-SPEC-COMPILATION-NON-PROUVE`, `D-CDC-CLARIFICATION-NON-PROUVE`, `D-CDC-TRACEABILITY-NON-PROUVE`, `D-CDC-SPEC-VERIFICATION-NON-PROUVE`, `D-MGF-E2-RULES-NON-PROUVE`, `D-MGF-E3-RULES-NON-PROUVE`, `D-UI-BADGE-DEGRADE-ABSENT` (partiel), `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE`.
+- **Bbox/mesure** : `D-MGF-C1-C2-MEME-POSITION` (Basse, signal).
+- **Datasheets réelles / réseau autorisé** : `D-NET-PIN-DATA-ABSENT` (Haute, partiellement résolue, Active) ; `D-RAG-ELK-FIXTURES-NON-REEL` (Basse, Active).
+
+### Prochaine étape
+- À la décision du coordinateur : A1 (endpoint pont) / DB postgres joignable / preuve UI+navigateur+CDC1 réel / bbox canonique / autorisation réseau datasheets. Aucune action code sans décision explicite.
+- **2026-12-17 (RAG-PONT-APPLY-POSTGRES-LOCAL, inline env, configs intactes)** : `prisma migrate deploy --schema prisma/schema.web.prisma` exécuté sur postgres local `partiva_test` (localhost:5432) via `DATABASE_URL` inline (sans modifier .env/.env.local/.env.test/schema). Migrations appliquées: `20261211103120_sync_web_schema_drift` + `20261217025218_add_pont_approvisionnement`. 6 tables pont vérifiées présentes. CLI postgres non prouvée (client local sqlite). `D-RAG-PONT-APPLY-POSTGRES` close (local). Neon distant toujours P1001 depuis cette machine.
+- **2026-12-17 (RAG-PONT-CLI-CLARIFICATION, docs-only)** : `D-RAG-PONT-CLI-NON-PROUVE` close par clarification (CLI `pont-run.ts` sqlite-only par décision, dev local ; postgres couvert par migrate deploy `2ccd2f2` + client web). Pas un oubli. Réouverture seulement si CLI postgres explicitement demandé.

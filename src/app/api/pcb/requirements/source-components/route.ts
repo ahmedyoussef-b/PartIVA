@@ -14,6 +14,7 @@ import { LLM_NETLIST_EMPTY_CODE, NET_EMPTY_MESSAGE } from '@/lib/pcb/netlist-gui
 import { validateNetsAgainstFootprints, type NetlistReport } from '@/lib/pcb/netlist-validation';
 import { checkCdcGate } from '@/lib/pcb/cdc-guard';
 import { evaluateBomCompleteness } from '@/lib/pcb/bom-completeness';
+import { buildRagContext, searchRag } from '@/lib/rag/store';
 
 export const runtime = 'nodejs';
 // Deux appels Groq séquentiels (BOM + nets stricts) + une réparation : la
@@ -211,10 +212,10 @@ export async function POST(req: Request) {
       const candidates = await prisma.componentCatalog.findMany({
         where: {
           OR: [
-            { name: { contains: kw, mode: 'insensitive' } },
-            { category: { contains: kw, mode: 'insensitive' } },
-            { footprint: { contains: String(p.footprintName ?? ''), mode: 'insensitive' } },
-            { supplierRef: { contains: kw, mode: 'insensitive' } },
+            { name: { contains: kw,  } },
+            { category: { contains: kw,  } },
+            { footprint: { contains: String(p.footprintName ?? ''),  } },
+            { supplierRef: { contains: kw,  } },
           ],
         },
         select: {
@@ -368,10 +369,24 @@ export async function POST(req: Request) {
   const offsetX = boardOriginX;
   const offsetY = boardOriginY;
 
+  let ragSpecContext = '';
+  try {
+    const ragQuery = (cdc || '').slice(0, 1500);
+    const ragHits = await searchRag('rag_spec', ragQuery, 4);
+    ragSpecContext = buildRagContext(ragHits, 2500);
+    console.info('[RAG][SPEC] sourcing context', { hits: ragHits.length, contextChars: ragSpecContext.length });
+  } catch (e) {
+    console.warn('[RAG][SPEC] sourcing context failed', e instanceof Error ? e.message : e);
+  }
+  const ragSpecBlock = ragSpecContext.trim()
+    ? `\nCONTEXTE RAG_SPEC (datasheets/règles locales, référence seulement):\n${ragSpecContext}\nUtilise ce contexte uniquement si pertinent. Ne jamais inventer de specs non sourcées.\n`
+    : '';
+
   const prompt = `Tu es un ingénieur électronique senior. À partir du cahier des charges validé d'une carte électronique, propose la liste des composants à implanter sur le PCB.
 
 CAHIER DES CHARGES VALIDÉ :
 ${cdc}
+${ragSpecBlock}
 
 Réponds UNIQUEMENT en JSON valide, sans markdown, avec la structure :
 {
@@ -397,7 +412,8 @@ Réponds UNIQUEMENT en JSON valide, sans markdown, avec la structure :
 }
 
 Règles :
-- Propose tous les composants nécessaires pour réaliser la carte (régulateur, microcontrôleur, capteurs, connecteurs, passifs, etc.).
+- Propose TOUS les composants nécessaires pour réaliser la carte (régulateur, microcontrôleur, capteurs, connecteurs, passifs, protection, cristal, etc.). Ne sois pas minimaliste: une carte MCU typique fait souvent 10-20 composants.
+- Inclus obligatoirement les composants de support (découplage, pull-up, résistances LED, condensateurs quartz, régulateur) quand l'architecture les implique.
 - Tu DOIS dériver les composants de support rendus nécessaires par l'architecture que tu choisis. Ceci n'est PAS une invention d'exigence client : ce sont des conséquences électriques inévitables.
 - Règles de dérivation impératives :
   * Si un composant exige 3,3 V et que la source est 5 V USB, ajoute un régulateur LDO 3,3 V (ex. AMS1117-3.3) avec son empreinte.
@@ -422,7 +438,7 @@ Règles :
     let proposed: ProposedComponent[] = [];
     let proposedNets: { name: string; pins: string[] }[] = [];
     let lastError: unknown = null;
-    for (let attempt = 0; attempt < 1; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const llmRes = await callGroq([{ role: 'user', content: prompt }], apiKey, {
           model: process.env.GROQ_MODEL,
@@ -616,10 +632,10 @@ Règles :
       const candidates = await prisma.componentCatalog.findMany({
         where: {
           OR: [
-            { name: { contains: kw, mode: 'insensitive' } },
-            { category: { contains: kw, mode: 'insensitive' } },
-            { footprint: { contains: p.footprintName, mode: 'insensitive' } },
-            { supplierRef: { contains: kw, mode: 'insensitive' } },
+            { name: { contains: kw,  } },
+            { category: { contains: kw,  } },
+            { footprint: { contains: p.footprintName,  } },
+            { supplierRef: { contains: kw,  } },
           ],
         },
         select: {
@@ -875,3 +891,4 @@ Règles :
     guard.release();
   }
 }
+

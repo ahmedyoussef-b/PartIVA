@@ -40,9 +40,16 @@ function compOfPin(pin: string): string {
   return pin.split('.')[0] ?? pin;
 }
 
+export interface ValidateNetlistOptions {
+  /** Active les regles P2 : format des broches, court-circuit intra-composant,
+   *  noms de nets dupliques, composant orphelin. Defaut : false (comportement existant). */
+  strict?: boolean;
+}
+
 export function validateNetlist(
   components: NetlistComponent[],
   nets: NetlistNet[],
+  options: ValidateNetlistOptions = {},
 ): NetlistValidationResult {
   const errors: NetlistIssue[] = [];
   const warnings: NetlistIssue[] = [];
@@ -145,6 +152,64 @@ export function validateNetlist(
         code: 'RS485_NO_CONNECTOR',
         message: `Le net ${rsNet.name} ne connecte pas de connecteur (J*).`,
       });
+    }
+  }
+
+  if (options.strict) {
+    // Format des broches.
+    for (const net of nets) {
+      for (const pin of net.pins) {
+        if (!/^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/.test(pin)) {
+          errors.push({
+            severity: 'error',
+            code: 'BAD_PIN_FORMAT',
+            message: `La broche ${pin} du net ${net.name} n'a pas le format REF.PIN.`,
+          });
+        }
+      }
+    }
+    // Court-circuit intra-composant : deux broches du meme composant dans un net.
+    // WARNING seulement : des liaisons legitimes existent (NE555 astable : RESET sur VCC,
+    // TRIG/THRESH relies). La detection fine exigerait le pinout du composant.
+    for (const net of nets) {
+      const seen = new Map<string, string>();
+      for (const pin of net.pins) {
+        const ref = compOfPin(pin);
+        const previous = seen.get(ref);
+        if (previous) {
+          warnings.push({
+            severity: 'warning',
+            code: 'SHORT_SAME_COMPONENT',
+            message: `Liaison directe : ${previous} et ${pin} du composant ${ref} sont dans le net ${net.name} (a verifier).`,
+          });
+        } else {
+          seen.set(ref, pin);
+        }
+      }
+    }
+    // Noms de nets dupliques.
+    const names = new Set<string>();
+    for (const net of nets) {
+      const key = net.name.trim();
+      if (names.has(key)) {
+        errors.push({
+          severity: 'error',
+          code: 'DUPLICATE_NET_NAME',
+          message: `Le net ${net.name} est defini plusieurs fois.`,
+        });
+      }
+      names.add(key);
+    }
+    // Composant orphelin : aucune connexion.
+    const connectedRefs = new Set([...pinOwners.keys()].map(compOfPin));
+    for (const comp of components) {
+      if (!connectedRefs.has(comp.reference.trim())) {
+        errors.push({
+          severity: 'error',
+          code: 'ORPHAN_COMPONENT',
+          message: `Le composant ${comp.reference} n'est connecte a aucun net.`,
+        });
+      }
     }
   }
 
@@ -270,4 +335,57 @@ export function validateNetsAgainstFootprints(
       toVerify: [...toVerify],
     },
   };
+}
+
+// R1 - gate de completude : chaque broche reelle doit etre couverte par exactement un net.
+export interface CompletenessIssue {
+  code: 'PIN_ORPHELIN' | 'PIN_MULTI_NET' | 'NET_SINGLETON';
+  message: string;
+  ref?: string;
+  pin?: string;
+  net?: string;
+}
+
+export function validateNetlistCompleteness(
+  netlist: NetlistNet[],
+  padsByRef: Map<string, string[]>,
+  noConnectPins: Set<string> = new Set(),
+): CompletenessIssue[] {
+  const issues: CompletenessIssue[] = [];
+  const netsByPin = new Map<string, string[]>();
+  for (const net of netlist) {
+    for (const pin of net.pins) {
+      const key = pin.toUpperCase();
+      netsByPin.set(key, [...(netsByPin.get(key) ?? []), net.name]);
+    }
+  }
+
+  for (const [ref, pads] of padsByRef) {
+    for (const pad of pads) {
+      const pin = `${ref}.${pad}`;
+      if (noConnectPins.has(pin.toUpperCase())) continue;
+      const nets = netsByPin.get(pin.toUpperCase()) ?? [];
+      if (nets.length === 0) {
+        issues.push({ code: 'PIN_ORPHELIN', ref, pin: pad, message: `PIN_ORPHELIN: ${ref}.${pad}` });
+      } else if (nets.length > 1) {
+        issues.push({
+          code: 'PIN_MULTI_NET',
+          ref,
+          pin: pad,
+          message: `PIN_MULTI_NET: ${ref}.${pad} dans ${nets.join(', ')}`,
+        });
+      }
+    }
+  }
+
+  for (const net of netlist) {
+    if (net.pins.length < 2) {
+      issues.push({
+        code: 'NET_SINGLETON',
+        net: net.name,
+        message: `NET_SINGLETON: ${net.name} (${net.pins.length} pin)`,
+      });
+    }
+  }
+  return issues;
 }

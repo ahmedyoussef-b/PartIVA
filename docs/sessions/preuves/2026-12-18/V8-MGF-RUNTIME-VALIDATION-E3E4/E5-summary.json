@@ -1,0 +1,93 @@
+{
+  "steps": [
+    {
+      "label": "place-C2",
+      "status": 200,
+      "ok": true,
+      "placed": [
+        {
+          "ref": "C2",
+          "x": 56.31,
+          "y": 46.19,
+          "source": "fallback",
+          "score": 70
+        }
+      ],
+      "fixedAfter": 2,
+      "currentIndex": 2
+    },
+    {
+      "label": "place-R1",
+      "status": 200,
+      "ok": true,
+      "placed": [
+        {
+          "ref": "R1",
+          "x": 56.5,
+          "y": 53,
+          "source": "llm",
+          "score": 88.2
+        }
+      ],
+      "fixedAfter": 3,
+      "currentIndex": 3
+    },
+    {
+      "label": "place-R2",
+      "status": 200,
+      "ok": true,
+      "placed": [
+        {
+          "ref": "R2",
+          "x": 53,
+          "y": 8,
+          "source": "fallback",
+          "score": 70
+        }
+      ],
+      "fixedAfter": 4,
+      "currentIndex": 4
+    },
+    {
+      "label": "place-C1",
+      "status": 200,
+      "ok": true,
+      "placed": [
+        {
+          "ref": "C1",
+          "x": 55.31,
+          "y": 46.19,
+          "source": "fallback",
+          "score": 70
+        }
+      ],
+      "fixedAfter": 5,
+      "currentIndex": 5
+    }
+  ],
+  "reoptC1": {
+    "status": 200,
+    "ok": true,
+    "placed": [
+      {
+        "ref": "C1",
+        "x": 55.31,
+        "y": 46.19,
+        "source": "fallback",
+        "score": 70
+      }
+    ],
+    "cascades": [],
+    "fixedAfter": 5,
+    "currentIndex": 5,
+    "c1": {
+      "ref": "C1",
+      "x": 55.31,
+      "y": 46.19,
+      "rotation": 0,
+      "status": "fixed",
+      "score": 70,
+      "rationale": "design_rule_violated: timing_distance — C1.1 a 14.4 mm de U1.6 (max 10 mm). ; C1 à 8 mm de U1, aucun chevauchement. — repli déterministe (LLM appelé, verdict rejeté) : C1 positionné à (55.31, 46.19) mm en respectant les composants déjà fixés."
+    }
+  }
+}

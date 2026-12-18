@@ -37,6 +37,8 @@ type BoardComponent = {
   layer: string;
   footprint: string;
   libName?: string;
+  status?: string;
+  stock?: number | null;
   pads: Pad[];
   graphics: Graphic[];
 };
@@ -153,12 +155,14 @@ function Btn({
   children,
   title,
   disabled,
+  testId,
 }: {
   active?: boolean;
   onClick: () => void;
   children: React.ReactNode;
   title?: string;
   disabled?: boolean;
+  testId?: string;
 }) {
   return (
     <button
@@ -166,8 +170,11 @@ function Btn({
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded px-2 py-1 hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50 ${
-        active ? 'bg-primary/20 font-medium text-primary-foreground' : ''
+      data-testid={testId}
+      className={`rounded px-2 py-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+        active
+          ? 'bg-blue-600 text-white font-semibold shadow-sm ring-1 ring-blue-400'
+          : 'bg-transparent text-gray-300 hover:bg-white/10 hover:text-white'
       }`}
     >
       {children}
@@ -199,6 +206,19 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   const [showCopper, setShowCopper] = React.useState(true);
   const [view3d, setView3d] = React.useState(false);
   const [mode, setMode] = React.useState<'pan' | 'move'>('pan');
+  const [toolbarOpen, setToolbarOpen] = React.useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem('pcb-canvas-toolbar') !== 'closed';
+  });
+  const toggleToolbar = () => {
+    setToolbarOpen((v) => {
+      const next = !v;
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('pcb-canvas-toolbar', next ? 'open' : 'closed');
+      }
+      return next;
+    });
+  };
   const [dragComp, setDragComp] = React.useState<{
     ref: string;
     offsetX: number;
@@ -209,18 +229,48 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     rotation: number;
   } | null>(null);
   const [busyRef, setBusyRef] = React.useState<string | null>(null);
+  const [moveError, setMoveError] = React.useState<string | null>(null);
   const [cursorMm, setCursorMm] = React.useState<{ x: number; y: number } | null>(null);
+  const [regenerating, setRegenerating] = React.useState(false);
   const dragRef = React.useRef<{ sx: number; sy: number; px: number; py: number } | null>(null);
   const dragPosRef = React.useRef<{ x: number; y: number } | null>(null);
+  const dragOriginRef = React.useRef<{ x: number; y: number } | null>(null);
+  // Verrou post-placement (proxy client ; le serveur garde la verite via evaluate-move 409).
+  const placementLocked =
+    typeof window !== 'undefined' && projectId
+      ? !!window.localStorage.getItem(`pcb-mgf-applied:${projectId}`)
+      : false;
 
   const fetchBoard = React.useCallback(async () => {
     if (!projectId) return;
     try {
-      const res = await fetch(`/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`, {
+      let url = `/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`;
+      const proposal =
+        typeof window !== 'undefined'
+          ? window.localStorage.getItem(`pcb-mgf-proposal:${projectId}`)
+          : null;
+      if (proposal) url += `&proposal=${encodeURIComponent(proposal)}`;
+      const res = await fetch(url, {
         cache: 'no-store',
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+      const contentType = res.headers.get('content-type') || '';
+      const bodyText = await res.text();
+      let json: { ok?: boolean; error?: string; [k: string]: unknown } | null = null;
+      if (contentType.includes('application/json')) {
+        try {
+          json = JSON.parse(bodyText);
+        } catch {
+          const excerpt = bodyText.slice(0, 160).replace(/\s+/g, ' ').trim();
+          throw new Error(`HTTP ${res.status} — JSON invalide (${excerpt})`);
+        }
+      } else if (!res.ok) {
+        const excerpt = bodyText.slice(0, 160).replace(/\s+/g, ' ').trim();
+        throw new Error(`HTTP ${res.status} — réponse non-JSON (${contentType || 'sans content-type'}): ${excerpt}`);
+      } else {
+        const excerpt = bodyText.slice(0, 160).replace(/\s+/g, ' ').trim();
+        throw new Error(`HTTP ${res.status} — réponse non-JSON inattendue (${contentType || 'sans content-type'}): ${excerpt}`);
+      }
+      if (!res.ok) throw new Error(json?.error || `Erreur ${res.status}`);
       setData(json as BoardData);
       setError(null);
     } catch (e) {
@@ -274,7 +324,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = 'var(--color-tech-navy, #0a0a0a)';
+    ctx.fillStyle = '#0a0a0a';
     ctx.fillRect(0, 0, W, H);
 
     const { bw, bh, ox, oy, scale, tx, ty } = getTransform();
@@ -457,10 +507,44 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           py = sy(comp.y);
         const bw2 = m.width + 6,
           bh2 = Math.max(10, 1.25 * scale + 4);
-        ctx.fillStyle = 'rgba(var(--color-tech-body, 0, 0, 0, 0.45))';
+        // Couleur litterale : les var() CSS ne sont pas resolues par canvas.
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
         ctx.fillRect(px - bw2 / 2, py - bh2 / 2, bw2, bh2);
         ctx.fillStyle = '#ffffff';
         ctx.fillText(text, px, py);
+      }
+      // E3.3 : statut du composant (vert=validated, rouge=rejected, jaune=proposed/absent).
+      const statusColor =
+        comp.status === 'validated'
+          ? '#22c55e'
+          : comp.status === 'rejected'
+            ? '#ef4444'
+            : '#eab308';
+      ctx.save();
+      ctx.strokeStyle = statusColor;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sx(comp.x), sy(comp.y), Math.max(6, 1.8 * scale), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = statusColor;
+      ctx.beginPath();
+      ctx.arc(sx(comp.x) + 8, sy(comp.y) - 8, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // E4.1 : indicateur de stock (vert>0, rouge=0/null, gris=non transmis).
+      if (comp.stock !== undefined) {
+        const stockColor =
+          comp.stock !== null && comp.stock > 0
+            ? '#22c55e'
+            : comp.stock === null || comp.stock === 0
+              ? '#ef4444'
+              : '#9ca3af';
+        ctx.save();
+        ctx.fillStyle = stockColor;
+        ctx.fillRect(sx(comp.x) + 12, sy(comp.y) - 10, 4, 4);
+        ctx.restore();
       }
       if (dragComp?.ref === comp.reference || busyRef === comp.reference) {
         ctx.strokeStyle =
@@ -532,9 +616,11 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   const onMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
     const mm = screenToMm(e.clientX, e.clientY);
-    if (mode === 'move' && mm) {
+    if (mode === 'move' && mm && !placementLocked) {
       const comp = findCompAt(mm.x, mm.y);
       if (comp) {
+        dragOriginRef.current = { x: comp.x, y: comp.y };
+        setMoveError(null);
         setDragComp({
           ref: comp.reference,
           offsetX: comp.x - mm.x,
@@ -581,6 +667,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
       value: string,
       rotation: number,
       fallbackLibName: string,
+      mode: 'manual' | 'auto-adjust' = 'manual',
     ) => {
       if (!projectId) return;
       const [libFromFootprint, footprintName] = footprint.includes(':')
@@ -588,7 +675,47 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         : ['', footprint];
       const libName = libFromFootprint || fallbackLibName;
       setBusyRef(ref);
+      const origin = dragOriginRef.current;
       try {
+        // Phase C : jugement MGF avant toute ecriture du plateau.
+        const evalRes = await fetch('/api/pcb/flux/evaluate-move', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            projectId,
+            componentRef: ref,
+            newPosition: { x: xMm, y: yMm },
+            mode,
+          }),
+        });
+        const evaluation = await evalRes.json().catch(() => ({}));
+        if (evalRes.status === 409) {
+          throw new Error(
+            evaluation.error || 'Déplacement bloqué (placement verrouillé ou plateau modifié)',
+          );
+        }
+        if (!evalRes.ok) throw new Error(evaluation.error || `Évaluation impossible (${evalRes.status})`);
+
+        if (evaluation.decision !== 'validated') {
+          await fetchBoard(); // rollback visuel a la position precedente
+          window.dispatchEvent(
+            new CustomEvent('pcb:move-report', {
+              detail: {
+                ref,
+                from: origin,
+                to: { x: xMm, y: yMm },
+                score: evaluation.score,
+                criteria: evaluation.criteria ?? [],
+                decision: evaluation.decision,
+                suggestion: evaluation.suggestion,
+                ai: evaluation.ai ?? null,
+                mode: 'manual',
+              },
+            }),
+          );
+          return;
+        }
+
         const res = await fetch('/api/pcb/place/batch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -602,17 +729,136 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error || 'Erreur ' + res.status);
         await fetchBoard();
+        window.dispatchEvent(
+          new CustomEvent('pcb:move-report', {
+            detail: {
+              ref,
+              from: origin,
+              to: { x: xMm, y: yMm },
+              score: evaluation.score,
+              criteria: evaluation.criteria ?? [],
+              decision: 'validated',
+              ai: evaluation.ai ?? null,
+              mode: 'manual',
+            },
+          }),
+        );
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Erreur déplacement';
-        // fetchBoard() remet `error` à null : on réaffiche le message après.
+        // fetchBoard() remet `error` à null : le refus de déplacement est un
+        // message distinct (ne pas afficher « Board non chargé »).
         await fetchBoard();
-        setError(message);
+        setMoveError(message);
       } finally {
         setBusyRef(null);
       }
     },
     [projectId, fetchBoard],
   );
+
+  // Application d'une suggestion de deplacement emise par le rapport (volet gauche).
+  React.useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          componentRef: string;
+          suggestion: { x: number; y: number };
+        }>
+      ).detail;
+      if (!detail?.componentRef || !detail.suggestion) return;
+      const comp = (data?.components ?? []).find(
+        (c) => c.reference.toUpperCase() === detail.componentRef.toUpperCase(),
+      );
+      if (!comp) return;
+      void finishDragComp(
+        comp.reference,
+        detail.suggestion.x,
+        detail.suggestion.y,
+        comp.footprint,
+        comp.value,
+        comp.rotation,
+        comp.libName ?? '',
+      );
+    };
+    window.addEventListener('pcb:apply-move-suggestion', handler);
+
+    // C-bis : application / rejet d'un ajustement automatique (flag ON cote serveur).
+    const onApplyAuto = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          componentRef: string;
+          to: { x: number; y: number };
+        }>
+      ).detail;
+      if (!detail?.componentRef || !detail.to) return;
+      const comp = (data?.components ?? []).find(
+        (c) => c.reference.toUpperCase() === detail.componentRef.toUpperCase(),
+      );
+      if (!comp) return;
+      void finishDragComp(
+        comp.reference,
+        detail.to.x,
+        detail.to.y,
+        comp.footprint,
+        comp.value,
+        comp.rotation,
+        comp.libName ?? '',
+        'auto-adjust',
+      );
+    };
+    const onRejectAuto = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          componentRef: string;
+          from: { x: number; y: number };
+          runId?: string;
+        }>
+      ).detail;
+      if (!detail?.componentRef || !detail.from) return;
+      const comp = (data?.components ?? []).find(
+        (c) => c.reference.toUpperCase() === detail.componentRef.toUpperCase(),
+      );
+      if (!comp) return;
+      void (async () => {
+        // Rollback via le meme chemin (jugement auto-adjust puis batch).
+        await finishDragComp(
+          comp.reference,
+          detail.from.x,
+          detail.from.y,
+          comp.footprint,
+          comp.value,
+          comp.rotation,
+          comp.libName ?? '',
+          'auto-adjust',
+        );
+        if (detail.runId) {
+          await fetch('/api/pcb/flux/audit-move', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              projectId,
+              runId: detail.runId,
+              entry: {
+                componentRef: detail.componentRef,
+                from: detail.from,
+                to: detail.from,
+                mode: 'auto-adjust',
+                appliedBy: 'user-reject',
+              },
+            }),
+          }).catch(() => {});
+        }
+      })();
+    };
+    window.addEventListener('pcb:apply-auto-adjust', onApplyAuto);
+    window.addEventListener('pcb:reject-auto-adjust', onRejectAuto);
+
+    return () => {
+      window.removeEventListener('pcb:apply-move-suggestion', handler);
+      window.removeEventListener('pcb:apply-auto-adjust', onApplyAuto);
+      window.removeEventListener('pcb:reject-auto-adjust', onRejectAuto);
+    };
+  }, [data, finishDragComp, projectId]);
 
   const onMouseUp = () => {
     if (dragComp) {
@@ -655,7 +901,18 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   return (
     <div className="flex h-full w-full flex-col">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-        <div className="flex flex-wrap items-center gap-1 rounded border bg-white p-1">
+        <button
+          type="button"
+          data-testid="pcb-toolbar-toggle"
+          onClick={toggleToolbar}
+          title={toolbarOpen ? 'Réduire la barre de contrôle' : 'Afficher la barre de contrôle'}
+          className="rounded border border-gray-700 bg-[#1a1d21] px-2 py-1 text-gray-200"
+          aria-expanded={toolbarOpen}
+        >
+          {toolbarOpen ? '▾' : '▸'} Contrôles
+        </button>
+        {toolbarOpen && (
+        <div className="flex flex-wrap items-center gap-1 rounded border border-gray-700 bg-[#1a1d21] p-1 text-gray-200">
           <Btn onClick={() => setZoom((z) => Math.min(20, z * 1.2))} title="Zoom +">
             +
           </Btn>
@@ -671,13 +928,20 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           <Btn onClick={fit} title="Recentrer">
             Reset vue
           </Btn>
-          <Btn active={mode === 'pan'} onClick={() => setMode('pan')} title="Panoramique">
+          <Btn active={mode === 'pan'} onClick={() => setMode('pan')} title="Panoramique" testId="pcb-btn-pan">
             Pan
           </Btn>
           <Btn
-            active={mode === 'move'}
-            onClick={() => setMode('move')}
-            title="Déplacer un composant"
+            active={mode === 'move' && !placementLocked}
+            disabled={placementLocked}
+            onClick={() => {
+              if (!placementLocked) setMode('move');
+            }}
+            title={
+              placementLocked
+                ? 'Placement verrouillé - déplacement manuel désactivé'
+                : 'Déplacer un composant'
+            }
           >
             Déplacer
           </Btn>
@@ -696,7 +960,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           <Btn active={showFab} onClick={() => setShowFab((v) => !v)} title="Fab">
             Fab
           </Btn>
-          <Btn active={showNets} onClick={() => setShowNets((v) => !v)} title="Ratsnest (nets)">
+          <Btn active={showNets} onClick={() => setShowNets((v) => !v)} title="Ratsnest (nets)" testId="pcb-btn-nets">
             Nets
           </Btn>
           <Btn active={showCopper} onClick={() => setShowCopper((v) => !v)} title="Pistes et zones">
@@ -705,7 +969,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
           <Btn onClick={fetchBoard} title="Rafraîchir">
             Rafraîchir
           </Btn>
-          <Btn active={view3d} onClick={() => setView3d((v) => !v)} title="Vue 3D du PCB">
+          <Btn active={view3d} onClick={() => setView3d((v) => !v)} title="Vue 3D du PCB" testId="pcb-btn-3d">
             Vue 3D
           </Btn>
           <Btn
@@ -720,15 +984,62 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
             KiCad
           </Btn>
         </div>
+        )}
         <span className="text-gray-500">
           {data ? `${data.components.length} composants` : 'Chargement…'} · {Math.round(zoom * 100)}
           %
         </span>
       </div>
-      {(busyRef || error) && (
+      {(busyRef || error || moveError) && (
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           {busyRef && <span className="text-blue-500">Déplacement {busyRef}…</span>}
           {error && <span className="text-red-500">{error}</span>}
+          {moveError && <span className="text-amber-600">{moveError}</span>}
+        </div>
+      )}
+      {Boolean(error || (data && data.components.length === 0)) && (
+        <div
+          className="mb-2 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          data-testid="pcb-board-diagnostic"
+        >
+          <div className="font-semibold">{error ? 'Board non chargé' : 'Board vide'}</div>
+          <div>
+            {error
+              ? error.includes('Projet sans fichier KiCad')
+                ? "Aucun board chargé : le projet n'a pas de fichier KiCad associé."
+                : error.includes('Fichier KiCad introuvable')
+                  ? 'Board introuvable sur le disque : le chemin KiCad pointe vers un fichier absent.'
+                  : `Erreur de chargement du board : ${error}`
+              : 'Le board est chargé mais ne contient aucun composant affichable. Validez des composantes (bouton Valider) pour les voir apparaître ici.'}
+          </div>
+          {error &&
+            (error.includes('Projet sans fichier KiCad') || error.includes('Fichier KiCad introuvable')) && (
+            <button
+              type="button"
+              disabled={regenerating}
+              onClick={async () => {
+                if (!projectId) return;
+                setRegenerating(true);
+                try {
+                  const res = await fetch('/api/pcb/design', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ projectId }),
+                  });
+                  const json = await res.json();
+                  if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
+                  window.dispatchEvent(new Event('pcb:board-refresh'));
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : 'Erreur régénération board');
+                } finally {
+                  setRegenerating(false);
+                }
+              }}
+              className="mt-2 rounded-full bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            >
+              {regenerating ? 'Régénération…' : 'Régénérer le board depuis DESIGN1'}
+            </button>
+          )}
         </div>
       )}
       {view3d ? (
@@ -749,6 +1060,7 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         >
           <canvas
             ref={canvasRef}
+            style={{ backgroundColor: '#0a0a0a' }}
             className={`absolute inset-0 block h-full w-full ${mode === 'move' ? (dragComp ? 'cursor-grabbing' : 'cursor-crosshair') : 'cursor-grab active:cursor-grabbing'}`}
           />
         </div>

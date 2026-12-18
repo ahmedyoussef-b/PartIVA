@@ -272,6 +272,18 @@ function buildProviders(primaryApiKey?: string): LLMProvider[] {
     });
   }
 
+  // Cloudflare Workers AI (endpoint compatible OpenAI).
+  const cloudflareToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  const cloudflareAccountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  if (cloudflareToken && cloudflareAccountId) {
+    list.push({
+      name: 'cloudflare',
+      baseUrl: `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccountId}/ai/v1`,
+      apiKey: cloudflareToken,
+      model: process.env.CLOUDFLARE_MODEL?.trim() || '@cf/zai-org/glm-4.7-flash',
+    });
+  }
+
   return list;
 }
 
@@ -293,6 +305,8 @@ export async function callGroq(
     maxTokens?: number;
     timeout?: number;
     responseFormat?: 'json_object';
+    /** Force un fournisseur precis (MGF) ; comportement inchange si absent. */
+    provider?: string;
   },
 ): Promise<{ content: string; model: string; provider: string }> {
   if (process.env.AI_MOCK === 'true') {
@@ -330,7 +344,13 @@ export async function callGroq(
       return true;
     })
     .map(({ provider }) => provider);
-  const candidates = filteredProviders.length > 0 ? filteredProviders : providers;
+  const requestedProvider = options?.provider?.trim();
+  const candidates = (filteredProviders.length > 0 ? filteredProviders : providers).filter(
+    (p) => !requestedProvider || p.name === requestedProvider,
+  );
+  if (candidates.length === 0) {
+    throw new Error(`Fournisseur LLM introuvable ou non configure: ${requestedProvider}`);
+  }
 
   for (const provider of candidates) {
     const requestedModel = options?.model;
@@ -362,8 +382,9 @@ export async function callGroq(
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => 'Unknown error');
+        const safeBody = errorText.replace(/(sk-[a-zA-Z0-9_-]+)/g, '[REDACTED]').slice(0, 800);
         const err = new Error(
-          `LLM ${provider.name}: ${response.status} ${response.statusText} - ${errorText}`,
+          `LLM ${provider.name}: ${response.status} ${response.statusText} - ${safeBody}`,
         );
         (err as { status?: number }).status = response.status;
         const cd = cooldownMsFor(response.status, errorText);
@@ -371,11 +392,11 @@ export async function callGroq(
           await setCooldown(
             provider.name,
             Date.now() + cd,
-            `${response.status} ${errorText}`.slice(0, 200),
+            `${response.status} ${safeBody}`.slice(0, 200),
           );
           console.warn(`[LLM] ${provider.name} en cooldown ${Math.round(cd / 60000)} min`);
         }
-        console.warn(`[LLM] ${provider.name} failed (${response.status}), trying next provider`);
+        console.warn(`[LLM] ${provider.name} failed (${response.status}), trying next provider`, { status: response.status, body: safeBody });
         lastError = err;
         continue;
       }
@@ -452,3 +473,57 @@ export async function callGroq(
 
 // Alias for compatibility
 export const callLLM = callGroq;
+
+const rotationCooldown = new Map<string, number>();
+
+/** Signature minimale d'un appel LLM, injectable pour les tests. */
+type RotationCallFn = (
+  messages: GroqMessage[],
+  apiKey?: string,
+  options?: { provider?: string; maxTokens?: number; temperature?: number },
+) => Promise<{ content: string; model: string; provider: string }>;
+
+/** Reinitialise les cooldowns de rotation (tests / nouvelle session). */
+export function resetRotationCooldown(): void {
+  rotationCooldown.clear();
+}
+
+/**
+ * Appelle le LLM en rotation sur plusieurs fournisseurs (MGF).
+ * Un fournisseur en echec 429/rate-limit est mis en cooldown ; les autres
+ * restent utilisables pour les appels suivants. `callFn` injectable pour tests.
+ */
+export async function callLlmWithRotation(
+  messages: GroqMessage[],
+  opts: { providers?: string[]; maxTokens?: number; temperature?: number; cooldownMs?: number } = {},
+  callFn: RotationCallFn = callGroq,
+): Promise<{ content: string; model: string; provider: string }> {
+  const providers =
+    opts.providers && opts.providers.length > 0 ? opts.providers : listProviderNames();
+  const cooldownMs = opts.cooldownMs ?? 10_000;
+  const now = Date.now();
+  const tried: string[] = [];
+
+  for (const provider of providers) {
+    const until = rotationCooldown.get(provider) ?? 0;
+    if (until > now) continue;
+    tried.push(provider);
+    try {
+      return await callFn(messages, undefined, {
+        provider,
+        maxTokens: opts.maxTokens,
+        temperature: opts.temperature,
+      });
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      if (/429|rate limit/i.test(message)) {
+        rotationCooldown.set(provider, Date.now() + cooldownMs);
+      }
+      // Autres erreurs (400, timeout, provider indisponible) : on passe au suivant.
+    }
+  }
+
+  throw new Error(
+    `Tous les providers sont en echec ou en cooldown (tentes: ${tried.join(',') || 'aucun'})`,
+  );
+}

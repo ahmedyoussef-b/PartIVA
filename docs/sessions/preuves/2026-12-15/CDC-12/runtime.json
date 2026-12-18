@@ -1,0 +1,45 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "note": "direct script no write (real CDC artifacts from data/pcb-cdc; spec empty because CDC1 absent locally)",
+  "inputsPresent": {
+    "requirementsStructure": true,
+    "semanticIr": true,
+    "functionalIr": true,
+    "feasibility": true,
+    "parameters": true,
+    "constraints": true,
+    "specVerification": true,
+    "specVerificationSource": "computed-direct (same inputs; file absent in data dir)",
+    "specRepair": true,
+    "specRepairSource": "computed-direct (same inputs; file absent in data dir)",
+    "specCompilation": true,
+    "specCompilationSource": "computed-direct (same inputs; file absent in data dir)",
+    "specCount": 0,
+    "cdcTextPresent": false
+  },
+  "output": {
+    "questions": [
+      {
+        "id": "CLQ-001",
+        "target": "CDC2/SPEC1",
+        "question": "Aucun CDC2/SPEC1 fourni. Pouvez-vous fournir le cahier des charges (CDC2) et/ou les exigences SPEC1 (key/value) ?",
+        "options": [
+          "Fournir CDC2 textuel",
+          "Fournir SPEC1 (key/value)",
+          "Fournir les deux"
+        ],
+        "blocking": true,
+        "source": "input"
+      }
+    ],
+    "globalBlocking": true,
+    "unknowns": [
+      "CDC2/SPEC1 absents ou vides: clarification impossible (contexte insuffisant)."
+    ],
+    "validation_status": "incomplete",
+    "generatedAt": "2026-12-17T00:31:01.816Z",
+    "projectId": "cmxcgfelq00002ofc4sty18if",
+    "inputHash": "230a336e0ee04adf8fac593b5191014e33c79259c0aa196c808abe84c99e89ab",
+    "source": "CDC2+SPEC1+RequirementsStructure+SemanticIR+FunctionalIR+Feasibility+ParameterEngineering+ConstraintDependency+SpecificationVerification+RepairProposal+CompiledSpecification+RAG"
+  }
+}

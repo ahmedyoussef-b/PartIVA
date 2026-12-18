@@ -7,6 +7,67 @@ import { validateKicadFilePath } from '@/lib/pcb/kicad-path';
 // Nécessite `node:fs` pour la vérification d'existence du fichier : runtime Node obligatoire.
 export const runtime = 'nodejs';
 
+/**
+ * GET /api/pcb/projects/:id — Lit un projet et ses relations.
+ * Utilisé par l'UI et les tests de bout en bout pour vérifier l'état du flux.
+ */
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  try {
+    await requireAdmin();
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Unauthorized';
+    return NextResponse.json({ error: msg }, { status: msg === 'Forbidden' ? 403 : 401 });
+  }
+
+  try {
+    const project = await prisma.pcbProject.findUnique({
+      where: { id },
+      include: {
+        requirements: { orderBy: { createdAt: 'asc' } },
+        components: { orderBy: { createdAt: 'asc' } },
+        nets: { orderBy: { createdAt: 'asc' } },
+        checkpoints: { orderBy: { createdAt: 'desc' }, take: 5 },
+        versions: { orderBy: { version: 'desc' }, take: 5 },
+        validations: { orderBy: { createdAt: 'desc' }, take: 5 },
+      },
+    });
+
+    const latestForm = project
+      ? await prisma.requirementForm.findFirst({
+          where: { projectId: id },
+          orderBy: { createdAt: 'desc' },
+          select: { id: true, createdAt: true },
+        })
+      : null;
+    const requirementAnswers = latestForm
+      ? await prisma.requirementAnswer.findMany({
+          where: { formId: latestForm.id },
+          orderBy: { createdAt: 'asc' },
+          select: { blockId: true, questionId: true, answer: true, status: true, updatedAt: true },
+        })
+      : [];
+
+    if (!project) {
+      return NextResponse.json({ error: 'Projet introuvable' }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      project: {
+        ...project,
+        boardFileExists: project.kicadFilePath ? existsSync(project.kicadFilePath) : false,
+        latestRequirementFormId: latestForm?.id ?? null,
+        requirementAnswers,
+      },
+    });
+  } catch (e) {
+    console.error('[PCB:PROJECT] Erreur lecture', e);
+    return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });
+  }
+}
+
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 

@@ -1,0 +1,9 @@
+import { PrismaConfig } from '@prisma/cli'
+
+const config: PrismaConfig = {
+  schemas: ['./prisma/schema.prisma'],
+  // SQLite connection string - using relative path
+  connectionString: 'file:./prisma/dev.db'
+}
+
+export default config

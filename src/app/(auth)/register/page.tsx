@@ -39,7 +39,7 @@ export default function RegisterPage() {
       }
 
       toast.success('Bienvenue ! Votre compte client a été créé.');
-      const targetUrl = '/client/dashboard/creer-piece';
+      const targetUrl = '/client/dashboard/creer-piece/pcb';
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = targetUrl;
     } catch (err) {
@@ -152,7 +152,11 @@ export default function RegisterPage() {
             />
           </div>
 
-          <Button type="submit" disabled={loading} className="w-full gap-2 font-bold shadow-md">
+          <Button
+            type="submit"
+            disabled={loading}
+            className="h-auto w-full gap-2 font-bold whitespace-normal shadow-md"
+          >
             <UserPlus className="h-4 w-4" />
             {loading ? 'Activation en cours...' : 'Activer mon compte & Déposer une pièce'}
           </Button>

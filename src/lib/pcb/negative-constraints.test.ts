@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkConstraintViolations,
   extractNegativeConstraints,
+  neutralizeForbiddenTerms,
   reconcileConflicts,
 } from './negative-constraints';
 
@@ -114,5 +115,37 @@ describe('reconcileConflicts', () => {
       explanation: '',
     };
     expect(reconcileConflicts([item, { ...item }], ['relais'])).toHaveLength(1);
+  });
+});
+
+
+describe('M1.1 semantic shield (neutralize)', () => {
+  it('test 1: constraints=[] => compiled inchangé', () => {
+    const compiled = 'wifi activé sur la carte';
+    expect(neutralizeForbiddenTerms(compiled, [])).toBe(compiled);
+  });
+
+  it('test 2: terme interdit positif => neutralisé', () => {
+    const out = neutralizeForbiddenTerms('wifi activé sur la carte', ['wifi']);
+    expect(out).toContain('[terme interdit : wifi]');
+    expect(out).not.toContain('wifi activé');
+  });
+
+  it('test 3: négation préservée ("sans wifi") => inchangé', () => {
+    const compiled = 'Interface sans wifi, uniquement filaire.';
+    expect(neutralizeForbiddenTerms(compiled, ['wifi'])).toBe(compiled);
+  });
+
+  it('test 4: plusieurs occurrences positives => toutes neutralisées', () => {
+    const out = neutralizeForbiddenTerms('wifi en entrée et wifi en sortie', ['wifi']);
+    expect(out.match(/\[terme interdit : wifi\]/g)?.length).toBe(2);
+    expect(out.toLowerCase()).not.toMatch(/(^|[^:\[] )?wifi en/); // no raw positive wifi remains
+  });
+
+  it('test 5: déjà neutralisé => pas de double neutralisation', () => {
+    const compiled = '[terme interdit : wifi] déjà présent';
+    const out = neutralizeForbiddenTerms(compiled, ['wifi']);
+    expect(out).toBe(compiled);
+    expect(out).not.toContain('[[terme interdit');
   });
 });
