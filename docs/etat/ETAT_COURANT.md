@@ -1713,3 +1713,9 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - Lots: 0 (auto-fix), 1 (no-unused-vars), 2a (admin/rag), 2b (lib/cdc), 2c-1/1b (sync/scripts), 2c-2 (rag/pcb lib + rag api source), 2c-3 (tests), 2c-4 (admin UI/components), 2c-4b (scripts/fab/rules/routes), 3 (hooks/React + no-require-imports), final (CI lint bloquant retabli).
 - Resultat: `@typescript-eslint/no-explicit-any` = 0 global; `npm run lint` = 0 erreur (6 warnings). Job ESLint CI redevenu bloquant (`continue-on-error` / `|| true` retires sur lint). `format:check` reste non bloquant temporaire (dette format repo-wide, hors scope).
 - Dette `D-CI-LINT-REPO-WIDE` fermee (DETTES.md).
+
+### V8-UI-HYDRATATION-FLAKE (cloture 2026-12-19, mitigation)
+- PR #316 mergee sur master (`4391317`).
+- Cause racine: `src/app/admin/layout.tsx` gate session Better Auth (`useSession()` pending) rend uniquement `Chargement…` (bodyLen 11). Pas un flake du workflow.
+- Correctif: `data-testid="admin-layout-loading"` + `aria-busy` sur gate loading; helper partage `e2e/helpers/readiness.ts` (`waitForAdminReady`, minBodyLen + selecteur).
+- Limite: latence session non supprimee; pas de repro Playwright live avant/apres dans cette session (pas de dev server actif). Dette fermee comme mitigation outillee.

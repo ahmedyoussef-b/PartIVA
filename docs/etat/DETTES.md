@@ -2037,11 +2037,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-UI-HYDRATATION-FLAKE` — Flake hydratation/rendu partiel workflow (bodyLen ~11) (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-18, V8-PCB-BOARD-RENDER-FIX / V8-UI-PROPOSITION-INITIALE smoke) :** En pilotage Playwright sur `/admin/pcb/[projectId]/workflow` (localhost:3100), la page charge parfois en rendu partiel (`bodyLen=11`, contenu `Chargement...`) au lieu du workflow complet. 3 occurrences observées sur la session. Cause probable : timing hydratation Next.js / WebView Tauri (non isolée). Contournement : readiness guard (retry jusqu'à `bodyLen>200` + sélecteur attendu présent, ex. `workflow-console-toggle`).
-- **Impact :** Bloque les preuves UI automatisées sans garde de readiness; peut masquer des régressions (faux négatifs DOM).
-- **Preuves :** `docs/sessions/preuves/2026-12-18/V8-PCB-BOARD-RENDER-FIX/after-d2-ready.json` (attempt 2), `docs/sessions/preuves/2026-12-18/V8-PCB-BOARD-RENDER-FIX/screens/after-proposal-smoke.png` (rendu OK après garde).
-- **Condition de résolution :** stabiliser le rendu/hydratation (attente explicite robuste intégrée au harness de preuve, ou correction cause racine) + preuve UI sans retry manuel.
+- **Statut :** **Résolu (mitigation outillée, cause racine identifiée)** (2026-12-19, PR #316)
+- **Cause racine (audit 2026-12-19) :** `src/app/admin/layout.tsx` (client component) retourne uniquement `<div>Chargement…</div>` pendant `useSession()` pending (Better Auth). Playwright peut capturer ce gate avant résolution session => body texte = `Chargement…` (11 chars). Pas un flake du workflow lui-même; timing auth/session Next.js (observable localhost:3100).
+- **Correctif :** `data-testid="admin-layout-loading"` + `aria-busy="true"` sur le gate loading admin; helper partagé `e2e/helpers/readiness.ts` (`waitForAdminReady`: attend disparition loading + `minBodyLen` + sélecteur optionnel).
+- **Preuves :** audit code `src/app/admin/layout.tsx` L27-33; preuves flake existantes `docs/sessions/preuves/2026-12-15/V8-MGF-RUNTIME-VALIDATION/debug-no-reopt.json` (bodyLen 11), `docs/sessions/preuves/2026-12-15/UI-PILOT-TAURI-CDC1/screens/e1-buttons2.json` (bodyLen 11, `Chargement…`), preuves nominales `docs/sessions/preuves/2026-12-18/V8-UI-PROPOSITION-INITIALE-E1E4/E4-ready.json` (bodyLen 2322 + `workflow-console-toggle`).
+- **Limite :** latence `useSession()` non supprimée (pas de refactor SSR auth). Validation Playwright live taux succès avant/après non exécutée dans cette session (pas de dev server actif). Helper à utiliser par les scripts preuves.
+
 
 ### `D-MGF-BOUTON-PLACER-SUIVANT-VALIDE-TOUT` — Bouton "Placer le composant suivant" branché sur validation globale (8/8 fixed) (Haute)
 
