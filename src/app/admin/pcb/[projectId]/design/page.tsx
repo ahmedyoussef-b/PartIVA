@@ -3,11 +3,16 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 
-type Design1 = any;
+type Design1 = {
+  validation?: { verdict?: string; checkedAt?: string; checklist?: Array<{ id?: string; ok?: boolean; level?: string; label?: string; detail?: string }>; blockers?: string[]; warnings?: string[] };
+  generatedAt?: string; status?: string;
+  netlist?: { components?: unknown[]; nets?: unknown[] };
+  placement?: unknown; drcErc?: unknown; simulations?: unknown; ragCitations?: unknown;
+} | null;
 
 function isTauriDesktop() {
   if (typeof window === 'undefined') return false;
-  const w = window as any;
+  const w = window as unknown as { __TAURI_INTERNALS__?: unknown; __TAURI__?: unknown; isTauri?: unknown };
   return !!(w.__TAURI_INTERNALS__ || w.__TAURI__ || w.isTauri);
 }
 
@@ -50,8 +55,8 @@ export default function PcbDesignPage() {
         const c = await cdcRes.json().catch(() => null);
         if (c?.compiled) setSpecText(String(c.compiled));
       }
-    } catch (e: any) {
-      setError(e?.message || 'Erreur chargement');
+    } catch (e: unknown) {
+      setError((e as { message?: string })?.message || 'Erreur chargement');
     } finally {
       setLoading(false);
     }
@@ -67,8 +72,8 @@ export default function PcbDesignPage() {
       if (!res.ok) throw new Error(j?.error || 'Erreur génération');
       setDesign(j.design);
       setMsg('DESIGN1 généré.');
-    } catch (e: any) {
-      setError(e?.message || 'Erreur génération');
+    } catch (e: unknown) {
+      setError((e as { message?: string })?.message || 'Erreur génération');
     } finally { setLoading(false); }
   }
 
@@ -80,8 +85,8 @@ export default function PcbDesignPage() {
       if (!res.ok) throw new Error(j?.error || 'Erreur validation');
       setMsg(`Verdict: ${j.verdict} (${(j.blockers || []).length} bloqueur(s))`);
       await loadAll();
-    } catch (e: any) {
-      setError(e?.message || 'Erreur validation');
+    } catch (e: unknown) {
+      setError((e as { message?: string })?.message || 'Erreur validation');
     } finally { setValidating(false); }
   }
 
@@ -93,7 +98,7 @@ export default function PcbDesignPage() {
       if (!res.ok) throw new Error(j?.error || 'Erreur sync');
       if (j.design1) setDesign(j.design1);
       setMsg('Sync web récupérée (CDC/SPEC/DESIGN/GERBER disponibles).');
-    } catch (e: any) { setError(e?.message || 'Erreur sync'); }
+    } catch (e: unknown) { setError((e as { message?: string })?.message || 'Erreur sync'); }
     finally { setLoading(false); }
   }
 
@@ -105,7 +110,7 @@ export default function PcbDesignPage() {
       const j = await res.json();
       if (!res.ok) throw new Error(j?.error || 'Erreur sync');
       setMsg('DESIGN1 synchronisé vers le web.');
-    } catch (e: any) { setError(e?.message || 'Erreur sync'); }
+    } catch (e: unknown) { setError((e as { message?: string })?.message || 'Erreur sync'); }
     finally { setLoading(false); }
   }
 
@@ -146,18 +151,18 @@ export default function PcbDesignPage() {
               </p>
               <p style={{ fontSize: 12, color: '#666' }}>Vérifié le {design.validation.checkedAt}</p>
               <ul style={{ marginTop: 8 }}>
-                {checklist.map((c: any) => (
-                  <li key={c.id} style={{ marginBottom: 6 }}>
+                {checklist.map((c, idx) => (
+                  <li key={c.id || idx} style={{ marginBottom: 6 }}>
                     <strong style={{ color: c.ok ? '#0a7a2f' : '#b00020' }}>{c.ok ? 'OK' : 'KO'}</strong>{' '}
                     <span>[{c.level}] {c.label}</span>
                     <div style={{ fontSize: 12, color: '#555' }}>{c.detail}</div>
                   </li>
                 ))}
               </ul>
-              {design.validation.blockers?.length > 0 && (
+              {(design?.validation?.blockers?.length ?? 0) > 0 && (
                 <div style={{ marginTop: 8, background: '#fff5f5', padding: 8 }}>
                   <strong>Bloqueurs:</strong>
-                  <ul>{design.validation.blockers.map((b: string, i: number) => <li key={i}>{b}</li>)}</ul>
+                  <ul>{(design?.validation?.blockers || []).map((b: string, i: number) => <li key={i}>{b}</li>)}</ul>
                 </div>
               )}
             </div>

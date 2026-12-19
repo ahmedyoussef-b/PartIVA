@@ -43,7 +43,7 @@ export default function MagasinPage() {
       const groups: Record<string, boolean> = {};
       for (const r of data) groups[groupKey(r)] = true;
       setOpenGroups((prev) => ({ ...groups, ...prev }));
-    } catch (e: any) { setErr(String(e?.message || e)); }
+    } catch (e: unknown) { setErr(String((e as { message?: unknown })?.message || e)); }
     finally { setLoading(false); }
   }
 
@@ -58,11 +58,11 @@ export default function MagasinPage() {
       const id = json.id;
       await fetch('/api/pcb/sourcing/audit', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, price: form.price === '' ? 0 : Number(form.price), stock: form.stock === '' ? 0 : Number(form.stock), currency: form.currency || 'DT', stockStatus: form.stockStatus }) });
       setForm({ ...emptyForm }); setMsg('Composant ajouté.'); await load();
-    } catch (e: any) { setErr(String(e?.message || e)); }
+    } catch (e: unknown) { setErr(String((e as { message?: unknown })?.message || e)); }
   }
 
   function startEdit(r: Row) { setEditing((p) => ({ ...p, [r.catalogId]: { ...r } })); }
-  function changeEdit(id: string, key: string, value: any) { setEditing((p) => ({ ...p, [id]: { ...(p[id] || {}), [key]: value } })); }
+  function changeEdit(id: string, key: string, value: string | number) { setEditing((p) => ({ ...p, [id]: { ...(p[id] || {}), [key]: value } })); }
   async function saveEdit(id: string) {
     const e = editing[id]; if (!e) return;
     setMsg(null); setErr(null);
@@ -70,7 +70,7 @@ export default function MagasinPage() {
       const res = await fetch('/api/pcb/sourcing/audit', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, name: e.name, type: e.type, category: e.category, symbol: e.symbol, footprint: e.footprint, supplier: e.supplier, supplierRef: e.supplierRef, price: e.price, stock: e.stock, currency: e.currency || 'DT', stockStatus: e.stockStatus }) });
       const json = await res.json(); if (!res.ok || json?.error) throw new Error(json?.error || `HTTP ${res.status}`);
       setEditing((p) => { const n = { ...p }; delete n[id]; return n; }); setMsg('Composant mis à jour.'); await load();
-    } catch (e: any) { setErr(String(e?.message || e)); }
+    } catch (e: unknown) { setErr(String((e as { message?: unknown })?.message || e)); }
   }
   async function deleteByName(name: string) {
     if (!confirm(`Supprimer "${name}" ?`)) return;
@@ -79,7 +79,7 @@ export default function MagasinPage() {
       const res = await fetch('/api/pcb/sourcing/audit', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
       const json = await res.json(); if (!res.ok || json?.error) throw new Error(json?.error || `HTTP ${res.status}`);
       setMsg(`Supprimé (${json.deleted ?? 0}).`); await load();
-    } catch (e: any) { setErr(String(e?.message || e)); }
+    } catch (e: unknown) { setErr(String((e as { message?: unknown })?.message || e)); }
   }
 
   const totalValue = rows.reduce((acc, r) => acc + (Number(r.price || 0) * Number(r.stock || 0)), 0);
@@ -117,7 +117,7 @@ export default function MagasinPage() {
         <h2 className="font-semibold flex items-center gap-2"><Plus className="h-4 w-4" />Ajouter un composant</h2>
         <div className="grid gap-2 md:grid-cols-4">
           {([['name','Nom*'],['type','Type'],['category','Catégorie'],['symbol','Symbole'],['footprint','Empreinte'],['supplier','Fournisseur'],['supplierRef','Réf fournisseur'],['price','Prix (DT)'],['currency','Devise'],['stock','Stock'],['stockStatus','Statut stock']] as const).map(([k,label]) => (
-            <label key={k} className="text-xs space-y-1"><span className="text-muted-foreground">{label}</span><input className="w-full rounded-md border bg-background px-2 py-2 text-sm" value={(form as any)[k]} onChange={(e)=>setForm((p)=>({ ...p, [k]: e.target.value }))} /></label>
+            <label key={k} className="text-xs space-y-1"><span className="text-muted-foreground">{label}</span><input className="w-full rounded-md border bg-background px-2 py-2 text-sm" value={(form as unknown as Record<string, string>)[k]} onChange={(e)=>setForm((p)=>({ ...p, [k]: e.target.value }))} /></label>
           ))}
         </div>
         <button onClick={createItem} className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground">Ajouter</button>
@@ -149,7 +149,7 @@ export default function MagasinPage() {
                 <div className="border-t p-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {items.map((r) => {
                     const e = editing[r.catalogId]; const isEditing = !!e;
-                    const v = (k: keyof Row) => (e && e[k] !== undefined ? e[k] : r[k]) as any;
+                    const v = (k: keyof Row): string | number => ((e && e[k] !== undefined ? e[k] : r[k]) ?? '') as string | number;
                     return (
                       <div key={r.catalogId} className="rounded-md border p-3 space-y-2 bg-background">
                         <div className="flex items-start justify-between gap-2">
@@ -198,7 +198,7 @@ function groupKey(r: Row) {
   return type ? `${cat} / ${type}` : cat;
 }
 
-function Field({ label, editing, value, onChange, fallback }: { label: string; editing: boolean; value: any; onChange: (v: string) => void; fallback: string }) {
+function Field({ label, editing, value, onChange, fallback }: { label: string; editing: boolean; value: string | number; onChange: (v: string) => void; fallback: string }) {
   return (
     <label className="space-y-1">
       <div className="text-muted-foreground">{label}</div>

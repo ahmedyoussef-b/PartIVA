@@ -9,6 +9,7 @@ import { integrateProject } from '@/lib/net/integration';
 import { checkElectricalCompatibility } from '@/lib/net/compatibility';
 import { optimizeNetlist } from '@/lib/net/optimizer';
 import type { Design1 } from '@/lib/pcb/design/types';
+import type { ElectricalGraph } from '@/lib/net/graph';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,9 +19,9 @@ async function readJson<T>(p: string): Promise<T> { return JSON.parse(await read
 export default async function NetDiagnosticsPage({ params }: Props) {
   const { projectId } = await params;
   const root = process.cwd();
-  let graph: any; let design: Design1;
+  let graph: ElectricalGraph; let design: Design1;
   try {
-    graph = await readJson<any>(path.join(root, 'data', 'pcb-flux', projectId, 'placement-graph.json'));
+    graph = await readJson<ElectricalGraph>(path.join(root, 'data', 'pcb-flux', projectId, 'placement-graph.json'));
     design = await readJson<Design1>(path.join(root, 'data', 'pcb-designs', `${projectId}.json`));
   } catch { notFound(); }
 
@@ -28,10 +29,10 @@ export default async function NetDiagnosticsPage({ params }: Props) {
   const inference = await inferConnections({ projectId, graph, normalized, design, useLlm: false });
   const constraints = validateConstraints({ graph, design });
   const power = checkPowerGround(graph, design);
-  const pinsU1 = (graph.pins as any[]).filter((p) => p.component_id === `cmp:${projectId}:U1`);
-  const pinsC1 = (graph.pins as any[]).filter((p) => p.component_id === `cmp:${projectId}:C1`);
-  const compatU1 = pinsU1.map((p) => { const net = (graph.nets as any[]).find((n) => (n.connected_pin_ids ?? []).includes(p.pin_id)); return { pin: p.pin_id, net: net?.net_name ?? net?.name ?? null, ...checkElectricalCompatibility(p, net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) }; });
-  const compatC1 = pinsC1.map((p) => { const net = (graph.nets as any[]).find((n) => (n.connected_pin_ids ?? []).includes(p.pin_id)); return { pin: p.pin_id, net: net?.net_name ?? net?.name ?? null, ...checkElectricalCompatibility(p, net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) }; });
+  const pinsU1 = graph.pins.filter((p) => p.component_id === `cmp:${projectId}:U1`);
+  const pinsC1 = graph.pins.filter((p) => p.component_id === `cmp:${projectId}:C1`);
+  const compatU1 = pinsU1.map((p) => { const pr = p as unknown as Record<string, unknown>; const net = graph.nets.find((n) => (((n as unknown as Record<string, unknown>).connected_pin_ids as string[] | undefined) ?? []).includes(String(pr.pin_id))); const nr = net as unknown as Record<string, unknown> | undefined; return { pin: pr.pin_id, net: nr?.net_name ?? nr?.name ?? null, ...checkElectricalCompatibility(p as never, (net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) as never) }; });
+  const compatC1 = pinsC1.map((p) => { const pr = p as unknown as Record<string, unknown>; const net = graph.nets.find((n) => (((n as unknown as Record<string, unknown>).connected_pin_ids as string[] | undefined) ?? []).includes(String(pr.pin_id))); const nr = net as unknown as Record<string, unknown> | undefined; return { pin: pr.pin_id, net: nr?.net_name ?? nr?.name ?? null, ...checkElectricalCompatibility(p as never, (net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) as never) }; });
   const state = await getProposalState(projectId);
   const optimization = optimizeNetlist([
     { name: 'GND', pins: ['U1.1', 'C1.2', 'U1.1'] },
@@ -52,9 +53,9 @@ export default async function NetDiagnosticsPage({ params }: Props) {
       <section data-testid="diag-pins" className="rounded border p-2">
         <h2 className="font-semibold">Pin Intelligence (E.3-k) â€” U1/C1</h2>
         <div data-testid="diag-pins-u1-count">U1 pins={pinsU1.length}</div>
-        <pre data-testid="diag-pins-u1">{JSON.stringify(pinsU1.map((p: any) => ({ id: p.pin_id, functions: p.functions, source: p.source_references, validation_status: p.validation_status, needs_review: p.validation_status === 'needs_review' })), null, 2)}</pre>
+        <pre data-testid="diag-pins-u1">{JSON.stringify(pinsU1.map((p) => { const pr = p as unknown as Record<string, unknown>; return { id: pr.pin_id, functions: pr.functions, source: pr.source_references, validation_status: pr.validation_status, needs_review: pr.validation_status === 'needs_review' }; }), null, 2)}</pre>
         <div data-testid="diag-pins-c1-count">C1 pins={pinsC1.length}</div>
-        <pre data-testid="diag-pins-c1">{JSON.stringify(pinsC1.map((p: any) => ({ id: p.pin_id, functions: p.functions, source: p.source_references, validation_status: p.validation_status, needs_review: p.validation_status === 'needs_review' })), null, 2)}</pre>
+        <pre data-testid="diag-pins-c1">{JSON.stringify(pinsC1.map((p) => { const pr = p as unknown as Record<string, unknown>; return { id: pr.pin_id, functions: pr.functions, source: pr.source_references, validation_status: pr.validation_status, needs_review: pr.validation_status === 'needs_review' }; }), null, 2)}</pre>
       </section>
       <section data-testid="diag-compat" className="rounded border p-2">
         <h2 className="font-semibold">CompatibilitÃ© Ã©lectrique (E.3-f)</h2>

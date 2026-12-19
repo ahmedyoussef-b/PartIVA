@@ -153,9 +153,9 @@ export function RequirementForm({
           // 1) source stable: réponses persistées (questionId ↔ BDD)
           const direct = normalizeCompiledAnswers(
             (savedAnswers.length > 0 ? savedAnswers : reqs).map((r: { category?: string; key?: string; value?: string; status?: string; blockId?: string; questionId?: string; answer?: string }) => ({
-              blockId: (r as any).blockId ?? r.category,
-              questionId: (r as any).questionId ?? r.key,
-              answer: (r as any).answer ?? r.value,
+              blockId: r.blockId ?? r.category,
+              questionId: r.questionId ?? r.key,
+              answer: r.answer ?? r.value,
               status: r.status || 'proposed',
             })),
           );

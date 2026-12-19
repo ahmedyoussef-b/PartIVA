@@ -5,15 +5,15 @@ import { useParams } from 'next/navigation';
 
 function isTauriDesktop() {
   if (typeof window === 'undefined') return false;
-  const w = window as any;
+  const w = window as unknown as { __TAURI_INTERNALS__?: unknown; __TAURI__?: unknown; isTauri?: unknown };
   return !!(w.__TAURI_INTERNALS__ || w.__TAURI__ || w.isTauri);
 }
 
 export default function PcbFabPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = String(params?.projectId || '');
-  const [design, setDesign] = useState<any>(null);
-  const [gerber, setGerber] = useState<any>(null);
+  const [design, setDesign] = useState<{ projectName?: string; netlist?: { components?: unknown[]; nets?: unknown[] }; placement?: { board?: unknown }; validation?: { verdict?: string } } | null>(null);
+  const [gerber, setGerber] = useState<{ validation?: { verdict?: string; blockers?: string[] }; files?: unknown[]; bom?: { items?: unknown[]; csv?: string }; cpl?: { items?: unknown[]; csv?: string }; drc?: unknown; routing?: unknown; ragCitations?: unknown; [k: string]: unknown } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export default function PcbFabPage() {
       ]);
       setDesign(dRes.ok ? (await dRes.json()).design : null);
       setGerber(gRes.ok ? (await gRes.json()).gerber : null);
-    } catch (e: any) { setError(e?.message || 'Erreur chargement'); }
+    } catch (e: unknown) { setError((e as { message?: string })?.message || 'Erreur chargement'); }
     finally { setLoading(false); }
   }
 
@@ -44,7 +44,7 @@ export default function PcbFabPage() {
       const j = await res.json();
       if (!res.ok) throw new Error(j?.error || 'Erreur génération');
       setGerber(j.gerber); setMsg('GERBER1 généré.');
-    } catch (e: any) { setError(e?.message || 'Erreur génération'); }
+    } catch (e: unknown) { setError((e as { message?: string })?.message || 'Erreur génération'); }
     finally { setLoading(false); }
   }
 
@@ -56,7 +56,7 @@ export default function PcbFabPage() {
       if (!res.ok) throw new Error(j?.error || 'Erreur validation');
       setMsg(`Verdict: ${j.verdict} (${(j.blockers || []).length} bloqueur(s))`);
       await loadAll();
-    } catch (e: any) { setError(e?.message || 'Erreur validation'); }
+    } catch (e: unknown) { setError((e as { message?: string })?.message || 'Erreur validation'); }
     finally { setLoading(false); }
   }
 
@@ -69,7 +69,7 @@ export default function PcbFabPage() {
       if (j.design1) setDesign(j.design1);
       if (j.gerber1) setGerber(j.gerber1);
       setMsg('Sync web récupérée.');
-    } catch (e: any) { setError(e?.message || 'Erreur sync'); }
+    } catch (e: unknown) { setError((e as { message?: string })?.message || 'Erreur sync'); }
     finally { setLoading(false); }
   }
 
@@ -81,11 +81,11 @@ export default function PcbFabPage() {
       const j = await res.json();
       if (!res.ok) throw new Error(j?.error || 'Erreur sync');
       setMsg('DESIGN1/GERBER1 synchronisés vers le web.');
-    } catch (e: any) { setError(e?.message || 'Erreur sync'); }
+    } catch (e: unknown) { setError((e as { message?: string })?.message || 'Erreur sync'); }
     finally { setLoading(false); }
   }
 
-  const checklist = gerber?.validation?.checklist || [];
+  const checklist = (gerber?.validation as { checklist?: Array<{ id?: string; ok?: boolean; level?: string; label?: string; detail?: string }> } | undefined)?.checklist || [];
 
   return (
     <div style={{ padding: 24, maxWidth: 1400, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
@@ -118,8 +118,8 @@ export default function PcbFabPage() {
           {!gerber?.validation ? <p>Aucune validation.</p> : (
             <div>
               <p style={{ fontSize: 18, fontWeight: 700, color: gerber.validation.verdict === 'VERT' ? '#0a7a2f' : '#b00020' }}>{gerber.validation.verdict}</p>
-              <ul>{checklist.map((c: any) => <li key={c.id}><strong style={{ color: c.ok ? '#0a7a2f' : '#b00020' }}>{c.ok ? 'OK' : 'KO'}</strong> [{c.level}] {c.label} <div style={{ fontSize: 12, color: '#555' }}>{c.detail}</div></li>)}</ul>
-              {gerber.validation.blockers?.length > 0 && <div style={{ background: '#fff5f5', padding: 8 }}><strong>Bloqueurs:</strong><ul>{gerber.validation.blockers.map((b: string, i: number) => <li key={i}>{b}</li>)}</ul></div>}
+              <ul>{checklist.map((c, idx) => <li key={c.id || idx}><strong style={{ color: c.ok ? '#0a7a2f' : '#b00020' }}>{c.ok ? 'OK' : 'KO'}</strong> [{c.level}] {c.label} <div style={{ fontSize: 12, color: '#555' }}>{c.detail}</div></li>)}</ul>
+              {(gerber.validation.blockers?.length ?? 0) > 0 && <div style={{ background: '#fff5f5', padding: 8 }}><strong>Bloqueurs:</strong><ul>{(gerber.validation.blockers || []).map((b: string, i: number) => <li key={i}>{b}</li>)}</ul></div>}
             </div>
           )}
         </section>
