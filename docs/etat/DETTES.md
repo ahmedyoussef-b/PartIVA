@@ -1804,11 +1804,14 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Résolution (2026-12-19) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma), alignée sur CDC-9..13. Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
 
 
-### `D-CDC-CONSTRAINTS-NON-PROUVE` — Constraint & Dependency (preuve HTTP partielle) (Moyenne)
+### `D-CDC-CONSTRAINTS-NON-PROUVE` — Constraint & Dependency (preuve HTTP partielle, cause identifiée) (Moyenne)
 
-- **Statut :** **Partiellement prouvé (HTTP exécuté, artefact null / non régénéré)** (2026-12-19, requalif)
-- **Preuve :** POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. `constraintsDependencies` retourné **null** sur ce run; `data/pcb-cdc/cmxcgfelq00002ofc4sty18if/constraints.json` **non régénéré** (ancien fichier 2026-12-15 conservé). Les artefacts aval (specVerification/specRepair/specCompilation/clarification) signalent explicitement `ConstraintDependency` manquant (SV-005 / CLQ-002/003) — échec non bloquant, traçable.
-- **Limite :** preuve d'exécution HTTP + échec explicite tracé; **pas de preuve d'un artefact constraints valide** sur CDC1 réel dans ce run. UI non exposée. Rerun dédié nécessaire pour preuve de succès.
+- **Statut :** **Partiellement prouvé (cause identifiée ; artefact null sur run LLM en échec)** (2026-12-19)
+- **Preuve runtime (2026-12-19):** POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. `constraintsDependencies` retourné **null** ; `constraints.json` non régénéré. Artefacts aval (SV-005 / CLQ) signalent l'absence — échec non bloquant, traçable.
+- **Cause racine (audit 2026-12-19, code):** prérequis présents (semanticIr/functionalIr/requirementsStructure/feasibility/parametersEngineering non null) => `buildConstraintDependency` exécuté. Exception LLM (ex. timeout `callGroq` 30s) remontée puis avalée par `catch` non bloquant `src/app/api/pcb/analyze/route.ts` => `constraintsDependencies` restait `null` silencieux, sans écriture fichier. (Les gardes `hasSignal`/guard lock renvoient un objet needs_review, pas null.)
+- **Correctif observabilité (PR #331 / 1d56aa1):** la route capture maintenant l'erreur (`constraintsDependenciesError`: message ou `prerequis_manquants`) dans la réponse JSON ; comportement non bloquant inchangé. Ne garantit pas un artefact valide, mais rend l'échec explicite.
+- **Limite :** pas de preuve d'un artefact constraints valide sur CDC1 réel dans ce run (échec LLM transitoire). Rerun dédié nécessaire pour preuve de succès (dépend LLM/rate-limit).
+
 
 
 
