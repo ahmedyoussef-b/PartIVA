@@ -29,12 +29,12 @@ export interface ClarificationInput {
   projectId?: string;
   spec?: Array<{ key: string; value: string; category?: string; status?: string; source?: string | null }>;
   cdcText?: string;
-  requirementsStructure?: any | null;
-  semanticIr?: any | null;
-  functionalIr?: any | null;
-  feasibility?: any | null;
-  parameters?: any | null;
-  constraints?: any | null;
+  requirementsStructure?: unknown;
+  semanticIr?: unknown;
+  functionalIr?: unknown;
+  feasibility?: unknown;
+  parameters?: unknown;
+  constraints?: unknown;
   verification?: SpecificationVerification | null;
   repair?: RepairProposal | null;
   compilation?: CompiledSpecification | null;

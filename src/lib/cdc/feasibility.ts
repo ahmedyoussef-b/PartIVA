@@ -115,7 +115,7 @@ export function parseFeasibilityAnalysis(
   raw: string,
   meta?: { projectId?: string; inputHash?: string; ragHitsCount?: number },
 ): FeasibilityAnalysis {
-  let parsed: any = {};
+  let parsed: Record<string, unknown> = {};
   try {
     parsed = JSON.parse(raw);
   } catch {
@@ -182,7 +182,12 @@ export async function buildFeasibilityAnalysis(
     const hits = await (options.searchRagFn ?? searchRag)('rag_spec', ragQuery, 5);
     ragHitsCount = hits.length;
     if (hits.length > 0) {
-      ragContext = hits.map((h: any, i: number) => `- [RAG${i + 1}] ${((h.chunk?.content || h.content || '') as string).slice(0, 300)}`).join('\n');
+      ragContext = hits.map((h: unknown, i: number) => {
+        const rec = h as Record<string, unknown>;
+        const chunk = rec.chunk as Record<string, unknown> | undefined;
+        const content = (chunk?.content ?? rec.content ?? '') as string;
+        return `- [RAG${i + 1}] ${String(content).slice(0, 300)}`;
+      }).join('\n');
     }
   } catch {
     // non bloquant

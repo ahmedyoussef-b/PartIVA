@@ -23,7 +23,7 @@ describe('CDC-5 - Engineering Feasibility', () => {
   it('produit des assessments faisabilité avec RAG injecté', async () => {
     const fa = await buildFeasibilityAnalysis(reqs, semantic, functional, {
       projectId: 'p1',
-      searchRagFn: async () => [{ chunk: { content: 'PCB thermal sensor guidelines' } } as any],
+      searchRagFn: async () => [{ chunk: { content: 'PCB thermal sensor guidelines' } }] as unknown as Parameters<typeof extractFeasibility>[1]['searchRagFn'],
       callLlm: async () => JSON.stringify({
         assessments: [
           { requirementId: 'FR-001', feasible: 'yes', constraints: ['Capteur température requis'], limitations: [], recommendations: ['Vérifier plage'], source: 'RequirementsStructure', validation_status: 'needs_review' },

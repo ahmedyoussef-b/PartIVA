@@ -41,12 +41,12 @@ const fullInput = {
     { key: 'board_width_mm', value: '50', category: 'mechanical' },
   ],
   cdcText: 'Carte 50x30mm alimentation 5V USB-C avec LED',
-  requirementsStructure: { validation_status: 'valid', requirements: [{ id: 'R1' }] } as any,
-  semanticIr: { validation_status: 'valid', intents: [{ id: 'I1' }] } as any,
-  functionalIr: { validation_status: 'valid', functions: [{ id: 'F1', name: 'Alimenter' }], subFunctions: [] } as any,
-  feasibility: { validation_status: 'valid' } as any,
-  parameters: { validation_status: 'valid', parameters: [{ id: 'P1', name: 'input_voltage', value: '5', unit: 'V', category: 'electrical' }] } as any,
-  constraints: { validation_status: 'valid', constraints: [{ id: 'C1', type: 'electrical', description: '5V max', severity: 'hard' }], dependencies: [] } as any,
+  requirementsStructure: { validation_status: 'valid', requirements: [{ id: 'R1' }] } as unknown as import('./requirements-struct').RequirementsStructure,
+  semanticIr: { validation_status: 'valid', intents: [{ id: 'I1' }] } as unknown as import('./semantic-ir').SemanticIR,
+  functionalIr: { validation_status: 'valid', functions: [{ id: 'F1', name: 'Alimenter' }], subFunctions: [] } as unknown as import('./functional-ir').FunctionalIR,
+  feasibility: { validation_status: 'valid' } as unknown as import('./feasibility').FeasibilityAnalysis,
+  parameters: { validation_status: 'valid', parameters: [{ id: 'P1', name: 'input_voltage', value: '5', unit: 'V', category: 'electrical' }] } as unknown as import('./parameters').ParameterEngineering,
+  constraints: { validation_status: 'valid', constraints: [{ id: 'C1', type: 'electrical', description: '5V max', severity: 'hard' }], dependencies: [] } as unknown as import('./constraints').ConstraintDependency,
   verification: verificationOk,
   repair: repairEmpty,
   ragHitsCount: 0,
@@ -54,7 +54,7 @@ const fullInput = {
 
 describe('buildSpecCompilation (CDC-11)', () => {
   it('compilation complète => globalReady true + valid', () => {
-    const out = buildSpecCompilation(fullInput as any);
+    const out = buildSpecCompilation(fullInput as unknown as Parameters<typeof buildSpecCompilation>[0]);
     expect(out.globalReady).toBe(true);
     expect(out.validation_status).toBe('valid');
     expect(out.unknowns.filter((u) => u.includes('non prête'))).toEqual([]);
@@ -64,14 +64,14 @@ describe('buildSpecCompilation (CDC-11)', () => {
   });
 
   it('compilation partielle (verification KO) => globalReady false + unknowns', () => {
-    const out = buildSpecCompilation({ ...fullInput, verification: verificationBad } as any);
+    const out = buildSpecCompilation({ ...fullInput, verification: verificationBad } as unknown as Parameters<typeof buildSpecCompilation>[0]);
     expect(out.globalReady).toBe(false);
     expect(out.validation_status).toBe('needs_review');
     expect(out.unknowns.some((u) => u.includes('CDC-9 globalOk != true'))).toBe(true);
   });
 
   it('SPEC1 vide => incomplete + unknowns explicites', () => {
-    const out = buildSpecCompilation({ ...fullInput, spec: [] } as any);
+    const out = buildSpecCompilation({ ...fullInput, spec: [] } as unknown as Parameters<typeof buildSpecCompilation>[0]);
     expect(out.validation_status).toBe('incomplete');
     expect(out.globalReady).toBe(false);
     expect(out.unknowns.some((u) => u.includes('SPEC1 absent ou vide'))).toBe(true);
@@ -80,9 +80,9 @@ describe('buildSpecCompilation (CDC-11)', () => {
   it('section manquante (parameters/constraints absents) => globalReady false', () => {
     const out = buildSpecCompilation({
       ...fullInput,
-      parameters: { validation_status: 'valid', parameters: [] } as any,
-      constraints: { validation_status: 'valid', constraints: [], dependencies: [] } as any,
-    } as any);
+      parameters: { validation_status: 'valid', parameters: [] } as unknown as import('./parameters').ParameterEngineering,
+      constraints: { validation_status: 'valid', constraints: [], dependencies: [] } as unknown as import('./constraints').ConstraintDependency,
+    } as unknown as Parameters<typeof buildSpecCompilation>[0]);
     expect(out.globalReady).toBe(false);
     const electrical = out.sections.find((s) => s.name === 'electrical');
     const constraints = out.sections.find((s) => s.name === 'constraints');
@@ -97,14 +97,14 @@ describe('buildSpecCompilation (CDC-11)', () => {
     const out = buildSpecCompilation({
       ...fullInput,
       verification: verificationBad,
-      repair: { ...repairEmpty, validation_status: 'needs_review', globalRepairable: true, proposals: [{ checkId: 'SV-003' }] as any },
-    } as any);
+      repair: { ...repairEmpty, validation_status: 'needs_review', globalRepairable: true, proposals: [{ checkId: 'SV-003' }] as unknown as RepairProposal['proposals'] },
+    } as unknown as Parameters<typeof buildSpecCompilation>[0]);
     const ver = out.sections.find((s) => s.name === 'verification');
     const rep = out.sections.find((s) => s.name === 'repair');
     expect(ver?.status).toBe('present');
-    expect((ver?.content as any).globalOk).toBe(false);
+    expect((ver?.content as Record<string, unknown>).globalOk).toBe(false);
     expect(rep?.status).toBe('present');
-    expect((rep?.content as any).globalRepairable).toBe(true);
-    expect((rep?.content as any).proposalsCount).toBe(1);
+    expect((rep?.content as Record<string, unknown>).globalRepairable).toBe(true);
+    expect((rep?.content as Record<string, unknown>).proposalsCount).toBe(1);
   });
 });

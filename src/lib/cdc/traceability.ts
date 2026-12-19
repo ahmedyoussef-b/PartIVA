@@ -27,16 +27,16 @@ export interface TraceabilityInput {
   cdc1Text?: string;
   cdc2Text?: string; // aka cdcText
   spec?: Array<{ key: string; value: string; category?: string; status?: string; source?: string | null }>;
-  requirementsStructure?: any | null;
-  semanticIr?: any | null;
-  functionalIr?: any | null;
-  feasibility?: any | null;
-  parameters?: any | null;
-  constraints?: any | null;
-  verification?: any | null;
-  repair?: any | null;
-  compilation?: any | null;
-  clarification?: any | null;
+  requirementsStructure?: unknown;
+  semanticIr?: unknown;
+  functionalIr?: unknown;
+  feasibility?: unknown;
+  parameters?: unknown;
+  constraints?: unknown;
+  verification?: unknown;
+  repair?: unknown;
+  compilation?: unknown;
+  clarification?: unknown;
   ragHitsCount?: number;
 }
 

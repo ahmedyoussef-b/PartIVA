@@ -18,7 +18,7 @@ describe('CDC-6 - Parameter Engineering', () => {
   it('conserve un paramètre confirmé explicite (valeur prouvée)', async () => {
     const pe = await buildParameterEngineering(reqs, feas, semantic, functional, {
       projectId: 'p1',
-      searchRagFn: async () => [{ chunk: { content: '5V rail standard' } } as any],
+      searchRagFn: async () => [{ chunk: { content: '5V rail standard' } }] as unknown as Parameters<typeof extractParameters>[1]['searchRagFn'],
       callLlm: async () => JSON.stringify({
         parameters: [
           { id: 'x', name: 'tension_alimentation', category: 'electrical', value: 5, unit: 'V', min: null, max: null, tolerance: null, appliesTo: ['FR-001'], status: 'confirmed', source: 'CDC1', derivedFrom: 'FR-001', validation_status: 'needs_review' }
