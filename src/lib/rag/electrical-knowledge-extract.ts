@@ -118,7 +118,7 @@ function extractNE555(text: string, ref: string, src: DatasheetManifestEntry): P
 
 function extractAMS1117(text: string, ref: string, src: DatasheetManifestEntry): PinCandidate {
   const vinMax = firstNumber(text, [/Input\s+Supply\s+Voltage\s+VIN\s+([0-9]+(?:\.[0-9]+)?)\s*V/i, /VIN\s+([0-9]+(?:\.[0-9]+)?)\s*V/i]);
-  const ioutA = firstNumber(text, [/([0-9]+(?:\.[0-9]+)?)\s*A\s+LDO\s+Voltage\s+Regulator/i, /IOUT\s*=\s*10mA,\s*VIN/i]) ? 1 : firstNumber(text, [/([1])A/]);
+  void (firstNumber(text, [/([0-9]+(?:\.[0-9]+)?)\s*A\s+LDO\s+Voltage\s+Regulator/i, /IOUT\s*=\s*10mA,\s*VIN/i]) ? 1 : firstNumber(text, [/([1])A/]));
   // better: look for 1A current capability in text
   const ioutMaxA = firstNumber(text, [/typical voltage dropout is only 1\.2V at\s*([0-9]+(?:\.[0-9]+)?)A/i]) ?? (text.match(/\b1A\b/) ? 1 : null);
   const baseRef = { source: 'datasheet', ref: src.path, locator: 'AMS1117 datasheet (local rag_data)', confidence: 'medium' as const };

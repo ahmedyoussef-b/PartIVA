@@ -43,7 +43,6 @@ const design: Design1 = {
 
 describe('assembly-rules E.2', () => {
   it('orientation: pass when rotations are 0/90/180/270', () => {
-    const state = makeState([{ ref: 'U1', rotation: 0 }, { ref: 'R1', rotation: 90 }, { ref: 'C1', rotation: 180 }]);
     const r = checkOrientation([{ ref: 'U1', xMm: 10, yMm: 10, rotationDeg: 0 }, { ref: 'R1', xMm: 20, yMm: 10, rotationDeg: 90 }, { ref: 'C1', xMm: 30, yMm: 10, rotationDeg: 180 }]);
     expect(r.ok).toBe(true);
     expect(r.rule).toBe('orientation_coherente');

@@ -274,6 +274,7 @@ export async function updateCdcValidationState(params: {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function identifyConflicts(projectContext: any, spec1Requirements: any, _options?: any): CdcConflict[] {
+  void _options;
   const conflicts: CdcConflict[] = [];
 
   const refusedAlternatives = projectContext?.refusedAlternatives || [];

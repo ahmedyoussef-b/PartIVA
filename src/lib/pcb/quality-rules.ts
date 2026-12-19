@@ -48,6 +48,7 @@ function isDigital(c: Comp): boolean { return /^u\d+/i.test(c.ref) || /mcu|cpu|d
 
 /** #5 Regroupement fonctionnel */
 export function checkFunctionalGrouping(comps: Comp[], design?: Design1): QualityRuleResult {
+  void design;
   const analog = comps.filter(isAnalog);
   const digital = comps.filter(isDigital);
   if (analog.length === 0 || digital.length === 0) {

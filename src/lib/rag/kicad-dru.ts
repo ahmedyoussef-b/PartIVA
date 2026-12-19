@@ -37,7 +37,7 @@ export function parseKicadDru(text: string): DruParseResult {
     const before = idx === 0 ? ' ' : src[idx - 1];
     if (before && /[A-Za-z0-9_]/.test(before)) { i = idx + 5; continue; }
     let depth = 0;
-    let start = idx;
+    const start = idx;
     let end = idx;
     for (let j = idx; j < src.length; j++) {
       const ch = src[j];

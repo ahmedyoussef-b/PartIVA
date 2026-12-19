@@ -75,8 +75,10 @@ function normalizePath(filePath: string): string {
 
 function runNormalizer(
   sourceDir: string,
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- reserved param
   targetBase: string = NORMALIZED_ROOT
 ) {
+  void targetBase;
   if (!fs.existsSync(sourceDir)) {
     console.log(`⚠️ Dossier source introuvable: ${sourceDir}`);
     return;

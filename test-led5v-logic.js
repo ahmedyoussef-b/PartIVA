@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars -- script de test standalone, variables de diagnostic */
 // Test logique direct de la détection de conflits LED 5V
 // Valide les fonctions identifyConflicts et generateSuggestions
 
@@ -35,13 +36,13 @@ const options = {};
 
 // === Fonctions de détection de conflits (extites de route.ts) ===
 
-function identifyConflicts(projectContext, spec1Requirements, options) {
+function identifyConflicts(projectContext, spec1Requirements, options) { void options;
   const conflicts = [];
   
   // Extraire les décisions du Module 1 depuis le contexte
   const refusedAlternatives = projectContext.refusedAlternatives || [];
-  const validatedWithReserves = projectContext.validatedWithReserves || [];
-  const optimizationsRefused = projectContext.optimizationsRefused || [];
+  void (projectContext.validatedWithReserves || []);
+  void (projectContext.optimizationsRefused || []);
   const attentionPoints = projectContext.attentionPoints || [];
 
   // 1. Vérifier les conflits de tension
@@ -186,7 +187,7 @@ console.log(`   • Point d'attention: ${hasAttentionPoint ? '✅ DÉTECTÉ' : '
 
 // === Génération de suggestions ===
 
-function generateSuggestions(conflicts, projectContext, spec1Requirements) {
+function generateSuggestions(conflicts, projectContext, spec1Requirements) { void projectContext; void spec1Requirements;
   const suggestions = [];
 
   conflicts.forEach((conflict, index) => {

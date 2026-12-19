@@ -6,7 +6,7 @@ let design = null;
 try {
   const mod = await import('../../../../../src/lib/pcb/design/design-store.ts');
   if (mod.getDesign) design = await mod.getDesign('cmxcgfelq00002ofc4sty18if');
-} catch (e) {
+} catch {
   // design optional
 }
 const result = evaluateQualityRules(state, design ?? undefined, 'cmxcgfelq00002ofc4sty18if');

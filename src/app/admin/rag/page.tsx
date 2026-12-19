@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Database, Globe, RefreshCw, Search, Send, Eye, CheckCircle2, FileText, BookOpen, ArrowRight } from 'lucide-react';
+import { Database, RefreshCw, Search, Send, Eye, CheckCircle2, BookOpen } from 'lucide-react';
 
 type RagCollection = 'rag_cdc' | 'rag_spec';
 type RagStatus = 'draft' | 'reviewed' | 'active' | 'rejected';
@@ -69,9 +69,7 @@ export default function RagAdminPage() {
   const [docType, setDocType] = useState<string>('rule');
   const [moduleName, setModuleName] = useState<'cdc'|'spec'|'design'|'fab'>('spec');
   const [sourceUrl, setSourceUrl] = useState('');
-  const [batchUrls, setBatchUrls] = useState('');
   const [splitUrl, setSplitUrl] = useState('');
-  const [batchPreviews, setBatchPreviews] = useState<any[]>([]);
   const [autoSuggest, setAutoSuggest] = useState(true);
   const [splitRulesJson, setSplitRulesJson] = useState(JSON.stringify([
     { match: 'what we are building', collection: 'rag_cdc', document_type: 'cdc_reference', module: 'cdc', function: 'board_overview', component: 'stm32', tags: ['stm32','cdc','board-spec'] },
@@ -106,8 +104,8 @@ export default function RagAdminPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [, setMsg] = useState<string | null>(null);
+  const [, setErr] = useState<string | null>(null);
   const [ragStatus, setRagStatus] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchHits, setSearchHits] = useState<any[]>([]);
@@ -249,36 +247,6 @@ export default function RagAdminPage() {
     } catch (e:any) { setErr(e.message || 'Erreur import split'); } finally { setBusy(null); }
   }
 
-  async function previewBatch() {
-    const urls = batchUrls.split(/\n|,/).map((s) => s.trim()).filter(Boolean).slice(0, 10);
-    if (urls.length === 0) return;
-    setBusy('batch-preview'); setErr(null); setMsg(null); setBatchPreviews([]);
-    try {
-      const out:any[] = [];
-      for (const url of urls) {
-        const res = await fetch('/api/rag/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ source_url: url }) });
-        const data = await res.json();
-        out.push({ url, ok: res.ok, ...data });
-      }
-      setBatchPreviews(out.map((x:any)=>({ ...x, selected: !!x.ok })));
-      setMsg(`Lot prévisualisé: ${out.filter((x:any)=>x.ok).length}/${out.length} URL(s) prêtes. Sélectionne celles à importer.`);
-    } catch (e:any) { setErr(e.message || 'Erreur prévisualisation lot'); } finally { setBusy(null); }
-  }
-
-  async function ingestBatch() {
-    const urls = batchUrls.split(/\n|,/).map((s) => s.trim()).filter(Boolean);
-    if (urls.length === 0) return;
-    setBusy('batch'); setErr(null); setMsg(null);
-    try {
-      const res = await fetch('/api/rag/ingest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collection, module: moduleName, document_type: docType, mode: 'url', source_urls: urls, status, component: component || undefined, function: fn || undefined, tags: tags.split(',').map(t=>t.trim()).filter(Boolean), source: 'web', auto_metadata: true }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Import en lot échoué');
-      setMsg(`Import en lot terminé : ${data.count || 0} document(s). Pense à reconstruire l’index.`);
-      setBatchUrls('');
-      await loadAll();
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
-  }
-
   async function setDocStatus(id: string, nextStatus: RagStatus) {
     setBusy(`status:${id}`); setErr(null);
     try {
@@ -336,7 +304,7 @@ export default function RagAdminPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Reset RAG échoué');
       setDocs([]);
-      setPreview(null); setPreviewDoc(null); setEditMeta(null); setSearchHits([]); setBatchPreviews([]);
+      setPreview(null); setPreviewDoc(null); setEditMeta(null); setSearchHits([]);
       setMsg('RAG local réinitialisé (rag_cdc, rag_spec, index vectoriels). Base saine prête.');
       await loadAll();
     } catch (e:any) { setErr(e.message || 'Erreur reset RAG'); } finally { setBusy(null); }
@@ -801,12 +769,3 @@ export default function RagAdminPage() {
   );
 }
 
-function StatCard({ label, value, sub }: { label: string; value: string | number; sub: string }) {
-  return (
-    <div className="rounded-lg border bg-card p-4">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-base font-semibold">{value}</div>
-      <div className="mt-1 text-xs text-muted-foreground">{sub}</div>
-    </div>
-  );
-}

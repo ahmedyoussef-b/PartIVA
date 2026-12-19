@@ -5,7 +5,7 @@ import { chunkMarkdownSmart } from './smart-chunk';
 import type { RagCollection, RagDocumentMeta, RagDocumentType } from './types';
 import { druRulesToMarkdown, parseKicadDru } from './kicad-dru';
 import { looksLikeRst, rstToMarkdown } from './rst';
-import { canonicalizeSourceUrl, chunkProfileFor, contentHash, evaluateQuality, isCollectionTypeCompatible, normalizeTags, CHUNKER_VERSION, PARSER_VERSION } from './quality';
+import { canonicalizeSourceUrl, chunkProfileFor, contentHash, evaluateQuality, normalizeTags, CHUNKER_VERSION, PARSER_VERSION } from './quality';
 import { prepareRagDocumentContent } from './prep';
 
 const ROOT = process.cwd();

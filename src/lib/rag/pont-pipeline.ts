@@ -4,7 +4,7 @@ import { collectSources, type CollectOptions } from './pont-collector';
 import { normalizeSource } from './pont-normalizer';
 import { enrichSource } from './pont-enricher';
 import { routeSource } from './pont-router';
-import { indexSource, type IndexOptions } from './pont-indexer';
+import { indexSource } from './pont-indexer';
 import type { PontPipelineResult, RoutePlan } from './pont-types';
 
 const ROOT = process.cwd();

@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import type { PrismaClient } from '@/generated/prisma/client';
-import { dbMode, isWebDb } from '@/lib/db/mode';
+import { isWebDb } from '@/lib/db/mode';
 import { getLocalPrisma } from '@/lib/prisma-local';
 import { getWebPrisma } from '@/lib/prisma-web';
 

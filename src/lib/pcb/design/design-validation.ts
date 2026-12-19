@@ -1,4 +1,4 @@
-import type { Design1, DesignVerdict } from './types';
+import type { DesignVerdict } from './types';
 import { getDesign, storeDesign } from './design-store';
 
 export interface DesignValidationResult {

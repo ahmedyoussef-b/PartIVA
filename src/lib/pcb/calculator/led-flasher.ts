@@ -197,7 +197,8 @@ export function genererJeuValeursLed5V(): LedFlasherCalculs {
 }
 
 /** Vérifie si des valeurs données produisent une fréquence acceptable */
-function verifierFrequence(target: number, calculé: number, margePourcentage: number = 5): boolean {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- keep for manual/debug use
+function _verifierFrequence(target: number, calculé: number, margePourcentage: number = 5): boolean {
   const ecart = Math.abs(target - calculé) / target * 100;
   return ecart <= margePourcentage;
 }

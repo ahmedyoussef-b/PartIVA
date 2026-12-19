@@ -3,9 +3,6 @@ import path from 'node:path';
 import type { RagCollection, RagDocumentType } from './types';
 import type { CollectedSource, NormalizedSource, NormalizedChunk } from './pont-types';
 
-function toPosix(p: string): string {
-  return p.replace(/\\/g, '/');
-}
 
 function titleFromMarkdown(md: string, fallback: string): string {
   const m = md.match(/^#\s+(.+)$/m);
@@ -77,14 +74,14 @@ export async function normalizeSource(source: CollectedSource): Promise<Normaliz
         const parsed = JSON.parse(raw);
         metadata = typeof parsed === 'object' && parsed ? parsed as Record<string, unknown> : { value: parsed };
         text = JSON.stringify(parsed, null, 2);
-      } catch (e) {
+      } catch {
         warnings.push('json_parse_failed');
         text = raw;
       }
     } else {
       text = raw;
     }
-  } catch (e) {
+  } catch {
     warnings.push('read_failed');
   }
 
