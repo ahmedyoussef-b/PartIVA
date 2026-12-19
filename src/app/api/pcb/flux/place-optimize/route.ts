@@ -25,6 +25,12 @@ export const maxDuration = 300;
 
 const MAX_ATTEMPTS = 2;
 
+export type MgfConsensusMode = 'off' | 'single' | 'full';
+export function resolveMgfConsensusMode(raw: string | undefined): MgfConsensusMode {
+  const v = (raw ?? 'single').toLowerCase();
+  return v === 'off' || v === 'full' ? v : 'single';
+}
+
 /**
  * A.7 - Placement composant par composant :
  * anchors figes -> pour chaque composant movable, LLM (1 composant) + verification
@@ -336,9 +342,11 @@ export async function POST(req: Request) {
     );
   }
 
-  // C.7 - consensus par composant (3 IA + mediane, relance contrainte si divergence).
-  {
-    const CONSENSUS_PROVIDERS = ['groq', 'gemini', 'cloudflare'];
+  // C.7 - consensus par composant (flag PARTIVA_MGF_CONSENSUS_MODE: off|single|full, defaut single).
+  const consensusMode = resolveMgfConsensusMode(process.env.PARTIVA_MGF_CONSENSUS_MODE);
+  console.info('[PCB:PLACE-OPTIMIZE] consensus mode', { projectId, consensusMode });
+  if (consensusMode !== 'off') {
+    const CONSENSUS_PROVIDERS = consensusMode === 'full' ? ['groq', 'gemini', 'cloudflare'] : ['groq'];
     const DIVERGENCE_MM = 10;
     const median = (values: number[]) => {
       const sorted = [...values].sort((a, b) => a - b);

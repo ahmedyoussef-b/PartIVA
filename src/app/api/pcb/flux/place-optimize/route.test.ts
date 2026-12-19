@@ -50,7 +50,7 @@ vi.mock('@/lib/pcb/mgf-schemas', () => ({
 }));
 vi.mock('@/lib/pcb/mgf', () => ({ MGF_PLACEMENT_RULES: [] }));
 
-import { POST } from './route';
+import { POST, resolveMgfConsensusMode } from './route';
 
 function req(body: unknown) {
   return new Request('http://localhost/api/pcb/flux/place-optimize', { method: 'POST', body: JSON.stringify(body) });
@@ -120,5 +120,23 @@ describe('POST /api/pcb/flux/place-optimize', () => {
     mocks.verifyPlacementMock.mockReturnValue({ ok: false, errors: ['overlap'] });
     const res = await POST(req({ projectId: 'p1' }));
     expect(res.status).toBe(422);
+  });
+});
+describe('resolveMgfConsensusMode', () => {
+  it("defaut (env absent/undefined) => 'single'", () => {
+    expect(resolveMgfConsensusMode(undefined)).toBe('single');
+    expect(resolveMgfConsensusMode('')).toBe('single');
+  });
+
+  it("accepte off/single/full (case-insensitive)", () => {
+    expect(resolveMgfConsensusMode('off')).toBe('off');
+    expect(resolveMgfConsensusMode('single')).toBe('single');
+    expect(resolveMgfConsensusMode('full')).toBe('full');
+    expect(resolveMgfConsensusMode('FULL')).toBe('full');
+    expect(resolveMgfConsensusMode('Off')).toBe('off');
+  });
+
+  it('valeur inconnue => single (fallback sur)', () => {
+    expect(resolveMgfConsensusMode('weird')).toBe('single');
   });
 });
