@@ -36,7 +36,9 @@ export function verifyIndependent(
   const { graph, constraints, power } = context;
   const knownRefs = new Set(graph.components.map((c) => c.reference));
   const allPins = proposal.nets.flatMap((n) => n.pins);
-  const unknown = [...new Set(allPins.map((p) => p.split('.')[0] ?? '').filter((r) => r && !knownRefs.has(r)))];
+  const unknown = [
+    ...new Set(allPins.map((p) => p.split('.')[0] ?? '').filter((r) => r && !knownRefs.has(r))),
+  ];
   const hasPower = proposal.nets.some((n) => /vcc|vdd|5v|3v3/i.test(n.name));
   const hasGnd = proposal.nets.some((n) => /gnd|ground|vss/i.test(n.name));
   const hasSignal = proposal.nets.some((n) => !/vcc|vdd|gnd|ground/i.test(n.name));
@@ -51,7 +53,9 @@ export function verifyIndependent(
       id: 'pin',
       name: 'Pin',
       status: unknown.length ? 'fail' : 'pass',
-      detail: unknown.length ? `références inconnues : ${unknown.join(', ')}` : `${allPins.length} broches, toutes référencées`,
+      detail: unknown.length
+        ? `références inconnues : ${unknown.join(', ')}`
+        : `${allPins.length} broches, toutes référencées`,
     },
     {
       id: 'electrical',
@@ -71,21 +75,26 @@ export function verifyIndependent(
       id: 'signal',
       name: 'Signal',
       status: hasSignal ? 'pass' : 'needs_review',
-      detail: hasSignal ? `${proposal.nets.filter((n) => !/vcc|gnd/i.test(n.name)).length} nets signal` : 'aucun net signal',
+      detail: hasSignal
+        ? `${proposal.nets.filter((n) => !/vcc|gnd/i.test(n.name)).length} nets signal`
+        : 'aucun net signal',
     },
     {
       id: 'connectivity',
       name: 'Connectivity',
       status: shortNets.length ? 'fail' : 'pass',
-      detail: shortNets.length ? `nets à une seule broche : ${shortNets.join(', ')}` : `${proposal.nets.length} nets, ${allPins.length} connexions`,
+      detail: shortNets.length
+        ? `nets à une seule broche : ${shortNets.join(', ')}`
+        : `${proposal.nets.length} nets, ${allPins.length} connexions`,
     },
     {
       id: 'conflict',
       name: 'Conflict',
       status: proposal.metrics.conflictCount > 0 ? 'fail' : 'pass',
-      detail: proposal.metrics.conflictCount > 0
-        ? `${proposal.metrics.conflictCount} conflit(s) : ${proposal.rejectReasons.join(' ; ')}`
-        : `${constraints.violations.length} violation(s) détectée(s) côté graphe`,
+      detail:
+        `${proposal.metrics.conflictCount} conflit(s) proposition` +
+        (proposal.metrics.conflictCount > 0 ? ` : ${proposal.rejectReasons.join(' ; ')}` : '') +
+        ` ; ${constraints.violations.length} violation(s) graphe`,
     },
     {
       id: 'completeness',
@@ -116,8 +125,7 @@ export function verifyIndependent(
   return {
     proposalId: proposal.id,
     checks,
-    readyToCompile:
-      proposal.status !== 'rejected' && checks.every((c) => c.status !== 'fail'),
+    readyToCompile: proposal.status !== 'rejected' && checks.every((c) => c.status !== 'fail'),
     ercTodo,
     decoupling: {
       distanceMm: power.decouplingDistanceMm,
