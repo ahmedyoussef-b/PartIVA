@@ -63,3 +63,20 @@ Preuves attendues (L50/R9) : diff, comptage avant/après, commandes+résultats, 
 - Dettes/lot en cours (ID dette + statut).
 - Commandes de preuve exécutées + résultat.
 - Prochaine étape exacte (prompt prêt).
+
+## 4. Historique passations
+
+### Session 2026-12-19 — bilan (master eb84d1a)
+
+- **Mode:** prompts d'exécution directs enchaînés (IA externe pilote, IA interne exécute), preuves L50/R9, PR+checks+merge.
+- **Chantiers clos:**
+  - CI/lint repo-wide: lots 0/1/2a/2b/2c/3/final + lint bloquant rétabli (PRs #293-#297, merge 784b74e). `format:check` laissé non bloquant (dette repo-wide hors scope).
+  - UI hydratation flake: root cause (admin auth gate) + mitigation Playwright readiness `waitForAdminReady` (PR #298, d88d2e0).
+  - CDC runtime proofs HTTP (10/11 artefacts régénérés) + traceability `cdc1Text` fix (PRs #310/#313-#317, a885843) ; décision A6 CDC file-only (dq).
+  - M3: test route place-optimize (PR #320), preuve HTTP E2/E3 rules (PR #321), R18 file-only (dr, PR #324). LOT C UI: login OK mais clic UI non capturé (projet non éligible / `requirements_review`, bloc MGF non rendu) — dette requalifiée (preuve HTTP endpoint suffisante).
+  - RAG/Pont A1: endpoint admin-only `POST /api/rag/pont` dryRun prouvé (200) + `enableDb` refusé web (409) (PRs #325/#326).
+  - Chantier 4: décisions (ds) autoroute Freerouting externe supporté / kicad-cli référent D1 / MVP exports / IPC GUI hybride; test fab-engine fixtures/mocks (PRs #327-#329).
+- **Dettes résolues:** D-CI-LINT-REPO-WIDE, D-UI-HYDRATATION-FLAKE, D-CDC-TRACEABILITY-CDC1TEXT-VIDE, D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST, D-MGF-E2-RULES-NON-PROUVE, D-MGF-E3-RULES-NON-PROUVE, D-PCB-AUTOROUTER-ABSENT (requalif), D-KCT-DRC-DOUBLE-ENGINE (décision), D-FAB-TEST-DYNAMIQUE.
+- **Dettes actives restantes (notables):** D-CDC-CONSTRAINTS-NON-PROUVE (partiel, `constraintsDependencies` null), D-UI-VALIDER-EMPLACEMENT-NON-PROUVE (HTTP OK/clic UI non capturé sur projet éligible), D-MGF-RAG-TOPOLOGIQUE-REPORTE (Basse), D-MGF-CONSENSUS-COUT-LLM (Moyenne), D-RAG-PONT-NON-EMIS + D-RAG-PONT-SCRIPTS-NON-PROUVE (partiels; Neon P1001 hors portée), D-KCT-CHECK-NON-E2E-LOCAL, D-DESIGN-LLM-FLAKY.
+- **Prochaines priorités proposées:** preuve runtime Chantier 4 sur projet sain (KiCad+Freerouting) ; E2E check-kct si kct+DB test dispo ; investiguer CDC constraints null / preuve UI validate sur projet éligible ; Neon distant hors portée.
+
