@@ -1,0 +1,210 @@
+{
+  "status": 200,
+  "ms": 104459,
+  "ok": true,
+  "jsonParsed": true,
+  "keys": [
+    "projectId",
+    "requirements",
+    "count",
+    "quality",
+    "doublePass",
+    "divergences",
+    "onlyInPass1",
+    "onlyInPass2",
+    "ranked",
+    "selectedCandidateIds",
+    "semanticIr",
+    "functionalIr",
+    "requirementsStructure",
+    "feasibility",
+    "parametersEngineering",
+    "constraintsDependencies",
+    "specVerification",
+    "specRepair",
+    "specCompilation",
+    "clarificationQuestions",
+    "traceabilityMatrix",
+    "ragCdcHits"
+  ],
+  "artifacts": {
+    "semanticIr": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 15,
+      "generatedAt": "2026-12-19T11:38:21.869Z",
+      "keys": [
+        "objectives",
+        "functions",
+        "actors",
+        "environment",
+        "needs",
+        "unknowns",
+        "source",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "cdcHash"
+      ]
+    },
+    "functionalIr": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 16,
+      "generatedAt": "2026-12-19T11:38:29.755Z",
+      "keys": [
+        "functions",
+        "dependencies",
+        "unknowns",
+        "source",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "semanticIrHash"
+      ]
+    },
+    "requirementsStructure": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 16,
+      "generatedAt": "2026-12-19T11:38:40.088Z",
+      "keys": [
+        "requirements",
+        "counts",
+        "unknowns",
+        "source",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "inputHash"
+      ]
+    },
+    "feasibility": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 3,
+      "generatedAt": "2026-12-19T11:38:43.027Z",
+      "keys": [
+        "assessments",
+        "globalFeasibility",
+        "unknowns",
+        "source",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "inputHash",
+        "ragHitsCount"
+      ]
+    },
+    "parametersEngineering": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 4,
+      "generatedAt": "2026-12-19T11:38:50.609Z",
+      "keys": [
+        "parameters",
+        "unknowns",
+        "source",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "inputHash",
+        "ragHitsCount"
+      ]
+    },
+    "constraintsDependencies": {
+      "present": false,
+      "validation_status": null,
+      "unknowns": null,
+      "generatedAt": null,
+      "keys": null
+    },
+    "specVerification": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 2,
+      "generatedAt": "2026-12-19T11:39:26.509Z",
+      "keys": [
+        "checks",
+        "globalOk",
+        "unknowns",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "inputHash",
+        "ragHitsCount",
+        "source"
+      ]
+    },
+    "specRepair": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 0,
+      "generatedAt": "2026-12-19T11:39:26.526Z",
+      "keys": [
+        "proposals",
+        "globalRepairable",
+        "unknowns",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "inputHash",
+        "source"
+      ]
+    },
+    "specCompilation": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 3,
+      "generatedAt": "2026-12-19T11:39:27.009Z",
+      "keys": [
+        "sections",
+        "globalReady",
+        "unknowns",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "inputHash",
+        "source"
+      ]
+    },
+    "clarificationQuestions": {
+      "present": true,
+      "validation_status": "needs_review",
+      "unknowns": 0,
+      "generatedAt": "2026-12-19T11:39:27.015Z",
+      "keys": [
+        "questions",
+        "globalBlocking",
+        "unknowns",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "inputHash",
+        "source"
+      ]
+    },
+    "traceabilityMatrix": {
+      "present": true,
+      "validation_status": "incomplete",
+      "unknowns": 1,
+      "generatedAt": "2026-12-19T11:39:27.050Z",
+      "keys": [
+        "entries",
+        "coverage",
+        "gaps",
+        "unknowns",
+        "validation_status",
+        "generatedAt",
+        "projectId",
+        "inputHash",
+        "source"
+      ]
+    }
+  },
+  "count": 21,
+  "doublePass": "disabled",
+  "ranked": "skipped",
+  "ragCdcHits": 5,
+  "qualityScore": 1
+}

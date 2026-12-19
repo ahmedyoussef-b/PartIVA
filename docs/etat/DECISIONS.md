@@ -1091,3 +1091,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Décision :** l'ordre **électrique** `U1 → C2 → R1 → R2 → C1 → R3 → D1 → J1` remplace l'ordre centralité `(dk)` pour l'ordre **global** : découplage avant timing, timing avant charge, charge avant connecteur. `(dk)` reste valide pour le **départage** (IC > connecteur > passif, puis ordre de déclaration DESIGN1).
 - **Justification :** le découplage doit être placé avant les composants de temporisation, eux-mêmes avant la charge ; c'est l'ordre fonctionnel du circuit, pas la centralité topologique.
 - **Conséquences :** `computeOrderFromNetlist` (`placement-state.ts`) classé par rôle électrique ; `EXPECTED_ORDER` des tests mis à jour ; `placement-state.json` rafraîchi sans écraser les statuts `fixed`/`pending` ni `currentIndex` (idempotence Étape B).
+
+### `(dq)` - CDC 6..13 file-only (non-Prisma) acte (2026-12-19)
+
+- **Date :** 2026-12-19 (clarification A6 CDC, alignement documentaire).
+- **Decision :** les artefacts CDC-6..13 (`semantic-ir`, `functional-ir`, `requirements-structure`, `feasibility`, `parameters`, `constraints`, `spec-verification`, `spec-repair`, `spec-compilation`, `clarification`, `traceability`) restent **file-only** sous `data/pcb-cdc/<projectId>/*.json` (pas de table Prisma). A6 (migration Prisma CDC) **non valide**.
+- **Justification :** decision de scope/stockage deja appliquee en implementation CDC-1..13; clarification explicite demandee pour eviter de rouvrir une dette "file-only" comme oubli.
+- **Consequences :** dettes `D-CDC-*-FILE-ONLY` CDC-1..13 closes par clarification (reouverture seulement si A6 valide + demande explicite coordinateur). Les dettes `*-NON-PROUVE` sont traitees separement via preuve runtime HTTP (API expose les artefacts; UI non exposee). Ne pas confondre avec l'A6 "pont d'approvisionnement" (sujet different).
+

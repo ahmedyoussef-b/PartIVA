@@ -1719,3 +1719,10 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - Cause racine: `src/app/admin/layout.tsx` gate session Better Auth (`useSession()` pending) rend uniquement `Chargement…` (bodyLen 11). Pas un flake du workflow.
 - Correctif: `data-testid="admin-layout-loading"` + `aria-busy` sur gate loading; helper partage `e2e/helpers/readiness.ts` (`waitForAdminReady`, minBodyLen + selecteur).
 - Limite: latence session non supprimee; pas de repro Playwright live avant/apres dans cette session (pas de dev server actif). Dette fermee comme mitigation outillee.
+
+### V8-CDC-RUNTIME-PROOFS (cloture 2026-12-19, preuve HTTP)
+- Preuve HTTP (session admin, localhost:3001, DB sqlite locale, projectId=`cmxcgfelq00002ofc4sty18if`): `POST /api/pcb/analyze` `force:true` => 200, 104459ms.
+- Artefacts réponse/fichiers régénérés (10/11): `semanticIr`, `functionalIr`, `requirementsStructure`, `feasibility`, `parametersEngineering`, `specVerification`, `specRepair`, `specCompilation`, `clarificationQuestions`, `traceabilityMatrix` (voir `docs/sessions/preuves/2026-12-19/V8-CDC-RUNTIME-PROOFS/`).
+- `constraintsDependencies` retourné **null** sur ce run (fichier `constraints.json` non régénéré; SV-005/CLQ signale l'absence) — échec explicite non bloquant, preuve HTTP d'exécution tracée.
+- Traceability: `coverage=0, entries=0, unknown "CDC1 absent ou vide"` (route passe `cdc1Text:''`) — signalé, pas de dette ouverte (décision 5).
+- Dettes `D-CDC-*-NON-PROUVE` (11) closes par preuve HTTP / UI non exposée (requalification). Dettes `D-CDC-*-FILE-ONLY` CDC-1..7 alignées clarification A6 (close). A6 CDC file-only tracée dans `DECISIONS.md (dq)`.
