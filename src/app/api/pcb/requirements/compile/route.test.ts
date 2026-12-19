@@ -309,7 +309,7 @@ describe("M1 suspect-links", () => {
   it('test 1: quantité modifiée 100->10 => 2 suspect links (manufacturing,cost), tri stable', () => {
     const prev = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' as const }];
     const next = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
-    const links = detectSuspectLinks(prev as any, next as any);
+    const links = detectSuspectLinks(prev as never, next as never);
     expect(links).toHaveLength(2);
     expect(links.map((l) => l.blockCategory)).toEqual(['cost', 'manufacturing']);
     expect(links.every((l) => l.questionId === 'quantity')).toBe(true);
@@ -318,20 +318,20 @@ describe("M1 suspect-links", () => {
 
   it('test 2: prevSnapshot vide => []', () => {
     const next = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
-    expect(detectSuspectLinks([], next as any)).toEqual([]);
+    expect(detectSuspectLinks([], next as never)).toEqual([]);
   });
 
   it('test 3: quantité inchangée 10->10 => []', () => {
     const prev = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
     const next = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
-    expect(detectSuspectLinks(prev as any, next as any)).toEqual([]);
+    expect(detectSuspectLinks(prev as never, next as never)).toEqual([]);
   });
 
   it('test 4: route cache miss => suspectLinks [] ; cache hit snapshot différent => suspectLinks non vide + to_verify sauf confirmed', async () => {
     // cache miss
     const res1 = await POST(reqWithAnswers([{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }]));
     expect(res1.status).toBe(200);
-    const body1 = await res1.json() as any;
+    const body1 = await res1.json() as { suspectLinks: unknown[]; answers: Array<Record<string, unknown>>; [k: string]: unknown };
     expect(body1.suspectLinks).toEqual([]);
 
     // cache hit with different snapshot
@@ -351,12 +351,12 @@ describe("M1 suspect-links", () => {
     });
     const res2 = await POST(reqWithAnswers([{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }]));
     expect(res2.status).toBe(200);
-    const body2 = await res2.json() as any;
+    const body2 = await res2.json() as { suspectLinks: Array<Record<string, unknown>>; answers: Array<Record<string, unknown>>; [k: string]: unknown };
     expect(Array.isArray(body2.suspectLinks)).toBe(true);
     expect(body2.suspectLinks.length).toBeGreaterThan(0);
-    expect(body2.suspectLinks.map((l: any) => l.blockCategory)).toEqual(['cost', 'manufacturing']);
-    const qty = body2.answers.find((a: any) => a.questionId === 'quantity');
-    const fab = body2.answers.find((a: any) => a.questionId === 'fab_constraints');
+    expect(body2.suspectLinks.map((l) => l.blockCategory)).toEqual(['cost', 'manufacturing']);
+    const qty = body2.answers.find((a) => a.questionId === 'quantity');
+    const fab = body2.answers.find((a) => a.questionId === 'fab_constraints');
     expect(qty?.status).toBe('to_verify');
     expect(fab?.status).toBe('confirmed'); // preserved
     expect(callGroq).not.toHaveBeenCalled();
@@ -385,9 +385,9 @@ describe('M2.2 cache-delta route integration', () => {
   }
 
   it('premier compile => snapshots v8 écrits pour 5/7 ; second compile quantity changée => 2 appels LLM ciblés (blocs 5/7)', async () => {
-    const store = new Map<string, any>();
+    const store = new Map<string, unknown>();
     getCache.mockImplementation(async (key: string) => store.get(key) ?? null);
-    setCache.mockImplementation(async (key: string, value: any) => { store.set(key, value); });
+    setCache.mockImplementation(async (key: string, value: unknown) => { store.set(key, value); });
 
     const globalCompiled = `### Bloc 1 - Contexte d'usage
 **Extrait client :**
@@ -476,7 +476,7 @@ describe('M2.2 cache-delta route integration', () => {
     const answers10 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }];
     const res2 = await POST(reqWithAnswers(answers10));
     expect(res2.status).toBe(200);
-    const body2 = await res2.json() as any;
+    const body2 = await res2.json() as { suspectLinks: Array<Record<string, unknown>>; answers: Array<Record<string, unknown>>; [k: string]: unknown };
     expect(callGroq).toHaveBeenCalledTimes(2);
     expect(body2.compiled).toContain('Quantité: 10');
     expect(body2.compiled).toContain('Budget: 10 DT');
@@ -517,21 +517,21 @@ describe('M2.4 cross-block contradictions integration', () => {
     });
     const res = await POST(req);
     expect(res.status).toBe(200);
-    const body = await res.json() as any;
+    const body = await res.json() as { answers: Array<Record<string, unknown>>; contradictions: Array<Record<string, unknown>>; suspectLinks?: Array<Record<string, unknown>>; [k: string]: unknown };
 
     expect(Array.isArray(body.contradictions)).toBe(true);
     expect(body.contradictions.length).toBeGreaterThan(0);
-    expect(body.contradictions.some((c: any) => c.ruleId === 'power-level-sensor')).toBe(true);
+    expect(body.contradictions.some((c) => c.ruleId === 'power-level-sensor')).toBe(true);
 
-    const power = body.answers.find((a: any) => a.questionId === 'power');
-    const inputs = body.answers.find((a: any) => a.questionId === 'inputs');
+    const power = body.answers.find((a) => a.questionId === 'power');
+    const inputs = body.answers.find((a) => a.questionId === 'inputs');
     expect(power?.status).toBe('to_verify');
     expect(inputs?.status).toBe('to_verify');
     expect(body.needsReview).toBe(true);
 
     // (b) éphémère: aucun objet écrit en cache ne doit contenir "contradictions"
     expect(setCache).toHaveBeenCalled();
-    for (const call of setCache.mock.calls as any[]) {
+    for (const call of setCache.mock.calls as Array<[string, unknown]>) {
       const cachedValue = call?.[1];
       expect(cachedValue).not.toHaveProperty('contradictions');
     }
@@ -579,11 +579,11 @@ describe('C6 global path reinjection', () => {
 
     const res = await POST(req);
     expect(res.status).toBe(200);
-    const body = await res.json() as any;
+    const body = await res.json() as { answers: Array<Record<string, unknown>>; contradictions: Array<Record<string, unknown>>; [k: string]: unknown };
 
-    const qty = body.answers.find((a: any) => a.questionId === 'quantity');
-    const fab = body.answers.find((a: any) => a.questionId === 'fab_constraints');
-    const power = body.answers.find((a: any) => a.questionId === 'power');
+    const qty = body.answers.find((a) => a.questionId === 'quantity');
+    const fab = body.answers.find((a) => a.questionId === 'fab_constraints');
+    const power = body.answers.find((a) => a.questionId === 'power');
 
     // (a) proposition utilisateur modifiée (10) prime sur la proposition LLM (100)
     // Assertion discriminante : sans réinjection, qty.answer vaudrait '100'.
