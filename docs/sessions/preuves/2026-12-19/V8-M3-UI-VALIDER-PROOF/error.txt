@@ -1,0 +1,11 @@
+apiRequestContext.post: Timeout 30000ms exceeded.
+Call log:
+[2m  - → POST http://localhost:3001/api/auth/sign-in/email[22m
+[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36[22m
+[2m    - accept: */*[22m
+[2m    - accept-encoding: gzip,deflate,br[22m
+[2m    - content-type: application/json[22m
+[2m    - origin: http://localhost:3001[22m
+[2m    - content-length: 64[22m
+
+    at main (F:\PartIVA\docs\sessions\preuves\2026-12-19\V8-M3-UI-VALIDER-PROOF\ui-validate-proof.mjs:47:39)
