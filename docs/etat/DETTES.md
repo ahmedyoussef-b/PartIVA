@@ -1927,10 +1927,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE` — Validation emplacement non prouvée en UI/runtime navigateur (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-16, UI-VALIDER-EMPLACEMENT-FIX) :** fix validé par test unitaire + script direct in-memory sur état réel (no-write). Pas de capture UI/navigateur (endpoint admin protégé / Tauri non pilotable en CLI).
-- **Preuves :** `docs/sessions/preuves/2026-12-15/UI-VALIDER-EMPLACEMENT-FIX/runtime.json`, `RAPPORT.md`.
-- **Condition de résolution :** capture UI/runtime montrant le clic "Valider emplacement" + verdict E.2/E.3 affiché/persisté.
+- **Statut :** Active (preuve HTTP endpoint OK ; clic Playwright UI non capturé)
+- **Preuve partielle (2026-12-19, LOT B PR #321) :** endpoint workflow `POST /api/pcb/flux/place-component` `{validate:true}` prouvé en runtime HTTP (200, verdict E.2/E.3 retourné) sur `cmxcgfelq00002ofc4sty18if`. C'est le même endpoint déclenché par le bouton "Valider emplacement" (`workflow-steps.tsx`).
+- **Blocage LOT C (2026-12-19) :** tentative Playwright (`docs/sessions/preuves/2026-12-19/V8-M3-UI-VALIDER-PROOF/ui-validate-proof.mjs`) bloquée — `page.request.post` login timeout 30s vers `localhost:3001` (serveur dev non réactif pendant tentative). Aucune capture clic UI.
+- **Condition de résolution :** preuve Playwright/capture UI du clic `workflow-validate-placement-btn` + verdict affiché (avec serveur réactif).
+
 
 ### `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` — Axe 10 réétalonnage congestion sans valeurs cibles (Basse)
 

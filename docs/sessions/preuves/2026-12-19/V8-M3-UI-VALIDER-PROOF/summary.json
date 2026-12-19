@@ -1,0 +1,8 @@
+{
+  "status": "blocked",
+  "reason": "Playwright API login POST /api/auth/sign-in/email timeout 30s against localhost:3001 (server dev non reactif pendant tentative)",
+  "httpEndpointProof": "LOT B PR #321 - POST /api/pcb/flux/place-component validate:true => 200 + E.2/E.3 verdict (meme endpoint que bouton UI)",
+  "uiClickProof": "not captured",
+  "script": "docs/sessions/preuves/2026-12-19/V8-M3-UI-VALIDER-PROOF/ui-validate-proof.mjs",
+  "error": "docs/sessions/preuves/2026-12-19/V8-M3-UI-VALIDER-PROOF/error.txt"
+}
