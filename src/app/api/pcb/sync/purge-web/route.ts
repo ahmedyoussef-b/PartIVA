@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     const dryRun = body?.dryRun !== false; // default true (safe)
     const limit = Number.isFinite(body?.limit) ? Math.max(1, Math.min(200, Number(body.limit))) : 200;
 
-    const web = getWebPrisma() as any;
+    const web = getWebPrisma();
     const candidates = await web.pcbProject.findMany({
       where: { syncedAt: { not: null } },
       orderBy: { syncedAt: 'asc' },
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
       select: { id: true, name: true, status: true, syncedAt: true, createdAt: true },
     });
 
-    const report: any = {
+    const report: { ok: boolean; dryRun: boolean; requiredConfirm: string; confirmed: boolean; candidateCount: number; candidates: unknown[]; deletedProjectIds: string[]; note: string; deleteResult?: unknown; error?: string } = {
       ok: true,
       dryRun,
       requiredConfirm: REQUIRED_CONFIRM,
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ...report, ok: false, error: 'Confirmation explicite manquante/invalide. Aucune suppression effectuée.' }, { status: 400 });
     }
 
-    const ids = candidates.map((p: any) => p.id);
+    const ids = candidates.map((p) => String((p as { id: string }).id));
     if (ids.length === 0) {
       return NextResponse.json({ ...report, ok: true, deletedProjectIds: [] });
     }
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     report.deletedProjectIds = ids;
     report.deleteResult = result;
     return NextResponse.json(report);
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ ok: false, error: String((e as { message?: unknown })?.message || e) }, { status: 500 });
   }
 }
