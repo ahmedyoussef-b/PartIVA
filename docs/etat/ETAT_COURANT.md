@@ -1720,6 +1720,12 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - Correctif: `data-testid="admin-layout-loading"` + `aria-busy` sur gate loading; helper partage `e2e/helpers/readiness.ts` (`waitForAdminReady`, minBodyLen + selecteur).
 - Limite: latence session non supprimee; pas de repro Playwright live avant/apres dans cette session (pas de dev server actif). Dette fermee comme mitigation outillee.
 
+### Clôture session 2026-12-19 (master eb84d1a)
+- Chantiers clos: CI/lint repo-wide (bloquant rétabli, PRs #294-#297), UI hydratation flake (readiness Playwright, PR #298), CDC runtime proofs HTTP 10/11 + traceability cdc1Text fix (PRs #310/#313-#317), M3 E2/E3 route+rules prouvés HTTP (PRs #320/#321) + R18 file-only (PR #324), RAG/Pont A1 endpoint dryRun prouvé (PRs #325/#326), Chantier 4 décisions+test fab (PRs #327-#329).
+- Dettes résolues cette session (preuves): D-CI-LINT-REPO-WIDE, D-UI-HYDRATATION-FLAKE, D-CDC-TRACEABILITY-CDC1TEXT-VIDE, D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST, D-MGF-E2-RULES-NON-PROUVE, D-MGF-E3-RULES-NON-PROUVE, D-PCB-AUTOROUTER-ABSENT (requalif), D-KCT-DRC-DOUBLE-ENGINE (décision), D-FAB-TEST-DYNAMIQUE.
+- Dettes actives restantes (notables): D-CDC-CONSTRAINTS-NON-PROUVE (partiel, artefact null), D-UI-VALIDER-EMPLACEMENT-NON-PROUVE (HTTP OK, clic UI non capturé/projet non éligible), D-MGF-RAG-TOPOLOGIQUE-REPORTE (Basse, corpus absent), D-MGF-CONSENSUS-COUT-LLM (Moyenne), D-RAG-PONT-NON-EMIS + D-RAG-PONT-SCRIPTS-NON-PROUVE (partiels, endpoint dryRun OK; Neon P1001 hors portée), D-KCT-CHECK-NON-E2E-LOCAL (Active), D-DESIGN-LLM-FLAKY.
+- Priorités suivantes proposées: (1) preuve runtime Chantier 4 sur projet sain (KiCad+Freerouting) si env/projet prêt, (2) E2E check-kct si kct+DB test dispo, (3) CDC constraints (investiguer null) / UI validate sur projet éligible, (4) Neon distant hors portée.
+
 ### V8-M4-CHANTIER4 (audit+decisions 2026-12-19)
 - Audit read-only routage/DRC/export: Freerouting externe implemente (DSN/SES, /api/pcb/autoroute/freerouting, fab-engine); route native assistee /api/pcb/route; kicad-cli DRC referent; kct consultatif; exports Gerber/drill/BOM/CPL/zip presents.
 - Decisions (ds): autoroute Freerouting externe supportee (pas d'IPC natif KiCad); kicad-cli referent bloquant / kct consultatif; MVP exports Gerber+drill+BOM+CPL+zip+DRC; IPC GUI accepte en hybride Tauri/local + fallback CLI.
