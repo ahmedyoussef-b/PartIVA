@@ -1099,3 +1099,10 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Justification :** decision de scope/stockage deja appliquee en implementation CDC-1..13; clarification explicite demandee pour eviter de rouvrir une dette "file-only" comme oubli.
 - **Consequences :** dettes `D-CDC-*-FILE-ONLY` CDC-1..13 closes par clarification (reouverture seulement si A6 valide + demande explicite coordinateur). Les dettes `*-NON-PROUVE` sont traitees separement via preuve runtime HTTP (API expose les artefacts; UI non exposee). Ne pas confondre avec l'A6 "pont d'approvisionnement" (sujet different).
 
+### `(dr)` - R18 DesignValidation/DesignSelection file-only (2026-12-19)
+
+- **Date :** 2026-12-19
+- **Decision :** la boucle de validation M3 (E.2/E.3, verdict placement, validation emplacement) reste **file-only / state** (pas de modeles Prisma `DesignValidation` / `DesignSelection` dedies). A6/R18 non valide pour creation de tables Prisma.
+- **Justification :** alignement avec la politique A6 CDC file-only (dq) et les dettes MGF-E2/E3-RULES-FILE-ONLY deja closes par clarification; aucun besoin prouve de persistance Prisma dediee a ce stade.
+- **Consequences :** pas de migration Prisma. Reouverture seulement si besoin explicite coordonateur + schema valide. Les preuves runtime se font via endpoint/workflow + fichiers/state existants.
+

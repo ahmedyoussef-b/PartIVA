@@ -1720,6 +1720,10 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - Correctif: `data-testid="admin-layout-loading"` + `aria-busy` sur gate loading; helper partage `e2e/helpers/readiness.ts` (`waitForAdminReady`, minBodyLen + selecteur).
 - Limite: latence session non supprimee; pas de repro Playwright live avant/apres dans cette session (pas de dev server actif). Dette fermee comme mitigation outillee.
 
+### V8-M3-R18 (decision 2026-12-19)
+- R18 DesignValidation/DesignSelection: **file-only accepte** (pas de modeles Prisma dedies). Decision tracee DECISIONS.md (dr), alignee A6 CDC file-only.
+- LOT C retry: login Playwright OK, workflow rendu, mais boutons placement/validation absents dans l'etat UI (workflow-left-empty) -> clic UI toujours non capture. D-UI-VALIDER-EMPLACEMENT-NON-PROUVE reste Active (preuve HTTP endpoint OK PR #321).
+
 ### V8-CDC-RUNTIME-PROOFS (cloture 2026-12-19, preuve HTTP)
 - Preuve HTTP (session admin, localhost:3001, DB sqlite locale, projectId=`cmxcgfelq00002ofc4sty18if`): `POST /api/pcb/analyze` `force:true` => 200, 104459ms.
 - Artefacts réponse/fichiers régénérés (10/11): `semanticIr`, `functionalIr`, `requirementsStructure`, `feasibility`, `parametersEngineering`, `specVerification`, `specRepair`, `specCompilation`, `clarificationQuestions`, `traceabilityMatrix` (voir `docs/sessions/preuves/2026-12-19/V8-CDC-RUNTIME-PROOFS/`).
