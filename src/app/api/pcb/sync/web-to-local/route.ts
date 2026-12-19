@@ -19,13 +19,13 @@ function openDesktopDb() {
   return db;
 }
 
-type AnyRow = Record<string, any>;
+type AnyRow = Record<string, unknown>;
 
 function cols(row: AnyRow) {
   return Object.keys(row);
 }
 
-function upsertMany(db: any, table: string, rows: AnyRow[]) {
+function upsertMany(db: ReturnType<typeof openDesktopDb>, table: string, rows: AnyRow[]) {
   if (!rows.length) return 0;
   const first = rows[0];
   if (!first) return 0;
@@ -46,7 +46,7 @@ function upsertMany(db: any, table: string, rows: AnyRow[]) {
   return n;
 }
 
-function upsertCdcDocuments(db: any, docs: AnyRow[], selections: AnyRow[]) {
+function upsertCdcDocuments(db: ReturnType<typeof openDesktopDb>, docs: AnyRow[], selections: AnyRow[]) {
   // CDCDocument has unique projectId, id is PK.
   let n = 0;
   for (const doc of docs) {
@@ -65,7 +65,7 @@ function upsertCdcDocuments(db: any, docs: AnyRow[], selections: AnyRow[]) {
   return n;
 }
 
-function toScalar(v: any) {
+function toScalar(v: unknown): unknown {
   if (v === undefined) return null;
   if (v === null) return null;
   if (v instanceof Date) return v.toISOString();
@@ -87,8 +87,8 @@ export async function POST(req: NextRequest) {
     const limit = Number.isFinite(body?.limit) ? Math.max(1, Math.min(100, Number(body.limit))) : 100;
     const onlyValidated = body?.onlyValidated !== false; // default true (D3)
 
-    const web = getWebPrisma() as any;
-    const where: any = {};
+    const web = getWebPrisma();
+    const where: Record<string, unknown> = {};
     if (onlyValidated) where.status = 'requirements_validated';
     // skip already synced unless explicitly asked
     if (body?.includeSynced !== true) where.syncedAt = null;
@@ -110,18 +110,18 @@ export async function POST(req: NextRequest) {
     });
 
     // collect CDC docs for these projects
-    const projectIds = projects.map((p: any) => p.id);
+    const projectIds = projects.map((p) => String((p as { id: string }).id));
     const cdcDocs = projectIds.length ? await web.cDCDocument.findMany({
       where: { projectId: { in: projectIds } },
       include: { selections: true },
     }) : [];
     // requirement forms/answers linked by projectId/formId
     const forms = projectIds.length ? await web.requirementForm.findMany({ where: { projectId: { in: projectIds } } }).catch(() => []) : [];
-    const formIds = forms.map((f: any) => f.id);
+    const formIds = (forms as Array<{ id: string }>).map((f) => f.id);
     const answers = formIds.length ? await web.requirementAnswer.findMany({ where: { formId: { in: formIds } } }).catch(() => []) : [];
     const wizardValidations = projectIds.length ? await web.pcbWizardValidation.findMany({ where: { projectId: { in: projectIds } } }).catch(() => []) : [];
 
-    const report: any = {
+    const report = {
       ok: true,
       dryRun,
       desktopDbPath: getDesktopDbPath(),
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
         projects: projects.length,
         requirements: 0, components: 0, pins: 0, nets: 0, proposals: 0, validations: 0,
         checkpoints: 0, versions: 0, routingAttempts: 0, cdcDocuments: cdcDocs.length,
-        cdcSelections: 0, requirementForms: forms.length, requirementAnswers: answers.length, wizardValidations: wizardValidations.length,
+        cdcSelections: 0, requirementForms: (forms as unknown[]).length, requirementAnswers: (answers as unknown[]).length, wizardValidations: (wizardValidations as unknown[]).length,
       },
       syncedProjectIds: [] as string[],
       errors: [] as string[],
@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
     try {
       const tx = db.transaction(() => {
         for (const p of projects) {
-          const { requirements, components, nets, proposals, validations, checkpoints, versions, routingAttempts, ...project } = p as any;
+          const { requirements, components, nets, proposals, validations, checkpoints, versions, routingAttempts, ...project } = p as unknown as AnyRow & { requirements?: AnyRow[]; components?: Array<AnyRow & { pins?: AnyRow[] }>; nets?: AnyRow[]; proposals?: AnyRow[]; validations?: AnyRow[]; checkpoints?: AnyRow[]; versions?: AnyRow[]; routingAttempts?: AnyRow[] };
           upsertMany(db, 'pcb_projects', [normalize(project)]);
 
           const reqRows = (requirements || []).map(normalize);
@@ -170,7 +170,7 @@ export async function POST(req: NextRequest) {
 
         // CDC docs/selections
         const selRows: AnyRow[] = [];
-        for (const doc of cdcDocs as any[]) {
+        for (const doc of cdcDocs as unknown as Array<AnyRow & { selections?: AnyRow[] }>) {
           const { selections, ...d } = doc;
           for (const s of (selections || [])) selRows.push(normalize(s));
           upsertCdcDocuments(db, [normalize(d)], []); // insert doc first
@@ -195,12 +195,12 @@ export async function POST(req: NextRequest) {
       await web.pcbProject.updateMany({ where: { id: { in: report.syncedProjectIds } }, data: { syncedAt: now } });
       // best-effort mark related rows
       for (const table of ['pcbRequirement','pcbComponent','pcbPin','pcbNet','pcbProposal','pcbValidation','pcbCheckpoint','pcbVersion','pcbRoutingAttempt','pcbWizardValidation','requirementForm','requirementAnswer']) {
-        try { await (web as any)[table].updateMany({ where: table === 'pcbPin' || table === 'requirementAnswer' ? undefined : { projectId: { in: report.syncedProjectIds } }, data: { syncedAt: now } }); } catch {}
+        try { const delegate = (web as unknown as Record<string, { updateMany: (args: unknown) => Promise<unknown> }>)[table]; if (delegate?.updateMany) await delegate.updateMany({ where: table === 'pcbPin' || table === 'requirementAnswer' ? undefined : { projectId: { in: report.syncedProjectIds } }, data: { syncedAt: now } }); } catch {}
       }
     }
 
     return NextResponse.json(report);
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ ok: false, error: String((e as { message?: unknown })?.message || e) }, { status: 500 });
   }
 }
