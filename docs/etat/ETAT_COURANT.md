@@ -1,7 +1,7 @@
 # ETAT COURANT DU PROJET
 
 **Date de mise a jour :** 2026-12-19
-**Derniere sous-etape :** CLOTURE-SESSION-2026-12-19-2 (master a3603d0) - consensus C.7 flaggé défaut single, CDC constraints prouvé, LOT C UI probe (non éligible), arbitrage RAG topologique = reporté (corpus absent).
+**Derniere sous-etape :** CLOTURE-SESSION-2026-12-19-2 (master ed27472, PR #339) - consensus C.7 flaggé défaut single, CDC constraints prouvé, LOT C UI probe (non éligible), arbitrage RAG topologique = reporté (corpus absent).
 **Branche courante :** `master`
 **Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) ; (2) E2E check-kct si kct+DB test dispo ; (3) RAG topologique C.1 reste reporté jusqu'à constitution d'un corpus de paires placement initial->optimisé ; (4) Neon distant/P1001 hors portée.
 

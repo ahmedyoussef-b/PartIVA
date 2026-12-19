@@ -1,5 +1,8 @@
 # ROADMAP D'ÉVOLUTION — PartIVA
 
+> **Mise a jour 2026-12-19 - voir ETAT_COURANT.md / PASSATION.md pour l'etat reel ; les statuts internes peuvent etre anterieurs. (Sync doc SYNC-DOC-2026-12-19)**
+
+
 **Type :** Feuille de route stratégique (4 chantiers)
 **Version :** 1.0
 **Date :** 2026-12-03
