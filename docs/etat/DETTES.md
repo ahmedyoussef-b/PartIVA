@@ -1601,11 +1601,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-CONFLICT-SCOPE` — Scope du contrôle conflict (proposition vs graphe) (Basse)
 
-- **Statut :** Active
+- **Statut :** Résolu (2026-12-19, PR #363 / merge f5133dc)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
-- **Documentation LOT 8-a/b (2026-12-15) :** scope prouvé : `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition), pas le graphe global. Le graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` ; la proposition `contraintes` exclut cette violation => `conflict=pass` côté proposition, violation graphe documentée séparément. Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
+- **Documentation LOT 8-a/b (2026-12-15) :** scope prouvé : `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition), pas le graphe global. Le graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` ; la proposition `contraintes` exclut cette violation => `conflict=pass` côté proposition, violation graphe documentée séparément.
 - **Cause (2026-12-15, LOT 5 v2) :** `verifyIndependent()` évalue `proposal.metrics.conflictCount` (proposition). Le graphe LOT 3 contient 1 violation `PIN_MULTI_NET R3.2` ; la proposition `contraintes` exclut cette violation => `conflict=pass` côté proposition, violation graphe documentée séparément.
-- **Condition de resolution :** exposer les deux scopes (proposition / graphe) dans le rapport de vérification.
+- **Correctif :** `src/lib/net/verification.ts` (check `conflict`) expose toujours les deux scopes dans `detail` : `<n> conflit(s) proposition ... ; <m> violation(s) graphe`. Statut/types/API inchangés (PR #363).
 
 ### `D-NET-UI-NON-MONTEE` — NetDecisionPanel monté (preuve rendu HTML) (soldee)
 
