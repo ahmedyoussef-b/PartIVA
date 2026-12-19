@@ -1,9 +1,9 @@
 # ETAT COURANT DU PROJET
 
-**Date de mise a jour :** 2026-12-17
-**Derniere sous-etape :** SESSION-CLOTURE-2026-12-16-17 (docs/chore) - plan CDC (CDC-1 a CDC-13) clos cote code/spec/tests/preuves locales.
+**Date de mise a jour :** 2026-12-19
+**Derniere sous-etape :** CLOTURE-SESSION-2026-12-19-2 (master a3603d0) - consensus C.7 flaggé défaut single, CDC constraints prouvé, LOT C UI probe (non éligible), arbitrage RAG topologique = reporté (corpus absent).
 **Branche courante :** `master`
-**Prochaine etape :** A arbitrer par le coordinateur (decision metier datasheets C1/C2/D1 / preuve UI-HTTP CDC1 reel / decision A6 file-only vs Prisma / autre chantier). Aucun lot CDC supplementaire sans ordre explicite.
+**Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) ; (2) E2E check-kct si kct+DB test dispo ; (3) RAG topologique C.1 reste reporté jusqu'à constitution d'un corpus de paires placement initial->optimisé ; (4) Neon distant/P1001 hors portée.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
