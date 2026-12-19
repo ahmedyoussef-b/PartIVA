@@ -1114,3 +1114,13 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **D3 — Exports MVP :** Gerber + drill + BOM + CPL + zip + rapport DRC = couverture MVP fabrication (présente). STEP/GLB optionnel (adaptateur GLB existe, pas route dédiée/prouvée).
 - **D4 — KiCad IPC GUI :** dépendance acceptée en **mode hybride Tauri/local** (GUI ouverte). Fallback CLI pour exports/DRC. Ne pas bloquer le mode web.
 
+
+### `(dt)` - Arbitrage procédure §5 vs pratique PASSATION (2026-12-19) [PROPOSÉ]
+
+- **Date :** 2026-12-19
+- **Statut :** PROPOSÉ (en attente arbitrage coordinateur) — **non acté**.
+- **Constat :** `docs/gouvernance/PROCEDURE_INTERACTION.md` §5 (format prompt unitaire) indique « Aucun commit. Aucun push. » (L80), alors que la pratique observée et documentée dans `docs/sessions/PASSATION.md` (2026-12-19) autorise branche/commit/push/PR/checks/merge par lot avec preuves L50/R9. Dette source : `D-PROCEDURE-5-VS-PRATIQUE` (`docs/etat/DETTES.md` L2133-L2139).
+- **Proposition (à arbitrer) :** conserver l'esprit §5 (aucune action destructive/non autorisée ; pas d'élargissement de périmètre ; pas de contournement) mais **autoriser commit/push/PR/merge uniquement quand le prompt unitaire l'ordonne explicitement**. Garde-fous obligatoires : preuves brutes L50/R9, un commit = un périmètre, checks bloquants verts avant merge, STOP + log brut si check bloquant échoue (pas de merge), pas de push direct sur `master` protégé hors flux PR.
+- **Portée (si validée) :** mise à jour ultérieure de `PROCEDURE_INTERACTION.md` §5 (et éventuellement §7/§13 selon besoin) et/ou alignement de `PASSATION.md`, en diff minimal, **après validation coordinateur explicite**. Aucune modification de `PROCEDURE_INTERACTION.md` ni `PASSATION.md` dans cette étape.
+- **Conséquences si validé :** supprime la divergence procédure/pratique ; clarifie les prompts d'exécution lot/PR. Si rejeté : ajuster PASSATION/prompts pour revenir au mode sans commit/push.
+- **Preuves contexte :** `PROCEDURE_INTERACTION.md` L74-L100/L130-L140 ; `PASSATION.md` L1-L90 ; `DETTES.md` L2133-L2140.
