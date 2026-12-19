@@ -1,0 +1,29 @@
+[
+  {
+    "file": "src/app/api/pcb/sync/web-to-local/route.ts",
+    "line": 15,
+    "col": 3,
+    "rule": null,
+    "sev": 1,
+    "msg": "Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-var-requires').",
+    "fix": true
+  },
+  {
+    "file": "src/lib/pcb/design/kicad-pcb.ts",
+    "line": 75,
+    "col": 7,
+    "rule": "prefer-const",
+    "sev": 2,
+    "msg": "'i' is never reassigned. Use 'const' instead.",
+    "fix": true
+  },
+  {
+    "file": "src/lib/rag/kicad-dru.ts",
+    "line": 40,
+    "col": 9,
+    "rule": "prefer-const",
+    "sev": 2,
+    "msg": "'start' is never reassigned. Use 'const' instead.",
+    "fix": true
+  }
+]

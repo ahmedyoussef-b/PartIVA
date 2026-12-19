@@ -1,0 +1,650 @@
+[
+  {
+    "file": "docs/sessions/preuves/2026-12-15/MGF-PHASE-E3/_runtime_eval.mjs",
+    "line": 9,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'e' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "docs/sessions/preuves/2026-12-15/RAG-ELK-LOT2/_patch_docs2.mjs",
+    "line": 9,
+    "col": 11,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'anchor' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "prisma/seed.rules.ts",
+    "line": 25,
+    "col": 6,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'RuleCategory' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/pcb/[projectId]/cahier-des-charges/page.tsx",
+    "line": 80,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'analysisDone' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 4,
+    "col": 20,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Globe' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 4,
+    "col": 71,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'FileText' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 4,
+    "col": 91,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'ArrowRight' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 74,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'batchPreviews' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 109,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'msg' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 110,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'err' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 252,
+    "col": 18,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'previewBatch' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 268,
+    "col": 18,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'ingestBatch' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/admin/rag/page.tsx",
+    "line": 804,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'StatCard' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/api/pcb/requirements/compile/route.ts",
+    "line": 501,
+    "col": 29,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'_contradictions' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/api/rag/pipeline/url/route.ts",
+    "line": 3,
+    "col": 8,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'path' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/api/rag/pipeline/url/route.ts",
+    "line": 8,
+    "col": 68,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'chunkProfileFor' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/api/rag/pipeline/url/route.ts",
+    "line": 9,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'inferRoutingFromSection' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/app/api/rag/pipeline/url/route.ts",
+    "line": 261,
+    "col": 13,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'genericOk' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Database' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 20,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Folder' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 28,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'CheckCircle' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 41,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'XCircle' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 50,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Loader2' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 59,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Search' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 67,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Trash' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 74,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Edit' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 80,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Plus' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 4,
+    "col": 86,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'ArrowRight' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 5,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'cn' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 9,
+    "col": 16,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'fetchProjectContext' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 18,
+    "col": 16,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'saveProjectContext' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 146,
+    "col": 50,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'projectId' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 147,
+    "col": 11,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'toast' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 148,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'crit├¿resFiltr├®s' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 149,
+    "col": 21,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'setRecherche' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 150,
+    "col": 16,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'setEtat' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 165,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'calculerVerdictGlobal' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 174,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'criteresObligatoiresVerts' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/layout/CdcValidationChecklist.tsx",
+    "line": 177,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'totalCrit├¿resObligatoires' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/pcb/BoardDesignComparisonPanel.tsx",
+    "line": 19,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'design' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/components/ui/use-toast.tsx",
+    "line": 12,
+    "col": 6,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'ToastAction' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/cdc/spec-compilation.ts",
+    "line": 193,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'anyMissing' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/cdc/spec-repair.ts",
+    "line": 35,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'asString' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/pcb/assembly-rules.test.ts",
+    "line": 46,
+    "col": 11,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'state' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/pcb/calculator/led-flasher.ts",
+    "line": 200,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'verifierFrequence' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/pcb/cdc-validation-state.ts",
+    "line": 276,
+    "col": 80,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'_options' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/pcb/design/design-validation.ts",
+    "line": 1,
+    "col": 15,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Design1' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/pcb/fab/fab-validation.ts",
+    "line": 2,
+    "col": 27,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'Gerber1' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/pcb/netlist-repair.ts",
+    "line": 30,
+    "col": 3,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'_ctx' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/pcb/quality-rules.ts",
+    "line": 50,
+    "col": 56,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'design' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/prisma.ts",
+    "line": 3,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'dbMode' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/electrical-knowledge-extract.ts",
+    "line": 121,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'ioutA' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/ingest.ts",
+    "line": 8,
+    "col": 80,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'isCollectionTypeCompatible' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/pont-normalizer.ts",
+    "line": 6,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'toPosix' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/pont-normalizer.ts",
+    "line": 80,
+    "col": 16,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'e' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/pont-normalizer.ts",
+    "line": 87,
+    "col": 12,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'e' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/pont-pipeline.ts",
+    "line": 7,
+    "col": 28,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'IndexOptions' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/rst.ts",
+    "line": 165,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'hasRstResidues' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/smart-chunk.ts",
+    "line": 170,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'mergeSmall' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/rag/smart-chunk.ts",
+    "line": 190,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'targetChars' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/lib/vector/web.ts",
+    "line": 7,
+    "col": 15,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'VectorEntry' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/scripts/collector.ts",
+    "line": 10,
+    "col": 7,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'MAX_RETRIES' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/scripts/enricher.ts",
+    "line": 38,
+    "col": 10,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'isContentMdFile' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/scripts/enricher.ts",
+    "line": 58,
+    "col": 12,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'e' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "src/scripts/normalizer.ts",
+    "line": 78,
+    "col": 3,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'targetBase' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "test-led5v-logic.js",
+    "line": 38,
+    "col": 63,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'options' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "test-led5v-logic.js",
+    "line": 43,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'validatedWithReserves' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "test-led5v-logic.js",
+    "line": 44,
+    "col": 9,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'optimizationsRefused' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "test-led5v-logic.js",
+    "line": 189,
+    "col": 41,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'projectContext' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "test-led5v-logic.js",
+    "line": 189,
+    "col": 57,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'spec1Requirements' is defined but never used.",
+    "fix": false
+  },
+  {
+    "file": "test-led5v-logic.js",
+    "line": 296,
+    "col": 7,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'allResults' is assigned a value but never used.",
+    "fix": false
+  },
+  {
+    "file": "test-led5v-logic.js",
+    "line": 308,
+    "col": 7,
+    "rule": "@typescript-eslint/no-unused-vars",
+    "sev": 2,
+    "msg": "'scores' is assigned a value but never used.",
+    "fix": false
+  }
+]
