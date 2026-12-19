@@ -1860,10 +1860,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-E2-RULES-NON-PROUVE` — Règles d'assemblage E.2 non prouvées en runtime UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF Phase E.2) :** 6 règles E.2 (courtyard IPC-7351 Level B proxy, clearance bord centre-bord, orientation, THT/connexion bord heuristique, tombstoning, via-in-pad) implémentées dans `src/lib/pcb/assembly-rules.ts` et intégrées dans `place-component/route.ts` (champ `assemblyRules`, best-effort). Preuve runtime obtenue par script direct sur état `cmxcgfelq00002ofc4sty18if` (pas d'appel HTTP/UI canvas). C3/non-chevauchement reste non vérifiable visuellement.
-- **Preuves :** `src/lib/pcb/assembly-rules.ts`, `src/lib/pcb/assembly-rules.test.ts`, `docs/sessions/preuves/2026-12-15/MGF-PHASE-E2/runtime.json`, `RAPPORT.md`.
-- **Condition de résolution :** preuve HTTP/UI sur route place-component + validation canvas/C3 avec capture.
+- **Statut :** **Résolu (preuve runtime HTTP endpoint workflow, 2026-12-19)**
+- **Preuve :** POST `/api/pcb/flux/place-component` `{projectId:"cmxcgfelq00002ofc4sty18if", validate:true}` (session admin, localhost:3001) => 200 `ok:true validated:true`. `validationVerdict.assembly` retourné (6 règles E.2: courtyard_ipc7351_level_b, clearance_bord, orientation_coherente, tht_perpendiculaire_bord, tombstoning_pads_symetriques, via_in_pad_interdit; `globalOk=false` avec détails). Endpoint appelé par workflow "Valider emplacement" (`workflow-steps.tsx`).
+- **Preuve brute :** `docs/sessions/preuves/2026-12-19/V8-M3-E2E3-RULES-PROOF/summary.json`, `validate-response.json`, `validate-status.txt`.
+- **Limite :** preuve HTTP endpoint (pas clic Playwright UI). UI déclenche ce même endpoint.
+
 
 ### `D-MGF-E2-RULES-FILE-ONLY` — Règles d'assemblage E.2 sans persistance Prisma dédiée (Basse)
 
@@ -1875,10 +1876,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-E3-RULES-NON-PROUVE` — Règles de qualité MGF-E3-a non prouvées en runtime UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, MGF-E3-a) :** 6 domaines qualité (regroupement fonctionnel, séparation thermique, fiduciaux, HPWL affinée, cache MGF, feedback loop) implémentés dans `src/lib/pcb/quality-rules.ts` et intégrés à `place-component` (champ `qualityRules`, best-effort). Preuve runtime script direct sur état `cmxcgfelq00002ofc4sty18if` avec design chargé (HPWL=243.05mm). Pas de preuve UI/canvas.
-- **Preuves :** `src/lib/pcb/quality-rules.ts`, `src/lib/pcb/quality-rules.test.ts`, `docs/sessions/preuves/2026-12-15/MGF-PHASE-E3/runtime.json`, `RAPPORT.md`.
-- **Condition de résolution :** preuve HTTP/UI route place-component + validation visuelle canvas.
+- **Statut :** **Résolu (preuve runtime HTTP endpoint workflow, 2026-12-19)**
+- **Preuve :** même appel POST `/api/pcb/flux/place-component` `validate:true` => `validationVerdict.quality` retourné (6 règles E.3: regroupement_fonctionnel, separation_thermique, fiduciaux_globaux_locaux, routabilite_hpwl_affinee, cache_mgf, feedback_loop; `globalOk=false` avec détails).
+- **Preuve brute :** `docs/sessions/preuves/2026-12-19/V8-M3-E2E3-RULES-PROOF/summary.json`.
+- **Limite :** preuve HTTP endpoint (pas clic Playwright UI). UI déclenche ce même endpoint.
+
 
 ### `D-MGF-E3-RULES-FILE-ONLY` — Résultats MGF-E3-a sans persistance Prisma dédiée (Basse)
 

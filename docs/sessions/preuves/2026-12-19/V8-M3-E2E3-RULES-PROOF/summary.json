@@ -1,0 +1,87 @@
+{
+  "status": 200,
+  "ok": true,
+  "validated": true,
+  "assembly": {
+    "globalOk": false,
+    "results": [
+      {
+        "rule": "courtyard_ipc7351_level_b",
+        "ok": false,
+        "severity": "error",
+        "message": "Collision bbox/clearance detectee: U1/R1, U1/R2, U1/C1, U1/C2, R2/C1, R2/C2, C1/C2."
+      },
+      {
+        "rule": "clearance_bord",
+        "ok": false,
+        "severity": "error",
+        "message": "Clearance bord insuffisante (centre-bord) pour J1."
+      },
+      {
+        "rule": "orientation_coherente",
+        "ok": true,
+        "severity": "info",
+        "message": "Orientation cohérente: 8 composant(s) à 0/90/180/270°."
+      },
+      {
+        "rule": "tht_perpendiculaire_bord",
+        "ok": true,
+        "severity": "warning",
+        "message": "Vérification THT/connexion bord partielle (pas d'axe 3D/pad). 8 composant(s) THT/connecteur détecté(s)."
+      },
+      {
+        "rule": "tombstoning_pads_symetriques",
+        "ok": false,
+        "severity": "warning",
+        "message": "Tombstoning non vérifiable: géométrie pads absente pour 6 passif(s) 2 pads."
+      },
+      {
+        "rule": "via_in_pad_interdit",
+        "ok": false,
+        "severity": "warning",
+        "message": "Via-in-pad non vérifiable: aucune donnée via/pad dans le modèle courant."
+      }
+    ]
+  },
+  "quality": {
+    "globalOk": false,
+    "results": [
+      {
+        "rule": "regroupement_fonctionnel",
+        "ok": false,
+        "severity": "warning",
+        "message": "Regroupement fonctionnel non prouvable: tags analogique/numérique insuffisants."
+      },
+      {
+        "rule": "separation_thermique",
+        "ok": false,
+        "severity": "warning",
+        "message": "Séparation thermique non prouvable: aucune source thermique identifiée par heuristique."
+      },
+      {
+        "rule": "fiduciaux_globaux_locaux",
+        "ok": false,
+        "severity": "warning",
+        "message": "Aucun fiducial détecté dans le placement/design (donnée absente ou non modélisée)."
+      },
+      {
+        "rule": "routabilite_hpwl_affinee",
+        "ok": true,
+        "severity": "info",
+        "message": "HPWL total 273.25 mm (seuil heuristique 500 mm)."
+      },
+      {
+        "rule": "cache_mgf",
+        "ok": true,
+        "severity": "info",
+        "message": "Cache MGF miss (67da21783363ed6b) - évaluation calculée."
+      },
+      {
+        "rule": "feedback_loop",
+        "ok": true,
+        "severity": "info",
+        "message": "Feedback loop prêt (file-only). 0 entrée(s) pour cmxcgfelq00002ofc4sty18if."
+      }
+    ]
+  }
+}
