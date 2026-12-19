@@ -1319,12 +1319,16 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-13) :** le consensus multi-agent porte sur la proposition entiere, pas sur la position d'un composant donne.
 - **Preuve de resolution :** C.7 (`6e05af4`) - consensus par composant (3 IA, médiane, relance contrainte si divergence > 10 mm) ; prompt testé 24/24.
 
-### `D-MGF-CONSENSUS-COUT-LLM` - Cout LLM du consensus par composant
+### `D-MGF-CONSENSUS-COUT-LLM` — Cout LLM du consensus par composant (Resolu)
 
 - **Severite :** Moyenne
-- **Statut :** Active
-- **Cause (2026-12-13) :** C.7 multiplie les appels LLM (~18 pour 8 composants par clic), en plus de A.7 et C.4.
-- **Condition de resolution :** optimiser (consensus conditionnel, cache C.5, ou réduction du nombre de providers) et mesurer le coût réel.
+- **Statut :** Resolu (2026-12-19)
+- **Cause (2026-12-13) :** C.7 multipliait les appels LLM (~18 pour 8 composants par clic, 3 providers + relance), en plus de A.7/C.4 ; pas de flag/kill-switch, pas de preuve mesuree de gain.
+- **Decision (2026-12-19, arbitrage coordinateur) :** option B/C hybride — flag env `PARTIVA_MGF_CONSENSUS_MODE=off|single|full`, defaut `single`.
+- **Resolution :** PR #337 (`cade454`) ajoute `resolveMgfConsensusMode()` + gating C.7 dans `src/app/api/pcb/flux/place-optimize/route.ts`. `off` saute C.7 (placement selectionne + verifyPlacement) ; `single` = 1 appel groq/composant (defaut, cout reduit) ; `full` = comportement historique (3 providers + relance). Log `[PCB:PLACE-OPTIMIZE] consensus mode` pour observabilite.
+- **Preuves :** `npx tsc --noEmit` OK ; `vitest src/app/api/pcb/flux/place-optimize/route.test.ts` 8/8 ; eslint fichiers touches OK ; CI PR #337 verte.
+- **Note :** `full` reste disponible pour cas explicite ; pas de preuve mesuree de gain score/routabilite (dette fermee sur le risque cout/absence de pilotage).
+
 
 ### `D-UI-P0-RUNTIME-NON-PROUVE` - Sequencement UI P0 + branchement UI nets P2.6 non verifies en runtime
 
