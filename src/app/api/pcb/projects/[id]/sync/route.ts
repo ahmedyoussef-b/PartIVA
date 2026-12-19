@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
     let cdc: unknown = null;
     try {
-      cdc = await (prisma as any).cDCDocument.findUnique({ where: { projectId: id } });
+      cdc = await (prisma as unknown as { cDCDocument: { findUnique: (args: { where: { projectId: string } }) => Promise<unknown> } }).cDCDocument.findUnique({ where: { projectId: id } });
     } catch {
       cdc = null;
     }
@@ -73,7 +73,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: msg }, { status: msg === 'Forbidden' ? 403 : 401 });
   }
 
-  let body: any;
+  let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Body JSON invalide' }, { status: 400 }); }
 
   try {

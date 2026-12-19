@@ -33,7 +33,7 @@ async function ensureRoot() {
 }
 
 async function walk(dirAbs: string, baseAbs: string): Promise<Node[]> {
-  let entries: any[] = [];
+  let entries: import('node:fs').Dirent[] = [];
   try { entries = await fs.readdir(dirAbs, { withFileTypes: true }); } catch { return []; }
   entries.sort((a, b) => {
     if (a.isDirectory() && !b.isDirectory()) return -1;
@@ -80,15 +80,15 @@ export async function GET(req: NextRequest) {
     }
     const tree = await walk(ROOT, ROOT);
     return NextResponse.json({ ok: true, root: 'data/bdd-local', tree });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ ok: false, error: String((e as {message?:unknown})?.message || e) }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
     await ensureRoot();
-    const body = await req.json();
+    const body = await req.json() as Record<string, unknown>;
     const action = String(body?.action || '');
     if (action === 'mkdir') {
       const rel = safeRel(body?.path);
@@ -105,15 +105,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
     return NextResponse.json({ ok: false, error: 'action invalide' }, { status: 400 });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ ok: false, error: String((e as {message?:unknown})?.message || e) }, { status: 500 });
   }
 }
 
 export async function PATCH(req: NextRequest) {
   try {
     await ensureRoot();
-    const body = await req.json();
+    const body = await req.json() as Record<string, unknown>;
     const action = String(body?.action || '');
     if (action === 'rename') {
       const from = safeRel(body?.from);
@@ -126,21 +126,21 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
     return NextResponse.json({ ok: false, error: 'action invalide' }, { status: 400 });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ ok: false, error: String((e as {message?:unknown})?.message || e) }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest) {
   try {
     await ensureRoot();
-    const body = await req.json().catch(() => ({}));
+    const body = await req.json().catch(() => ({})) as Record<string, unknown>;
     const rel = safeRel(body?.path);
     if (!rel) return NextResponse.json({ ok: false, error: 'path requis' }, { status: 400 });
     const abs = absFromRel(rel);
     await fs.rm(abs, { recursive: true, force: true });
     return NextResponse.json({ ok: true });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ ok: false, error: String((e as {message?:unknown})?.message || e) }, { status: 500 });
   }
 }

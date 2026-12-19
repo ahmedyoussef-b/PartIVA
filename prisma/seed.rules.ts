@@ -26,8 +26,8 @@ type RuleInput = {
   name: string;
   description?: string;
   formula?: string;
-  inputs?: any;
-  outputs?: any;
+  inputs?: Array<{ name: string; type: string }> | null;
+  outputs?: Array<{ name: string; type: string }> | null;
   constraints?: string;
   source?: string;
   version?: number;
@@ -330,6 +330,7 @@ const allRules = [...rulesC1, ...rulesC2, ...rulesC3, ...rulesC4];
 
 // === Fonction de seed ===
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- prisma seed script uses dynamic client delegate
 export default async function seedPrisma(db: any) {
   // 1. Créer les catégories
   for (const category of categories) {
@@ -342,7 +343,7 @@ export default async function seedPrisma(db: any) {
   }
 
   // 2. Récupérer les IDs des catégories
-  const categoryMap: Record<string, any> = {};
+  const categoryMap: Record<string, { id: string }> = {};
   for (const category of categories) {
     const cat = await db.ruleCategory.findUnique({
       where: { name: category.name },

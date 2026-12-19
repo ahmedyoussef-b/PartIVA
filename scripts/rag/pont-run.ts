@@ -43,7 +43,7 @@ export async function run(argv: string[]) {
     throw new Error('projectId_required');
   }
 
-  let prisma: any = undefined;
+  let prisma: unknown = undefined;
   if (args.enableDb) {
     // Local sqlite only (A6 pont). No postgres.
     const mod = await import('../../src/lib/prisma-local');
@@ -54,7 +54,7 @@ export async function run(argv: string[]) {
     roots: args.roots,
     dryRun: args.dryRun,
     enableDb: args.enableDb,
-    prisma,
+    prisma: prisma as NonNullable<Parameters<typeof runPipeline>[0]>['prisma'],
     limit: args.limit,
   });
 
