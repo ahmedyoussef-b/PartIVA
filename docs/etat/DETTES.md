@@ -774,7 +774,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Cause racine :** `validateLlmNetlist()` etait applique au candidat LLM seulement (`design-engine.ts` L290) mais pas au netlist final avant `storeDesign()`. Le fallback deterministe (`buildFallbackNetlist`) peut retourner 0 composant/0 net hors pattern LED/555/astable ; ce netlist pouvait alors etre persiste.
 - **Correctif :** `assertDesignNetlistValid()` (exportee) + appel apres selection du netlist final, avant enrichissement/persistance (`src/lib/pcb/design/design-engine.ts`). Erreur explicite `DESIGN1_INVALID_NETLIST:<reason>`. Mapping API livre: `POST /api/pcb/design` renvoie 422 JSON structure `{error,code,reason}` pour ce cas (PR #345 / merge c1a0bda), 500 conserve sinon.
 - **Preuves :** test `src/lib/pcb/design/__tests__/design-engine.netlist-validation.test.ts` (6/6 PASS) ; `npx tsc --noEmit` EXIT 0 ; CI PR #340 verte. Repro bornee sans appel LLM.
-- **Limite :** garde-fou empeche la persistance invalide (symptome) ; ne rend pas le LLM plus fiable. Mapping 500->422 a arbitrer si souhaite.
+- **Limite :** garde-fou empeche la persistance invalide (symptome) ; ne rend pas le LLM plus fiable. Mapping 500->422 livre (PR #345 / c1a0bda).
 
 
 ### `D-LAYOUT-EDITOR-UNTESTED` - Tests E2E éditeur PCB absents
