@@ -22,8 +22,8 @@ export function SyncPcbButtons() {
         const n = (json.selectedProjectIds || []).length;
         setMsg(`Sync OK: ${n} projet(s) requirements_validated tiré(s) dans desktop.db (marqués synced côté web).`);
       }
-    } catch (e: any) {
-      setMsg(`Sync KO: ${String(e?.message || e)}`);
+    } catch (e: unknown) {
+      setMsg(`Sync KO: ${String((e as { message?: unknown })?.message || e)}`);
     } finally {
       setBusy(null);
     }
@@ -44,8 +44,8 @@ export function SyncPcbButtons() {
       } else {
         setMsg(`Purge dry-run: ${json.candidateCount} projet(s) web marqués synced (aucune suppression).`);
       }
-    } catch (e: any) {
-      setMsg(`Purge dry-run KO: ${String(e?.message || e)}`);
+    } catch (e: unknown) {
+      setMsg(`Purge dry-run KO: ${String((e as { message?: unknown })?.message || e)}`);
     } finally {
       setBusy(null);
     }
@@ -73,8 +73,8 @@ export function SyncPcbButtons() {
       } else {
         setMsg(`Purge OK: ${(json.deletedProjectIds || []).length} projet(s) supprimé(s) du web.`);
       }
-    } catch (e: any) {
-      setMsg(`Purge KO: ${String(e?.message || e)}`);
+    } catch (e: unknown) {
+      setMsg(`Purge KO: ${String((e as { message?: unknown })?.message || e)}`);
     } finally {
       setBusy(null);
     }

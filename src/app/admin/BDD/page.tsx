@@ -8,14 +8,16 @@ import { cn } from '@/lib/utils';
 type BddNode = { id: string; name: string; type: 'folder' | 'file'; path: string; children?: BddNode[]; size?: number };
 type Stats = { ragDataFiles: number; vectorFiles: number; vectorIndexes: Array<{ name: string; count?: number; dim?: number; model?: string; updated_at?: string }> };
 
-function normalizeTree(nodes: any[], fallbackBase = ''): BddNode[] {
-  return (nodes || []).map((node: any) => {
-    const path = node.path || fallbackBase;
-    const name = node.name || String(path).split('/').pop() || 'Sans nom';
-    const type = node.type || ((node.children?.length ?? 0) > 0 ? 'folder' : 'file');
-    const out: BddNode = { id: node.id || `${path}::${name}`, name, type, path };
+function normalizeTree(nodes: unknown[], fallbackBase = ''): BddNode[] {
+  return (nodes || []).map((raw: unknown) => {
+    const node = (raw || {}) as Record<string, unknown>;
+    const path = String(node.path || fallbackBase);
+    const name = String(node.name || String(path).split('/').pop() || 'Sans nom');
+    const children = Array.isArray(node.children) ? (node.children as unknown[]) : undefined;
+    const type = (node.type === 'folder' || node.type === 'file') ? node.type : ((children?.length ?? 0) > 0 ? 'folder' : 'file');
+    const out: BddNode = { id: String(node.id || `${path}::${name}`), name, type, path };
     if (typeof node.size === 'number') out.size = node.size;
-    if (node.children && node.children.length > 0) out.children = normalizeTree(node.children, path);
+    if (children && children.length > 0) out.children = normalizeTree(children, path);
     return out;
   });
 }
@@ -78,7 +80,7 @@ export default function BDDPage() {
       const json = await res.json();
       if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
       setLocalFs((p) => ({ ...p, nodes: normalizeTree(json.tree || []), loading: false }));
-    } catch (e: any) { setLocalFs((p) => ({ ...p, loading: false, err: String(e?.message || e) })); }
+    } catch (e: unknown) { setLocalFs((p) => ({ ...p, loading: false, err: String((e as { message?: unknown })?.message || e) })); }
   };
 
   const loadRag = async () => {
@@ -88,7 +90,7 @@ export default function BDDPage() {
       const json = await res.json();
       if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
       setRag((p) => ({ ...p, local: normalizeTree(json.local || []), vector: normalizeTree(json.vector || []), stats: json.stats || null, loading: false }));
-    } catch (e: any) { setRag((p) => ({ ...p, loading: false, err: String(e?.message || e) })); }
+    } catch (e: unknown) { setRag((p) => ({ ...p, loading: false, err: String((e as { message?: unknown })?.message || e) })); }
   };
 
   useEffect(() => { loadLocalFs(); loadRag(); }, []);
@@ -123,7 +125,7 @@ export default function BDDPage() {
         const json = await res.json(); if (!res.ok || !json?.ok) throw new Error(json?.error || 'Erreur');
         setLocalFs((p) => ({ ...p, msg: 'Supprimé.', preview: p.preview?.path === node.path ? null : p.preview })); await loadLocalFs(); return;
       }
-    } catch (e: any) { setLocalFs((p) => ({ ...p, err: String(e?.message || e) })); }
+    } catch (e: unknown) { setLocalFs((p) => ({ ...p, err: String((e as { message?: unknown })?.message || e) })); }
   };
 
   const createRoot = async (kind: 'folder'|'file') => {
@@ -134,7 +136,7 @@ export default function BDDPage() {
       const res = await fetch('/api/local-fs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(kind === 'folder' ? { action: 'mkdir', path: name } : { action: 'write', path: name, content: '' }) });
       const json = await res.json(); if (!res.ok || !json?.ok) throw new Error(json?.error || 'Erreur');
       await loadLocalFs();
-    } catch (e:any) { setLocalFs((p)=>({ ...p, err:String(e?.message||e) })); }
+    } catch (e: unknown) { setLocalFs((p)=>({ ...p, err:String((e as { message?: unknown })?.message||e) })); }
   };
 
   return (
