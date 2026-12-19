@@ -28,10 +28,11 @@ export async function exportDsnWithPcbnew(boardPath: string, dsnPath: string): P
     const { stdout, stderr } = await execAsync(cmd, { timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
     const ok = existsSync(dsnPath);
     return { ok, detail: ok ? `DSN exporté via pcbnew. ${stdout.trim()}` : `Export DSN échoué. ${stderr.slice(-300)}` };
-  } catch (e: any) {
+  } catch (e: unknown) {
+    const er = e as { stderr?: unknown; message?: unknown };
     const ok = existsSync(dsnPath);
-    if (ok) return { ok: true, detail: `DSN exporté (warning process). ${String(e?.message || e).slice(-200)}` };
-    return { ok: false, detail: `Export DSN pcbnew échec: ${String(e?.stderr || e?.message || e).slice(-400)}` };
+    if (ok) return { ok: true, detail: `DSN exporté (warning process). ${String(er?.message || e).slice(-200)}` };
+    return { ok: false, detail: `Export DSN pcbnew échec: ${String(er?.stderr || er?.message || e).slice(-400)}` };
   }
 }
 
@@ -45,10 +46,11 @@ export async function importSesWithPcbnew(boardPath: string, sesPath: string, ou
     const { stdout, stderr } = await execAsync(cmd, { timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
     const ok = existsSync(outPath);
     return { ok, detail: ok ? `SES importé via pcbnew. ${stdout.trim()}` : `Import SES échoué. ${stderr.slice(-300)}` };
-  } catch (e: any) {
+  } catch (e: unknown) {
+    const er = e as { stderr?: unknown; message?: unknown };
     const ok = existsSync(outPath);
-    if (ok) return { ok: true, detail: `SES importé (warning process). ${String(e?.message || e).slice(-200)}` };
-    return { ok: false, detail: `Import SES pcbnew échec: ${String(e?.stderr || e?.message || e).slice(-400)}` };
+    if (ok) return { ok: true, detail: `SES importé (warning process). ${String(er?.message || e).slice(-200)}` };
+    return { ok: false, detail: `Import SES pcbnew échec: ${String(er?.stderr || er?.message || e).slice(-400)}` };
   }
 }
 

@@ -12,8 +12,8 @@ interface RuleInput {
   category: 'C1' | 'C2' | 'C3' | 'C4';
   description?: string;
   formula?: string;
-  inputs?: any;
-  outputs?: any;
+  inputs?: unknown;
+  outputs?: unknown;
   constraints?: string;
   source?: string;
   version?: number;

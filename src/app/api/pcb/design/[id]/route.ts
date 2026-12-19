@@ -32,7 +32,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   if (!existing) return NextResponse.json({ error: 'DESIGN1 introuvable' }, { status: 404 });
 
   // Allow safe partial updates (notes/rules/placement/components/nets/status)
-  const patch: any = {};
+  const patch: Record<string, unknown> = {};
   if (body.netlist && typeof body.netlist === 'object') patch.netlist = body.netlist;
   if (body.placement && typeof body.placement === 'object') patch.placement = body.placement;
   if (body.drcErc && typeof body.drcErc === 'object') patch.drcErc = body.drcErc;

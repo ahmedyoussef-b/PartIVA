@@ -17,8 +17,8 @@ interface Rule {
   name: string;
   description?: string;
   formula?: string;
-  inputs?: any;
-  outputs?: any;
+  inputs?: unknown;
+  outputs?: unknown;
   constraints?: string;
   source?: string;
   version: number;

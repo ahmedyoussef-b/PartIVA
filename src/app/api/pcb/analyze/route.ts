@@ -202,7 +202,7 @@ export async function POST(req: Request) {
       ragCdcHitsCount = ragHits.length;
       if (ragHits.length > 0) {
         ragCdcContext = `\nContexte RAG (sources rag_cdc, à utiliser comme références, ne pas inventer) :\n${ragHits
-          .map((h, i) => `- [RAG${i + 1}] ${((h.chunk?.content || (h as any).content || '') as string).slice(0, 350)}`)
+          .map((h, i) => `- [RAG${i + 1}] ${((h.chunk?.content || (h as unknown as { content?: string }).content || '') as string).slice(0, 350)}`)
           .join('\n')}\n`;
       }
       console.info('[PCB:ANALYZE] RAG M1', { hits: ragCdcHitsCount, queryLen: ragQuery.length });

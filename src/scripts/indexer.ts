@@ -23,8 +23,8 @@ function generateEmbedding(content: string): number[] {
 }
 
 // Extraire les chunks (sections ##) d'un contenu Markdown
-function extractChunks(content: string): Array<{ content: string; metadata: any }> {
-  const chunks: Array<{ content: string; metadata: any }> = [];
+function extractChunks(content: string): Array<{ content: string; metadata: { title: string; wordCount: number } }> {
+  const chunks: Array<{ content: string; metadata: { title: string; wordCount: number } }> = [];
   const sections = content.split(/^## /m);
   
   // Premier élément = contenu avant la première section ##
@@ -136,7 +136,7 @@ async function indexDocuments() {
   }
 
   // Collecter tous les chunks
-  const allChunks: Array<{ content: string; metadata: any; docId: string; sourceId: string }> = [];
+  const allChunks: Array<{ content: string; metadata: { title: string; wordCount: number }; docId: string; sourceId: string }> = [];
 
   for (const doc of docs) {
     const chunks = extractChunks(doc.content);
