@@ -1,0 +1,4 @@
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15157:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async main (file:///F:/PartIVA/docs/sessions/preuves/2026-12-19/V8-M4-RUNTIME-PROOF/fab-proof.mjs:20:20)

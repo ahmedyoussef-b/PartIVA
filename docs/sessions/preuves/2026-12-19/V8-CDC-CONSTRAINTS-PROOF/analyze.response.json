@@ -1,0 +1,1151 @@
+{
+  "status": 200,
+  "ms": 64801,
+  "body": {
+    "projectId": "cmx9ieclu002oucfcdsa8p74r",
+    "requirements": [
+      {
+        "id": "cmxukt78500066ofcbovy9n1c",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "function",
+        "key": "Alimentation",
+        "value": "5 V DC",
+        "status": "proposed",
+        "source": "alimentée en 5V DC via connecteur 2 pins",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78400036ofcmfn36zmn",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "function",
+        "key": "Fonctions principales",
+        "value": "Générer un signal de clignotement LED à 1 Hz",
+        "status": "proposed",
+        "source": "LED 5mm clignotant à 1 Hz",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78500046ofc368c8ok6",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "function",
+        "key": "Interfaces d'entrée",
+        "value": "Alimentation 5V DC via connecteur 2 broches",
+        "status": "proposed",
+        "source": "alimentée en 5V DC via connecteur 2 pins",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78500056ofccvrd4s7n",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "function",
+        "key": "Interfaces de sortie",
+        "value": "LED 5mm",
+        "status": "proposed",
+        "source": "LED 5mm clignotant à 1 Hz",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt786000e6ofcu11r5y6j",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "manufacturing",
+        "key": "Composant connecteur",
+        "value": "connector (PinHeader_1x02)",
+        "status": "proposed",
+        "source": "catalog:connector",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt786000d6ofcmsmioh10",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "manufacturing",
+        "key": "Quantité",
+        "value": "Prototype",
+        "status": "to_verify",
+        "source": "inféré",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt786000a6ofcbw0hyrzb",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "mechanical",
+        "key": "Dimensions max",
+        "value": "30×30 mm",
+        "status": "proposed",
+        "source": "dimensions max 30×30 mm",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt786000c6ofcymv68fbq",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "mechanical",
+        "key": "Fixation",
+        "value": "Montage libre",
+        "status": "to_verify",
+        "source": "inféré",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt786000b6ofcrpsj46sr",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "mechanical",
+        "key": "Position des connecteurs",
+        "value": "Connecteur 2 broches sur le bord supérieur",
+        "status": "proposed",
+        "source": "connecteur placé sur le bord supérieur",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78500076ofc2bj1pj4n",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "processing",
+        "key": "Complexité du traitement",
+        "value": "Oscillateur NE555 simple",
+        "status": "proposed",
+        "source": "utilisant NE555 pour générer des impulsions",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78600096ofc6qzgwd8p",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "processing",
+        "key": "Consommation",
+        "value": "≈10 mA",
+        "status": "to_verify",
+        "source": "inféré",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78600086ofclk25b2g5",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "processing",
+        "key": "Temps réel",
+        "value": "1 Hz",
+        "status": "proposed",
+        "source": "LED 5mm clignotant à 1 Hz",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt787000g6ofcm4k61gvz",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "quality",
+        "key": "Fiabilité",
+        "value": "Conforme aux exigences de durée de vie standard",
+        "status": "to_verify",
+        "source": "inféré",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt786000f6ofctk0pjhri",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "quality",
+        "key": "Tests fonctionnels",
+        "value": "Vérification du clignotement à 1 Hz",
+        "status": "proposed",
+        "source": "LED 5mm clignotant à 1 Hz",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78400026ofc58hl0780",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "usage",
+        "key": "Environnement",
+        "value": "Intérieur",
+        "status": "to_verify",
+        "source": "inféré",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78400016ofcmpwa9wyo",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "usage",
+        "key": "Température de fonctionnement",
+        "value": "0‑70 °C",
+        "status": "to_verify",
+        "source": "inféré",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      },
+      {
+        "id": "cmxukt78300006ofccwspjvgk",
+        "projectId": "cmx9ieclu002oucfcdsa8p74r",
+        "category": "usage",
+        "key": "Type d'usage",
+        "value": "Clignotant LED 5V",
+        "status": "proposed",
+        "source": "Carte de clignotant LED 5V alimentée en 5V DC via connecteur 2 pins",
+        "createdAt": "2026-12-19T15:32:47.188Z",
+        "updatedAt": "2026-12-19T15:32:47.188Z",
+        "syncedAt": null
+      }
+    ],
+    "count": 17,
+    "quality": {
+      "completeness": {
+        "covered": [
+          "usage",
+          "function",
+          "processing",
+          "mechanical",
+          "manufacturing",
+          "quality"
+        ],
+        "missing": [],
+        "score": 1
+      },
+      "conflicts": [],
+      "unsourced": 6,
+      "toVerify": 6,
+      "ok": true
+    },
+    "doublePass": "disabled",
+    "divergences": [],
+    "onlyInPass1": [],
+    "onlyInPass2": [],
+    "ranked": "skipped",
+    "selectedCandidateIds": [
+      "0a8588e9-1251-443d-9702-81115054c4e1"
+    ],
+    "semanticIr": {
+      "objectives": [
+        "Produire un clignotement LED à 1 Hz."
+      ],
+      "functions": [
+        "Générer des impulsions avec le NE555.",
+        "Alimenter la carte en 5 V DC via un connecteur à 2 broches.",
+        "Faire clignoter une LED 5 mm."
+      ],
+      "actors": [
+        "Acteur non spécifié dans le CDC."
+      ],
+      "environment": [
+        "Alimentation 5 V DC disponible.",
+        "Connecteur placé sur le bord supérieur de la carte.",
+        "Dimensions maximales de la carte 30 × 30 mm."
+      ],
+      "needs": [
+        "Alimentation 5 V DC.",
+        "Connecteur à 2 broches.",
+        "LED 5 mm.",
+        "Circuit intégré NE555."
+      ],
+      "unknowns": [
+        "Type de source d’alimentation (batterie, adaptateur, etc.).",
+        "Consommation électrique du circuit.",
+        "Plage de température de fonctionnement.",
+        "Méthode de fixation de la carte."
+      ],
+      "source": "CDC1",
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:32:48.837Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "cdcHash": "na953g"
+    },
+    "functionalIr": {
+      "functions": [
+        {
+          "id": "fn-1",
+          "name": "Alimenter la carte en 5 V DC via un connecteur à 2 broches",
+          "description": "Fournir l'alimentation 5 V DC à la carte via le connecteur à deux broches",
+          "subFunctions": [],
+          "source": "SemanticIR",
+          "validation_status": "needs_review"
+        },
+        {
+          "id": "fn-2",
+          "name": "Générer des impulsions avec le NE555",
+          "description": "Utiliser le circuit intégré NE555 pour créer des impulsions périodiques",
+          "subFunctions": [],
+          "source": "SemanticIR",
+          "validation_status": "needs_review"
+        },
+        {
+          "id": "fn-3",
+          "name": "Faire clignoter une LED 5 mm",
+          "description": "Faire clignoter la LED de 5 mm à une fréquence de 1 Hz",
+          "subFunctions": [],
+          "source": "SemanticIR",
+          "validation_status": "needs_review"
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "fn-1",
+          "to": "fn-2",
+          "type": "power",
+          "source": "SemanticIR"
+        },
+        {
+          "from": "fn-1",
+          "to": "fn-3",
+          "type": "power",
+          "source": "SemanticIR"
+        },
+        {
+          "from": "fn-2",
+          "to": "fn-3",
+          "type": "control",
+          "source": "SemanticIR"
+        }
+      ],
+      "unknowns": [
+        "Fonction fn-1 (Alimenter la carte en 5 V DC via un connecteur à 2 broches) sans sous-fonctions prouvées - needs_review",
+        "Fonction fn-2 (Générer des impulsions avec le NE555) sans sous-fonctions prouvées - needs_review",
+        "Fonction fn-3 (Faire clignoter une LED 5 mm) sans sous-fonctions prouvées - needs_review"
+      ],
+      "source": "CDC1+SemanticIR",
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:32:50.844Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "semanticIrHash": "j2650x"
+    },
+    "requirementsStructure": {
+      "requirements": [
+        {
+          "id": "FR-001",
+          "type": "functional",
+          "text": "Le système doit alimenter la carte en 5 V DC via un connecteur à 2 broches.",
+          "status": "needs_review",
+          "source": "FunctionalIR",
+          "derivedFrom": "fn-1"
+        },
+        {
+          "id": "FR-002",
+          "type": "functional",
+          "text": "Le système doit générer des impulsions avec le circuit intégré NE555.",
+          "status": "needs_review",
+          "source": "FunctionalIR",
+          "derivedFrom": "fn-2"
+        },
+        {
+          "id": "FR-003",
+          "type": "functional",
+          "text": "Le système doit faire clignoter une LED de 5 mm.",
+          "status": "needs_review",
+          "source": "FunctionalIR",
+          "derivedFrom": "fn-3"
+        },
+        {
+          "id": "PR-001",
+          "type": "performance",
+          "text": "Le système doit produire un clignotement de la LED à une fréquence exacte de 1 Hz.",
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "obj-1"
+        },
+        {
+          "id": "NFR-001",
+          "type": "non_functional",
+          "text": "Les dimensions maximales de la carte doivent être de 30 x 30 mm.",
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "environment"
+        },
+        {
+          "id": "NFR-002",
+          "type": "non_functional",
+          "text": "Le connecteur à 2 broches doit être placé sur le bord supérieur de la carte.",
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "environment"
+        },
+        {
+          "id": "NFR-003",
+          "type": "non_functional",
+          "text": "Le système doit fonctionner avec une alimentation de 5 V DC disponible.",
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "environment"
+        }
+      ],
+      "counts": {
+        "functional": 3,
+        "performance": 1,
+        "nonFunctional": 3
+      },
+      "unknowns": [
+        "Type de source d’alimentation (batterie, adaptateur, etc.).",
+        "Consommation électrique du circuit.",
+        "Plage de température de fonctionnement.",
+        "Méthode de fixation de la carte.",
+        "Fonction fn-1 (Alimenter la carte en 5 V DC via un connecteur à 2 broches) sans sous-fonctions prouvées - needs_review",
+        "Fonction fn-2 (Générer des impulsions avec le NE555) sans sous-fonctions prouvées - needs_review",
+        "Fonction fn-3 (Faire clignoter une LED 5 mm) sans sous-fonctions prouvées - needs_review"
+      ],
+      "source": "CDC1+SemanticIR+FunctionalIR",
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:33:01.569Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "db2pcv"
+    },
+    "feasibility": {
+      "assessments": [
+        {
+          "requirementId": "FR-001",
+          "feasible": "uncertain",
+          "constraints": [],
+          "limitations": [
+            "Type de source d’alimentation inconnu",
+            "Consommation électrique inconnue"
+          ],
+          "recommendations": [
+            "Clarifier le type de source d'alimentation et la consommation"
+          ],
+          "source": "RequirementsStructure",
+          "validation_status": "needs_review"
+        },
+        {
+          "requirementId": "FR-002",
+          "feasible": "uncertain",
+          "constraints": [],
+          "limitations": [],
+          "recommendations": [
+            "Vérifier le dimensionnement des composants pour intégrer l'espace de 30x30 mm"
+          ],
+          "source": "RequirementsStructure",
+          "validation_status": "needs_review"
+        },
+        {
+          "requirementId": "FR-003",
+          "feasible": "uncertain",
+          "constraints": [],
+          "limitations": [],
+          "recommendations": [
+            "Vérifier l'intégration de la LED 5 mm sur une carte de 30x30 mm"
+          ],
+          "source": "RequirementsStructure",
+          "validation_status": "needs_review"
+        },
+        {
+          "requirementId": "PR-001",
+          "feasible": "uncertain",
+          "constraints": [],
+          "limitations": [],
+          "recommendations": [
+            "Calculer les valeurs des résistances et condensateurs associés au NE555 pour obtenir exactement 1 Hz"
+          ],
+          "source": "RequirementsStructure",
+          "validation_status": "valid"
+        },
+        {
+          "requirementId": "NFR-001",
+          "feasible": "uncertain",
+          "constraints": [
+            "Dimensions maximales de 30 x 30 mm"
+          ],
+          "limitations": [
+            "Espace restreint pour le NE555, le connecteur 2 broches et la LED 5 mm"
+          ],
+          "recommendations": [
+            "Réaliser un placement préliminaire sous CAO pour valider la compacité"
+          ],
+          "source": "RequirementsStructure",
+          "validation_status": "valid"
+        },
+        {
+          "requirementId": "NFR-002",
+          "feasible": "uncertain",
+          "constraints": [
+            "Connecteur à 2 broches sur le bord supérieur"
+          ],
+          "limitations": [],
+          "recommendations": [
+            "Respecter le placement sur le bord supérieur lors du routage"
+          ],
+          "source": "RequirementsStructure",
+          "validation_status": "valid"
+        },
+        {
+          "requirementId": "NFR-003",
+          "feasible": "uncertain",
+          "constraints": [
+            "Alimentation 5 V DC disponible"
+          ],
+          "limitations": [],
+          "recommendations": [],
+          "source": "RequirementsStructure",
+          "validation_status": "valid"
+        }
+      ],
+      "globalFeasibility": "uncertain",
+      "unknowns": [
+        "Type de source d’alimentation (batterie, adaptateur, etc.).",
+        "Consommation électrique du circuit.",
+        "Plage de température de fonctionnement.",
+        "Méthode de fixation de la carte.",
+        "Fonction fn-1 (Alimenter la carte en 5 V DC via un connecteur à 2 broches) sans sous-fonctions prouvées - needs_review",
+        "Fonction fn-2 (Générer des impulsions avec le NE555) sans sous-fonctions prouvées - needs_review",
+        "Fonction fn-3 (Faire clignoter une LED 5 mm) sans sous-fonctions prouvées - needs_review",
+        "Faisabilité incertaine pour FR-001 - needs_review",
+        "Faisabilité incertaine pour FR-002 - needs_review",
+        "Faisabilité incertaine pour FR-003 - needs_review",
+        "Faisabilité incertaine pour PR-001 - needs_review",
+        "Faisabilité incertaine pour NFR-001 - needs_review",
+        "Faisabilité incertaine pour NFR-002 - needs_review",
+        "Faisabilité incertaine pour NFR-003 - needs_review"
+      ],
+      "source": "CDC1+SemanticIR+FunctionalIR+RequirementsStructure+RAG",
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:33:08.448Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "1r1325v",
+      "ragHitsCount": 5
+    },
+    "parametersEngineering": {
+      "parameters": [
+        {
+          "id": "PARAM-001",
+          "name": "Tension d'alimentation",
+          "category": "electrical",
+          "value": 5,
+          "unit": "V",
+          "min": null,
+          "max": null,
+          "tolerance": null,
+          "appliesTo": [
+            "FR-001",
+            "NFR-003"
+          ],
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "FR-001",
+          "validation_status": "needs_review"
+        },
+        {
+          "id": "PARAM-002",
+          "name": "Fréquence de clignotement de la LED",
+          "category": "timing",
+          "value": 1,
+          "unit": "Hz",
+          "min": null,
+          "max": null,
+          "tolerance": null,
+          "appliesTo": [
+            "PR-001"
+          ],
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "PR-001",
+          "validation_status": "needs_review"
+        },
+        {
+          "id": "PARAM-003",
+          "name": "Dimensions maximales de la carte",
+          "category": "mechanical",
+          "value": 30,
+          "unit": "mm",
+          "min": null,
+          "max": 30,
+          "tolerance": null,
+          "appliesTo": [
+            "NFR-001"
+          ],
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "NFR-001",
+          "validation_status": "needs_review"
+        },
+        {
+          "id": "PARAM-004",
+          "name": "Diamètre de la LED",
+          "category": "mechanical",
+          "value": 5,
+          "unit": "mm",
+          "min": null,
+          "max": null,
+          "tolerance": null,
+          "appliesTo": [
+            "FR-003"
+          ],
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "FR-003",
+          "validation_status": "needs_review"
+        },
+        {
+          "id": "PARAM-005",
+          "name": "Nombre de broches du connecteur d'alimentation",
+          "category": "interface",
+          "value": 2,
+          "unit": null,
+          "min": null,
+          "max": null,
+          "tolerance": null,
+          "appliesTo": [
+            "FR-001",
+            "NFR-002"
+          ],
+          "status": "confirmed",
+          "source": "SemanticIR",
+          "derivedFrom": "FR-001",
+          "validation_status": "needs_review"
+        }
+      ],
+      "unknowns": [
+        "Type de source d’alimentation (batterie, adaptateur, etc.).",
+        "Consommation électrique du circuit.",
+        "Plage de température de fonctionnement.",
+        "Méthode de fixation de la carte.",
+        "Fonction fn-1 (Alimenter la carte en 5 V DC via un connecteur à 2 broches) sans sous-fonctions prouvées - needs_review",
+        "Fonction fn-2 (Générer des impulsions avec le NE555) sans sous-fonctions prouvées - needs_review",
+        "Fonction fn-3 (Faire clignoter une LED 5 mm) sans sous-fonctions prouvées - needs_review"
+      ],
+      "source": "CDC1+SemanticIR+FunctionalIR+RequirementsStructure+Feasibility+RAG",
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:33:13.811Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "jwteuw",
+      "ragHitsCount": 5
+    },
+    "constraintsDependencies": {
+      "constraints": [],
+      "dependencies": [],
+      "unknowns": [
+        "Aucune contrainte/dépendance extractible (entrées vides/non exploitables) - needs_review"
+      ],
+      "source": "CDC1+SemanticIR+FunctionalIR+RequirementsStructure+Feasibility+ParameterEngineering+RAG",
+      "validation_status": "incomplete",
+      "generatedAt": "2026-12-19T15:33:24.598Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "1yx5u3t",
+      "ragHitsCount": 5
+    },
+    "constraintsDependenciesError": null,
+    "specVerification": {
+      "checks": [
+        {
+          "id": "SV-001",
+          "name": "SPEC1 présent",
+          "ok": true,
+          "severity": "info",
+          "message": "SPEC1 présent (17 exigences)."
+        },
+        {
+          "id": "SV-002",
+          "name": "Complétude champs requis",
+          "ok": true,
+          "severity": "info",
+          "message": "Tous les champs requis (key/value) sont présents."
+        },
+        {
+          "id": "SV-003",
+          "name": "Cohérence (contradictions)",
+          "ok": true,
+          "severity": "info",
+          "message": "Aucune contradiction déterministe détectée."
+        },
+        {
+          "id": "SV-004",
+          "name": "Traçabilité spec → CDC2",
+          "ok": false,
+          "severity": "warning",
+          "message": "Traçabilité partielle: 13 exigence(s) sans ancrage CDC2 évident (ex: Température de fonctionnement, Environnement, Fonctions principales, Interfaces d'entrée, Alimentation)."
+        },
+        {
+          "id": "SV-005",
+          "name": "Contexte CDC amont disponible",
+          "ok": true,
+          "severity": "info",
+          "message": "Tous les artefacts CDC amont sont disponibles."
+        }
+      ],
+      "globalOk": false,
+      "unknowns": [
+        "Traçabilité partielle: 13 exigence(s) sans ancrage CDC2 évident."
+      ],
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:33:24.719Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "351c52e2ac032dc1fab1f41210ab6310cb5bbbd8baac903b7756f5260e399715",
+      "ragHitsCount": 5,
+      "source": "SPEC1+CDC2+RequirementsStructure+SemanticIR+FunctionalIR+Feasibility+ParameterEngineering+ConstraintDependency+RAG"
+    },
+    "specRepair": {
+      "proposals": [
+        {
+          "checkId": "SV-004",
+          "source": "CDC-9/SpecificationVerification",
+          "severity": "warning",
+          "field": "SPEC1.traceability",
+          "currentValue": "ancrage CDC2 partiel/manquant",
+          "proposedValue": null,
+          "reason": "Ajouter une référence explicite CDC2 (ou aligner les termes). Détail: Traçabilité partielle: 13 exigence(s) sans ancrage CDC2 évident (ex: Température de fonctionnement, Environnement, Fonctions principales, Interfaces d'entrée, Alimentation)."
+        }
+      ],
+      "globalRepairable": true,
+      "unknowns": [],
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:33:24.736Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "d6f81f4ffd3bbbac01db9544e8d9f6060e648a57ee5f0b41d87c8248a1f8477c",
+      "source": "SpecificationVerification+SPEC1+CDC2+RAG"
+    },
+    "specCompilation": {
+      "sections": [
+        {
+          "name": "electrical",
+          "content": {
+            "parameters": [
+              {
+                "id": "PARAM-001",
+                "name": "Tension d'alimentation",
+                "value": 5,
+                "unit": "V",
+                "status": "needs_review"
+              }
+            ],
+            "constraints": []
+          },
+          "sources": [
+            "ParameterEngineering",
+            "ConstraintDependency"
+          ],
+          "status": "present"
+        },
+        {
+          "name": "functional",
+          "content": {
+            "functions": [
+              {
+                "id": "fn-1",
+                "name": "Alimenter la carte en 5 V DC via un connecteur à 2 broches",
+                "status": "needs_review"
+              },
+              {
+                "id": "fn-2",
+                "name": "Générer des impulsions avec le NE555",
+                "status": "needs_review"
+              },
+              {
+                "id": "fn-3",
+                "name": "Faire clignoter une LED 5 mm",
+                "status": "needs_review"
+              }
+            ],
+            "subFunctionsCount": 0,
+            "semanticIntentsCount": 0
+          },
+          "sources": [
+            "SemanticIR",
+            "FunctionalIR"
+          ],
+          "status": "present"
+        },
+        {
+          "name": "mechanical",
+          "content": {
+            "requirements": [
+              {
+                "key": "Consommation",
+                "value": "≈10 mA",
+                "category": "processing",
+                "status": "to_verify"
+              },
+              {
+                "key": "Dimensions max",
+                "value": "30×30 mm",
+                "category": "mechanical",
+                "status": "proposed"
+              },
+              {
+                "key": "Position des connecteurs",
+                "value": "Connecteur 2 broches sur le bord supérieur",
+                "category": "mechanical",
+                "status": "proposed"
+              },
+              {
+                "key": "Fixation",
+                "value": "Montage libre",
+                "category": "mechanical",
+                "status": "to_verify"
+              }
+            ],
+            "cdcMention": true
+          },
+          "sources": [
+            "SPEC1",
+            "CDC2",
+            "RequirementsStructure"
+          ],
+          "status": "present"
+        },
+        {
+          "name": "constraints",
+          "content": {
+            "constraints": [],
+            "dependencies": []
+          },
+          "sources": [
+            "ConstraintDependency"
+          ],
+          "status": "missing"
+        },
+        {
+          "name": "parameters",
+          "content": {
+            "parameters": [
+              {
+                "id": "PARAM-001",
+                "name": "Tension d'alimentation",
+                "value": 5,
+                "unit": "V",
+                "category": "electrical",
+                "status": "needs_review"
+              },
+              {
+                "id": "PARAM-002",
+                "name": "Fréquence de clignotement de la LED",
+                "value": 1,
+                "unit": "Hz",
+                "category": "timing",
+                "status": "needs_review"
+              },
+              {
+                "id": "PARAM-003",
+                "name": "Dimensions maximales de la carte",
+                "value": 30,
+                "unit": "mm",
+                "category": "mechanical",
+                "status": "needs_review"
+              },
+              {
+                "id": "PARAM-004",
+                "name": "Diamètre de la LED",
+                "value": 5,
+                "unit": "mm",
+                "category": "mechanical",
+                "status": "needs_review"
+              },
+              {
+                "id": "PARAM-005",
+                "name": "Nombre de broches du connecteur d'alimentation",
+                "value": 2,
+                "unit": null,
+                "category": "interface",
+                "status": "needs_review"
+              }
+            ]
+          },
+          "sources": [
+            "ParameterEngineering"
+          ],
+          "status": "present"
+        },
+        {
+          "name": "verification",
+          "content": {
+            "status": "needs_review",
+            "globalOk": false,
+            "checksCount": 5,
+            "unknowns": [
+              "Traçabilité partielle: 13 exigence(s) sans ancrage CDC2 évident."
+            ]
+          },
+          "sources": [
+            "SpecificationVerification"
+          ],
+          "status": "present"
+        },
+        {
+          "name": "repair",
+          "content": {
+            "status": "needs_review",
+            "globalRepairable": true,
+            "proposalsCount": 1,
+            "unknowns": []
+          },
+          "sources": [
+            "RepairProposal"
+          ],
+          "status": "present"
+        }
+      ],
+      "globalReady": false,
+      "unknowns": [
+        "Section constraints: aucune contrainte/dépendance issue de ConstraintDependency.",
+        "Compilation non prête: CDC-9 globalOk != true (ou vérification absente).",
+        "Compilation non prête: sections manquantes (constraints)."
+      ],
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:33:24.753Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "81ad6a9a99da75cec6ac2526c886ee323e176a5aa0314a4cb9dd6673f2fb07c3",
+      "source": "SPEC1+CDC2+RequirementsStructure+SemanticIR+FunctionalIR+Feasibility+ParameterEngineering+ConstraintDependency+SpecificationVerification+RepairProposal+RAG"
+    },
+    "clarificationQuestions": {
+      "questions": [
+        {
+          "id": "CLQ-001",
+          "target": "CDC-9.SV-004",
+          "question": "La vérification CDC-9 \"Traçabilité spec → CDC2\" a échoué: Traçabilité partielle: 13 exigence(s) sans ancrage CDC2 évident (ex: Température de fonctionnement, Environnement, Fonctions principales, Interfaces d'entrée, Alimentation). Quelle correction appliquer ?",
+          "options": [
+            "Corriger SPEC1",
+            "Corriger CDC2",
+            "Accepter le risque (needs_review)"
+          ],
+          "blocking": false,
+          "source": "SpecificationVerification"
+        },
+        {
+          "id": "CLQ-002",
+          "target": "CDC-11.constraints",
+          "question": "La section compilée \"constraints\" est manquante. Pouvez-vous fournir les informations nécessaires (ConstraintDependency) ?",
+          "options": [
+            "Fournir les informations",
+            "Marquer non applicable",
+            "Laisser en unknown"
+          ],
+          "blocking": true,
+          "source": "CompiledSpecification"
+        }
+      ],
+      "globalBlocking": true,
+      "unknowns": [],
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:33:24.759Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "4ad801f019f9607669e8f05122ae627479724ba16c33779903c9ccad09001c2f",
+      "source": "CDC2+SPEC1+RequirementsStructure+SemanticIR+FunctionalIR+Feasibility+ParameterEngineering+ConstraintDependency+SpecificationVerification+RepairProposal+CompiledSpecification+RAG"
+    },
+    "traceabilityMatrix": {
+      "entries": [
+        {
+          "specElement": "SPEC1.Type d'usage",
+          "cdc2Source": "value:Clignotant LED 5V",
+          "cdc1Source": "token:type",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Type d'usage"
+          ],
+          "status": "traced"
+        },
+        {
+          "specElement": "SPEC1.Température de fonctionnement",
+          "cdc2Source": null,
+          "cdc1Source": "token:température",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Température de fonctionnement"
+          ],
+          "status": "partial"
+        },
+        {
+          "specElement": "SPEC1.Environnement",
+          "cdc2Source": null,
+          "cdc1Source": "token:environnement",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Environnement"
+          ],
+          "status": "partial"
+        },
+        {
+          "specElement": "SPEC1.Fonctions principales",
+          "cdc2Source": "number:1",
+          "cdc1Source": "token:fonctions",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Fonctions principales"
+          ],
+          "status": "traced"
+        },
+        {
+          "specElement": "SPEC1.Interfaces d'entrée",
+          "cdc2Source": null,
+          "cdc1Source": "token:interfaces",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Interfaces d'entrée"
+          ],
+          "status": "partial"
+        },
+        {
+          "specElement": "SPEC1.Interfaces de sortie",
+          "cdc2Source": "value:LED 5mm",
+          "cdc1Source": "token:interfaces",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Interfaces de sortie"
+          ],
+          "status": "traced"
+        },
+        {
+          "specElement": "SPEC1.Alimentation",
+          "cdc2Source": null,
+          "cdc1Source": "token:alimentation",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Alimentation"
+          ],
+          "status": "partial"
+        },
+        {
+          "specElement": "SPEC1.Complexité du traitement",
+          "cdc2Source": null,
+          "cdc1Source": "token:traitement",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Complexité du traitement"
+          ],
+          "status": "partial"
+        },
+        {
+          "specElement": "SPEC1.Temps réel",
+          "cdc2Source": "value:1 Hz",
+          "cdc1Source": "token:temps",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Temps réel"
+          ],
+          "status": "traced"
+        },
+        {
+          "specElement": "SPEC1.Consommation",
+          "cdc2Source": null,
+          "cdc1Source": "token:consommation",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Consommation"
+          ],
+          "status": "partial"
+        },
+        {
+          "specElement": "SPEC1.Dimensions max",
+          "cdc2Source": "token:dimensions",
+          "cdc1Source": "token:dimensions",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Dimensions max"
+          ],
+          "status": "traced"
+        },
+        {
+          "specElement": "SPEC1.Position des connecteurs",
+          "cdc2Source": "token:des",
+          "cdc1Source": "token:position",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Position des connecteurs"
+          ],
+          "status": "traced"
+        },
+        {
+          "specElement": "SPEC1.Fixation",
+          "cdc2Source": null,
+          "cdc1Source": "token:fixation",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Fixation"
+          ],
+          "status": "partial"
+        },
+        {
+          "specElement": "SPEC1.Quantité",
+          "cdc2Source": null,
+          "cdc1Source": "token:quantité",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Quantité"
+          ],
+          "status": "partial"
+        },
+        {
+          "specElement": "SPEC1.Composant connecteur",
+          "cdc2Source": "token:connecteur",
+          "cdc1Source": "token:composant",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Composant connecteur"
+          ],
+          "status": "traced"
+        },
+        {
+          "specElement": "SPEC1.Tests fonctionnels",
+          "cdc2Source": "number:1",
+          "cdc1Source": "token:tests",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Tests fonctionnels"
+          ],
+          "status": "traced"
+        },
+        {
+          "specElement": "SPEC1.Fiabilité",
+          "cdc2Source": null,
+          "cdc1Source": "token:fiabilité",
+          "chain": [
+            "CDC1",
+            "CDC2",
+            "SPEC1.Fiabilité"
+          ],
+          "status": "partial"
+        }
+      ],
+      "coverage": 47,
+      "gaps": [],
+      "unknowns": [
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Température de fonctionnement.",
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Environnement.",
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Interfaces d'entrée.",
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Alimentation.",
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Complexité du traitement.",
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Consommation.",
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Fixation.",
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Quantité.",
+        "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Fiabilité."
+      ],
+      "validation_status": "needs_review",
+      "generatedAt": "2026-12-19T15:33:24.766Z",
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "inputHash": "f43e6020cb8e0a484ba25c833c9d7e392f3b171e05736278af048e8f10078c9e",
+      "source": "CDC1+CDC2+SPEC1+RequirementsStructure+SemanticIR+FunctionalIR+Feasibility+ParameterEngineering+ConstraintDependency+SpecificationVerification+RepairProposal+CompiledSpecification+ClarificationQuestions+RAG"
+    },
+    "ragCdcHits": 5
+  }
+}
