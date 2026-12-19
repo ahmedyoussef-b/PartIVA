@@ -1712,24 +1712,27 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Résolution (2026-12-16, vérification) :** LOT1-LOT5 exécutés/commités (`a74deb6`, `68f64b8`, `a5ae037`, `c2b7a08`, `6a45973`). Dette obsolète.
 - **Preuves :** `docs/roadmap/RAG_ELECTRICAL_KNOWLEDGE.md`, commits LOT1-5, `docs/sessions/preuves/2026-12-15/RAG-ELK-LOT1..LOT5/`.
 
-### `D-RAG-PONT-NON-EMIS` — Pont d'approvisionnement spécifié, lots non émis (Moyenne)
+### `D-RAG-PONT-NON-EMIS` — Pont d'approvisionnement spécifié, endpoint A1 dryRun prouvé localement (Moyenne)
 
-- **Statut :** Partiellement résolu (2026-12-17, LOT1+LOT2+LOT3 + apply postgres local) — reste Active (pas d'UI/endpoint A1, pas de preuve postgres cible Neon)
+- **Statut :** Partiellement résolu (2026-12-17 LOT1+LOT2+LOT3 + apply postgres local ; 2026-12-19 endpoint A1 dryRun prouvé) — reste Active (enableDb web refusé, pas de preuve Neon distante)
 - **Cause (2026-12-15, O3) :** Spec `docs/roadmap/PONT_APPROVISIONNEMENT.md` rédigée (5 couches, 17 sources v8.40/ETAT_COURANT, tables/scripts cibles). Aucun script/table créé (A6 non validé).
 - **Avancement LOT1 (2026-12-17, A6 validé par décision coordinateur pour le pont) :** 3 modèles Prisma manquants ajoutés (`RuleApplication`, `RuleValidation`, `CdcReference`) dans les 3 schémas + relations `Rule.applications/validations`. Migration SQL `20261217025218_add_pont_approvisionnement`. Validate/generate OK. Apply local sqlite `prisma/dev.db` OK (consentement explicite). Tests DB 7/7 PASS.
 - **Avancement LOT2 (2026-12-17) :** scripts 5 couches créés (`pont-types/collector/normalizer/enricher/router/indexer/pipeline`) + tests 6/6 PASS. Runtime script direct local dryRun no-network: collected=44 normalized=44 rules=1 references=9 components=6 needsReview=10 rag=44 warnings=0.
-- **Avancement LOT3 (2026-12-17) :** CLI locale `scripts/rag/pont-run.ts` (A1 non validé => pas d'endpoint) + tests `src/lib/rag/pont-cli.test.ts` 4/4 PASS. Preuve CLI dryRun: collected=44 normalized=44 dbIndexed=0. Preuve CLI enableDb sur sqlite local (fixtures, limit=3): dbIndexed=3 (C1/C2/D1 upsertés en DB locale). No-network.
-- **Avancement apply postgres local (2026-12-17) :** `prisma migrate deploy --schema prisma/schema.web.prisma` exécuté avec `DATABASE_URL` inline (Postgres local `partiva_test`, localhost; configs .env non modifiées). Migrations appliquées: `20261211103120_sync_web_schema_drift` + `20261217025218_add_pont_approvisionnement`. Tables pont vérifiées présentes: `cdc_references, pcb_component_catalog, rule_applications, rule_categories, rule_validations, rules`.
-- **Blocage restant :** pas d'intégration UI/endpoint (A1 non validé). DB Neon distante toujours P1001 depuis cet environnement (apply fait sur postgres local partiva_test uniquement).
-- **Reste à faire :** intégration UI/endpoint si A1 validé ultérieurement ; apply sur cible Neon si/quand joignable.
-- **Condition de résolution :** usage prouvé en contexte applicatif accepté (CLI/local ou endpoint si A1) + cible DB déploiement couverte.
+- **Avancement LOT3 (2026-12-17) :** CLI locale `scripts/rag/pont-run.ts` + tests 4/4 PASS. Preuve CLI dryRun: collected=44 normalized=44 dbIndexed=0. Preuve CLI enableDb sur sqlite local (fixtures, limit=3): dbIndexed=3. No-network.
+- **Avancement apply postgres local (2026-12-17) :** `prisma migrate deploy --schema prisma/schema.web.prisma` sur Postgres local `partiva_test` (localhost). Migrations appliquées: `20261211103120_sync_web_schema_drift` + `20261217025218_add_pont_approvisionnement`. 6 tables pont vérifiées.
+- **Avancement A1 (2026-12-19, PR #325 / dcb6f11) :** endpoint admin-only `POST /api/rag/pont` (Node runtime, `requireAdmin()`). Contrat: `{projectId, roots?, limit?, dryRun?:true, enableDb?:false, out?}`. `enableDb=true` refusé côté web (409) — preuve DB locale via CLI existante. Preuve HTTP locale: `POST dryRun` => 200 (ok=true, runId, collected=5, normalized=5, noNetwork=true) ; `POST enableDb=true` => 409 `enable_db_refused`. Preuves: `docs/sessions/preuves/2026-12-19/V8-RAG-PONT-A1/`.
+- **Blocage restant :** pas de preuve Neon distante (P1001, hors portée) ; `enableDb` web refusé (par décision A1) ; UI admin pont non nécessaire pour A1.
+- **Condition de résolution :** preuve endpoint/UI en contexte applicatif acceptée (faite en dryRun local) + cible DB déploiement Neon couverte quand joignable.
 
-### `D-RAG-PONT-SCRIPTS-NON-PROUVE` — Scripts pont non prouvés en runtime UI (Moyenne)
 
-- **Statut :** Partiellement résolu (2026-12-17, LOT3) — reste Active (preuve UI/endpoint absente)
+### `D-RAG-PONT-SCRIPTS-NON-PROUVE` — Scripts pont prouvés (CLI + endpoint dryRun local) ; Neon distant non prouvé (Moyenne)
+
+- **Statut :** Partiellement résolu (2026-12-17 LOT3 CLI ; 2026-12-19 endpoint A1 dryRun prouvé) — reste Active (preuve Neon distante absente)
 - **Cause (2026-12-17, LOT2) :** pipeline pont exécuté en script direct local (preuve runtime.json) mais aucune preuve runtime UI/endpoint.
-- **Avancement LOT3 :** preuve CLI locale ajoutée (dryRun + enableDb sur sqlite local, dbIndexed=3). Toujours pas de preuve UI/endpoint (A1 non validé).
-- **Condition de résolution :** preuve exécution en contexte applicatif accepté (endpoint/UI si A1) + artefacts/index attendus observés.
+- **Avancement LOT3 :** preuve CLI locale ajoutée (dryRun + enableDb sur sqlite local, dbIndexed=3).
+- **Avancement A1 (2026-12-19, PR #325 / dcb6f11) :** preuve endpoint HTTP admin locale `POST /api/rag/pont` dryRun => 200 (résumé manifest JSON). `enableDb` web refusé (409) ; preuve DB locale reste via CLI.
+- **Condition de résolution :** preuve contexte applicatif acceptée (endpoint dryRun local OK) + cible Neon distante couverte quand joignable.
+
 
 ### `D-RAG-PONT-CLI-NON-PROUVE` — CLI pont prouvée en dryRun/DB local uniquement (Basse)
 
@@ -1927,10 +1930,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE` — Validation emplacement non prouvée en UI/runtime navigateur (Basse)
 
-- **Statut :** Active (preuve HTTP endpoint OK ; clic Playwright UI non capturé)
+- **Statut :** Active (preuve HTTP endpoint OK ; clic UI non capturé)
 - **Preuve partielle (2026-12-19, LOT B PR #321) :** endpoint workflow `POST /api/pcb/flux/place-component` `{validate:true}` prouvé en runtime HTTP (200, verdict E.2/E.3 retourné) sur `cmxcgfelq00002ofc4sty18if`. C'est le même endpoint déclenché par le bouton "Valider emplacement" (`workflow-steps.tsx`).
-- **Blocage LOT C (2026-12-19) :** tentative Playwright (`docs/sessions/preuves/2026-12-19/V8-M3-UI-VALIDER-PROOF/ui-validate-proof.mjs`) bloquée — `page.request.post` login timeout 30s vers `localhost:3001` (serveur dev non réactif pendant tentative). Aucune capture clic UI.
-- **Condition de résolution :** preuve Playwright/capture UI du clic `workflow-validate-placement-btn` + verdict affiché (avec serveur réactif).
+- **LOT C tentative 1 (2026-12-19, PR #322) :** Playwright bloqué (login API timeout 30s, serveur dev non réactif).
+- **LOT C retry (2026-12-19, PR #323) :** login 200 OK, workflow rendu (`bodyLen=640`), mais boutons `workflow-validate-placement-btn` / `workflow-place-next-btn` absents du DOM (testids présents: workflow-left-empty, workflow-card-cdc etc.; état UI non propice / projet `requirements_review` dégradé localement, `placement-state.json` absent). Clic UI non capturé.
+- **Requalification (2026-12-19, décision coordinateur) :** preuve HTTP endpoint suffisante pour l'action backend. Preuve UI possible uniquement sur un projet avec CDC+composants validés (workflow complet). Ne pas rejouer le workflow complet maintenant (coût LLM/effets de bord).
+- **Condition de résolution :** preuve Playwright/capture UI du clic `workflow-validate-placement-btn` + verdict affiché sur un projet en état éligible (CDC+composants validés, bloc MGF rendu).
+
 
 
 ### `D-MGF-CONGESTION-RETALONNAGE-SANS-CIBLE` — Axe 10 réétalonnage congestion sans valeurs cibles (Basse)
