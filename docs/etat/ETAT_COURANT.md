@@ -1700,10 +1700,16 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - PR #299 mergee sur master (merge commit `b711c321ef0d394ad541bea5bf44b24efcb7af24`).
 - E2/E3/E4/E6/E7 prouves; E3c cascade prouvee (test valide: re-opt U1 avec R1/R2/C1/C2 fixes => R2 deplace, R1/C1/C2 conformes). E5: sequence invalide pour cascade U1-only mais a reproduit C1-C2 1.0mm (dette active).
 - Preuves: `docs/sessions/preuves/2026-12-18/V8-MGF-RUNTIME-VALIDATION-E3E4/`, `docs/sessions/preuves/2026-12-18/V8-UI-PROPOSITION-INITIALE-E1E4/`.
-- Dettes ouvertes liees: `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` (Haute), `D-MGF-COLLISION-GUARD-INSUFFISANT` (Moyenne), `D-UI-HYDRATATION-FLAKE` (Moyenne), `D-CI-LINT-REPO-WIDE` (Moyenne).
+- Dettes ouvertes liees: `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` (Haute), `D-MGF-COLLISION-GUARD-INSUFFISANT` (Moyenne), `D-UI-HYDRATATION-FLAKE` (Moyenne). (`D-CI-LINT-REPO-WIDE` resolue 2026-12-19, voir section V8-CI-LINT-REPO-WIDE.)
 
 ### V8-MGF-COLLISION-FIX (cloture 2026-12-18)
 - PR #301 mergee sur master (merge commit `5394841a5e050c0953b9624616e85bda5c174b78`, fix `c1bb2bf`).
 - C1-C4: tailles THT connues + `boxesOverlap`/`PLACEMENT_CLEARANCE_MM=0.25`; fallback spirale deterministe sans repli en collision (null si no_safe_position); garde bbox/clearance commune route LLM+fallback (422 placement_failed/no_safe_position); `ruleCourtyardCollision` bbox+clearance.
 - T1-T5: 56 tests cibles PASS. P1/P3: runtime proof `docs/sessions/preuves/2026-12-18/V8-MGF-COLLISION-FIX/runtime-proof.json` (E5 ancien overlap 1.0mm -> nouveau sans overlap, no_safe_position null).
 - Dettes fermees: `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` (Haute), `D-MGF-COLLISION-GUARD-INSUFFISANT` (Moyenne).
+
+### V8-CI-LINT-REPO-WIDE (cloture 2026-12-19)
+- PRs mergees: #303 #304 #305 #306 #307 #308 #309 #310 #311 #312 #313 #314 (master `52c4ddc`).
+- Lots: 0 (auto-fix), 1 (no-unused-vars), 2a (admin/rag), 2b (lib/cdc), 2c-1/1b (sync/scripts), 2c-2 (rag/pcb lib + rag api source), 2c-3 (tests), 2c-4 (admin UI/components), 2c-4b (scripts/fab/rules/routes), 3 (hooks/React + no-require-imports), final (CI lint bloquant retabli).
+- Resultat: `@typescript-eslint/no-explicit-any` = 0 global; `npm run lint` = 0 erreur (6 warnings). Job ESLint CI redevenu bloquant (`continue-on-error` / `|| true` retires sur lint). `format:check` reste non bloquant temporaire (dette format repo-wide, hors scope).
+- Dette `D-CI-LINT-REPO-WIDE` fermee (DETTES.md).
