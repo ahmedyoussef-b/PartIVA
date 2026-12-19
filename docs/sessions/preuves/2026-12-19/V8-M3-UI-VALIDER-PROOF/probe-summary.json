@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-19",
+  "base": "http://localhost:3012",
+  "results": [
+    {
+      "projectId": "cmxcgfelq00002ofc4sty18if",
+      "hasValidate": false,
+      "hasComponents": false,
+      "hasMgf": false,
+      "hasCdc": true,
+      "note": "requirements_review degrade (0 reqs), pas de bloc composants/MGF"
+    },
+    {
+      "projectId": "cmx9ieclu002oucfcdsa8p74r",
+      "hasValidate": false,
+      "hasComponents": false,
+      "hasMgf": false,
+      "hasCdc": true,
+      "note": "requirements_review, pas de bloc composants/MGF"
+    },
+    {
+      "projectId": "cmxar9htv001eb8fchhou5twj",
+      "hasValidate": false,
+      "hasComponents": true,
+      "hasMgf": false,
+      "hasCdc": true,
+      "note": "bloc composants present, bouton 'Generer les composants' visible non clique (action LLM/side effect) => allComponentsValidated non atteint, MGF non rendu"
+    }
+  ],
+  "conclusion": "Aucun projet eligible (cdcValidated && allComponentsValidated && bloc MGF rendu). cmxar9 a le bloc composants mais generation/validation composants requiert action LLM/UI a effet de bord -> non execute."
+}

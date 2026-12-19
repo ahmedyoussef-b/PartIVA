@@ -1,0 +1,81 @@
+[
+  {
+    "projectId": "cmxcgfelq00002ofc4sty18if",
+    "hasValidate": false,
+    "hasPlaceNext": false,
+    "hasComponents": false,
+    "hasMgf": false,
+    "hasCdc": true,
+    "testids": [
+      "workflow-cost-counter",
+      "workflow-console-toggle",
+      "pcb-toolbar-toggle",
+      "pcb-btn-pan",
+      "pcb-btn-nets",
+      "pcb-btn-3d",
+      "workflow-left-splitter",
+      "workflow-left-empty",
+      "workflow-preview",
+      "workflow-right-pane",
+      "workflow-steps",
+      "workflow-reset-btn",
+      "workflow-card-cdc",
+      "workflow-cdc-btn"
+    ],
+    "bodyLen": 300
+  },
+  {
+    "projectId": "cmx9ieclu002oucfcdsa8p74r",
+    "hasValidate": false,
+    "hasPlaceNext": false,
+    "hasComponents": false,
+    "hasMgf": false,
+    "hasCdc": true,
+    "testids": [
+      "workflow-cost-counter",
+      "workflow-console-toggle",
+      "pcb-toolbar-toggle",
+      "pcb-btn-pan",
+      "pcb-btn-nets",
+      "pcb-btn-3d",
+      "workflow-left-splitter",
+      "workflow-left-empty",
+      "workflow-preview",
+      "workflow-right-pane",
+      "workflow-steps",
+      "workflow-reset-btn",
+      "workflow-card-cdc",
+      "workflow-cdc-btn"
+    ],
+    "bodyLen": 300
+  },
+  {
+    "projectId": "cmxar9htv001eb8fchhou5twj",
+    "hasValidate": false,
+    "hasPlaceNext": false,
+    "hasComponents": true,
+    "hasMgf": false,
+    "hasCdc": true,
+    "testids": [
+      "workflow-cost-counter",
+      "workflow-console-toggle",
+      "pcb-toolbar-toggle",
+      "pcb-btn-pan",
+      "pcb-btn-nets",
+      "pcb-btn-3d",
+      "workflow-left-splitter",
+      "workflow-left-empty",
+      "workflow-preview",
+      "workflow-right-pane",
+      "workflow-steps",
+      "workflow-reset-btn",
+      "workflow-card-cdc",
+      "workflow-cdc-btn",
+      "workflow-card-components",
+      "workflow-components-btn",
+      "workflow-card-next",
+      "workflow-next-info"
+    ],
+    "bodyLen": 300
+  }
+]
