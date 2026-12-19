@@ -396,10 +396,6 @@ export async function POST(req: Request) {
         }
         if (!blockRaw) { deltaFailed = true; break; }
         const nextCompiled = spliceBlock(compiled, n, blockRaw);
-        if (nextCompiled === compiled && !compiled.includes(blockRaw)) {
-          // spliceBlock returned unchanged but blockRaw not present => malformed target
-          // allow if absent-block append case already handled by spliceBlock
-        }
         compiled = nextCompiled;
         mergedAnswers.push(...blockAnswersOut);
         mergedConflicts.push(...blockConflicts);
