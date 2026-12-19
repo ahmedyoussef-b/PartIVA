@@ -580,7 +580,7 @@ export default function RagAdminPage() {
         {Array.isArray(pipelineResult.stages) && (
           <div className="space-y-2">
             {((pipelineResult.stages as Array<Record<string, unknown>> | undefined) || []).map((st: Record<string, unknown>, i: number) => (
-              <div key={String(st.name ?? i)} className={"rounded border p-2 text-xs " + (st.status==='error' ? 'border-red-300 bg-red-50' : st.status==='warning' ? 'border-amber-300 bg-amber-50' : st.status==='skipped' ? 'border-gray-300 bg-gray-50' : 'border-green-300 bg-green-50')}>
+              <div key={String(i) + '-' + String(st.name ?? 'stage')} className={"rounded border p-2 text-xs " + (st.status==='error' ? 'border-red-300 bg-red-50' : st.status==='warning' ? 'border-amber-300 bg-amber-50' : st.status==='skipped' ? 'border-gray-300 bg-gray-50' : 'border-green-300 bg-green-50')}>
                 <div className="font-medium">{i+1}. {String(st.name ?? '')} — {String(st.status ?? '')} ({String(st.duration_ms ?? 0)} ms)</div>
                 <div>{String(st.message ?? '')}</div>
                 {st.data ? <pre className="mt-1 whitespace-pre-wrap break-all text-[11px] text-muted-foreground">{JSON.stringify(st.data).slice(0, 1200)}</pre> : null}
