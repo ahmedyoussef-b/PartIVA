@@ -1128,13 +1128,11 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-RAG-UI-KEY-DUPLICATE` - Clé React dupliquée `6_smoke_tests`
 
-- **Statut :** Active
+- **Statut :** Résolu (2026-12-19, PR #351 / merge dc139b2)
 - **Constat (2026-12-12) :** après un pipeline URL dans `/admin/rag`, la console navigateur affiche « Encountered two children with the same key, `6_smoke_tests` » ; le stade smoke est rendu deux fois dans « Résultat pipeline ».
+- **Correctif :** clé React des stades pipeline rendue unique avec index+nom (`key={String(i) + '-' + String(st.name ?? 'stage')}`) dans `src/app/admin/rag/page.tsx`.
 - **Impact :** cosmétique (affichage dupliqué), pas de perte de données.
-- **Effort estimé :** Faible.
-- **Bloquant :** Non.
-- **Condition de résolution :** clé unique par stade dans le rendu du résultat pipeline (`page.tsx`), console vierge vérifiée.
-- **Référence :** `src/app/admin/rag/page.tsx` ; rapport Piste A 2026-12-12 §6.
+- **Référence :** `src/app/admin/rag/page.tsx` ; PR #351 ; rapport Piste A 2026-12-12 §6.
 
 ### `D-RAG-DOC-R20-RESIDUEL` - Résidus documentaires d'alignement R20
 
