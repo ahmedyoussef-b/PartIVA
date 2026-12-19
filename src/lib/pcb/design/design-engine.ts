@@ -232,6 +232,11 @@ export function validateLlmNetlist(netlist: Design1['netlist']): { ok: boolean; 
   return { ok: true };
 }
 
+export function assertDesignNetlistValid(netlist: Design1['netlist']): void {
+  const v = validateLlmNetlist(netlist);
+  if (!v.ok) throw new Error(`DESIGN1_INVALID_NETLIST:${v.reason ?? 'invalid'}`);
+}
+
 export async function generateDesign(projectId: string): Promise<Design1> {
   const project = await prisma.pcbProject.findUnique({
     where: { id: projectId },
@@ -300,6 +305,8 @@ Reponds UNIQUEMENT en JSON valide:
   // Prefer deterministic netlist when available for known patterns (stability). Use validated LLM only when no deterministic match.
   const hasDeterministic = deterministic.components.length > 0 && deterministic.nets.length > 0 && project.components.length === 0;
   const netlist = hasDeterministic ? { ...deterministic, notes: [...deterministic.notes, ...(llmNetlist ? ['LLM ignoré pour garantir un résultat déterministe.'] : [])] } : (llmNetlist || deterministic);
+  // Garde-fou D-DESIGN-LLM-FLAKY: ne jamais persister un DESIGN1 invalide (0 nets / incomplet).
+  assertDesignNetlistValid(netlist);
 
   // RAG-ELK-LOT4 (additif): enrichissement pins nets depuis pins-validated.json (fallback unknown si absent).
   try {
