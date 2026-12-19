@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 type Node = { id: string; name: string; type: 'folder' | 'file'; path: string; children?: Node[]; size?: number };
 
 async function walk(dirAbs: string, baseAbs: string): Promise<Node[]> {
-  let entries: any[] = [];
+  let entries: import('node:fs').Dirent[] = [];
   try {
     entries = await fs.readdir(dirAbs, { withFileTypes: true });
   } catch {
@@ -106,7 +106,7 @@ export async function GET() {
     };
 
     return NextResponse.json({ ok: true, local: localTree, vector: vectorTree, stats });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: String(e?.message || e) }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ ok: false, error: String((e as { message?: unknown })?.message || e) }, { status: 500 });
   }
 }

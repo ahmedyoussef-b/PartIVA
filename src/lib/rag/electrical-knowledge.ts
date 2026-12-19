@@ -182,7 +182,7 @@ export async function collectDatasheetsLocal(
       return r && !r.startsWith('..') ? r.replace(/\\/g, '/') : p.replace(/\\/g, '/');
     };
 
-    const isFixture = meta.source === 'fixture' || String(meta.source_url || '').startsWith('fixture://') || (meta as any).quality_level === 'fixture' || String(meta.normalized_path || '').includes('fixture_');
+    const isFixture = meta.source === 'fixture' || String(meta.source_url || '').startsWith('fixture://') || (meta as Record<string, unknown>).quality_level === 'fixture' || String(meta.normalized_path || '').includes('fixture_');
     entries.push({
       ref,
       component: meta.component || meta.title || undefined,

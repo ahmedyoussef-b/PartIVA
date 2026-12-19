@@ -27,7 +27,7 @@ const upper = (v: string) => v.trim().toUpperCase();
 
 function compsFromState(state: PlacementState, design?: Design1): Comp[] {
   const byRef = new Map<string, { footprint?: string; name?: string; role?: string }>();
-  for (const c of design?.netlist?.components ?? []) byRef.set(upper(c.ref), { footprint: c.footprint, name: c.name, role: (c as any).role });
+  for (const c of design?.netlist?.components ?? []) byRef.set(upper(c.ref), { footprint: c.footprint, name: c.name, role: (c as unknown as { role?: string }).role });
   return (state.components ?? []).map((c) => ({ ref: c.ref, xMm: c.x, yMm: c.y, rotationDeg: c.rotation ?? 0, ...(byRef.get(upper(c.ref)) ?? {}) }));
 }
 

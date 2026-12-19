@@ -13,6 +13,7 @@ export interface RunPipelineOptions extends CollectOptions {
   outputDir?: string;
   dryRun?: boolean;
   enableDb?: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- prisma dynamic delegate access
   prisma?: any;
   /** Limit number of sources (for tests/proofs). */
   limit?: number;

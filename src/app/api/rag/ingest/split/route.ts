@@ -75,7 +75,7 @@ export async function POST(req: Request) {
       });
     }
 
-    const duplicates = created.length === 0 ? skipped.filter((x:any)=>x.reason==='duplicate').length : skipped.filter((x:any)=>x.reason==='duplicate').length;
+    const duplicates = skipped.filter((x: Record<string, unknown>) => x.reason === 'duplicate').length;
     console.info('[RAG][INGEST_SPLIT]', { source_url: source_url || '(inline)', sections: sections.length, created: created.length, skipped: skipped.length, duplicates });
     return NextResponse.json({ ok: true, title, source_url: source_url || null, sections: sections.length, createdCount: created.length, skippedCount: skipped.length, duplicates, created, skipped: skipped.slice(0, 50) });
   } catch (e) {

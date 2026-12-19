@@ -7,6 +7,7 @@ import { druRulesToMarkdown, parseKicadDru } from './kicad-dru';
 import { looksLikeRst, rstToMarkdown } from './rst';
 import { canonicalizeSourceUrl, chunkProfileFor, contentHash, evaluateQuality, normalizeTags, CHUNKER_VERSION, PARSER_VERSION } from './quality';
 import { prepareRagDocumentContent } from './prep';
+import type { PrepReport } from './prep';
 
 const ROOT = process.cwd();
 
@@ -64,7 +65,7 @@ export interface IngestInput {
   dedupe?: 'skip' | 'allow';
 }
 
-export async function ingestRagDocument(input: IngestInput): Promise<{ meta: RagDocumentMeta; chunksCount: number; duplicate?: boolean; reason?: string; quality?: any }> {
+export async function ingestRagDocument(input: IngestInput): Promise<{ meta: RagDocumentMeta; chunksCount: number; duplicate?: boolean; reason?: string; quality?: ReturnType<typeof evaluateQuality> }> {
   assertCollectionType(input.collection, input.document_type);
   const title = input.title.trim();
   const content = input.content.trim();
@@ -174,7 +175,7 @@ function normalizeFetchUrl(url: string): string {
 
 async function extractPdfText(buffer: Buffer): Promise<string> {
   // pdf-parse v2 expects DOMMatrix in some environments; provide a minimal polyfill for Node.
-  const g = globalThis as any;
+  const g = globalThis as unknown as Record<string, unknown>;
   if (typeof g.DOMMatrix === 'undefined') {
     g.DOMMatrix = class DOMMatrix {
       a = 1; b = 0; c = 0; d = 1; e = 0; f = 0;
@@ -189,7 +190,7 @@ async function extractPdfText(buffer: Buffer): Promise<string> {
 
   // Prefer pdfjs-dist directly. In Node/Next, disable worker to avoid Turbopack worker bundling issues.
   try {
-    const pdfjs: any = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs') as unknown as { getDocument: (src: unknown) => { promise: Promise<{ numPages: number; getPage: (n: number) => Promise<{ getTextContent: () => Promise<{ items?: Array<{ str?: string }> }> }>; destroy?: () => Promise<void> }> }; GlobalWorkerOptions?: { workerSrc?: string; workerPort?: unknown } };
     if (pdfjs?.GlobalWorkerOptions) {
       pdfjs.GlobalWorkerOptions.workerSrc = '';
       try { pdfjs.GlobalWorkerOptions.workerPort = null; } catch { /* ignore */ }
@@ -201,14 +202,14 @@ async function extractPdfText(buffer: Buffer): Promise<string> {
       useSystemFonts: true,
       disableFontFace: true,
       verbosity: 0,
-    } as any);
+    } as unknown as Parameters<typeof pdfjs.getDocument>[0]);
     const doc = await loadingTask.promise;
     try {
       const parts: string[] = [];
       for (let i = 1; i <= doc.numPages; i++) {
         const page = await doc.getPage(i);
         const content = await page.getTextContent();
-        const strings = (content.items || []).map((it: any) => (it?.str || '')).filter(Boolean);
+        const strings = (content.items || []).map((it) => (it?.str || '')).filter(Boolean);
         if (strings.length) parts.push(strings.join(' '));
       }
       const txt = parts.join('\n\n').replace(/\r\n/g, '\n').trim();
@@ -225,8 +226,12 @@ async function extractPdfText(buffer: Buffer): Promise<string> {
 
   // Fallback to pdf-parse (works in plain Node/tsx; may fail in Next bundler).
   try {
-    const mod: any = await import('pdf-parse');
-    const PDFParse = mod.PDFParse || mod.default?.PDFParse || mod.default;
+    const mod = await import('pdf-parse') as unknown as Record<string, unknown>;
+    type PdfParseCtor = new (o: { data: Buffer; disableWorker?: boolean; isEvalSupported?: boolean }) => { getText: () => Promise<{ text?: string }>; destroy?: () => Promise<void> };
+    const def = mod.default as unknown;
+    const PDFParse = (mod.PDFParse as PdfParseCtor | undefined)
+      || ((def as { PDFParse?: PdfParseCtor } | undefined)?.PDFParse)
+      || (typeof def === 'function' ? (def as unknown as PdfParseCtor) : undefined);
     if (!PDFParse) throw new Error('pdf-parse: API PDFParse introuvable');
     const parser = new PDFParse({ data: buffer, disableWorker: true, isEvalSupported: false });
     try {
@@ -308,7 +313,7 @@ async function extractPdfText(buffer: Buffer): Promise<string> {
   throw new Error('PDF détecté mais extraction texte impossible (pdf-parse/pdfjs-dist indisponibles dans cet environnement).');
 }
 
-export async function fetchUrlAsText(url: string): Promise<{ title: string; content: string; source_url: string; prep?: any }> {
+export async function fetchUrlAsText(url: string): Promise<{ title: string; content: string; source_url: string; prep?: PrepReport }> {
   const normalized = normalizeFetchUrl(url);
   const u = new URL(normalized);
   if (!['http:', 'https:'].includes(u.protocol)) throw new Error('URL http/https requise');

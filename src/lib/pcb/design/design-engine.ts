@@ -45,7 +45,7 @@ function buildFallbackNetlist(project: PcbProjectWithRelations, specText: string
     role: undefined,
   }));
   const nets: DesignNetDef[] = project.nets.map((n) => {
-    const pins = Array.isArray(n.pins) ? (n.pins as any[]).map((p) => `${p?.componentId || p?.ref || '?'}.${p?.pinNumber || p?.pin || '?'}`) : [];
+    const pins = Array.isArray(n.pins) ? (n.pins as Array<Record<string, unknown>>).map((p) => `${p?.componentId || p?.ref || '?'}.${p?.pinNumber || p?.pin || '?'}`) : [];
     const name = n.name || 'NET';
     const type: DesignNetDef['type'] = /gnd/.test(name.toLowerCase()) ? 'ground' : /vcc|vdd|5v|3v3|vin/.test(name.toLowerCase()) ? 'power' : 'signal';
     return { name, pins, type };
@@ -241,7 +241,7 @@ export async function generateDesign(projectId: string): Promise<Design1> {
 
   let cdc: { texte: string | null } | null = null;
   try {
-    cdc = await prisma.cDCDocument.findUnique({ where: { projectId } }) as any;
+    cdc = await prisma.cDCDocument.findUnique({ where: { projectId } }) as { texte: string | null } | null;
   } catch {
     // CDCDocument table may be absent in local env; fallback to project description.
     cdc = null;
@@ -279,14 +279,14 @@ Reponds UNIQUEMENT en JSON valide:
         timeout: 30000,
         responseFormat: 'json_object',
       });
-      const parsed = JSON.parse(res.content) as any;
+      const parsed = JSON.parse(res.content) as Record<string, unknown>;
       const comps = Array.isArray(parsed?.components) ? parsed.components : [];
       const netsIn = Array.isArray(parsed?.nets) ? parsed.nets : [];
       if (comps.length > 0 || netsIn.length > 0) {
-        const components = comps.map((c: any) => ({ ref: String(c.ref || 'U?'), name: String(c.name || 'component'), value: c.value ? String(c.value) : undefined, footprint: c.footprint ? String(c.footprint) : undefined, role: c.role ? String(c.role) : undefined }));
-        const nets: DesignNetDef[] = netsIn.map((n: any) => ({ name: String(n.name || 'NET'), type: n.type, pins: Array.isArray(n.pins) ? n.pins.map((p: any) => String(p)) : [] }));
-        const connections = nets.flatMap((n) => { const out: any[] = []; for (let i=0;i<n.pins.length-1;i++) out.push({from:n.pins[i],to:n.pins[i+1],net:n.name}); return out; });
-        const candidate = { components, nets, connections, notes: Array.isArray(parsed?.notes) ? parsed.notes.map((x: any) => String(x)) : ['Netlist generee par LLM.'] };
+        const components = (comps as Array<Record<string, unknown>>).map((c) => ({ ref: String(c.ref || 'U?'), name: String(c.name || 'component'), value: c.value ? String(c.value) : undefined, footprint: c.footprint ? String(c.footprint) : undefined, role: c.role ? String(c.role) : undefined }));
+        const nets: DesignNetDef[] = (netsIn as Array<Record<string, unknown>>).map((n) => ({ name: String(n.name || 'NET'), type: n.type as DesignNetDef['type'], pins: Array.isArray(n.pins) ? (n.pins as unknown[]).map((p) => String(p)) : [] }));
+        const connections = nets.flatMap((n) => { const out: Array<{ from: string; to: string; net: string }> = []; for (let i=0;i<n.pins.length-1;i++) { const from=n.pins[i]; const to=n.pins[i+1]; if(from && to) out.push({from,to,net:n.name}); } return out; });
+        const candidate = { components, nets, connections, notes: Array.isArray(parsed?.notes) ? (parsed.notes as unknown[]).map((x) => String(x)) : ['Netlist generee par LLM.'] };
         const v = validateLlmNetlist(candidate);
         if (v.ok) llmNetlist = candidate;
         else console.warn('[PCB][DESIGN] LLM netlist rejected, fallback deterministic:', v.reason);
