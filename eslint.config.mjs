@@ -118,6 +118,13 @@ const config = [
       ],
     },
   },
+  // D-CI-LINT-REPO-WIDE lot 3: scripts .cjs (preuves/outils) utilisent require() par nature.
+  {
+    files: ['**/*.cjs'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
 ];
 
 export default config;

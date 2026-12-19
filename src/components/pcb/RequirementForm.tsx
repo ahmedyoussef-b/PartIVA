@@ -716,7 +716,7 @@ export function RequirementForm({
                 {verdict === 'ROUGE' && (
                   <div className="mt-3 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
                     <p className="font-semibold">CDC refusé (verdict ROUGE)</p>
-                    <p className="mt-1">Corrigez les points bloquants avant de passer à l'étape suivante.</p>
+                    <p className="mt-1">Corrigez les points bloquants avant de passer à l&apos;étape suivante.</p>
                     {blockingPoints.length > 0 && (
                       <ul className="mt-2 list-disc pl-5">
                         {blockingPoints.map((pt, i) => (

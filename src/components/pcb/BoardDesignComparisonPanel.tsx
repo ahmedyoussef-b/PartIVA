@@ -25,6 +25,7 @@ export function BoardDesignComparisonPanel({ projectId }: { projectId: string })
 
   React.useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset state before async fetch; intentional synchronous reset
     setLoading(true);
     setError(null);
     setDesignAbsent(false);

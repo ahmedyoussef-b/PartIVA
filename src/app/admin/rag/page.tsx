@@ -207,7 +207,9 @@ export default function RagAdminPage() {
     }
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- mount data load; synchronous loading reset is intentional
   useEffect(() => { loadAll(); }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- derived reset on collection change; intentional
   useEffect(() => { setDocType(DOC_TYPES[collection][0]?.value || ''); }, [collection]);
 
   function applySuggestion(sug?: RagSuggestion | null) {
@@ -557,7 +559,7 @@ export default function RagAdminPage() {
 
       <section className="rounded-lg border bg-card p-4 space-y-4">
         <h2 className="font-semibold">Découpage en plusieurs documents (split par règles)</h2>
-        <p className="text-sm text-muted-foreground">À utiliser quand une page contient plusieurs sujets (ex: STM32 CDC + SPEC + Design + Fab). <strong>Ce n'est pas</strong> le "découpage proposé" (chunks internes d'un seul document).</p>
+        <p className="text-sm text-muted-foreground">À utiliser quand une page contient plusieurs sujets (ex: STM32 CDC + SPEC + Design + Fab). <strong>Ce n&apos;est pas</strong> le &quot;découpage proposé&quot; (chunks internes d&apos;un seul document).</p>
         <div className="grid gap-3 md:grid-cols-2">
           <label className="text-sm">URL à découper (vide = URL Étape 1)
             <input className="mt-1 w-full rounded border px-3 py-2 text-sm" value={splitUrl} onChange={(e)=>setSplitUrl(e.target.value)} placeholder="https://..." />
@@ -616,7 +618,7 @@ export default function RagAdminPage() {
               )}
               {preview?.suggestion && <div className="text-xs text-muted-foreground">Suggestion: collection={preview.suggestion.collection}, module={preview.suggestion.module || '-'}, type={preview.suggestion.document_type}, confiance={Math.round((preview.suggestion.confidence||0)*100)}%</div>}
               {preview?.smokeQueries?.length ? <div className="text-xs text-muted-foreground">Smoke tests proposés: {preview.smokeQueries.join(' | ')}</div> : null}
-              <div className="text-sm font-medium">Découpage interne proposé ({preview.chunkPreview?.count || 0} chunk(s)) — <span className="font-normal text-muted-foreground">chunks à l'intérieur d'1 seul document (pas plusieurs fichiers)</span></div>
+              <div className="text-sm font-medium">Découpage interne proposé ({preview.chunkPreview?.count || 0} chunk(s)) — <span className="font-normal text-muted-foreground">chunks à l&apos;intérieur d&apos;1 seul document (pas plusieurs fichiers)</span></div>
               <div className="max-h-[220px] overflow-auto space-y-2">
                 {(preview.chunkPreview?.chunks || []).map((c: ChunkPreviewItem) => (
                   <div key={c.index} className="rounded border bg-background p-2">
