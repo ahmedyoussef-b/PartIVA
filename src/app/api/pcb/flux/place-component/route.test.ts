@@ -5,7 +5,7 @@ vi.mock('@/lib/auth-admin', () => ({ requireAdmin: vi.fn() }));
 vi.mock('@/lib/ai/groq-client', () => ({ callLlmWithRotation: vi.fn() }));
 vi.mock('@/lib/rag/store', () => ({ searchRag: vi.fn().mockResolvedValue([]) }));
 vi.mock('@/lib/pcb/placement-state', () => ({
-  initPlacementState: vi.fn((s: any) => s),
+  initPlacementState: vi.fn((s: unknown) => s),
   getPlacementState: vi.fn(),
   setPlacementState: vi.fn(async () => undefined),
 }));
@@ -16,11 +16,11 @@ vi.mock('@/lib/pcb/design-rules', () => ({
 vi.mock('@/lib/pcb/place-component', () => ({
   fallbackPosition: vi.fn(() => ({ xMm: 12, yMm: 8, rotationDeg: 0 })),
   placedSoFar: vi.fn(() => []),
-  synthesizeAdopted: vi.fn((_state: any, design: any) => ({
-    components: design.placement.components.map((c: any) => ({ ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg })),
+  synthesizeAdopted: vi.fn((_state: unknown, design: { placement: { components: Array<{ ref: string; xMm: number; yMm: number; rotationDeg: number }> } }) => ({
+    components: design.placement.components.map((c) => ({ ref: c.ref, xMm: c.xMm, yMm: c.yMm, rotationDeg: c.rotationDeg })),
   })),
-  targetsForRequest: vi.fn((_state: any, body: any) => (body.ref ? [body.ref] : [])),
-  markFixed: vi.fn((state: any, ref: string, point: any, score: number, rationale: string) => ({
+  targetsForRequest: vi.fn((_state: unknown, body: { ref?: string }) => (body.ref ? [body.ref] : [])),
+  markFixed: vi.fn((state: Record<string, unknown>, ref: string, point: Record<string, unknown>, score: number, rationale: string) => ({
     ...state,
     components: [{ ref, ...point, status: 'fixed', score, rationale }],
   })),
@@ -58,8 +58,8 @@ describe('POST /api/pcb/flux/place-component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(requireAdmin).mockResolvedValue({ role: 'ADMIN' } as never);
-    vi.mocked(getDesign).mockResolvedValue(design as any);
-    vi.mocked(getPlacementState).mockResolvedValue(state as any);
+    vi.mocked(getDesign).mockResolvedValue(design as never);
+    vi.mocked(getPlacementState).mockResolvedValue(state as never);
   });
 
   it('retourne fallbackReason=llm_unavailable quand LLM indisponible', async () => {
@@ -75,7 +75,7 @@ describe('POST /api/pcb/flux/place-component', () => {
   });
 
   it('retourne fallbackReason=llm_rejected quand LLM appelé mais réponse inutilisable', async () => {
-    vi.mocked(callLlmWithRotation).mockResolvedValue({ content: '{"ref":"U2","xMm":1,"yMm":2,"rotationDeg":0,"rationale":"x"}' } as any);
+    vi.mocked(callLlmWithRotation).mockResolvedValue({ content: '{"ref":"U2","xMm":1,"yMm":2,"rotationDeg":0,"rationale":"x"}' } as never);
 
     const res = await POST(req({ projectId: 'p1', ref: 'U1' }));
     expect(res.status).toBe(200);
@@ -95,9 +95,9 @@ describe('POST /api/pcb/flux/place-component', () => {
         { ref: 'U1', x: 10, y: 10, rotation: 0, status: 'pending', score: null, rationale: null },
         { ref: 'R1', x: 20, y: 20, rotation: 0, status: 'fixed', score: 70, rationale: 'ok' },
       ],
-    } as any);
-    vi.mocked(evaluateAssemblyRules).mockReturnValue({ globalOk: true, results: [{ code: 'E.2', ok: true }] } as any);
-    vi.mocked(evaluateQualityRules).mockReturnValue({ globalOk: false, results: [{ code: 'E.3', ok: false }] } as any);
+    } as never);
+    vi.mocked(evaluateAssemblyRules).mockReturnValue({ globalOk: true, results: [{ code: 'E.2', ok: true }] } as never);
+    vi.mocked(evaluateQualityRules).mockReturnValue({ globalOk: false, results: [{ code: 'E.3', ok: false }] } as never);
 
     const res = await POST(req({ projectId: 'p1', validate: true }));
     expect(res.status).toBe(200);
@@ -107,7 +107,7 @@ describe('POST /api/pcb/flux/place-component', () => {
     expect(data.done).toBe(true);
     expect(data.state.validated).toBe(true);
     expect(typeof data.state.validatedAt).toBe('string');
-    expect(data.state.components.every((c: any) => c.status === 'fixed')).toBe(true);
+    expect(data.state.components.every((c: { status: string }) => c.status === 'fixed')).toBe(true);
     expect(data.verdict.assembly.globalOk).toBe(true);
     expect(data.verdict.quality.globalOk).toBe(false);
     expect(data.state.validationVerdict.assembly.globalOk).toBe(true);

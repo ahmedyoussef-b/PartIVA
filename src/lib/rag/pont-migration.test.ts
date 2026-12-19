@@ -64,7 +64,7 @@ describe('RAG-PONT-LOT1 DB locale (sqlite prisma/dev.db) - insertion/lecture/rel
     db.prepare("DELETE FROM cdc_references WHERE id=?").run(id);
     db.prepare("INSERT INTO cdc_references (id,function,name,context,sourceUrl,version,status,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?)")
       .run(id,'alimentation','Test CDC','ctx','http://local.test','v1','active',Date.now(),Date.now());
-    const row = db.prepare("SELECT id,name,function,status FROM cdc_references WHERE id=?").get(id) as any;
+    const row = db.prepare("SELECT id,name,function,status FROM cdc_references WHERE id=?").get(id) as { id: string; name: string; function: string; status: string };
     db.prepare("DELETE FROM cdc_references WHERE id=?").run(id);
     db.close();
     expect(row).toMatchObject({id, name:'Test CDC', function:'alimentation', status:'active'});
@@ -89,9 +89,9 @@ describe('RAG-PONT-LOT1 DB locale (sqlite prisma/dev.db) - insertion/lecture/rel
     db.prepare("INSERT INTO rule_validations (id,ruleId,testCase,expectedOutput,actualOutput,status,testedAt) VALUES (?,?,?,?,?,?,?)")
       .run(valId,ruleId,'{"case":1}','{"ok":true}','{"ok":true}','pass',now);
 
-    const app = db.prepare("SELECT id,ruleId,projectId,appliedBy FROM rule_applications WHERE id=?").get(appId) as any;
-    const val = db.prepare("SELECT id,ruleId,status FROM rule_validations WHERE id=?").get(valId) as any;
-    const rel = db.prepare("SELECT r.id as ruleId, COUNT(a.id) as apps, COUNT(v.id) as vals FROM rules r LEFT JOIN rule_applications a ON a.ruleId=r.id LEFT JOIN rule_validations v ON v.ruleId=r.id WHERE r.id=? GROUP BY r.id").get(ruleId) as any;
+    const app = db.prepare("SELECT id,ruleId,projectId,appliedBy FROM rule_applications WHERE id=?").get(appId) as { id: string; ruleId: string; projectId: string; appliedBy: string };
+    const val = db.prepare("SELECT id,ruleId,status FROM rule_validations WHERE id=?").get(valId) as { id: string; ruleId: string; status: string };
+    const rel = db.prepare("SELECT r.id as ruleId, COUNT(a.id) as apps, COUNT(v.id) as vals FROM rules r LEFT JOIN rule_applications a ON a.ruleId=r.id LEFT JOIN rule_validations v ON v.ruleId=r.id WHERE r.id=? GROUP BY r.id").get(ruleId) as { ruleId: string; apps: number; vals: number };
 
     // cleanup (children then parents)
     db.prepare("DELETE FROM rule_applications WHERE id=?").run(appId);

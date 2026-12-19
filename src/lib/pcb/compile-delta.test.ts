@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { impactedBlocksForChangedAnswers } from './answer-block-impact';
 import { blockCacheKey, extractBlocks, spliceBlock } from './compile-delta';
+import type { RequirementAnswer } from './types';
 
 const SAMPLE = `### Bloc 1 - Contexte d'usage
 **Extrait client :**
@@ -31,20 +32,20 @@ describe('M2.2 compile-delta', () => {
   });
 
   it('impactedBlocksForChangedAnswers: quantity change => [5,7], inchangé => [], prev vide => []', () => {
-    const prev = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' as const }];
-    const next = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
-    const same = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' as const }];
-    expect(impactedBlocksForChangedAnswers(prev as any, next as any)).toEqual([5, 7]);
-    expect(impactedBlocksForChangedAnswers(prev as any, same as any)).toEqual([]);
-    expect(impactedBlocksForChangedAnswers([], next as any)).toEqual([]);
+    const prev: RequirementAnswer[] = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
+    const next: RequirementAnswer[] = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }];
+    const same: RequirementAnswer[] = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
+    expect(impactedBlocksForChangedAnswers(prev, next)).toEqual([5, 7]);
+    expect(impactedBlocksForChangedAnswers(prev, same)).toEqual([]);
+    expect(impactedBlocksForChangedAnswers([], next)).toEqual([]);
   });
 
   it('blockCacheKey déterministe et sensible aux answers du bloc', () => {
-    const a = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' as const }];
-    const b = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' as const }];
-    const k1 = blockCacheKey('P', 'desc', 5, a as any);
-    const k2 = blockCacheKey('P', 'desc', 5, a as any);
-    const k3 = blockCacheKey('P', 'desc', 5, b as any);
+    const a: RequirementAnswer[] = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }];
+    const b: RequirementAnswer[] = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
+    const k1 = blockCacheKey('P', 'desc', 5, a);
+    const k2 = blockCacheKey('P', 'desc', 5, a);
+    const k3 = blockCacheKey('P', 'desc', 5, b);
     expect(k1).toBe(k2);
     expect(k1).not.toBe(k3);
     expect(k1).toContain('pcb:compile:v8:block:5:');
