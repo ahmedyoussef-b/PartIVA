@@ -2074,10 +2074,9 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Correctif :** `ruleCourtyardCollision` utilise bbox+clearance basǸ sur tailles estimǸes; helper partagǸ `boxesOverlap` + `PLACEMENT_CLEARANCE_MM=0.25`; garde commune route/fallback.
 - **Preuves :** T3 assembly-rules (C1/C2 1.0mm dǸtectǸ); runtime proof collision-fix.
 
-### `D-CI-LINT-REPO-WIDE` — Lint CI repo-wide en échec sur avance locale (431 erreurs) (Moyenne)
+### `D-CI-LINT-REPO-WIDE` — Lint CI repo-wide (Moyenne)
 
-- **Statut :** Active (contournement CI temporaire)
-- **Cause (2026-12-18, PR #299) :** PR basée sur l'avance locale (nombreux commits ahead d'origin/master) fait échouer ESLint+Prettier repo-wide (431 erreurs / 435 problèmes). `origin/master` distant était vert. Les 6 fichiers MGF scope ont été corrigés.
-- **Contournement (2026-12-18) :** job lint CI passé en `continue-on-error: true` temporairement pour débloquer la PR. Ne corrige pas la dette.
-- **Preuves :** PR #299 / logs CI run 50290527601; commit `00bbd0c`.
-- **Condition de résolution :** corriger les erreurs lint repo-wide (ou réaligner master local/origin) puis retirer `continue-on-error`.
+- **Statut :** **Résolu** (2026-12-19)
+- **Cause (2026-12-18, PR #299) :** PR basée sur l'avance locale faisait échouer ESLint+Prettier repo-wide (431 erreurs / 435 problèmes). Contournement temporaire `continue-on-error: true` + `|| true` (commit `00bbd0c`, PR #299).
+- **Résolution (2026-12-19, PR #303..#314) :** chantier par lots (0,1,2a,2b,2c-1,2c-1b,2c-2,2c-3,2c-4,2c-4b,3,final). `@typescript-eslint/no-explicit-any` ramené à 0; erreurs lint non-any corrigées (no-require-imports, react-hooks/set-state-in-effect, react/no-unescaped-entities, no-assign-module-variable). ESLint global = **0 erreur** (`npm run lint` exit 0). Job lint CI redevenu bloquant (`continue-on-error` / `|| true` retirés sur lint; `format:check` reste non bloquant temporaire — dette format repo-wide, hors scope).
+- **Preuves :** PR #303 #304 #305 #306 #307 #308 #309 #310 #311 #312 #313 #314 (checks verts).
