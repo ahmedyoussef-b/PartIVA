@@ -86,3 +86,30 @@ describe('POST /api/pcb/design — A2 propagation kicadFilePath', () => {
     expect(body.design).toEqual(design);
   });
 });
+
+describe('POST /api/pcb/design - mapping erreurs netlist', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(requireAdmin).mockResolvedValue({ role: 'ADMIN' } as never);
+  });
+
+  it('5. DESIGN1_INVALID_NETLIST -> 422 structure', async () => {
+    vi.mocked(generateDesign).mockRejectedValue(new Error('DESIGN1_INVALID_NETLIST:too_few_nets'));
+    const res = await POST(makeRequest());
+    expect(res.status).toBe(422);
+    const body = await res.json();
+    expect(body).toEqual({
+      error: 'DESIGN1_INVALID_NETLIST:too_few_nets',
+      code: 'DESIGN1_INVALID_NETLIST',
+      reason: 'too_few_nets',
+    });
+  });
+
+  it('6. autre erreur -> 500 conserve', async () => {
+    vi.mocked(generateDesign).mockRejectedValue(new Error('boom'));
+    const res = await POST(makeRequest());
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body).toEqual({ error: 'boom' });
+  });
+});
