@@ -200,3 +200,10 @@ Noms canoniques des fonctionnalités traitées, avec les sessions correspondante
 - **Périmètre :** LOTS 1-6-c (E.3-a/k/n/f/m/h/l/p/q/r/i/j/u-bis/u/t/s + UI diagnostics/optimisation). 8 lots, 8 commits (`e5da1bd`..`c8bddf9`), 118 tests cumul verts (dernier run), 13 dettes soldées, 12 dettes NET actives.
 - **Branche :** `master`.
 - **Traces :** `docs/roadmap/ROADMAP_EVOLUTION.md` (section "NET Intelligence Engine — CLOS") ; `docs/etat/DETTES.md` (note de synthèse NET post-clôture).
+
+### Session 2026-12-19 (suite) — cloture et stabilisation (2026-12-19)
+
+- **Statut :** CLOS (HEAD `5d2a5f9`).
+- **Perimetre :** investigation D-DESIGN-LLM-FLAKY (garde-fou netlist final avant persistance DESIGN1) ; sync documentaire reprise/etat/roadmap ; ajout preuves locales session 2026-12-18/19 ; MAJ dettes.
+- **PRs :** #340 (fix design netlist guard, merge ac46eb8), #341 (sync reprise/etat/roadmap, merge cf558da), #342 (preuves session 18/19, merge f999487), #343 (MAJ dettes, merge 5d2a5f9).
+- **Traces :** `PROMPT_DE_REPRISE.md` v8.44 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md` ; `docs/sessions/PASSATION.md`.
