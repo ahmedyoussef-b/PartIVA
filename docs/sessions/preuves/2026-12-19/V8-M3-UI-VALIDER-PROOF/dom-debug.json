@@ -1,0 +1,75 @@
+{
+  "testids": [
+    {
+      "id": "workflow-cost-counter",
+      "visible": true,
+      "text": "Coût BOM : …"
+    },
+    {
+      "id": "workflow-console-toggle",
+      "visible": true,
+      "text": "Console"
+    },
+    {
+      "id": "pcb-toolbar-toggle",
+      "visible": true,
+      "text": "▾ Contrôles"
+    },
+    {
+      "id": "pcb-btn-pan",
+      "visible": true,
+      "text": "Pan"
+    },
+    {
+      "id": "pcb-btn-nets",
+      "visible": true,
+      "text": "Nets"
+    },
+    {
+      "id": "pcb-btn-3d",
+      "visible": true,
+      "text": "Vue 3D"
+    },
+    {
+      "id": "workflow-left-splitter",
+      "visible": true,
+      "text": ""
+    },
+    {
+      "id": "workflow-left-empty",
+      "visible": true,
+      "text": "Chargement du résultat…"
+    },
+    {
+      "id": "workflow-preview",
+      "visible": true,
+      "text": "Chargement du résultat…"
+    },
+    {
+      "id": "workflow-right-pane",
+      "visible": true,
+      "text": "Repartir du CDC validéRéinitialiser1. Cahier des chargesCDC non validé : complét"
+    },
+    {
+      "id": "workflow-steps",
+      "visible": true,
+      "text": "Repartir du CDC validéRéinitialiser1. Cahier des chargesCDC non validé : complét"
+    },
+    {
+      "id": "workflow-reset-btn",
+      "visible": true,
+      "text": "Réinitialiser"
+    },
+    {
+      "id": "workflow-card-cdc",
+      "visible": true,
+      "text": "1. Cahier des chargesCDC non validé : complétez-le pour continuer.Compléter le C"
+    },
+    {
+      "id": "workflow-cdc-btn",
+      "visible": true,
+      "text": "Compléter le CDC"
+    }
+  ],
+  "body": "PartIVA\nATELIER ADMIN\nOPÉRATIONS\nVue d’ensemble\nPCB Studio\nJournal d’Audit\nParamètres\nTéléchargements\nBDD\nMagasin\nRAG\nVoir le site public\nDéconnexion\nBasculer la navigation\nPoste de Contrôle Atelier\nMode Web Admin\nChanger le mode d'affichage\nADM\nahmed\nDéconnexion\nLayout PCB 1 (nouveau workflow)\nCoût BOM : …\nConsole\nOuvrir le layout historique\n▾ Contrôles\n+\n−\n100%\nFit\nReset vue\nPan\nDéplacer\nGrille\nPads\nSoie\nRefs\nFab\nNets\nCuivre\nRafraîchir\nVue 3D\nKiCad\nChargement… · 100%\nCurseur hors plateau\nChargement du résultat…\nRepartir du CDC validé\nRéinitialiser\n1. Cahier des charges\nCDC non validé : complétez-le pour continuer.\nCompléter le CDC"
+}

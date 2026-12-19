@@ -1,8 +1,27 @@
 {
-  "status": "blocked",
-  "reason": "Playwright API login POST /api/auth/sign-in/email timeout 30s against localhost:3001 (server dev non reactif pendant tentative)",
-  "httpEndpointProof": "LOT B PR #321 - POST /api/pcb/flux/place-component validate:true => 200 + E.2/E.3 verdict (meme endpoint que bouton UI)",
-  "uiClickProof": "not captured",
-  "script": "docs/sessions/preuves/2026-12-19/V8-M3-UI-VALIDER-PROOF/ui-validate-proof.mjs",
-  "error": "docs/sessions/preuves/2026-12-19/V8-M3-UI-VALIDER-PROOF/error.txt"
+  "status": "blocked_ui_state",
+  "loginStatus": 200,
+  "pageRendered": true,
+  "bodyLen": 640,
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "validateButtonVisible": false,
+  "placeNextButtonVisible": false,
+  "testidsPresent": [
+    "workflow-cost-counter",
+    "workflow-console-toggle",
+    "pcb-toolbar-toggle",
+    "pcb-btn-pan",
+    "pcb-btn-nets",
+    "pcb-btn-3d",
+    "workflow-left-splitter",
+    "workflow-left-empty",
+    "workflow-preview",
+    "workflow-right-pane",
+    "workflow-steps",
+    "workflow-reset-btn",
+    "workflow-card-cdc",
+    "workflow-cdc-btn"
+  ],
+  "reason": "Login OK + workflow rendu, mais aucun bouton placement/validation present (workflow-left-empty; etat UI non propice). Clic UI non capture.",
+  "httpEndpointProof": "LOT B PR #321 - POST /api/pcb/flux/place-component validate:true => 200 + verdict E.2/E.3 (meme endpoint que bouton UI)"
 }
