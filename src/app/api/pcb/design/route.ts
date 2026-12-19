@@ -53,7 +53,12 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ ok: true, design });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : 'Erreur génération design' }, { status: 500 });
+    const message = e instanceof Error ? e.message : 'Erreur génération design';
+    if (message.startsWith('DESIGN1_INVALID_NETLIST:')) {
+      const reason = message.slice('DESIGN1_INVALID_NETLIST:'.length) || 'invalid';
+      return NextResponse.json({ error: message, code: 'DESIGN1_INVALID_NETLIST', reason }, { status: 422 });
+    }
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
