@@ -228,3 +228,10 @@ Noms canoniques des fonctionnalités traitées, avec les sessions correspondante
 - **Perimetre :** quick wins dettes Basse (code+doc) + requalification dette stale.
 - **PRs :** #351 fix RAG UI key duplicate, #352 MAJ dette ; #353 fix split flex-1 mort, #354 MAJ dette ; #355 fix delta splice noop, #356 MAJ dette ; #357 requalification D-V8-B-1-C-NOUVEAU-DOUBLON stale.
 - **Traces :** `PROMPT_DE_REPRISE.md` v8.47 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.
+
+### Session 2026-12-19 (suite 5) — dettes NET + RAG résolues (2026-12-19)
+
+- **Statut :** CLOS (HEAD `d567629`).
+- **Perimetre :** resolution dettes Basse/NET (code+doc) + MAJ dettes.
+- **PRs :** #359 fix RAG doublon titre dedupe, #360 MAJ dette ; #361 fix NET gate vs status UI, #362 MAJ dette ; #363 fix NET conflict scope detail, #364 MAJ dette.
+- **Traces :** `PROMPT_DE_REPRISE.md` v8.48 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.

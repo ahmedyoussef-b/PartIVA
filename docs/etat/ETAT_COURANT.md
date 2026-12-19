@@ -1,7 +1,7 @@
 # ETAT COURANT DU PROJET
 
 **Date de mise a jour :** 2026-12-19
-**Derniere sous-etape :** Session 2026-12-19 (suite 4) — HEAD `a48bbe5`. 3 dettes Basse résolues (PR #351/#353/#355), 1 stale requalifiée (PR #357).
+**Derniere sous-etape :** Session 2026-12-19 (suite 5) — HEAD `d567629`. D-NET-GATE-VS-STATUS résolu (PR #361), D-NET-CONFLICT-SCOPE résolu (PR #363), D-RAG-DOUBLON-TITRE résolu (PR #359).
 **Branche courante :** `master`
 **Prochaine etape :** (1) preuve UI Valider emplacement sur projet eligible CDC+composants valides (sans replay destructif) — bloque projet eligible ; (2) E2E check-kct si kct+DB test dispo — bloque env ; (3) RAG topologique C.1 reporte (corpus absent, Option A) ; (4) Neon distant/P1001 hors portee ; (5) arbitrage coordinateur `(dt)` en attente (PROPOSÉ).
 
