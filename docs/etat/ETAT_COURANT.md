@@ -1,9 +1,9 @@
 # ETAT COURANT DU PROJET
 
 **Date de mise a jour :** 2026-12-19
-**Derniere sous-etape :** Session 2026-12-19 (suite) — HEAD `5d2a5f9` (PR #343). D-DESIGN-LLM-FLAKY resolu (garde-fou netlist PR #340), sync doc (PR #341), preuves trackees (PR #342), dettes MAJ (PR #343).
+**Derniere sous-etape :** Session 2026-12-19 (suite 2) — HEAD `abaaf62` (PR #346). Mapping 500->422 `DESIGN1_INVALID_NETLIST` livre (PR #345), dette MAJ (PR #346).
 **Branche courante :** `master`
-**Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) ; (2) E2E check-kct si kct+DB test dispo ; (3) RAG topologique C.1 reporté jusqu'a constitution d'un corpus de paires placement initial->optimise ; (4) Neon distant/P1001 hors portee.
+**Prochaine etape :** (1) preuve UI Valider emplacement sur projet eligible CDC+composants valides (sans replay destructif) — bloque projet eligible ; (2) E2E check-kct si kct+DB test dispo — bloque env ; (3) RAG topologique C.1 reporte (corpus absent, Option A) ; (4) Neon distant/P1001 hors portee.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 

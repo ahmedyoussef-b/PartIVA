@@ -207,3 +207,10 @@ Noms canoniques des fonctionnalités traitées, avec les sessions correspondante
 - **Perimetre :** investigation D-DESIGN-LLM-FLAKY (garde-fou netlist final avant persistance DESIGN1) ; sync documentaire reprise/etat/roadmap ; ajout preuves locales session 2026-12-18/19 ; MAJ dettes.
 - **PRs :** #340 (fix design netlist guard, merge ac46eb8), #341 (sync reprise/etat/roadmap, merge cf558da), #342 (preuves session 18/19, merge f999487), #343 (MAJ dettes, merge 5d2a5f9).
 - **Traces :** `PROMPT_DE_REPRISE.md` v8.44 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md` ; `docs/sessions/PASSATION.md`.
+
+### Session 2026-12-19 (suite 2) — mapping 500->422 + MAJ dette (2026-12-19)
+
+- **Statut :** CLOS (HEAD `abaaf62`).
+- **Perimetre :** mapping `DESIGN1_INVALID_NETLIST` 500->422 structure (POST /api/pcb/design) + MAJ dette D-DESIGN-LLM-FLAKY.
+- **PRs :** #345 (fix mapping 422, merge c1a0bda), #346 (MAJ dette, merge abaaf62).
+- **Traces :** `PROMPT_DE_REPRISE.md` v8.45 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.
