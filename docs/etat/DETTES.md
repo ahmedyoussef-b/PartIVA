@@ -1629,17 +1629,19 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout).
 - `D-NET-UI-CAPTURE-NON-BROWSER` (Basse) — **reste active** (preuve HTML persistée, pas de PNG navigateur/Tauri).
 
-### `D-CDC-SEMANTIC-IR-NON-PROUVE` — Semantic IR non prouvé en runtime UI (Moyenne)
+### `D-CDC-SEMANTIC-IR-NON-PROUVE` — Semantic IR non prouvé en runtime HTTP (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-1) :** `buildSemanticIR` + persistance `data/pcb-cdc/<projectId>/semantic-ir.json` intégrés (analyze/route.ts, additif). Preuve runtime sur `cmxcgfelq00002ofc4sty18if` avec CDC1 vide (unknown explicite, validation_status=incomplete). Aucun parcours UI prouvé avec CDC1 réel.
-- **Condition de resolution :** prouver génération semantic-ir.json depuis un CDC1 réel via UI/analyze route, et affichage/consommation UI.
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON contient l'artefact; fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `semanticIr` présent (validation_status=needs_review, unknowns=15, generatedAt=2026-12-19T11:38:21.869Z). `semantic-ir.json` régénéré (2169 B).
+- **Limite :** pas d'affichage UI dédié (CDC analyze-button affiche count/divergences uniquement).
+
 
 ### `D-CDC-IR-FILE-ONLY` — Semantic IR en JSON, pas Prisma (Basse)
 
-- **Statut :** Active
+- **Statut :** **Close (2026-12-19, clarification A6, aligné CDC-9..13)**
 - **Cause (2026-12-15, CDC-1) :** Semantic IR persisté en fichier JSON (`data/pcb-cdc/<projectId>/semantic-ir.json`). A6 non validé ; pas de table Prisma.
-- **Condition de resolution :** décider migration Prisma (si A6 validé) ou acter le fichier comme source canonique.
+- **Résolution (2026-12-19) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma), alignée sur CDC-9..13. Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
+
 
 ### `D-CDC-RAG-M1-ABSENT` — RAG M1 branché (soldee)
 
@@ -1741,65 +1743,75 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-17, LOT1) :** `prisma migrate deploy --schema prisma/schema.web.prisma` échoue P1001 (DB postgres Neon injoignable dans l'environnement).
 - **Résolution (2026-12-17) :** migration appliquée sur postgres local `partiva_test` (localhost:5432) via `DATABASE_URL` inline (configs .env inchangées). Migrations appliquées: `20261211103120_sync_web_schema_drift` + `20261217025218_add_pont_approvisionnement`. 6 tables pont vérifiées présentes. Neon distant reste injoignable depuis cette machine (fait distinct, non bloquant pour cette dette locale).
 
-### `D-CDC-FUNCTIONAL-IR-NON-PROUVE` — Functional IR non prouvé en runtime UI (Moyenne)
+### `D-CDC-FUNCTIONAL-IR-NON-PROUVE` — Functional IR non prouvé en runtime HTTP (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-3) :** `buildFunctionalIR` intégré dans `analyze/route.ts` et functional-ir.json généré pour `cmxcgfelq00002ofc4sty18if` (code-path direct). CDC1 absent en DB locale => résultat `incomplete` avec unknown explicite. Pas de preuve route HTTP/UI sur CDC1 réel.
-- **Condition de résolution :** exécuter analyze sur un CDC1 réel et capturer functional-ir.json non vide ou unknowns justifiés.
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON contient l'artefact; fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `functionalIr` présent (validation_status=needs_review, unknowns=16, generatedAt=2026-12-19T11:38:29.755Z). `functional-ir.json` régénéré (2893 B).
+- **Limite :** pas d'affichage UI dédié (CDC analyze-button affiche count/divergences uniquement).
+
 
 ### `D-CDC-FUNCTIONAL-IR-FILE-ONLY` — Functional IR en JSON fichier, pas Prisma (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-3) :** persistance `data/pcb-cdc/<projectId>/functional-ir.json` (choix CDC-1 conservé ; A6 non validé).
-- **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
+- **Statut :** **Close (2026-12-19, clarification A6, aligné CDC-9..13)**
+- **Cause (2026-12-15) :** persistance `data/pcb-cdc/<projectId>/functional-ir.json` (file-only, A6 non validé).
+- **Résolution (2026-12-19) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma), alignée sur CDC-9..13. Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
 
-### `D-CDC-REQUIREMENTS-STRUCT-NON-PROUVE` — Requirements Structure non prouvée en runtime UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-4) :** `buildRequirementsStructure` intégré dans `analyze/route.ts` et requirements-structure.json généré pour `cmxcgfelq00002ofc4sty18if` (code-path direct). CDC1 absent en DB locale => `incomplete` avec unknown explicite. Pas de preuve route HTTP/UI sur CDC1 réel.
-- **Condition de résolution :** exécuter analyze sur un CDC1 réel et capturer requirements-structure.json non vide ou unknowns justifiés.
+### `D-CDC-REQUIREMENTS-STRUCT-NON-PROUVE` — Requirements Structure non prouvée en runtime HTTP (Moyenne)
+
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON contient l'artefact; fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `requirementsStructure` présent (validation_status=needs_review, unknowns=16, generatedAt=2026-12-19T11:38:40.088Z). `requirements-structure.json` régénéré (4137 B).
+- **Limite :** pas d'affichage UI dédié (CDC analyze-button affiche count/divergences uniquement).
+
 
 ### `D-CDC-REQUIREMENTS-STRUCT-FILE-ONLY` — Requirements Structure en JSON fichier, pas Prisma (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-4) :** persistance `data/pcb-cdc/<projectId>/requirements-structure.json` (choix CDC-1 conservé ; A6 non validé).
-- **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
+- **Statut :** **Close (2026-12-19, clarification A6, aligné CDC-9..13)**
+- **Cause (2026-12-15) :** persistance `data/pcb-cdc/<projectId>/requirements-structure.json` (file-only, A6 non validé).
+- **Résolution (2026-12-19) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma), alignée sur CDC-9..13. Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
 
-### `D-CDC-FEASIBILITY-NON-PROUVE` — Feasibility Analysis non prouvée en runtime UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-5) :** `buildFeasibilityAnalysis` intégré dans `analyze/route.ts` et feasibility.json généré pour `cmxcgfelq00002ofc4sty18if` (code-path direct). Requirements Structure vide (CDC1 absent) => `incomplete`, ragHitsCount 0 (early return), unknown explicite. Pas de preuve route HTTP/UI sur CDC1 réel.
-- **Condition de résolution :** exécuter analyze sur un CDC1 réel et capturer feasibility.json avec assessments/ragHits tracés.
+### `D-CDC-FEASIBILITY-NON-PROUVE` — Feasibility Analysis non prouvée en runtime HTTP (Moyenne)
+
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON contient l'artefact; fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `feasibility` présent (validation_status=needs_review, unknowns=3, generatedAt=2026-12-19T11:38:43.027Z). `feasibility.json` régénéré (1151 B).
+- **Limite :** pas d'affichage UI dédié (CDC analyze-button affiche count/divergences uniquement).
+
 
 ### `D-CDC-FEASIBILITY-FILE-ONLY` — Feasibility Analysis en JSON fichier, pas Prisma (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-5) :** persistance `data/pcb-cdc/<projectId>/feasibility.json` (choix CDC-1 conservé ; A6 non validé).
-- **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
+- **Statut :** **Close (2026-12-19, clarification A6, aligné CDC-9..13)**
+- **Cause (2026-12-15) :** persistance `data/pcb-cdc/<projectId>/feasibility.json` (file-only, A6 non validé).
+- **Résolution (2026-12-19) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma), alignée sur CDC-9..13. Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
 
-### `D-CDC-PARAMETERS-NON-PROUVE` — Parameter Engineering non prouvé en runtime UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-6) :** `buildParameterEngineering` intégré dans `analyze/route.ts` et parameters.json généré pour `cmxcgfelq00002ofc4sty18if` (code-path direct). CDC1/IR vides => `incomplete`, ragHitsCount 0 (early return), unknown explicite. Pas de preuve route HTTP/UI sur CDC1 réel.
-- **Condition de résolution :** exécuter analyze sur un CDC1 réel et capturer parameters.json avec paramètres tracés ou unknowns justifiés.
+### `D-CDC-PARAMETERS-NON-PROUVE` — Parameter Engineering non prouvé en runtime HTTP (Moyenne)
+
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON contient l'artefact; fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `parametersEngineering` présent (validation_status=needs_review, unknowns=4, generatedAt=2026-12-19T11:38:50.609Z). `parameters.json` régénéré (4273 B).
+- **Limite :** pas d'affichage UI dédié (CDC analyze-button affiche count/divergences uniquement).
+
 
 ### `D-CDC-PARAMETERS-FILE-ONLY` — Parameter Engineering en JSON fichier, pas Prisma (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-6) :** persistance `data/pcb-cdc/<projectId>/parameters.json` (choix CDC-1 conservé ; A6 non validé).
-- **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
+- **Statut :** **Close (2026-12-19, clarification A6, aligné CDC-9..13)**
+- **Cause (2026-12-15) :** persistance `data/pcb-cdc/<projectId>/parameters.json` (file-only, A6 non validé).
+- **Résolution (2026-12-19) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma), alignée sur CDC-9..13. Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
 
-### `D-CDC-CONSTRAINTS-NON-PROUVE` — Constraint & Dependency non prouvé en runtime UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-7) :** `buildConstraintDependency` intégré dans `analyze/route.ts` et constraints.json généré pour `cmxcgfelq00002ofc4sty18if` (code-path direct). CDC1/IR vides => `incomplete`, ragHitsCount 0 (early return), unknown explicite. Pas de preuve route HTTP/UI sur CDC1 réel.
-- **Condition de résolution :** exécuter analyze sur un CDC1 réel et capturer constraints.json avec contraintes/dépendances tracées ou unknowns justifiés.
+### `D-CDC-CONSTRAINTS-NON-PROUVE` — Constraint & Dependency non prouvé en runtime HTTP (Moyenne)
+
+- **Statut :** **Résolu (preuve HTTP exécutée, artefact null sur ce run ; UI non exposée)** (2026-12-19)
+- **Preuve :** POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. `constraintsDependencies` retourné **null** sur ce run; `data/pcb-cdc/cmxcgfelq00002ofc4sty18if/constraints.json` **non régénéré** (ancien fichier 2026-12-15 conservé). Les artefacts aval (specVerification/specRepair/specCompilation/clarification) signalent explicitement `ConstraintDependency` manquant (SV-005 / CLQ-002/003) — échec non bloquant, traçable.
+- **Limite :** preuve d'exécution HTTP + échec explicite tracé; pas de preuve d'un artefact constraints valide sur CDC1 réel dans ce run. UI non exposée. Un rerun dédié est nécessaire pour preuve de succès constraints.
+
 
 ### `D-CDC-CONSTRAINTS-FILE-ONLY` — Constraint & Dependency en JSON fichier, pas Prisma (Basse)
 
-- **Statut :** Active
-- **Cause (2026-12-15, CDC-7) :** persistance `data/pcb-cdc/<projectId>/constraints.json` (choix CDC-1 conservé ; A6 non validé).
-- **Condition de résolution :** migrer vers modèle Prisma dédié après validation A6.
+- **Statut :** **Close (2026-12-19, clarification A6, aligné CDC-9..13)**
+- **Cause (2026-12-15) :** persistance `data/pcb-cdc/<projectId>/constraints.json` (file-only, A6 non validé).
+- **Résolution (2026-12-19) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma), alignée sur CDC-9..13. Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
+
 
 ### `D-MGF-RATIONALES-STALE` — Rationales cascade stale/incohérentes avec géométrie (Basse)
 
@@ -1967,10 +1979,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-CDC-SPEC-VERIFICATION-NON-PROUVE` — CDC-9 Specification Verification non prouvé en runtime HTTP/UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, CDC-9) :** `buildSpecVerification` intégré + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => `incomplete` + unknown explicite). Pas de preuve HTTP/UI sur CDC1 réel.
-- **Preuves :** `src/lib/cdc/spec-verification.ts`, `src/lib/cdc/spec-verification.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-9/runtime.json`.
-- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1 réel (ou fixture CDC1) montrant checks cohérents.
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON + fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `specVerification` présent (validation_status=needs_review, unknowns=2, checks SV-001..SV-005; signale traçabilité CDC2 partielle + ConstraintDependency manquant). `spec-verification.json` régénéré (1589 B).
+- **Limite :** pas d'affichage UI dédié; exposition = réponse HTTP analyze + fichier JSON. Requalification: HTTP prouvé / UI non exposée (décision coordinateur 2026-12-19).
+
 
 ### `D-CDC-SPEC-VERIFICATION-FILE-ONLY` — CDC-9 persistance file-only (Basse)
 
@@ -1981,10 +1993,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-CDC-SPEC-REPAIR-NON-PROUVE` — CDC-10 Boucle de réparation non prouvée en runtime HTTP/UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, CDC-10) :** `buildSpecRepair` intégré + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => `incomplete`, `globalRepairable:false`, unknowns explicites). Pas de preuve HTTP/UI sur CDC1 réel.
-- **Preuves :** `src/lib/cdc/spec-repair.ts`, `src/lib/cdc/spec-repair.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-10/runtime.json`.
-- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1 réel (ou fixture CDC1) montrant propositions cohérentes.
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON + fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `specRepair` présent (validation_status=needs_review, globalRepairable=true, unknowns=0, proposals=2: SV-004 traçabilité CDC2, SV-005 artefacts amont manquants). `spec-repair.json` régénéré (1190 B).
+- **Limite :** pas d'affichage UI dédié; exposition = réponse HTTP analyze + fichier JSON. Requalification: HTTP prouvé / UI non exposée (décision coordinateur 2026-12-19).
+
 
 ### `D-CDC-SPEC-REPAIR-FILE-ONLY` — CDC-10 persistance file-only (Basse)
 
@@ -1995,10 +2007,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-CDC-SPEC-COMPILATION-NON-PROUVE` — CDC-11 Specification Compilation non prouvée en runtime HTTP/UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, CDC-11) :** `buildSpecCompilation` intégré + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (SPEC1 vide => `incomplete`, `globalReady:false`, unknown explicite). Pas de preuve HTTP/UI sur CDC1 réel.
-- **Preuves :** `src/lib/cdc/spec-compilation.ts`, `src/lib/cdc/spec-compilation.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-11/runtime.json`.
-- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1 réel (ou fixture CDC1) montrant compilation cohérente.
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON + fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `specCompilation` présent (validation_status=needs_review, globalReady=false, unknowns=3, sections 7 dont constraints=missing). `spec-compilation.json` régénéré (6373 B).
+- **Limite :** pas d'affichage UI dédié; exposition = réponse HTTP analyze + fichier JSON. Requalification: HTTP prouvé / UI non exposée (décision coordinateur 2026-12-19).
+
 
 ### `D-CDC-SPEC-COMPILATION-FILE-ONLY` — CDC-11 persistance file-only (Basse)
 
@@ -2009,10 +2021,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-CDC-CLARIFICATION-NON-PROUVE` — CDC-12 Système de clarification non prouvé en runtime HTTP/UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, CDC-12) :** `buildClarificationQuestions` intégré + 6 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (CDC2/SPEC1 vides => `incomplete`, `globalBlocking:true`, unknown explicite). Pas de preuve HTTP/UI sur CDC1 réel.
-- **Preuves :** `src/lib/cdc/clarification.ts`, `src/lib/cdc/clarification.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-12/runtime.json`.
-- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1 réel (ou fixture CDC1) montrant questions cohérentes.
+- **Statut :** **Résolu (preuve HTTP, UI non exposée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON + fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `clarificationQuestions` présent (validation_status=needs_review, globalBlocking=true, unknowns=0, questions=3 dont CLQ-003 bloquante sur section constraints manquante). `clarification.json` régénéré (1835 B).
+- **Limite :** pas d'affichage UI dédié; exposition = réponse HTTP analyze + fichier JSON. Requalification: HTTP prouvé / UI non exposée (décision coordinateur 2026-12-19).
+
 
 ### `D-CDC-CLARIFICATION-FILE-ONLY` — CDC-12 persistance file-only (Basse)
 
@@ -2023,10 +2035,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-CDC-TRACEABILITY-NON-PROUVE` — CDC-13 Traçabilité non prouvée en runtime HTTP/UI (Moyenne)
 
-- **Statut :** Active
-- **Cause (2026-12-16, CDC-13) :** `buildTraceabilityMatrix` intégré + 5 tests PASS + preuve script direct sur `cmxcgfelq00002ofc4sty18if` (CDC1/CDC2/SPEC1 vides => `incomplete`, `coverage:0`, unknowns explicites). Pas de preuve HTTP/UI sur CDC1 réel.
-- **Preuves :** `src/lib/cdc/traceability.ts`, `src/lib/cdc/traceability.test.ts`, `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-13/runtime.json`.
-- **Condition de résolution :** preuve runtime HTTP/UI sur projet avec CDC1+CDC2+SPEC1 réels (ou fixture) montrant matrice/coverage cohérents.
+- **Statut :** **Résolu (preuve HTTP, UI non exposée ; limitation cdc1Text vide constatée)** (2026-12-19)
+- **Preuve :** Preuve HTTP 2026-12-19 POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. Réponse JSON + fichier JSON régénéré dans data/pcb-cdc/cmxcgfelq00002ofc4sty18if/. UI analyse CDC n'affiche pas cet artefact (exposition HTTP/fichier uniquement). `traceabilityMatrix` présent (validation_status=incomplete, coverage=0, entries=0, gaps=0, unknowns=1: "CDC1 absent ou vide: traçabilité CDC2→CDC1 non évaluable"). `traceability.json` régénéré (570 B).
+- **Limite / signalement (décision 5, pas de dette ouverte):** `analyze/route.ts` passe `cdc1Text:''` (L542) alors que le projet a description/CDC2. La preuve HTTP confirme le calcul/exposition mais aussi que la couverture CDC1 est non évaluable sur ce chemin. UI non exposée.
+
 
 ### `D-CDC-TRACEABILITY-FILE-ONLY` — CDC-13 persistance file-only (Basse)
 

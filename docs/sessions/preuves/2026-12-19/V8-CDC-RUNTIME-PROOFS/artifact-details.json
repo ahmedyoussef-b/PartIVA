@@ -1,0 +1,129 @@
+{
+  "constraintsDependencies": null,
+  "specVerification": {
+    "validation_status": "needs_review",
+    "unknowns": [
+      "Traçabilité partielle: 4 exigence(s) sans ancrage CDC2 évident.",
+      "Artefacts CDC amont manquants: ConstraintDependency."
+    ],
+    "checks": [
+      {
+        "id": "SV-001",
+        "message": "SPEC1 présent (21 exigences)."
+      },
+      {
+        "id": "SV-002",
+        "message": "Tous les champs requis (key/value) sont présents."
+      },
+      {
+        "id": "SV-003",
+        "message": "Aucune contradiction déterministe détectée."
+      },
+      {
+        "id": "SV-004",
+        "message": "Traçabilité partielle: 4 exigence(s) sans ancrage CDC2 évident (ex: Environnement, Fonctions principales, Consommation, Dimensions max)."
+      },
+      {
+        "id": "SV-005",
+        "message": "Artefacts CDC amont manquants: ConstraintDependency."
+      }
+    ]
+  },
+  "specRepair": {
+    "validation_status": "needs_review",
+    "globalRepairable": true,
+    "unknowns": [],
+    "proposalCount": 2,
+    "sample": [
+      {
+        "checkId": "SV-004",
+        "source": "CDC-9/SpecificationVerification",
+        "severity": "warning",
+        "field": "SPEC1.traceability",
+        "currentValue": "ancrage CDC2 partiel/manquant",
+        "proposedValue": null,
+        "reason": "Ajouter une référence explicite CDC2 (ou aligner les termes). Détail: Traçabilité partielle: 4 exigence(s) sans ancrage CDC2 évident (ex: Environnement, Fonctions principales, Consommation, Dimensions max)."
+      },
+      {
+        "checkId": "SV-005",
+        "source": "CDC-9/SpecificationVerification",
+        "severity": "warning",
+        "field": "CDC.amont",
+        "currentValue": "artefacts CDC amont manquants",
+        "proposedValue": null,
+        "reason": "Relancer le pipeline CDC amont pour produire les artefacts manquants. Détail: Artefacts CDC amont manquants: ConstraintDependency."
+      }
+    ]
+  },
+  "specCompilation": {
+    "validation_status": "needs_review",
+    "globalReady": false,
+    "unknowns": [
+      "Section constraints: aucune contrainte/dépendance issue de ConstraintDependency.",
+      "Compilation non prête: CDC-9 globalOk != true (ou vérification absente).",
+      "Compilation non prête: sections manquantes (constraints)."
+    ],
+    "sections": [
+      {
+        "status": "partial",
+        "unknowns": 0
+      },
+      {
+        "status": "present",
+        "unknowns": 0
+      },
+      {
+        "status": "present",
+        "unknowns": 0
+      },
+      {
+        "status": "missing",
+        "unknowns": 0
+      },
+      {
+        "status": "present",
+        "unknowns": 0
+      },
+      {
+        "status": "present",
+        "unknowns": 0
+      },
+      {
+        "status": "present",
+        "unknowns": 0
+      }
+    ]
+  },
+  "clarification": {
+    "validation_status": "needs_review",
+    "globalBlocking": true,
+    "unknowns": [],
+    "questions": [
+      {
+        "id": "CLQ-001",
+        "blocking": false,
+        "question": "La vérification CDC-9 \"Traçabilité spec → CDC2\" a échoué: Traçabilité partielle: 4 exigence(s) sans ancrage CDC2 évident (ex: Environnement, Fonctions principales, Consommation, Dimensions max). Quelle correction appliquer ?"
+      },
+      {
+        "id": "CLQ-002",
+        "blocking": false,
+        "question": "La vérification CDC-9 \"Contexte CDC amont disponible\" a échoué: Artefacts CDC amont manquants: ConstraintDependency. Quelle correction appliquer ?"
+      },
+      {
+        "id": "CLQ-003",
+        "blocking": true,
+        "question": "La section compilée \"constraints\" est manquante. Pouvez-vous fournir les informations nécessaires (ConstraintDependency) ?"
+      }
+    ]
+  },
+  "traceability": {
+    "validation_status": "incomplete",
+    "coverage": 0,
+    "unknowns": [
+      "CDC1 absent ou vide: traçabilité CDC2→CDC1 non évaluable."
+    ],
+    "entriesCount": 0,
+    "gaps": [],
+    "sample": []
+  }
+}
