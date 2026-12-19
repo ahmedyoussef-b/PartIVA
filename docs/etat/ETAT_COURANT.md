@@ -1720,6 +1720,11 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - Correctif: `data-testid="admin-layout-loading"` + `aria-busy` sur gate loading; helper partage `e2e/helpers/readiness.ts` (`waitForAdminReady`, minBodyLen + selecteur).
 - Limite: latence session non supprimee; pas de repro Playwright live avant/apres dans cette session (pas de dev server actif). Dette fermee comme mitigation outillee.
 
+### V8-M4-CHANTIER4 (audit+decisions 2026-12-19)
+- Audit read-only routage/DRC/export: Freerouting externe implemente (DSN/SES, /api/pcb/autoroute/freerouting, fab-engine); route native assistee /api/pcb/route; kicad-cli DRC referent; kct consultatif; exports Gerber/drill/BOM/CPL/zip presents.
+- Decisions (ds): autoroute Freerouting externe supportee (pas d'IPC natif KiCad); kicad-cli referent bloquant / kct consultatif; MVP exports Gerber+drill+BOM+CPL+zip+DRC; IPC GUI accepte en hybride Tauri/local + fallback CLI.
+- Dettes: D-PCB-AUTOROUTER-ABSENT requalifiee/resolue par decision; D-KCT-DRC-DOUBLE-ENGINE resolue par decision.
+
 ### V8-M3-R18 (decision 2026-12-19)
 - R18 DesignValidation/DesignSelection: **file-only accepte** (pas de modeles Prisma dedies). Decision tracee DECISIONS.md (dr), alignee A6 CDC file-only.
 - LOT C retry: login Playwright OK, workflow rendu, mais boutons placement/validation absents dans l'etat UI (workflow-left-empty) -> clic UI toujours non capture. D-UI-VALIDER-EMPLACEMENT-NON-PROUVE reste Active (preuve HTTP endpoint OK PR #321).

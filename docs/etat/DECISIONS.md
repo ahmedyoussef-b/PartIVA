@@ -1106,3 +1106,11 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Justification :** alignement avec la politique A6 CDC file-only (dq) et les dettes MGF-E2/E3-RULES-FILE-ONLY deja closes par clarification; aucun besoin prouve de persistance Prisma dediee a ce stade.
 - **Consequences :** pas de migration Prisma. Reouverture seulement si besoin explicite coordonateur + schema valide. Les preuves runtime se font via endpoint/workflow + fichiers/state existants.
 
+### `(ds)` - Chantier 4 (routage/DRC/export/IPC) — décisions (2026-12-19)
+
+- **Date :** 2026-12-19
+- **D1 — Autoroute :** pas d'autorouteur natif KiCad IPC (limite KiCad). **Freerouting externe = autoroute supportée** (déjà implémentée: `/api/pcb/autoroute/freerouting`, `fab-engine.ts`, DSN/SES). Prérequis Java + freerouting.jar + KiCad/pcbnew selon chemin. `D-PCB-AUTOROUTER-ABSENT` requalifiée en conséquence.
+- **D2 — DRC/ERC :** `kicad-cli` = **référent bloquant** (D1 maintenu). `kct check` = consultatif isolé, sans verdict officiel. Double moteur clos par décision (pas de fusion, pas d'étude de concordance requise maintenant).
+- **D3 — Exports MVP :** Gerber + drill + BOM + CPL + zip + rapport DRC = couverture MVP fabrication (présente). STEP/GLB optionnel (adaptateur GLB existe, pas route dédiée/prouvée).
+- **D4 — KiCad IPC GUI :** dépendance acceptée en **mode hybride Tauri/local** (GUI ouverte). Fallback CLI pour exports/DRC. Ne pas bloquer le mode web.
+

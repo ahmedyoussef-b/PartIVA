@@ -449,36 +449,38 @@
 
 - **Statut :** Résolue — socket named pipe détecté (KiCad GUI connecté)
 - **Cause :** L'API IPC de KiCad 9/10 ne fonctionne qu'avec une instance GUI ouverte. Le mode headless (`kicad-cli api-server`) n'arrive qu'avec KiCad 11 (février 2027).
-- **Résolution (T5.1, 2026-11-18) :** `src/lib/pcb/kicad-ipc-adapter.ts` — détection du **named pipe** `\\.\pipe\%TEMP%\kicad\api.sock` (le socket est un named pipe, pas un fichier). Preuve : `POST /api/pcb/ipc {action:"detect"}` → `{"available":true,"socketPath":"C:\\Users\\pc\\AppData\\Local\\Temp\\kicad\\api.sock"}`.
+- **Résolution (T5.1, 2026-11-18) :** `src/lib/pcb/kicad-ipc-adapter.ts` — détection du **named pipe** `\\.\pipe\%TEMP%\kicad\api.sock`. Preuve : `POST /api/pcb/ipc {action:"detect"}` => `{"available":true,...}`.
+- **Note décision Chantier 4 (2026-12-19) :** contrainte d'exploitation acceptée en **mode hybride Tauri/local** (GUI ouverte). Fallback CLI pour exports/DRC. Ne pas bloquer le mode web.
 - **Périmètre :** `src/lib/pcb/kicad-ipc-adapter.ts`, `playwright.config.ts`.
-- **Effort estimé :** Faible (documentation).
-- **Bloquant :** Non (le mode CLI reste disponible pour les exports).
+- **Bloquant :** Non (mode CLI disponible pour exports/DRC).
 - **Condition de résolution :** documenter la dépendance dans `docs/pcb/limites.md` + fallback.
 
 ---
 
-### `D-PCB-AUTOROUTER-ABSENT` — Pas d'autorouteur IPC natif
 
-- **Statut :** Active
-- **Cause :** KiCad n'a pas d'API d'autoroutage via IPC. Le routage reste manuel dans KiCad GUI. Freerouting (externe) peut être intégré en V8-D-8.
-- **Périmètre :** `src/lib/pcb/autorouter.ts`.
-- **Effort estimé :** Faible (documentation).
+### `D-PCB-AUTOROUTER-ABSENT` — Pas d'autorouteur natif KiCad IPC (Freerouting externe supporté)
+
+- **Statut :** Résolu par requalification (décision Chantier 4, 2026-12-19)
+- **Constat :** KiCad n'expose pas d'API d'autoroutage via IPC (limite KiCad, pas un manque PartIVA). L'autoroute **externe Freerouting** est implémentée/supportée : `src/app/api/pcb/autoroute/freerouting/route.ts` (DSN/SES, Java+jar, CDC gate, board lock, DRC post-route) et `src/lib/pcb/fab/fab-engine.ts` (tentative Freerouting + export DSN/SES/pcbnew). `/api/pcb/autoroute` dépréciée (410) au profit de freerouting.
+- **Prérequis :** Java + `freerouting.jar` (détection `tools/freerouting.jar` / `~/Downloads/freerouting.jar`) + KiCad/pcbnew selon chemin. Dépendance environnement (non prouvée E2E ici).
+- **Limite résiduelle :** pas d'autorouteur natif KiCad IPC ; mode assisté/natif bridge existe aussi (`/api/pcb/route`, `routeBoard`).
+- **Périmètre :** `src/lib/pcb/fab/fab-engine.ts`, `src/lib/pcb/fab/dsn.ts`, `src/lib/pcb/fab/ses-import.ts`, `src/app/api/pcb/autoroute/freerouting/route.ts`, `src/app/api/pcb/route/route.ts`.
 - **Bloquant :** Non.
-- **Condition de résolution :** documenter la limite dans `docs/pcb/limites.md`.
 
 ---
+
 
 ### `D-PCB-KICAD-VERSION-DEPENDENCY` — `kicad-cli` requis sur le poste Tauri
 
 - **Statut :** Résolue — `kicad-cli` 10.0.8 détecté
 - **Cause :** `kicad-cli` doit être installé sur le poste Tauri pour les exports (Gerber, BOM, 3D) et les vérifications (ERC/DRC). Détection + fallback nécessaires.
-- **Résolution (T5.1, 2026-11-18) :** `kicad-cli.exe` 10.0.8 présent dans `C:\Program Files\KiCad\10.0\bin` (vérifié : `kicad-cli --version` → `10.0.8`). Détection opérationnelle.
+- **Résolution (T5.1, 2026-11-18) :** `kicad-cli.exe` 10.0.8 présent (détection). `src/lib/pcb/kicad-cli-adapter.ts`.
+- **Note décision Chantier 4 (2026-12-19) :** dépendance poste acceptée; fallback/erreurs gérés dans les flux. Mode web non bloqué.
 - **Périmètre :** `src/lib/pcb/kicad-cli-adapter.ts`.
-- **Effort estimé :** Faible (détection `kicad-cli --version`).
 - **Bloquant :** Non.
-- **Condition de résolution :** implémenter la détection dans `cli_adapter.rs`.
 
 ---
+
 
 ### `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED` — Édition prix catalogue non vérifiée
 
@@ -1156,12 +1158,14 @@ CREATE TABLE "rules" ( ... );
 - **Cause (2026-12-12) :** `PARTIVA_KCT_CLI` est lu par `src/lib/pcb/kct-bridge.ts` mais n'est documente ni dans `.env.example` ni dans la doc de setup.
 - **Preuve de resolution :** `.env.example` section « PCB / KICAD » + `docs/setup/KICAD-TOOLS.md` (installation venv hors depot, configuration, verification `kct doctor`, routes dependantes).
 
-### `D-KCT-DRC-DOUBLE-ENGINE` - Deux moteurs DRC : kct check consultatif vs kicad-cli referent
+### `D-KCT-DRC-DOUBLE-ENGINE` - Deux moteurs DRC : kct check consultatif vs kicad-cli référent
 
-- **Statut :** Active
-- **Cause (2026-12-12) :** `kct check` (pur Python) est branche en consultatif (`/api/pcb/check-kct`) a cote du DRC `kicad-cli` referent (D1, `drc.ts` inchange). La concordance entre les deux moteurs n'a pas ete etudiee.
-- **Impact :** des verdicts divergents sont possibles ; aucun n'affecte le verdict officiel VERT/ROUGE tant que D1 s'applique.
-- **Condition de resolution :** etude de concordance sur un corpus de boards (comparer `kct check` vs `kicad-cli`) puis decision D1/D3 documentee.
+- **Statut :** Résolu par décision (Chantier 4, 2026-12-19)
+- **Décision :** `kicad-cli` = **référent bloquant** (D1 maintenu) pour le verdict DRC/flux. `kct check` (`/api/pcb/check-kct`) = **consultatif isolé**, sans verdict officiel, ne bloque pas le pipeline.
+- **Justification :** séparation déjà implémentée en code (`check-kct` consultatif, drc.ts/kicad-cli référent). Étude de concordance non requise à ce stade.
+- **Conséquence :** pas de fusion moteur. Toute évolution qui ferait influer kct sur le verdict officiel nécessite nouvelle décision.
+
+
 
 ### `D-KCT-CHECK-NON-E2E-LOCAL` - Tests E2E check-kct absents
 
