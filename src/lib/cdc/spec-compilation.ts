@@ -98,30 +98,30 @@ export function buildSpecCompilation(input: SpecCompilationInput): CompiledSpeci
   }
 
   // electrical
-  const electricalParams = (input.parameters?.parameters ?? []).filter((p: any) => {
+  const electricalParams = ((input.parameters?.parameters ?? []) as unknown as Array<Record<string, unknown>>).filter((p) => {
     const cat = asString(p?.category).toLowerCase();
     const name = asString(p?.name ?? p?.key).toLowerCase();
     return /electrical|power|voltage|current|signal/.test(cat) || /volt|current|amp|power|vcc|vdd/.test(name);
   });
-  const electricalConstraints = (input.constraints?.constraints ?? []).filter((c: any) => {
+  const electricalConstraints = ((input.constraints?.constraints ?? []) as unknown as Array<Record<string, unknown>>).filter((c) => {
     const t = asString(c?.type).toLowerCase();
     return /electrical|power|thermal/.test(t);
   });
   const electricalPresent = electricalParams.length > 0 || electricalConstraints.length > 0;
   if (!electricalPresent) unknowns.push('Section electrical: aucune donnée issue de ParameterEngineering/ConstraintDependency.');
   sections.push(section('electrical', {
-    parameters: electricalParams.map((p: any) => ({ id: p?.id ?? null, name: p?.name ?? p?.key ?? null, value: p?.value ?? null, unit: p?.unit ?? null, status: p?.validation_status ?? null })),
-    constraints: electricalConstraints.map((c: any) => ({ id: c?.id ?? null, type: c?.type ?? null, description: c?.description ?? null, severity: c?.severity ?? null, status: c?.validation_status ?? null })),
+    parameters: electricalParams.map((p) => ({ id: (p.id as string | undefined) ?? null, name: (p.name as string | undefined) ?? (p.key as string | undefined) ?? null, value: (p.value as string | number | undefined) ?? null, unit: (p.unit as string | undefined) ?? null, status: (p.validation_status as string | undefined) ?? null })),
+    constraints: electricalConstraints.map((c) => ({ id: (c.id as string | undefined) ?? null, type: (c.type as string | undefined) ?? null, description: (c.description as string | undefined) ?? null, severity: (c.severity as string | undefined) ?? null, status: (c.validation_status as string | undefined) ?? null })),
   }, ['ParameterEngineering', 'ConstraintDependency'], electricalPresent, electricalPresent && (!input.parameters || !input.constraints)));
 
   // functional
   const functions = input.functionalIr?.functions ?? [];
-  const subFunctions = functions.flatMap((f: any) => Array.isArray(f?.subFunctions) ? f.subFunctions : []);
-  const semanticIntents = (input.semanticIr as any)?.intents ?? [];
+  const subFunctions = (functions as unknown as Array<Record<string, unknown>>).flatMap((f) => Array.isArray(f?.subFunctions) ? (f.subFunctions as unknown[]) : []);
+  const semanticIntents = ((input.semanticIr as Record<string, unknown> | null | undefined)?.intents as unknown[] | undefined) ?? [];
   const functionalPresent = functions.length > 0 || subFunctions.length > 0 || semanticIntents.length > 0;
   if (!functionalPresent) unknowns.push('Section functional: aucune donnée issue de SemanticIR/FunctionalIR.');
   sections.push(section('functional', {
-    functions: functions.map((f: any) => ({ id: f?.id ?? null, name: f?.name ?? null, status: f?.validation_status ?? null })),
+    functions: (functions as unknown as Array<Record<string, unknown>>).map((f) => ({ id: (f.id as string | undefined) ?? null, name: (f.name as string | undefined) ?? null, status: (f.validation_status as string | undefined) ?? null })),
     subFunctionsCount: subFunctions.length,
     semanticIntentsCount: Array.isArray(semanticIntents) ? semanticIntents.length : 0,
   }, ['SemanticIR', 'FunctionalIR'], functionalPresent, functionalPresent && (!input.functionalIr || !input.semanticIr)));
@@ -146,8 +146,8 @@ export function buildSpecCompilation(input: SpecCompilationInput): CompiledSpeci
   const constraintsPresent = allConstraints.length > 0 || allDeps.length > 0;
   if (!constraintsPresent) unknowns.push('Section constraints: aucune contrainte/dépendance issue de ConstraintDependency.');
   sections.push(section('constraints', {
-    constraints: allConstraints.map((c: any) => ({ id: c?.id ?? null, type: c?.type ?? null, description: c?.description ?? null, severity: c?.severity ?? null, status: c?.validation_status ?? null })),
-    dependencies: allDeps.map((d: any) => ({ id: d?.id ?? null, from: d?.from ?? null, to: d?.to ?? null, type: d?.type ?? null, status: d?.validation_status ?? null })),
+    constraints: (allConstraints as unknown as Array<Record<string, unknown>>).map((c) => ({ id: (c.id as string | undefined) ?? null, type: (c.type as string | undefined) ?? null, description: (c.description as string | undefined) ?? null, severity: (c.severity as string | undefined) ?? null, status: (c.validation_status as string | undefined) ?? null })),
+    dependencies: (allDeps as unknown as Array<Record<string, unknown>>).map((d) => ({ id: (d.id as string | undefined) ?? null, from: (d.from as string | undefined) ?? null, to: (d.to as string | undefined) ?? null, type: (d.type as string | undefined) ?? null, status: (d.validation_status as string | undefined) ?? null })),
   }, ['ConstraintDependency'], constraintsPresent, constraintsPresent && !input.constraints));
 
   // parameters
@@ -155,7 +155,7 @@ export function buildSpecCompilation(input: SpecCompilationInput): CompiledSpeci
   const parametersPresent = allParams.length > 0;
   if (!parametersPresent) unknowns.push('Section parameters: aucun paramètre issu de ParameterEngineering.');
   sections.push(section('parameters', {
-    parameters: allParams.map((p: any) => ({ id: p?.id ?? null, name: p?.name ?? p?.key ?? null, value: p?.value ?? null, unit: p?.unit ?? null, category: p?.category ?? null, status: p?.validation_status ?? null })),
+    parameters: (allParams as unknown as Array<Record<string, unknown>>).map((p) => ({ id: (p.id as string | undefined) ?? null, name: (p.name as string | undefined) ?? (p.key as string | undefined) ?? null, value: (p.value as string | number | undefined) ?? null, unit: (p.unit as string | undefined) ?? null, category: (p.category as string | undefined) ?? null, status: (p.validation_status as string | undefined) ?? null })),
   }, ['ParameterEngineering'], parametersPresent, parametersPresent && !input.parameters));
 
   // verification

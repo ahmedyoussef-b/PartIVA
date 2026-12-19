@@ -60,7 +60,7 @@ export function buildSemanticIrPrompt(cdc1Text: string): string {
 }
 
 export function parseSemanticIR(raw: string, meta?: { projectId?: string; cdcHash?: string }): SemanticIR {
-  let parsed: any = {};
+  let parsed: Record<string, unknown> = {};
   try {
     parsed = JSON.parse(raw);
   } catch {

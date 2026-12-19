@@ -22,7 +22,7 @@ describe('CDC-7 - Constraint & Dependency', () => {
   it('construit contraintes/dépendances avec RAG injecté', async () => {
     const cd = await buildConstraintDependency(reqs, params, feas, semantic, functional, {
       projectId: 'p1',
-      searchRagFn: async () => [{ chunk: { content: 'decoupling near regulator' } } as any],
+      searchRagFn: async () => [{ chunk: { content: 'decoupling near regulator' } }] as unknown as Parameters<typeof extractConstraints>[1]['searchRagFn'],
       callLlm: async () => JSON.stringify({
         constraints: [{ id: 'x', type: 'electrical', description: 'Découplage requis près du régulateur', appliesTo: ['FR-001', 'PARAM-001'], severity: 'hard', source: 'RAG', derivedFrom: 'FR-001', validation_status: 'needs_review' }],
         dependencies: [{ id: 'x', from: 'PARAM-001', to: 'FR-001', type: 'requires', description: 'La tension 5V conditionne FR-001', source: 'RequirementsStructure', validation_status: 'needs_review' }],

@@ -4,12 +4,12 @@ import { buildSpecVerification } from './spec-verification';
 const base = {
   projectId: 'p1',
   cdcText: 'Alimentation 5V USB-C, LED témoin, fréquence 1Hz, carte 50x30mm',
-  requirementsStructure: { validation_status: 'valid', requirements: [] } as any,
-  semanticIr: { validation_status: 'valid' } as any,
-  functionalIr: { validation_status: 'valid' } as any,
-  feasibility: { validation_status: 'valid' } as any,
-  parameters: { validation_status: 'valid' } as any,
-  constraints: { validation_status: 'valid' } as any,
+  requirementsStructure: { validation_status: 'valid', requirements: [] } as unknown as import('./requirements-struct').RequirementsStructure,
+  semanticIr: { validation_status: 'valid' } as unknown as import('./semantic-ir').SemanticIR,
+  functionalIr: { validation_status: 'valid' } as unknown as import('./functional-ir').FunctionalIR,
+  feasibility: { validation_status: 'valid' } as unknown as import('./feasibility').FeasibilityAnalysis,
+  parameters: { validation_status: 'valid' } as unknown as import('./parameters').ParameterEngineering,
+  constraints: { validation_status: 'valid' } as unknown as import('./constraints').ConstraintDependency,
   ragHitsCount: 0,
 };
 

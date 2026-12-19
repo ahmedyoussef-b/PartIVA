@@ -110,7 +110,7 @@ export function parseRequirementsStructure(
   raw: string,
   meta?: { projectId?: string; inputHash?: string },
 ): RequirementsStructure {
-  let parsed: any = {};
+  let parsed: Record<string, unknown> = {};
   try {
     parsed = JSON.parse(raw);
   } catch {

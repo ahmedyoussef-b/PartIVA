@@ -7,7 +7,7 @@ import type { CompiledSpecification } from './spec-compilation';
 const verificationOk: SpecificationVerification = {
   checks: [{ id: 'SV-001', name: 'SPEC1 présent', ok: true, severity: 'info', message: 'ok' }],
   globalOk: true, unknowns: [], validation_status: 'valid', generatedAt: new Date().toISOString(), source: 'test'
-} as any;
+} as unknown as SpecificationVerification;
 
 const verificationBad: SpecificationVerification = {
   ...verificationOk,
@@ -17,7 +17,7 @@ const verificationBad: SpecificationVerification = {
     { id: 'SV-001', name: 'SPEC1 présent', ok: true, severity: 'info', message: 'ok' },
     { id: 'SV-003', name: 'Cohérence', ok: false, severity: 'error', message: 'Contradiction tension: min (12) > max (5).' },
   ],
-} as any;
+} as unknown as SpecificationVerification;
 
 const repairNotApplicable: RepairProposal = {
   proposals: [{ checkId: 'SV-001', field: 'SPEC1', currentValue: 'absent', proposedValue: null, reason: 'x', source: 'CDC-9/SpecificationVerification', severity: 'error' }],
@@ -26,7 +26,7 @@ const repairNotApplicable: RepairProposal = {
   validation_status: 'incomplete',
   generatedAt: new Date().toISOString(),
   source: 'test',
-} as any;
+} as unknown as RepairProposal;
 
 const compilationMissing: CompiledSpecification = {
   sections: [
@@ -38,7 +38,7 @@ const compilationMissing: CompiledSpecification = {
   validation_status: 'needs_review',
   generatedAt: new Date().toISOString(),
   source: 'test',
-} as any;
+} as unknown as CompiledSpecification;
 
 describe('buildClarificationQuestions (CDC-12)', () => {
   it('ambiguïté (to_define/unknown) => question bloquante', () => {
@@ -47,8 +47,8 @@ describe('buildClarificationQuestions (CDC-12)', () => {
       spec: [{ key: 'voltage', value: 'to_define', status: 'to_define' }],
       cdcText: 'Carte 5V',
       verification: verificationOk,
-      repair: { proposals: [], globalRepairable: false, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as any,
-      compilation: { sections: [], globalReady: true, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as any,
+      repair: { proposals: [], globalRepairable: false, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as unknown as RepairProposal,
+      compilation: { sections: [], globalReady: true, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as unknown as CompiledSpecification,
     });
     expect(out.questions.length).toBeGreaterThan(0);
     const q = out.questions.find((x) => x.target === 'SPEC1.voltage');
@@ -62,8 +62,8 @@ describe('buildClarificationQuestions (CDC-12)', () => {
       spec: [{ key: 'input_voltage', value: '', status: 'to_verify' }],
       cdcText: 'Alim',
       verification: verificationOk,
-      repair: { proposals: [], globalRepairable: false, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as any,
-      compilation: { sections: [], globalReady: true, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as any,
+      repair: { proposals: [], globalRepairable: false, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as unknown as RepairProposal,
+      compilation: { sections: [], globalReady: true, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as unknown as CompiledSpecification,
     });
     const q = out.questions.find((x) => x.target === 'SPEC1.input_voltage');
     expect(q).toBeTruthy();
@@ -75,8 +75,8 @@ describe('buildClarificationQuestions (CDC-12)', () => {
       spec: [{ key: 'input_voltage', value: '5V' }],
       cdcText: '5V',
       verification: verificationBad,
-      repair: { proposals: [], globalRepairable: false, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as any,
-      compilation: { sections: [], globalReady: false, unknowns: [], validation_status: 'needs_review', generatedAt: '', source: 't' } as any,
+      repair: { proposals: [], globalRepairable: false, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as unknown as RepairProposal,
+      compilation: { sections: [], globalReady: false, unknowns: [], validation_status: 'needs_review', generatedAt: '', source: 't' } as unknown as CompiledSpecification,
     });
     const q = out.questions.find((x) => x.target === 'CDC-9.SV-003');
     expect(q).toBeTruthy();
@@ -89,8 +89,8 @@ describe('buildClarificationQuestions (CDC-12)', () => {
       spec: [{ key: 'input_voltage', value: '5V', status: 'confirmed' }],
       cdcText: '',
       verification: verificationOk,
-      repair: { proposals: [], globalRepairable: false, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as any,
-      compilation: { sections: [], globalReady: true, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as any,
+      repair: { proposals: [], globalRepairable: false, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as unknown as RepairProposal,
+      compilation: { sections: [], globalReady: true, unknowns: [], validation_status: 'valid', generatedAt: '', source: 't' } as unknown as CompiledSpecification,
     });
     expect(out.questions.length).toBe(1);
     expect(out.questions[0].target).toBe('CDC2');

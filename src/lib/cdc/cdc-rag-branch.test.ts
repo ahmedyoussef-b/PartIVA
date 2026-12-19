@@ -31,12 +31,12 @@ describe('CDC-2 - Branchement RAG M1/M2', () => {
   it('searchRag rag_cdc retourne des hits (preuve runtime locale)', async () => {
     const hits = await searchRag('rag_cdc', 'exigences carte electronique PCB alimentation', 5);
     expect(hits.length).toBeGreaterThan(0);
-    expect((hits[0] as any).chunk?.content?.length ?? 0).toBeGreaterThan(20);
+    expect(String(((hits[0] as Record<string, unknown>).chunk as Record<string, unknown> | undefined)?.content ?? '').length).toBeGreaterThan(20);
   });
 
   it('searchRag rag_spec retourne des hits (preuve runtime locale)', async () => {
     const hits = await searchRag('rag_spec', 'specification PCB dimensions composants tension alimentation', 5);
     expect(hits.length).toBeGreaterThan(0);
-    expect((hits[0] as any).chunk?.content?.length ?? 0).toBeGreaterThan(20);
+    expect(String(((hits[0] as Record<string, unknown>).chunk as Record<string, unknown> | undefined)?.content ?? '').length).toBeGreaterThan(20);
   });
 });
