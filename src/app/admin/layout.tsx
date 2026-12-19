@@ -26,7 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center" data-testid="admin-layout-loading" aria-busy="true">
         <div className="text-sm text-muted-foreground">Chargement…</div>
       </div>
     );
