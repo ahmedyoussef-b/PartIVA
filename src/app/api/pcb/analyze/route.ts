@@ -539,7 +539,7 @@ Règles :
     try {
       traceabilityMatrix = buildTraceabilityMatrix({
         projectId,
-        cdc1Text: '',
+        cdc1Text: project.initialDescription?.trim() || '',
         cdc2Text: cdc,
         spec: requirements,
         requirementsStructure,

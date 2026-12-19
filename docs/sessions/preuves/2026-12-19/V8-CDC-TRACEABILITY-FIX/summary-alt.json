@@ -1,0 +1,24 @@
+{
+  "projectId": "cmx9ieclu002oucfcdsa8p74r",
+  "status": 200,
+  "ms": 28082,
+  "ok": true,
+  "count": 18,
+  "reqLen": 18,
+  "traceability": {
+    "validation_status": "needs_review",
+    "coverage": 61,
+    "entries": 18,
+    "gaps": [],
+    "unknowns": [
+      "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Température de fonctionnement.",
+      "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Interfaces d'entrée.",
+      "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Complexité du traitement.",
+      "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Fixation.",
+      "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Quantité.",
+      "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Fabricant.",
+      "Traçabilité manquante SPEC1→CDC2 pour SPEC1.Fiabilité."
+    ]
+  },
+  "constraintsDependenciesPresent": true
+}
