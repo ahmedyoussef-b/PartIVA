@@ -31,8 +31,8 @@ export async function POST(req: Request) {
       category?: 'C1' | 'C2' | 'C3' | 'C4';
       description?: string;
       formula?: string;
-      inputs?: any;
-      outputs?: any;
+      inputs?: unknown;
+      outputs?: unknown;
       constraints?: string;
       source?: string;
       version?: number;
@@ -75,8 +75,8 @@ export async function POST(req: Request) {
         },
         description: body.description,
         formula: body.formula,
-        inputs: body.inputs,
-        outputs: body.outputs,
+        inputs: body.inputs as never,
+        outputs: body.outputs as never,
         constraints: body.constraints,
         source: body.source,
         version,

@@ -267,7 +267,7 @@ export async function POST(req: Request) {
       const ragHits = await searchRag('rag_spec', ragQuery, 5);
       ragSpecHitsCount = ragHits.length;
       if (ragHits.length > 0) {
-        ragSpecContext = ragHits.map((h, i) => `- [RAG${i + 1}] ${((h.chunk?.content || (h as any).content || '') as string).slice(0, 350)}`).join('\n');
+        ragSpecContext = ragHits.map((h, i) => `- [RAG${i + 1}] ${((h.chunk?.content || (h as unknown as { content?: string }).content || '') as string).slice(0, 350)}`).join('\n');
         prompt = buildPrompt(projectName, description, buildQuestionList(), constraints, userAnswers, ragSpecContext);
       }
       console.info('[PCB:COMPILE] RAG M2', { hits: ragSpecHitsCount, queryLen: ragQuery.length });

@@ -61,8 +61,9 @@ async function runFreerouting(jarPath: string, dsnPath: string, sesPath: string)
     if (s.hasSes && s.hasRoutes) return { ok: true, detail: `Freerouting OK (ses généré, pistes présentes, ${s.size} bytes).` };
     if (s.hasSes) return { ok: false, detail: `Freerouting a produit un SES sans pistes. ${out.slice(-300)}` };
     return { ok: false, detail: `Freerouting n'a pas produit de SES. ${out.slice(-300)}` };
-  } catch (e: any) {
-    const msg = e?.stderr || e?.message || String(e);
+  } catch (e: unknown) {
+    const er = e as { stderr?: unknown; message?: unknown };
+    const msg = er?.stderr || er?.message || String(e);
     const s = checkSes();
     if (s.hasSes && s.hasRoutes) return { ok: true, detail: `Freerouting terminé (ses généré malgré erreur process, ${s.size} bytes). ${String(msg).slice(-200)}` };
     if (s.hasSes) return { ok: false, detail: `Freerouting a produit un SES sans pistes. ${String(msg).slice(-300)}` };
@@ -164,10 +165,10 @@ export async function generateGerber(projectId: string, manufacturer: 'JLCPCB' |
         routingStatus = 'error';
         routingDetail = rr.detail;
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       routingMode = 'external_freerouting';
       routingStatus = 'error';
-      routingDetail = `Tentative Freerouting échouée: ${String(e?.message || e).slice(0, 400)}`;
+      routingDetail = `Tentative Freerouting échouée: ${String((e as { message?: unknown })?.message || e).slice(0, 400)}`;
     }
   } else if (!boardPath) {
     routingDetail = `Aucun fichier .kicad_pcb. kicad-cli=${kicadCli ? 'oui' : 'non'}, freerouting=${freeroutingJar ? 'oui' : 'non'}, pcbnew=${hasKicadPython() ? 'oui' : 'non'}.`;
