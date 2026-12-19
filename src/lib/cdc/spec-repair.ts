@@ -32,10 +32,6 @@ export interface SpecRepairInput {
   ragHitsCount?: number;
 }
 
-function asString(v: unknown): string {
-  return typeof v === 'string' ? v.trim() : '';
-}
-
 function hashInput(input: SpecRepairInput): string {
   const payload = JSON.stringify({
     projectId: input.projectId ?? null,

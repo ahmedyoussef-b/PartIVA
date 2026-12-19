@@ -16,7 +16,7 @@ type BoardLite = {
 export function BoardDesignComparisonPanel({ projectId }: { projectId: string }) {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
-  const [design, setDesign] = React.useState<Design1 | null>(null);
+  const [, setDesign] = React.useState<Design1 | null>(null);
   const [board, setBoard] = React.useState<BoardLite | null>(null);
   const [diff, setDiff] = React.useState<BoardDesignDiff | null>(null);
   const [designAbsent, setDesignAbsent] = React.useState(false);

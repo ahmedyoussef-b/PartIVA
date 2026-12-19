@@ -167,27 +167,11 @@ function packUnits(units: string[], maxChars: number, targetChars: number): stri
   return chunks;
 }
 
-function mergeSmall(chunks: string[], minChars: number, maxChars: number): string[] {
-  if (chunks.length <= 1) return chunks;
-  const out: string[] = [];
-  for (const chunk of chunks) {
-    const c = chunk.trim();
-    if (!c) continue;
-    if (out.length === 0) { out.push(c); continue; }
-    const prev = out[out.length - 1] ?? '';
-    if ((prev.length < minChars || c.length < minChars) && (prev.length + c.length + 2) <= maxChars) {
-      out[out.length - 1] = `${prev}\n\n${c}`.trim();
-    } else {
-      out.push(c);
-    }
-  }
-  return out;
-}
 
 export function smartChunkText(text: string, options: SmartChunkOptions = {}): Array<{ section: string; content: string }> {
   const maxChars = options.maxChars ?? 1600;
   const minChars = options.minChars ?? 220;
-  const targetChars = options.targetChars ?? 900;
+  void (options.targetChars ?? 900);
   const sections = extractSections(text);
   const raw: Array<{ section: string; content: string }> = [];
 

@@ -190,7 +190,7 @@ export function buildSpecCompilation(input: SpecCompilationInput): CompiledSpeci
     unknowns.push(`Compilation non prête: sections manquantes (${missingRequired.join(', ')}).`);
   }
 
-  const anyMissing = sections.some((s) => s.status === 'missing');
+  void sections.some((s) => s.status === 'missing');
   const anyPartial = sections.some((s) => s.status === 'partial');
   const validation_status: ValidationStatus = !verificationPresent || spec.length === 0
     ? 'incomplete'

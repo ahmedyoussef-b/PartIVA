@@ -34,12 +34,6 @@ function readDocContent(docPath: string): string {
   }
 }
 
-// Détermine si un chemin est un fichier content.md
-function isContentMdFile(filePath: string): boolean {
-  const normalized = normalizePath(filePath);
-  return normalized.endsWith('content.md');
-}
-
 // Trouve le dossier parent contenant un fichier content.md
 function findDocFolder(normalizedDir: string): string[] {
   const folders: string[] = [];
@@ -55,7 +49,7 @@ function findDocFolder(normalizedDir: string): string[] {
         }
       }
     }
-  } catch (e) {
+  } catch {
     // Ignorer erreurs
   }
   return folders;

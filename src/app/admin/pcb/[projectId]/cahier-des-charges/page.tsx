@@ -77,8 +77,8 @@ export default async function CahierDesChargesPage({
   // CDC n'a pas changé depuis. Le bouton disparaît alors définitivement (y
   // compris après un retour depuis le Layout PCB, la page étant force-dynamic).
   const cdcText = request?.partDescription?.trim() || project.description?.trim() || '';
-  const analysisDone =
-    project.requirements.length > 0 && !!project.cdcHash && project.cdcHash === hashKey(cdcText);
+  // analysisDone calculee historiquement; non affichee (lint lot 1)
+  void (project.requirements.length > 0 && !!project.cdcHash && project.cdcHash === hashKey(cdcText));
 
   const quality = assessCdcQuality(
     project.requirements.map((r) => ({

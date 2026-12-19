@@ -22,7 +22,6 @@ const categories = [
 ] as const;
 
 // Types pour les règles
-type RuleCategory = typeof categories[number];
 type RuleInput = {
   name: string;
   description?: string;

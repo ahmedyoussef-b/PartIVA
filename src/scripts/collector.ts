@@ -7,7 +7,6 @@ import crypto from 'crypto';
 
 const RAW_ROOT = path.join('F:', path.sep, 'PartIVA', 'src', 'data', 'raw');
 const RATE_LIMIT_MS = 1000; // 1 req/seconde par domaine
-const MAX_RETRIES = 3;
 
 interface Source {
   id: string;

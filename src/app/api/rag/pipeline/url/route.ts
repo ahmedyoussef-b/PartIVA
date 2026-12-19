@@ -1,12 +1,10 @@
 import { NextResponse } from 'next/server';
 import { promises as fs } from 'node:fs';
-import path from 'node:path';
 import { requireAdmin } from '@/lib/auth-admin';
 import { fetchUrlAsText, ingestRagDocument } from '@/lib/rag/ingest';
 import { splitMarkdownSections, mergeSmallSections, matchRule, type RagSplitRule } from '@/lib/rag/split';
 import { suggestRagMetadata } from '@/lib/rag/suggest';
-import { canonicalizeSourceUrl, evaluateQuality, makeSmokeQueries, chunkProfileFor } from '@/lib/rag/quality';
-import { inferRoutingFromSection } from '@/lib/rag/prep';
+import { canonicalizeSourceUrl, evaluateQuality, makeSmokeQueries } from '@/lib/rag/quality';
 import { loadChunksForCollection, searchRag, findRagDocumentById } from '@/lib/rag/store';
 import { writeVectorIndex } from '@/lib/rag/vector';
 import type { RagCollection, RagDocumentType } from '@/lib/rag/types';
@@ -258,7 +256,6 @@ const title = (rule?.title || `${fetched!.title} — ${section.heading}`).slice(
       const passed = perDoc.filter((r) => r.ok).length;
       // Ne compter comme "passé" que si au moins Math.max(1, Math.ceil(total / 2)) requêtes discriminantes ont ok === true
       const ok = perDoc.length > 0 && passed >= Math.max(1, Math.ceil(discriminativeCount));
-      const genericOk = perDoc.length > 0 && passed >= Math.max(1, Math.ceil(genericCount));
       smokeResults.push({ id: doc.id, title: doc.title, passed, total: perDoc.length, ok, discriminativeCount, genericCount, results: perDoc });
       try {
         const raw = JSON.parse(await fs.readFile(found.metaPath, 'utf8'));

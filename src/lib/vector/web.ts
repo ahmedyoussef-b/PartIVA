@@ -4,7 +4,7 @@
  * conflit avec le client local).
  */
 import { getWebPrisma } from '@/lib/prisma-web';
-import type { VectorEntry, VectorMatch, VectorStore } from './types';
+import type { VectorMatch, VectorStore } from './types';
 
 const DIMENSIONS = 1536;
 

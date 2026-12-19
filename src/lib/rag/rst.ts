@@ -162,6 +162,7 @@ export function rstToMarkdown(input: string): string {
   return md + '\n';
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- keep for potential reuse
 function hasRstResidues(content: string): boolean {
   const t = content || '';
   const residues = ['.. ', ':: ', 'Target:', ':ref:', ':link_to_translation:', ':doc:', ':download:'];

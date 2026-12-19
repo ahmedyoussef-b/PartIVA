@@ -9,11 +9,6 @@ type Toast = {
   action?: React.ReactNode;
 };
 
-type ToastAction = {
-  label: string;
-  onClick: () => void;
-};
-
 export function useToast() {
   const [toasts, setToasts] = useState<Toast[]>([]);
 

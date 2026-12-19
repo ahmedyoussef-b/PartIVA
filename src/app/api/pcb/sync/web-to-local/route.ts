@@ -12,7 +12,6 @@ function getDesktopDbPath() {
 }
 
 function openDesktopDb() {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
   const Database = require('better-sqlite3');
   const db = new Database(getDesktopDbPath());
   db.pragma('journal_mode = WAL');

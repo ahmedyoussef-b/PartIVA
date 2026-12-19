@@ -498,7 +498,8 @@ export async function POST(req: Request) {
     // Une compilation à revoir n'est pas mise en cache : l'utilisateur va la
     // corriger et la prochaine tentative doit repartir du texte client.
     // contradictions = éphemère (recalculé à chaque compile), non persisté en cache v7.
-    const { contradictions: _contradictions, ...cacheable } = result;
+    const cacheable = { ...result };
+    delete (cacheable as unknown as Record<string, unknown>).contradictions;
     if (!needsReview) await setLlmCacheAsync(cacheKey, cacheable as CompileResult);
     if (!needsReview) {
       await setLlmCacheAsync(deltaGlobalKey, { answersSnapshot: userAnswers, compiled: compiledNeutralized, answers: finalAnswers } satisfies DeltaState);

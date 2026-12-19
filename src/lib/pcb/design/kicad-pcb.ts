@@ -72,7 +72,7 @@ function injectPadNet(src: string, padNum: string, netNum: number, netName: stri
   const padRe = new RegExp(`\\(pad\\s+\"${padNum.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}\"`, 'm');
   const m = padRe.exec(src);
   if (!m) return src;
-  let i = m.index;
+  const i = m.index;
   // find the opening paren of this pad
   let depth = 0;
   let start = -1;

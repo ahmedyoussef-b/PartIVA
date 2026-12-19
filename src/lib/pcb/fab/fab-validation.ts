@@ -1,5 +1,5 @@
 import { promises as fs } from 'node:fs';
-import type { FabVerdict, Gerber1 } from './types';
+import type { FabVerdict } from './types';
 import { getGerber, storeGerber } from './fab-store';
 
 export async function validateFab(projectId: string) {

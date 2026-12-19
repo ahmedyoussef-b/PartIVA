@@ -29,6 +29,7 @@ export function repairNetlist(
   nets: RepairNetInput[],
   _ctx: RepairContext,
 ): NetlistRepairResult {
+  void _ctx;
   return {
     nets: nets.map((n) => ({ name: n.name, pins: [...(n.pins || [])] })),
     actions: [],
