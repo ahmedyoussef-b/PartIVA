@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "ms": 87189,
+  "ok": true,
+  "traceability": {
+    "validation_status": "incomplete",
+    "coverage": 0,
+    "entries": 0,
+    "gaps": [
+      "SPEC1"
+    ],
+    "unknowns": [
+      "SPEC1 absent ou vide: traçabilité SPEC1→CDC2/CDC1 non évaluable."
+    ],
+    "cdc1TextUsed": "(see code fix)"
+  },
+  "constraintsDependenciesPresent": false
+}

@@ -1799,11 +1799,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Résolution (2026-12-19) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma), alignée sur CDC-9..13. Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
 
 
-### `D-CDC-CONSTRAINTS-NON-PROUVE` — Constraint & Dependency non prouvé en runtime HTTP (Moyenne)
+### `D-CDC-CONSTRAINTS-NON-PROUVE` — Constraint & Dependency (preuve HTTP partielle) (Moyenne)
 
-- **Statut :** **Résolu (preuve HTTP exécutée, artefact null sur ce run ; UI non exposée)** (2026-12-19)
+- **Statut :** **Partiellement prouvé (HTTP exécuté, artefact null / non régénéré)** (2026-12-19, requalif)
 - **Preuve :** POST /api/pcb/analyze (projectId=cmxcgfelq00002ofc4sty18if, force:true, localhost:3001, DB sqlite locale, session admin) => 200, 104459ms. `constraintsDependencies` retourné **null** sur ce run; `data/pcb-cdc/cmxcgfelq00002ofc4sty18if/constraints.json` **non régénéré** (ancien fichier 2026-12-15 conservé). Les artefacts aval (specVerification/specRepair/specCompilation/clarification) signalent explicitement `ConstraintDependency` manquant (SV-005 / CLQ-002/003) — échec non bloquant, traçable.
-- **Limite :** preuve d'exécution HTTP + échec explicite tracé; pas de preuve d'un artefact constraints valide sur CDC1 réel dans ce run. UI non exposée. Un rerun dédié est nécessaire pour preuve de succès constraints.
+- **Limite :** preuve d'exécution HTTP + échec explicite tracé; **pas de preuve d'un artefact constraints valide** sur CDC1 réel dans ce run. UI non exposée. Rerun dédié nécessaire pour preuve de succès.
+
 
 
 ### `D-CDC-CONSTRAINTS-FILE-ONLY` — Constraint & Dependency en JSON fichier, pas Prisma (Basse)
@@ -2032,6 +2033,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-16, CDC-12) :** persistance `data/pcb-cdc/<projectId>/clarification.json` (file-only), pas de table Prisma (A6 non validé).
 - **Résolution (2026-12-17) :** persistance file-only = **décision actée** (A6 non validé, pas de table Prisma). Pas un oubli. Réouverture seulement si A6 validé + demande explicite du coordinateur.
 - **Preuves :** `src/app/api/pcb/analyze/route.ts`, `docs/sessions/preuves/2026-12-15/CDC-FILE-ONLY-CLARIFICATION/RAPPORT.md`.
+
+### `D-CDC-TRACEABILITY-CDC1TEXT-VIDE` — Traçabilité CDC1 vide côté route (coverage 0) (Moyenne)
+
+- **Statut :** Active (fix code appliqué, preuve rerun en attente)
+- **Cause (2026-12-19, preuve V8-CDC-RUNTIME-PROOFS) :** `src/app/api/pcb/analyze/route.ts` passait `cdc1Text:''` à `buildTraceabilityMatrix` (L542) alors que le projet a `initialDescription` (CDC1 réel). Résultat: `traceabilityMatrix.coverage=0`, `entries=0`, unknown "CDC1 absent ou vide".
+- **Fix :** passer `cdc1Text: project.initialDescription?.trim() || ''` (CDC1 réel) ; `cdc2Text` reste `cdc` (description compilée).
+- **Condition de résolution :** rerun HTTP analyze sur CDC1 réel montrant coverage > 0 et absence de l'unknown CDC1 absent.
 
 ### `D-CDC-TRACEABILITY-NON-PROUVE` — CDC-13 Traçabilité non prouvée en runtime HTTP/UI (Moyenne)
 
