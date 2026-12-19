@@ -221,3 +221,10 @@ Noms canoniques des fonctionnalités traitées, avec les sessions correspondante
 - **Perimetre :** proposition d'arbitrage `(dt)` (procédure §5 vs pratique PASSATION) consignée en statut PROPOSÉ (non actée). Aucune modification de PROCEDURE_INTERACTION.md/PASSATION.md.
 - **PR :** #349 (merge 980410b).
 - **Traces :** `PROMPT_DE_REPRISE.md` v8.46 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DECISIONS.md` (dt).
+
+### Session 2026-12-19 (suite 4) — quick wins dettes Basse + requalification stale (2026-12-19)
+
+- **Statut :** CLOS (HEAD `a48bbe5`).
+- **Perimetre :** quick wins dettes Basse (code+doc) + requalification dette stale.
+- **PRs :** #351 fix RAG UI key duplicate, #352 MAJ dette ; #353 fix split flex-1 mort, #354 MAJ dette ; #355 fix delta splice noop, #356 MAJ dette ; #357 requalification D-V8-B-1-C-NOUVEAU-DOUBLON stale.
+- **Traces :** `PROMPT_DE_REPRISE.md` v8.47 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.
