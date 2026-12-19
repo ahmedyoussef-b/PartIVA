@@ -16,6 +16,7 @@ export interface IndexOptions {
   /** Where to write JSON artifacts. Workspace-relative or absolute. */
   outputDir: string;
   /** Optional Prisma client (root/sqlite or web) with pont models. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- prisma dynamic delegate access
   prisma?: any;
   /** Enable DB upserts. Default false. */
   enableDb?: boolean;

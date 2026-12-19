@@ -12,7 +12,7 @@ import type { RagCollection, RagDocumentType } from '@/lib/rag/types';
 export const runtime = 'nodejs';
 
 type StageStatus = 'ok' | 'warning' | 'error' | 'skipped';
-type Stage = { name: string; status: StageStatus; started_at: string; ended_at: string; duration_ms: number; message: string; data?: any };
+type Stage = { name: string; status: StageStatus; started_at: string; ended_at: string; duration_ms: number; message: string; data?: unknown };
 
 function now() { return Date.now(); }
 function iso() { return new Date().toISOString(); }
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ message }, { status: message === 'Forbidden' ? 403 : 401 });
   }
 
-  const body = (await req.json().catch(() => ({}))) as any;
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const source_url = typeof body.source_url === 'string' ? body.source_url.trim() : '';
   if (!source_url) return NextResponse.json({ error: 'source_url requis' }, { status: 400 });
 
@@ -64,27 +64,26 @@ export async function POST(req: Request) {
   if (s1.error) return NextResponse.json({ ok: false, stages, error: s1.error.message }, { status: 400 });
 
   // 2) Preparation / nettoyage AVEC détection TOC/navigation (P0.1)
-  let fetched: { title: string; content: string; source_url: string; prep?: any } | undefined;
+  let fetched: { title: string; content: string; source_url: string; prep?: unknown } | undefined;
   const s2 = await runStage('2_prepare_clean', async () => {
     const f = await fetchUrlAsText(source_url);
     // BUG P0.1 : bloquer les pages TOC/navigation
-    if (fetched && isNavigationPage(f.source_url, fetched.content)) {
+    if (isNavigationPage(f.source_url, f.content)) {
       log('2_prepare_clean', { status: 'REJECTED', reason: 'navigation_page', url: source_url });
-      // Retourner une valeur qui indiquera l'étape suivante de rejeter le pipeline
-      return {} as any; // valeur spéciale que on détectera après
+      return { reason: 'navigation_page' } as Record<string, unknown>;
     }
     fetched = f;
     return {
-      title: fetched.title,
-      source_url: fetched.source_url,
-      canonical_url: canonicalizeSourceUrl(fetched.source_url),
-      content_chars: fetched.content.length,
-      prep: fetched.prep || null,
+      title: f.title,
+      source_url: f.source_url,
+      canonical_url: canonicalizeSourceUrl(f.source_url),
+      content_chars: f.content.length,
+      prep: (f.prep ?? null) as unknown,
     };
   });
   stages.push({ ...s2.stage, data: s2.value });
   // Vérifier si le stage 2 a rejeté la page
-  if (s2.stage.status === 'error' || (s2.value && s2.value.reason === 'navigation_page')) {
+  if (s2.stage.status === 'error' || (s2.value && (s2.value as Record<string, unknown>).reason === 'navigation_page')) {
     log('PIPELINE_TERMINATED', { reason: 'navigation_page', stage: '2_prepare_clean' });
     return NextResponse.json({
       ok: false,
@@ -94,7 +93,7 @@ export async function POST(req: Request) {
       error: 'Navigation page detected (TOC/index). Rejected.',
     }, { status: 400 });
   }
-  log('2_prepare_clean', { status: s2.stage.status, title: s2.value?.title, chars: s2.value?.content_chars, format: (s2.value?.prep as any)?.format, actions: (s2.value?.prep as any)?.actions, warnings: (s2.value?.prep as any)?.warnings, error: s2.error?.message });
+  { const v = s2.value as Record<string, unknown> | undefined; const prep = (v?.prep as Record<string, unknown> | undefined); log('2_prepare_clean', { status: s2.stage.status, title: v?.title, chars: v?.content_chars, format: prep?.format, actions: prep?.actions, warnings: prep?.warnings, error: s2.error?.message }); }
   if (s2.error || !fetched) return NextResponse.json({ ok: false, stages, error: s2.error?.message || 'Préparation échouée' }, { status: 400 });
 
   // 3) Decoupage
@@ -113,9 +112,9 @@ export async function POST(req: Request) {
   if (s3.error) return NextResponse.json({ ok: false, stages, error: s3.error.message }, { status: 400 });
 
   // 4) Orientation / routage (RAG) + stockage local
-  const created: any[] = [];
-  const skipped: any[] = [];
-  const routed: any[] = [];
+  const created: Array<Record<string, unknown>> = [];
+  const skipped: Array<Record<string, unknown>> = [];
+  const routed: Array<Record<string, unknown>> = [];
   const collectionsToRebuild = new Set<RagCollection>();
   const minScore = typeof body.min_quality_score === 'number' ? body.min_quality_score : 60;
   const autoPromote = body.auto_promote !== false;
@@ -136,18 +135,18 @@ export async function POST(req: Request) {
         function: typeof body.function === 'string' && body.function.trim() ? body.function : suggestion.function,
         component: typeof body.component === 'string' && body.component.trim() ? body.component : suggestion.component,
         tags: Array.isArray(body.tags) && body.tags.length ? body.tags : suggestion.tags,
-      } as any;
+      } as Record<string, unknown>;
       routed.push({ heading: '(document)', mode: 'single', routing: ruleLike, confidence: suggestion.confidence, reason: 'single_mode_suggestion' });
       const q = evaluateQuality(fetched!.content, fetched!.source_url);
       const status = autoPromote && q.score >= minScore ? 'reviewed' : 'draft';
       const result = await ingestRagDocument({
-        collection: ruleLike.collection,
-        module: ruleLike.module,
-        document_type: ruleLike.document_type,
+        collection: ruleLike.collection as RagCollection,
+        module: ruleLike.module as 'cdc' | 'spec' | 'design' | 'fab' | undefined,
+        document_type: ruleLike.document_type as RagDocumentType,
         title: typeof body.title === 'string' && body.title.trim() ? body.title.trim() : fetched!.title,
         content: fetched!.content,
-        function: ruleLike.function,
-        component: ruleLike.component,
+        function: ruleLike.function as string | undefined,
+        component: ruleLike.component as string | undefined,
         source: typeof body.source === 'string' ? body.source : 'web',
         source_url: fetched!.source_url,
         tags: Array.isArray(ruleLike.tags) ? ruleLike.tags : [],
@@ -155,7 +154,7 @@ export async function POST(req: Request) {
         dedupe: body.dedupe === 'allow' ? 'allow' : 'skip',
       });
       if (result.duplicate) {
-        skipped.push({ heading: '(document)', reason: (result as any).reason || 'duplicate', id: result.meta.id });
+        skipped.push({ heading: '(document)', reason: (result as unknown as { reason?: string }).reason || 'duplicate', id: result.meta.id });
       } else {
         created.push({ heading: '(document)', id: result.meta.id, collection: result.meta.collection, module: result.meta.module, status: result.meta.status, quality: q, chunksCount: result.chunksCount, title: result.meta.title, routing_reason: 'single_mode_suggestion' });
         if (result.meta.status === 'reviewed' || result.meta.status === 'active') collectionsToRebuild.add(result.meta.collection);
@@ -212,7 +211,7 @@ const title = (rule?.title || `${fetched!.title} — ${section.heading}`).slice(
         dedupe: body.dedupe === 'allow' ? 'allow' : 'skip',
       });
       if (result.duplicate) {
-        skipped.push({ heading: section.heading, reason: (result as any).reason || 'duplicate', id: result.meta.id });
+        skipped.push({ heading: section.heading, reason: (result as unknown as { reason?: string }).reason || 'duplicate', id: result.meta.id });
         continue;
       }
       created.push({ heading: section.heading, id: result.meta.id, collection: routing?.collection, module: routing?.module, status, quality: q, chunksCount: result.chunksCount, title: result.meta.title, routing_reason: routing?.reason, confidence: routing?.confidence });
@@ -226,7 +225,7 @@ const title = (rule?.title || `${fetched!.title} — ${section.heading}`).slice(
   if (s4.error) return NextResponse.json({ ok: false, stages, created, skipped, routed, error: s4.error.message }, { status: 400 });
 
   // 5) Vectorisation / index
-  const indexResults: any = {};
+  const indexResults: Record<string, unknown> = {};
   const s5 = await runStage('5_vectorize_index', async () => {
     for (const col of Array.from(collectionsToRebuild)) {
       const { chunks } = await loadChunksForCollection(col);
@@ -238,14 +237,14 @@ const title = (rule?.title || `${fetched!.title} — ${section.heading}`).slice(
   log('5_vectorize_index', { status: s5.stage.status, rebuilt: s5.value?.rebuilt_collections, error: s5.error?.message });
 
   // 6) Smoke tests (validation post-index)
-  const smokeResults: any[] = [];
+  const smokeResults: Array<Record<string, unknown>> = [];
   // 6) Smoke tests (validation post-index)
   const s6 = await runStage('6_smoke_tests', async () => {
     for (const doc of created.filter((d) => d.status === 'reviewed' || d.status === 'active')) {
-      const found = await findRagDocumentById(doc.id);
+      const found = await findRagDocumentById(String(doc.id));
       if (!found) continue;
       const queries = makeSmokeQueries({ title: found.meta.title, component: found.meta.component, function: found.meta.function, tags: found.meta.tags });
-      const perDoc: any[] = [];
+      const perDoc: Array<Record<string, unknown>> = [];
       const discriminativeCount = queries.filter((q) => q.discriminant).length;
       const genericCount = queries.length - discriminativeCount;
       for (const q of queries) {

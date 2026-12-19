@@ -173,7 +173,7 @@ export async function verifyM1M2Compatibility(
   });
 
   // Pas de CDCDocument: on vérifie quand même avec contexte vide (CDC1/M2 legacy).
-  const projectContext = (cdcDocument?.projectContextJson || {}) as any;
+  const projectContext = (cdcDocument?.projectContextJson || {}) as Record<string, unknown>;
   const cdcDocumentVersion = cdcDocument?.version ?? null;
   const conflicts = identifyConflicts(projectContext, spec1Requirements, options);
   const suggestions = generateSuggestions(conflicts);

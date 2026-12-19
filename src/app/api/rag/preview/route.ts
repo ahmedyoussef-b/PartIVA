@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       suggestion,
       quality,
       smokeQueries,
-      prep: (preview as any).prep || null,
+      prep: preview.prep ?? null,
       pipeline: { fetched: true, cleaned: true, chunked: true, saved: false, reviewed: false, indexed: false, smoke_tested: false },
     });
   } catch (e) {
