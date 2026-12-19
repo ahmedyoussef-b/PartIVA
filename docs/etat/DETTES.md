@@ -381,12 +381,10 @@
 
 ### `D-V8-B-1-C-NOUVEAU-DOUBLON` — Route `/nouveau` conservée en parallèle de `/new`
 
-- **Statut :** Active
-- **Cause :** V8-B-1-c a ajouté `/admin/part-templates/new` (formulaire création) sans retirer `/admin/part-templates/nouveau` (hérité V8-B-0). Deux routes de création coexistent.
-- **Périmètre :** `src/app/admin/part-templates/new/`, `src/app/admin/part-templates/nouveau/`.
-- **Effort estimé :** Faible.
-- **Bloquant :** Non.
-- **Condition de résolution :** déprécier/rediriger `/nouveau` vers `/new` dans une étape ultérieure (V8-B-x).
+- **Statut :** Résolu (obsolète — périmètre disparu, constat 2026-12-19)
+- **Constat :** les routes `src/app/admin/part-templates/new/` et `src/app/admin/part-templates/nouveau/` n'existent plus dans `src/` ; aucune référence `part-templates` trouvée dans `src/` (rg, 2026-12-19).
+- **Cause historique :** V8-B-1-c avait ajouté `/admin/part-templates/new` sans retirer `/admin/part-templates/nouveau` (hérité V8-B-0).
+- **Référence :** vérification locale 2026-12-19.
 
 ---
 
