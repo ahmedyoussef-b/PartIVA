@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.45
+**Version :** 8.46
 **Date :** 2026-12-19
-**Commit HEAD :** `abaaf62` (docs(dettes): MAJ mapping 500->422 DESIGN1_INVALID_NETLIST)
+**Commit HEAD :** `980410b` (docs(decisions): proposition arbitrage (dt) procedure §5 vs pratique PASSATION [PROPOSE])
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Derniere etape close :** Session 2026-12-19 (suite 2) — mapping 500->422 DESIGN1_INVALID_NETLIST (PR #345 / c1a0bda) + MAJ dette (PR #346 / abaaf62). HEAD `abaaf62`.
-**Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) ; (2) E2E check-kct si kct+DB test dispo ; (3) RAG topologique C.1 reporté jusqu'a constitution d'un corpus de paires placement initial->optimise ; (4) Neon distant/P1001 hors portee.
+**Derniere etape close :** Session 2026-12-19 (suite 3) — proposition arbitrage `(dt)` procédure §5 vs pratique PASSATION [PROPOSÉ] (PR #349 / 980410b). HEAD `980410b`.
+**Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) — bloqué projet éligible ; (2) E2E check-kct si kct+DB test dispo — bloqué env ; (3) RAG topologique C.1 reporté jusqu'a constitution d'un corpus de paires placement initial->optimise ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` (procédure §5 vs pratique PASSATION) en attente (statut PROPOSÉ).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -318,7 +318,7 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 
 ## 4. Prochaine action attendue
 
-**Note v8.45 (2026-12-19, HEAD abaaf62)** : session 2026-12-19 (suite 2) cloturee. Mapping 500->422 `DESIGN1_INVALID_NETLIST` livre (PR #345, merge c1a0bda) + MAJ dette (PR #346, merge abaaf62). D-DESIGN-LLM-FLAKY resolu (garde-fou + mapping 422 structure). D-LLM-NETLIST-VALIDATION-NON-PROUVEE soldee (couverture partielle etendue). D-PROCEDURE-5-VS-PRATIQUE active (Basse, arbitrage requis). Priorites inchangees: (1) preuve UI Valider emplacement sur projet eligible CDC+composants valides (sans replay destructif) — bloque projet eligible ; (2) E2E check-kct si kct+DB test dispo — bloque env ; (3) RAG topologique C.1 reporte (corpus absent, Option A) ; (4) Neon distant/P1001 hors portee. Etat reel: `docs/etat/ETAT_COURANT.md` / `docs/sessions/PASSATION.md`. Notes historiques conservees.
+**Note v8.46 (2026-12-19, HEAD 980410b)** : session 2026-12-19 (suite 3) clôturée. Proposition d'arbitrage `(dt)` consignée dans `docs/etat/DECISIONS.md` (statut PROPOSÉ, non actée) — PR #349, merge 980410b. En attente arbitrage coordinateur sur divergence procédure §5 (« Aucun commit. Aucun push. ») vs pratique PASSATION 2026-12-19. Aucune modification de `PROCEDURE_INTERACTION.md` ni `PASSATION.md`. Dettes actives inchangées. Priorités : (1) UI Valider emplacement — bloqué projet éligible ; (2) E2E check-kct — bloqué env ; (3) RAG topologique reporté (corpus absent, Option A) ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` PROPOSÉ. État réel : `docs/etat/ETAT_COURANT.md` / `docs/sessions/PASSATION.md`. Notes historiques conservées.
 
 **Note v8.34 (2026-12-12)** : module `kicad-tools` M3 clos sur le code (lots 0-2 + note §8.1), validation runtime suspendue faute de Docker/Postgres. Prochaine action = choix coordinateur : lever Docker pour reprendre (c)→(a)→(b), ou nouveau chantier. Historique conservé ci-dessous.
 

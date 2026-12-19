@@ -214,3 +214,10 @@ Noms canoniques des fonctionnalités traitées, avec les sessions correspondante
 - **Perimetre :** mapping `DESIGN1_INVALID_NETLIST` 500->422 structure (POST /api/pcb/design) + MAJ dette D-DESIGN-LLM-FLAKY.
 - **PRs :** #345 (fix mapping 422, merge c1a0bda), #346 (MAJ dette, merge abaaf62).
 - **Traces :** `PROMPT_DE_REPRISE.md` v8.45 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.
+
+### Session 2026-12-19 (suite 3) — proposition arbitrage (dt) [PROPOSÉ] (2026-12-19)
+
+- **Statut :** CLOS (HEAD `980410b`).
+- **Perimetre :** proposition d'arbitrage `(dt)` (procédure §5 vs pratique PASSATION) consignée en statut PROPOSÉ (non actée). Aucune modification de PROCEDURE_INTERACTION.md/PASSATION.md.
+- **PR :** #349 (merge 980410b).
+- **Traces :** `PROMPT_DE_REPRISE.md` v8.46 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DECISIONS.md` (dt).
