@@ -659,12 +659,11 @@
 
 ### `D-SPLIT-FLEX1-DEAD` - M1.5 : `flex-1` sans effet dans le conteneur `grid`
 
-- **Statut :** Active
-- **Description :** M1.5 : la classe `flex-1` conservée sur `div[data-testid="markdown-compiled"]` à l'intérieur du conteneur `grid` est sans effet (flex-1 ne s'applique qu'en flex). Code mort sémantique, pas de bug visuel.
+- **Statut :** Résolu (2026-12-19, PR #353 / merge 416fa62)
+- **Description :** M1.5 : la classe `flex-1` conservée sur `div[data-testid="markdown-compiled"]` à l'intérieur du conteneur `grid` était sans effet (flex-1 ne s'applique qu'en flex). Code mort sémantique, pas de bug visuel.
+- **Correctif :** token `flex-1` retiré du `div[data-testid="markdown-compiled"]` dans `src/components/pcb/RequirementForm.tsx` (L474).
 - **Périmètre :** `src/components/pcb/RequirementForm.tsx`.
-- **Effort estimé :** Faible.
-- **Bloquant :** Non.
-- **Condition de résolution :** retirer `flex-1` du `div` lors d'un prochain passage sur M1.5 (Split-View global, Option B, ou nettoyage).
+- **Référence :** PR #353.
 
 ## Notes
 
