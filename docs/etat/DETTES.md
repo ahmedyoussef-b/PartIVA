@@ -1936,12 +1936,14 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE` — Validation emplacement non prouvée en UI/runtime navigateur (Basse)
 
-- **Statut :** Active (preuve HTTP endpoint OK ; clic UI non capturé)
-- **Preuve partielle (2026-12-19, LOT B PR #321) :** endpoint workflow `POST /api/pcb/flux/place-component` `{validate:true}` prouvé en runtime HTTP (200, verdict E.2/E.3 retourné) sur `cmxcgfelq00002ofc4sty18if`. C'est le même endpoint déclenché par le bouton "Valider emplacement" (`workflow-steps.tsx`).
+- **Statut :** Active (preuve HTTP endpoint OK ; clic UI non capturé ; aucun projet éligible sans action LLM/side effect)
+- **Preuve partielle (2026-12-19, LOT B PR #321) :** endpoint workflow `POST /api/pcb/flux/place-component` `{validate:true}` prouvé en runtime HTTP (200, verdict E.2/E.3 retourné) sur `cmxcgfelq00002ofc4sty18if`. Même endpoint déclenché par le bouton "Valider emplacement" (`workflow-steps.tsx`).
 - **LOT C tentative 1 (2026-12-19, PR #322) :** Playwright bloqué (login API timeout 30s, serveur dev non réactif).
 - **LOT C retry (2026-12-19, PR #323) :** login 200 OK, workflow rendu (`bodyLen=640`), mais boutons `workflow-validate-placement-btn` / `workflow-place-next-btn` absents du DOM (testids présents: workflow-left-empty, workflow-card-cdc etc.; état UI non propice / projet `requirements_review` dégradé localement, `placement-state.json` absent). Clic UI non capturé.
+- **LOT C final probe (2026-12-19, master 8d44427) :** probe Playwright (localhost:3012) sur 3 projets: `cmxcgfelq` (cdc seul, pas composants/MGF), `cmx9ieclu002oucfcdsa8p74r` (cdc seul), `cmxar9htv001eb8fchhou5twj` (bloc composants présent, bouton `Générer les composants` visible mais non cliqué car action LLM/side effect ; `allComponentsValidated` non atteint => MGF non rendu). Aucun projet éligible `cdcValidated && allComponentsValidated` sans rejouer génération/validation workflow. Preuves: `docs/sessions/preuves/2026-12-19/V8-M3-UI-VALIDER-PROOF/probe-projects.json`, `probe-summary.json`.
 - **Requalification (2026-12-19, décision coordinateur) :** preuve HTTP endpoint suffisante pour l'action backend. Preuve UI possible uniquement sur un projet avec CDC+composants validés (workflow complet). Ne pas rejouer le workflow complet maintenant (coût LLM/effets de bord).
 - **Condition de résolution :** preuve Playwright/capture UI du clic `workflow-validate-placement-btn` + verdict affiché sur un projet en état éligible (CDC+composants validés, bloc MGF rendu).
+
 
 
 
