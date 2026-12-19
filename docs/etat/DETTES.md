@@ -1584,12 +1584,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-GATE-VS-STATUS` — Distinction validated (UI) vs gate.ok (compilation) (Basse)
 
-- **Statut :** Active (documentée LOT 6-a)
+- **Statut :** Résolu (2026-12-19, PR #361 / merge 7ae3969)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
-- **Documentation LOT 8-a/b (2026-12-15) :** distinction prouvée : `validated` (UI, prêt pour examen utilisateur) != `gate.ok` (compilation). Cas LOT 4 : proposition `contraintes` = `validated` côté UI mais `gate.ok=false` (4 completeness issues) ; route `approve` refuse 422 (`lot6a-runtime-proof.txt` : `APPROVE_CONTRAINTES_READY_TO_COMPILE=true`, `gate.ok=false`, `completenessIssues=4`, `APPROVE_CONTRAINTES_EXPECTED_HTTP=422`). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
+- **Documentation LOT 8-a/b (2026-12-15) :** distinction prouvée : `validated` (UI, prêt pour examen utilisateur) != `gate.ok` (compilation). Cas LOT 4 : proposition `contraintes` = `validated` côté UI mais `gate.ok=false` (4 completeness issues) ; route `approve` refuse 422 (`lot6a-runtime-proof.txt` : `APPROVE_CONTRAINTES_READY_TO_COMPILE=true`, `gate.ok=false`, `completenessIssues=4`, `APPROVE_CONTRAINTES_EXPECTED_HTTP=422`).
 - **Cause (2026-12-15, LOT 5 v2) :** LOT 4 : proposition `contraintes` a `status=validated` (UI, prête pour examen) mais `gate.ok=false` (compilation refusée : 4 completenessIssues).
 - **Preuve LOT 6-a :** `docs/sessions/preuves/2026-12-15/lot6a-runtime-proof.txt` => `APPROVE_CONTRAINTES_READY_TO_COMPILE=true` mais `gate.ok=false`, `completenessIssues=4`, `APPROVE_CONTRAINTES_EXPECTED_HTTP=422`. La route refuse la compilation.
-- **Condition de resolution :** afficher explicitement les deux niveaux (statut UI + gate compilation) dans l'UI.
+- **Correctif :** `src/components/pcb/NetDecisionPanel.tsx` affiche explicitement `Statut UI : <label>` et `Gate compilation : Prêt|Bloqué (readyToCompile/gate.ok backend ; contrôle l'approbation)` (testids `net-ui-status-*`, `net-gate-status-*`). Props/types/API inchangés (PR #361).
 
 ### `D-NET-COMPLETENESS-ISSUES` — 4 issues de complétude du gate LOT 4 (Basse)
 
