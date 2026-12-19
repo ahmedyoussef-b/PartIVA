@@ -1114,13 +1114,11 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-RAG-DOUBLON-TITRE` - Deux documents IPC-2221 de même titre
 
-- **Statut :** Active
-- **Constat (2026-12-12) :** `rag_spec_board-spec_mxcd1qhs` (ancien, `source_url` patterns repo, 21 chunks **incluant §8-9**) et `rag_spec_board-spec_mxkpkjq9` (ingestion locale `ipc-2221-filtered.md`, 16 chunks **sans §8-9**) portent le même titre « IPC Standards for PCB Design (IPC-2221) ». Contenus **différents** (`content_hash` `e0f48fcd26b839f3` vs `6ef589d47e4c63fe`) : `findDuplicateByHash` (`store.ts` L.239) ne peut pas les apparier.
-- **Impact :** le retrieval retourne deux hits quasi identiques (rapport Piste A 2026-12-12 §5, hits #1 et #2, même section 3, même score 1.1953).
-- **Effort estimé :** Faible.
-- **Bloquant :** Non.
-- **Condition de résolution :** dédoublonnage par titre normalisé + recouvrement de contenu avant ingestion (ou suppression/requalification d'un des deux documents), test cité.
-- **Référence :** `src/lib/rag/store.ts` L.223-243 ; rapport Piste A 2026-12-12 §5-6.
+- **Statut :** Résolu (2026-12-19, PR #359 / merge 5bc8861)
+- **Constat (2026-12-12) :** `rag_spec_board-spec_mxcd1qhs` (ancien, `source_url` patterns repo, 21 chunks **incluant §8-9**) et `rag_spec_board-spec_mxkpkjq9` (ingestion locale `ipc-2221-filtered.md`, 16 chunks **sans §8-9**) portaient le même titre « IPC Standards for PCB Design (IPC-2221) ». Contenus **différents** (`content_hash` `e0f48fcd26b839f3` vs `6ef589d47e4c63fe`) : `findDuplicateByHash` (`store.ts` L.239) ne pouvait pas les apparier.
+- **Impact :** le retrieval retournait deux hits quasi identiques (rapport Piste A 2026-12-12 §5, hits #1 et #2, même section 3, même score 1.1953).
+- **Correctif :** dédup conservatrice avant ingestion (dedupe=skip) par titre normalisé + recouvrement de contenu (Jaccard tokens normalisés, seuil 0.8) ; même source URL = duplicate ; reason `duplicate_title_overlap`. Pas de suppression `rag_data/`.
+- **Référence :** `src/lib/rag/store.ts`, `src/lib/rag/ingest.ts`, `src/lib/rag/ingest-dedupe.test.ts` (3/3).
 
 ### `D-RAG-UI-KEY-DUPLICATE` - Clé React dupliquée `6_smoke_tests`
 
