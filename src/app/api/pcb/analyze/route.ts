@@ -428,6 +428,7 @@ Règles :
 
     // CDC-7 (additif) : Constraint & Dependency persisté en fichier (pas Prisma, A6 non validé).
     let constraintsDependencies: Awaited<ReturnType<typeof buildConstraintDependency>> | null = null;
+    let constraintsDependenciesError: string | null = null;
     try {
       if (semanticIr && functionalIr && requirementsStructure && feasibility && parametersEngineering) {
         constraintsDependencies = await buildConstraintDependency(requirementsStructure, parametersEngineering, feasibility, semanticIr, functionalIr, { projectId, apiKey });
@@ -435,9 +436,12 @@ Règles :
         await mkdir(irDir, { recursive: true });
         await writeFile(path.join(irDir, 'constraints.json'), JSON.stringify(constraintsDependencies, null, 2), 'utf8');
         console.info('[PCB:ANALYZE] ConstraintDependency', { projectId, status: constraintsDependencies.validation_status, constraints: constraintsDependencies.constraints.length, dependencies: constraintsDependencies.dependencies.length, ragHits: constraintsDependencies.ragHitsCount, unknowns: constraintsDependencies.unknowns.length });
+      } else {
+        constraintsDependenciesError = 'prerequis_manquants';
       }
     } catch (e) {
-      console.warn('[PCB:ANALYZE] ConstraintDependency non bloquant', { error: e instanceof Error ? e.message : String(e) });
+      constraintsDependenciesError = e instanceof Error ? e.message : String(e);
+      console.warn('[PCB:ANALYZE] ConstraintDependency non bloquant', { error: constraintsDependenciesError });
     }
 
     // CDC-9 (additif) : Specification Verification persistée en fichier (pas Prisma, A6 non validé).
@@ -600,6 +604,7 @@ Règles :
       feasibility,
       parametersEngineering,
       constraintsDependencies,
+      constraintsDependenciesError,
       specVerification,
       specRepair,
       specCompilation,
