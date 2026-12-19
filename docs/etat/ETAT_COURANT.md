@@ -1726,6 +1726,11 @@ Modules 1-3 implémentés dans `src/lib/pcb/`, `src/lib/ai/`, `src/app/api/pcb/`
 - Dettes actives restantes (notables): D-CDC-CONSTRAINTS-NON-PROUVE (partiel, artefact null), D-UI-VALIDER-EMPLACEMENT-NON-PROUVE (HTTP OK, clic UI non capturé/projet non éligible), D-MGF-RAG-TOPOLOGIQUE-REPORTE (Basse, corpus absent), D-MGF-CONSENSUS-COUT-LLM (Moyenne), D-RAG-PONT-NON-EMIS + D-RAG-PONT-SCRIPTS-NON-PROUVE (partiels, endpoint dryRun OK; Neon P1001 hors portée), D-KCT-CHECK-NON-E2E-LOCAL (Active), D-DESIGN-LLM-FLAKY.
 - Priorités suivantes proposées: (1) preuve runtime Chantier 4 sur projet sain (KiCad+Freerouting) si env/projet prêt, (2) E2E check-kct si kct+DB test dispo, (3) CDC constraints (investiguer null) / UI validate sur projet éligible, (4) Neon distant hors portée.
 
+### Clôture finale (master 0d6055b)
+- CDC constraints: cause racine exception LLM avalée (catch route) identifiée; observabilité `constraintsDependenciesError` ajoutée (PR #331) et dette requalifiée (PR #332). Artefact constraints toujours non prouvé sur run LLM réussi.
+- M4 runtime proof: `POST /api/pcb/fab` sur `cmxcgfelq00002ofc4sty18if` 200 OK (175s), kicad-cli+freerouting.jar détectés, export KiCad réel (gerbers+drill), zip/BOM/CPL/DRC générés. Freerouting SES sans pistes => routing error (honnête), export réel OK (PR #333).
+- kct absent PATH / DB test non dispo => D-KCT-CHECK-NON-E2E-LOCAL reste active.
+
 ### V8-M4-CHANTIER4 (audit+decisions 2026-12-19)
 - Audit read-only routage/DRC/export: Freerouting externe implemente (DSN/SES, /api/pcb/autoroute/freerouting, fab-engine); route native assistee /api/pcb/route; kicad-cli DRC referent; kct consultatif; exports Gerber/drill/BOM/CPL/zip presents.
 - Decisions (ds): autoroute Freerouting externe supportee (pas d'IPC natif KiCad); kicad-cli referent bloquant / kct consultatif; MVP exports Gerber+drill+BOM+CPL+zip+DRC; IPC GUI accepte en hybride Tauri/local + fallback CLI.
