@@ -2036,10 +2036,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-CDC-TRACEABILITY-CDC1TEXT-VIDE` — Traçabilité CDC1 vide côté route (coverage 0) (Moyenne)
 
-- **Statut :** Active (fix code appliqué, preuve rerun en attente)
+- **Statut :** **Résolu** (2026-12-19, fix code + preuve HTTP rerun)
 - **Cause (2026-12-19, preuve V8-CDC-RUNTIME-PROOFS) :** `src/app/api/pcb/analyze/route.ts` passait `cdc1Text:''` à `buildTraceabilityMatrix` (L542) alors que le projet a `initialDescription` (CDC1 réel). Résultat: `traceabilityMatrix.coverage=0`, `entries=0`, unknown "CDC1 absent ou vide".
-- **Fix :** passer `cdc1Text: project.initialDescription?.trim() || ''` (CDC1 réel) ; `cdc2Text` reste `cdc` (description compilée).
-- **Condition de résolution :** rerun HTTP analyze sur CDC1 réel montrant coverage > 0 et absence de l'unknown CDC1 absent.
+- **Fix :** `cdc1Text: project.initialDescription?.trim() || ''` ; `cdc2Text` reste `cdc`.
+- **Preuve :** rerun HTTP analyze après fix sur `cmx9ieclu002oucfcdsa8p74r` (projet CDC1 alternatif non écrasé) => 200, 28082ms, count=18, `traceabilityMatrix.validation_status=needs_review`, `coverage=61`, `entries=18`, `gaps=[]`, unknowns=7 (manques SPEC1→CDC2, **plus d'unknown CDC1 absent**). `constraintsDependencies` présent. Preuve: `docs/sessions/preuves/2026-12-19/V8-CDC-TRACEABILITY-FIX/summary-alt.json`.
+- **Note :** rerun sur `cmxcgfelq00002ofc4sty18if` était dégradé (LLM a retourné count=0, SPEC1 vide) — non lié au fix; a écrasé les exigences locales de ce projet (voir summary.json).
+
 
 ### `D-CDC-TRACEABILITY-NON-PROUVE` — CDC-13 Traçabilité non prouvée en runtime HTTP/UI (Moyenne)
 
