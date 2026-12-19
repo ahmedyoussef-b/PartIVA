@@ -1,0 +1,13 @@
+{
+  "constraints": [],
+  "dependencies": [],
+  "unknowns": [
+    "Aucune contrainte/dépendance extractible (entrées vides/non exploitables) - needs_review"
+  ],
+  "source": "CDC1+SemanticIR+FunctionalIR+RequirementsStructure+Feasibility+ParameterEngineering+RAG",
+  "validation_status": "incomplete",
+  "generatedAt": "2026-12-19T15:33:24.598Z",
+  "projectId": "cmx9ieclu002oucfcdsa8p74r",
+  "inputHash": "1yx5u3t",
+  "ragHitsCount": 5
+}

@@ -1,0 +1,18 @@
+{
+  "projectId": "cmx9ieclu002oucfcdsa8p74r",
+  "httpStatus": 200,
+  "ms": 64801,
+  "constraintsDependenciesNull": false,
+  "constraintsDependenciesError": null,
+  "constraintsCount": 0,
+  "dependenciesCount": 0,
+  "constraintsFile": {
+    "exists": true,
+    "path": "F:\\PartIVA\\data\\pcb-cdc\\cmx9ieclu002oucfcdsa8p74r\\constraints.json",
+    "mtime": "2026-12-19T15:33:24.711Z",
+    "size": 439,
+    "status": "incomplete",
+    "constraintsCount": 0,
+    "dependenciesCount": 0
+  }
+}
