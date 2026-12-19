@@ -1395,9 +1395,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
 - **Severite :** Basse
-- **Statut :** Active
-- **Cause (2026-12-14) :** la route `src/app/api/pcb/flux/place-optimize/route.ts` (cache, consensus, correction ciblée, routabilité) n'a aucun test de route ; seuls les modules purs (prompts, schémas, vérification) sont testés.
-- **Condition de resolution :** tests d'intégration de la route (mocks LLM/prisma) couvrant cache hit/miss, rejet 422 et persistance.
+- **Statut :** **Résolu** (2026-12-19)
+- **Cause (2026-12-14) :** la route `src/app/api/pcb/flux/place-optimize/route.ts` (cache, consensus, correction ciblée, routabilité) n'avait aucun test de route.
+- **Résolution (2026-12-19) :** `src/app/api/pcb/flux/place-optimize/route.test.ts` (5 tests vitest, mocks LLM/solver/prisma/rag/board) couvre 400 body invalide/missing projectId, 409 sans flux adopté, 200 cache hit (pas de persistance), 200 nominal (appendProposal+appendPlacementCache), 422 validation finale.
+
 
 ---
 
