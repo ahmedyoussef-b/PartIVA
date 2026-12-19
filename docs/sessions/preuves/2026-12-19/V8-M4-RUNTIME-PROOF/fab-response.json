@@ -1,0 +1,281 @@
+{
+  "status": 200,
+  "ms": 175183,
+  "body": {
+    "ok": true,
+    "gerber": {
+      "id": "cmxcgfelq00002ofc4sty18if",
+      "projectId": "cmxcgfelq00002ofc4sty18if",
+      "projectName": "Clignotant LED 5V (test Etape 3)",
+      "version": 1,
+      "status": "draft",
+      "manufacturer": "JLCPCB",
+      "generatedAt": "2026-12-19T15:08:46.424Z",
+      "updatedAt": "2026-12-19T15:08:46.425Z",
+      "sourceDesign": {
+        "projectId": "cmxcgfelq00002ofc4sty18if",
+        "generatedAt": "2026-12-18T11:17:44.955Z",
+        "componentCount": 8,
+        "netCount": 7
+      },
+      "routing": {
+        "mode": "external_freerouting",
+        "status": "error",
+        "detail": "Freerouting a produit un SES sans pistes.  (0 unrouted and 0 violations).\r\n2026-12-19 16:08:42.397 INFO   Saving 'F:\\PartIVA\\data\\pcb-gerbers\\cmxcgfelq00002ofc4sty18if\\cmxcgfelq00002ofc4sty18if.ses'...\r\n2026-12-19 16:08:42.400 INFO   Saved 483 bytes to 'F:\\PartIVA\\data\\pcb-gerbers\\cmxcgfelq00002ofc4sty18if\\cmxcgfelq00002ofc4sty18if.ses'.\r\n\n | Export KiCad réel depuis carte-test.kicad_pcb (gerbers=true, drill=true) sans routage auto confirmé."
+      },
+      "drc": {
+        "profile": "JLCPCB",
+        "checks": [
+          {
+            "id": "FAB-DRC-001",
+            "label": "Profil fabricant JLCPCB sélectionné",
+            "status": "pass",
+            "detail": "Profil JLCPCB 2 couches / 1.6mm.",
+            "source": "JLCPCB"
+          },
+          {
+            "id": "FAB-DRC-002",
+            "label": "Clearance/trace/drill (RAG fabricant)",
+            "status": "warning",
+            "detail": "Règles trouvées via RAG (4 sources). Vérifier valeurs exactes contre profil JLCPCB.",
+            "source": "JLCPCB.kicad_dru"
+          },
+          {
+            "id": "FAB-DRC-003",
+            "label": "Net GND présent",
+            "status": "pass",
+            "detail": "Nécessaire pour plan de masse/routage."
+          },
+          {
+            "id": "FAB-DRC-004",
+            "label": "Net alimentation présent",
+            "status": "pass",
+            "detail": "Nécessaire pour distribution puissance."
+          },
+          {
+            "id": "FAB-ROUTE-001",
+            "label": "Routage automatique",
+            "status": "fail",
+            "detail": "Freerouting a produit un SES sans pistes.  (0 unrouted and 0 violations).\r\n2026-12-19 16:08:42.397 INFO   Saving 'F:\\PartIVA\\data\\pcb-gerbers\\cmxcgfelq00002ofc4sty18if\\cmxcgfelq00002ofc4sty18if.ses'...\r\n2026-12-19 16:08:42.400 INFO   Saved 483 bytes to 'F:\\PartIVA\\data\\pcb-gerbers\\cmxcgfelq00002ofc4sty18if\\cmxcgfelq00002ofc4sty18if.ses'.\r\n\n | Export KiCad réel depuis carte-test.kicad_pcb (gerbers=true, drill=true) sans routage auto confirmé.",
+            "source": "kicad-cli/freerouting"
+          },
+          {
+            "id": "FAB-ROUTE-002",
+            "label": "Impédance / paires différentielles (si applicable)",
+            "status": "warning",
+            "detail": "Règles d'impédance USB trouvées via RAG; à appliquer si signaux haute vitesse.",
+            "source": "ipc-standards.md"
+          },
+          {
+            "id": "FAB-EXPORT-001",
+            "label": "Export Gerber réel (kicad-cli)",
+            "status": "pass",
+            "detail": "Export KiCad réel depuis C:/Users/pc/AppData/Roaming/PartIVA/pcb-work/cmxcgfelq00002ofc4sty18if/carte-test.kicad_pcb",
+            "source": "kicad-cli"
+          }
+        ],
+        "summary": {
+          "pass": 4,
+          "fail": 1,
+          "warning": 2,
+          "todo": 0
+        }
+      },
+      "bom": {
+        "items": [
+          {
+            "ref": "U1",
+            "name": "NE555",
+            "footprint": "Package_DIP:DIP-8_W7.62mm",
+            "quantity": 1
+          },
+          {
+            "ref": "R1",
+            "name": "1k",
+            "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+            "quantity": 1
+          },
+          {
+            "ref": "R2",
+            "name": "100k",
+            "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+            "quantity": 1
+          },
+          {
+            "ref": "R3",
+            "name": "330",
+            "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+            "quantity": 1
+          },
+          {
+            "ref": "C1",
+            "name": "10uF",
+            "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+            "quantity": 1
+          },
+          {
+            "ref": "C2",
+            "name": "100nF",
+            "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+            "quantity": 1
+          },
+          {
+            "ref": "D1",
+            "name": "LED",
+            "footprint": "LED_THT:LED_D5.0mm",
+            "quantity": 1
+          },
+          {
+            "ref": "J1",
+            "name": "Connector 2-pin",
+            "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+            "quantity": 1
+          }
+        ],
+        "csv": "Reference,Value,Description,Quantity,Footprint\n\"U1\",\"\",\"NE555\",\"1\",\"Package_DIP:DIP-8_W7.62mm\"\n\"R1\",\"\",\"1k\",\"1\",\"Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal\"\n\"R2\",\"\",\"100k\",\"1\",\"Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal\"\n\"R3\",\"\",\"330\",\"1\",\"Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal\"\n\"C1\",\"\",\"10uF\",\"1\",\"Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm\"\n\"C2\",\"\",\"100nF\",\"1\",\"Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm\"\n\"D1\",\"\",\"LED\",\"1\",\"LED_THT:LED_D5.0mm\"\n\"J1\",\"\",\"Connector 2-pin\",\"1\",\"Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical\""
+      },
+      "cpl": {
+        "items": [
+          {
+            "ref": "U1",
+            "xMm": 20,
+            "yMm": 20,
+            "rotationDeg": 0,
+            "side": "top"
+          },
+          {
+            "ref": "R1",
+            "xMm": 6,
+            "yMm": 6,
+            "rotationDeg": 0,
+            "side": "top"
+          },
+          {
+            "ref": "R2",
+            "xMm": 20,
+            "yMm": 42,
+            "rotationDeg": 0,
+            "side": "top"
+          },
+          {
+            "ref": "R3",
+            "xMm": 45,
+            "yMm": 24,
+            "rotationDeg": 0,
+            "side": "top"
+          },
+          {
+            "ref": "C1",
+            "xMm": 6,
+            "yMm": 42,
+            "rotationDeg": 0,
+            "side": "top"
+          },
+          {
+            "ref": "C2",
+            "xMm": 38,
+            "yMm": 8,
+            "rotationDeg": 0,
+            "side": "top"
+          },
+          {
+            "ref": "D1",
+            "xMm": 60,
+            "yMm": 22,
+            "rotationDeg": 0,
+            "side": "top"
+          },
+          {
+            "ref": "J1",
+            "xMm": 6,
+            "yMm": 24,
+            "rotationDeg": 0,
+            "side": "top"
+          }
+        ],
+        "csv": "Designator,Mid X (mm),Mid Y (mm),Rotation,Layer\n\"U1\",\"20\",\"20\",\"0\",\"top\"\n\"R1\",\"6\",\"6\",\"0\",\"top\"\n\"R2\",\"20\",\"42\",\"0\",\"top\"\n\"R3\",\"45\",\"24\",\"0\",\"top\"\n\"C1\",\"6\",\"42\",\"0\",\"top\"\n\"C2\",\"38\",\"8\",\"0\",\"top\"\n\"D1\",\"60\",\"22\",\"0\",\"top\"\n\"J1\",\"6\",\"24\",\"0\",\"top\""
+      },
+      "files": [
+        {
+          "name": "cmxcgfelq00002ofc4sty18if-gerber1.zip",
+          "kind": "gerber",
+          "contentType": "application/zip",
+          "size": 211326
+        },
+        {
+          "name": "bom.csv",
+          "kind": "bom",
+          "contentType": "text/csv",
+          "size": 602
+        },
+        {
+          "name": "cpl.csv",
+          "kind": "cpl",
+          "contentType": "text/csv",
+          "size": 242
+        },
+        {
+          "name": "drc-report.json",
+          "kind": "drc",
+          "contentType": "application/json",
+          "size": 5035
+        }
+      ],
+      "ragCitations": [
+        {
+          "collection": "rag_spec",
+          "title": "JLCPCB.kicad_dru",
+          "source": "rag_data/rag_spec/rule/fab_jlcpcb-kicad-dru.cd9min.md",
+          "score": 3.925,
+          "excerpt": "## Règle: JLCPCB: Trace Width - Condition: A.Type == 'Track' - Contrainte: track_width (min 0.09mm - Format: KiCad .kicad_dru (S-expression) ```lisp (rule \"JLCPCB: Trace Width\" (condition \"A.Type == 'Track'\") (const"
+        },
+        {
+          "collection": "rag_spec",
+          "title": "JLCPCB.kicad_dru",
+          "source": "rag_data/rag_spec/rule/fab_jlcpcb-kicad-dru.cd9min.md",
+          "score": 3.91,
+          "excerpt": "## Règle: JLCPCB: NPTH Annular Ring - Condition: A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical' && !A.isPlated() - Contrainte: annular_width (min 0.45mm - Format: KiCad .kicad_dru (S-expression) ```lisp (rule \"JLCP"
+        },
+        {
+          "collection": "rag_spec",
+          "title": "JLCPCB.kicad_dru",
+          "source": "rag_data/rag_spec/rule/fab_jlcpcb-kicad-dru.cd9min.md",
+          "score": 3.893,
+          "excerpt": "## Règle: JLCPCB: PTH Annular Ring - Condition: A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.isPlated() - Contrainte: annular_width (min 0.15mm - Format: KiCad .kicad_dru (S-expression) ```lisp (rule \"JLCPCB: PT"
+        },
+        {
+          "collection": "rag_spec",
+          "title": "JLCPCB.kicad_dru",
+          "source": "rag_data/rag_spec/rule/fab_jlcpcb-kicad-dru.cd9min.md",
+          "score": 3.879,
+          "excerpt": "## Règle: JLCPCB: Via Annular Ring - Condition: A.Type == 'Via' - Contrainte: annular_width (min 0.05mm - Format: KiCad .kicad_dru (S-expression) ```lisp (rule \"JLCPCB: Via Annular Ring\" (condition \"A.Type == 'Via'\")"
+        },
+        {
+          "collection": "rag_spec",
+          "title": "ipc-standards.md",
+          "source": "rag_data/rag_spec/rule/spec_ipc-standards-md.cd9kjk.md",
+          "score": 3.888,
+          "excerpt": "### Common Impedance Targets | Interface | Type | Target Impedance | Tolerance | |----------------|--------------|-----------------:|----------:| | USB 2.0 | Differential | 90 Ω | ±10%"
+        },
+        {
+          "collection": "rag_spec",
+          "title": "ipc-standards.md",
+          "source": "rag_data/rag_spec/rule/spec_ipc-standards-md.cd9kjk.md",
+          "score": 3.821,
+          "excerpt": "### Edge-Coupled Differential Pair (Microstrip) ``` Z_diff = 2 × Z₀ × (1 - 0.48 × exp(-0.96 × s / h)) ``` Where: - **Z_diff** = differential impedance (Ω) - **Z₀** = single-ended impedance of each trace - **s** = gap b"
+        },
+        {
+          "collection": "rag_spec",
+          "title": "ipc-standards.md",
+          "source": "rag_data/rag_spec/rule/spec_ipc-standards-md.cd9kjk.md",
+          "score": 3.5,
+          "excerpt": "## IPC-2141: Design Guide for High-Speed Controlled Impedance Covers impedance control for high-speed signal routing. The key formulas we use for impedance estimation. Reference: Based on IPC-2141 and widely-published"
+        }
+      ],
+      "artifact": {
+        "zipPath": "F:\\PartIVA\\data\\pcb-gerbers\\cmxcgfelq00002ofc4sty18if\\cmxcgfelq00002ofc4sty18if-gerber1.zip",
+        "fileName": "cmxcgfelq00002ofc4sty18if-gerber1.zip"
+      }
+    }
+  }
+}
