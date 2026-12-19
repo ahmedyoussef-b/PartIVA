@@ -47,6 +47,7 @@ export default function MagasinPage() {
     finally { setLoading(false); }
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- mount data load; synchronous loading reset is intentional
   useEffect(() => { load(); }, []);
 
   async function createItem() {

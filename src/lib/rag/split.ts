@@ -116,13 +116,13 @@ export function mergeSmallSections(sections: RagSection[], minChars = 120): RagS
 
 export function fallbackSplitRule(section: RagSection): RagSplitRule {
   const h = norm(section.heading);
-  const module: 'cdc' | 'spec' | 'design' | 'fab' =
+  const ragModule: 'cdc' | 'spec' | 'design' | 'fab' =
     /layout|placement|routage|routing|copper|cuivre|silkscreen|serigraphie|drc|ground plane|plan de masse|board setup/.test(h) ? 'design'
     : /manufactur|fabrication|gerber|bom|cpl|jlcpcb|assembly|assemblage|flash|firmware|bringup|bring up|test|cout|cost|order|commande|solder/.test(h) ? 'fab'
     : /what we are building|board specifications|introduction|overview|bill of materials|cdc|besoin|objectif|contexte/.test(h) ? 'cdc'
     : 'spec';
-  const collection: RagCollection = module === 'cdc' ? 'rag_cdc' : 'rag_spec';
-  const document_type: RagDocumentType = module === 'cdc' ? 'cdc_reference' : 'application_note';
-  const fn = module === 'design' ? 'layout' : module === 'fab' ? 'manufacturing' : module === 'cdc' ? 'board_overview' : 'general';
-  return { match: '*', collection, document_type, module, function: fn, tags: [module] };
+  const collection: RagCollection = ragModule === 'cdc' ? 'rag_cdc' : 'rag_spec';
+  const document_type: RagDocumentType = ragModule === 'cdc' ? 'cdc_reference' : 'application_note';
+  const fn = ragModule === 'design' ? 'layout' : ragModule === 'fab' ? 'manufacturing' : ragModule === 'cdc' ? 'board_overview' : 'general';
+  return { match: '*', collection, document_type, module: ragModule, function: fn, tags: [ragModule] };
 }

@@ -19,6 +19,7 @@ export default function PcbFabPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- SSR-safe: must stay false on first render to avoid hydration mismatch
   useEffect(() => { setIsDesktop(isTauriDesktop()); }, []);
 
   async function loadAll() {
@@ -35,6 +36,7 @@ export default function PcbFabPage() {
     finally { setLoading(false); }
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- dependency data load; synchronous loading reset is intentional
   useEffect(() => { loadAll(); }, [projectId]);
 
   async function generate() {
