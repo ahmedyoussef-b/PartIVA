@@ -18,7 +18,9 @@ function normalizeText(s: string): string {
 }
 
 function tokenize(s: string): string[] {
-  return normalizeText(s).split(' ').filter((t) => t.length >= 2);
+  return normalizeText(s)
+    .split(' ')
+    .filter((t) => t.length >= 2);
 }
 
 export function collectionRoot(collection: RagCollection): string {
@@ -64,13 +66,17 @@ export async function listRagDocuments(collection?: RagCollection): Promise<RagD
   return docs.sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
 }
 
-export async function loadChunksForCollection(collection: RagCollection): Promise<{ chunks: RagChunk[]; docs: Map<string, RagDocumentMeta> }> {
+export async function loadChunksForCollection(
+  collection: RagCollection,
+): Promise<{ chunks: RagChunk[]; docs: Map<string, RagDocumentMeta> }> {
   const docs = await listRagDocuments(collection);
   const activeDocs = docs.filter((d) => d.status === 'active' || d.status === 'reviewed');
   const byId = new Map(activeDocs.map((d) => [d.id, d]));
   const chunks: RagChunk[] = [];
   for (const doc of activeDocs) {
-    const abs = path.isAbsolute(doc.normalized_path) ? doc.normalized_path : path.join(ROOT, doc.normalized_path);
+    const abs = path.isAbsolute(doc.normalized_path)
+      ? doc.normalized_path
+      : path.join(ROOT, doc.normalized_path);
     const chunksPath = abs.endsWith('.chunks.json') ? abs : abs.replace(/\.md$/i, '.chunks.json');
     const fromFile = await readJson<RagChunk[]>(chunksPath);
     if (Array.isArray(fromFile)) {
@@ -106,7 +112,10 @@ export function chunkMarkdown(doc: RagDocumentMeta, md: string): RagChunk[] {
   let buf: string[] = [];
   const flush = () => {
     const content = buf.join('\n').trim();
-    if (content.length < 20) { buf = []; return; }
+    if (content.length < 20) {
+      buf = [];
+      return;
+    }
     out.push({
       id: `${doc.id}::${out.length + 1}`,
       document_id: doc.id,
@@ -128,19 +137,45 @@ export function chunkMarkdown(doc: RagDocumentMeta, md: string): RagChunk[] {
     buf.push(line);
   }
   flush();
-  return out.length > 0 ? out : [{
-    id: `${doc.id}::1`, document_id: doc.id, collection: doc.collection, section: 'document', content: md.slice(0, 1800), tags: doc.tags, source_path: doc.normalized_path,
-  }];
+  return out.length > 0
+    ? out
+    : [
+        {
+          id: `${doc.id}::1`,
+          document_id: doc.id,
+          collection: doc.collection,
+          section: 'document',
+          content: md.slice(0, 1800),
+          tags: doc.tags,
+          source_path: doc.normalized_path,
+        },
+      ];
 }
 
-function scoreChunk(query: string, chunk: RagChunk, doc?: RagDocumentMeta): { score: number; reason: string } {
+function scoreChunk(
+  query: string,
+  chunk: RagChunk,
+  doc?: RagDocumentMeta,
+): { score: number; reason: string } {
   const qTokens = tokenize(query);
   if (qTokens.length === 0) return { score: 0, reason: 'empty_query' };
-  const hay = normalizeText([chunk.section, chunk.content, ...(chunk.tags || []), doc?.title || '', doc?.component || '', doc?.function || ''].join(' '));
+  const hay = normalizeText(
+    [
+      chunk.section,
+      chunk.content,
+      ...(chunk.tags || []),
+      doc?.title || '',
+      doc?.component || '',
+      doc?.function || '',
+    ].join(' '),
+  );
   let hits = 0;
   const matched: string[] = [];
   for (const t of new Set(qTokens)) {
-    if (hay.includes(t)) { hits += 1; matched.push(t); }
+    if (hay.includes(t)) {
+      hits += 1;
+      matched.push(t);
+    }
   }
   // small boost for exact component/function/tag
   let boost = 0;
@@ -153,7 +188,11 @@ function scoreChunk(query: string, chunk: RagChunk, doc?: RagDocumentMeta): { sc
   return { score, reason: matched.slice(0, 8).join(',') || 'semantic_fallback' };
 }
 
-export async function searchRag(collection: RagCollection, query: string, limit = 5): Promise<RagSearchHit[]> {
+export async function searchRag(
+  collection: RagCollection,
+  query: string,
+  limit = 5,
+): Promise<RagSearchHit[]> {
   const { chunks, docs } = await loadChunksForCollection(collection);
   const vectorIndex = await readVectorIndex(collection);
   const qVec = vectorIndex.size > 0 ? embedText(query) : null;
@@ -166,8 +205,9 @@ export async function searchRag(collection: RagCollection, query: string, limit 
       const v = qVec ? vectorIndex.get(chunk.id) : undefined;
       const vectorScore = qVec && v ? cosine(qVec, v) : 0;
       // Hybrid: lexical prioritaire, vectoriel en appoint (local, déterministe)
-      const score = lexical.score + (vectorScore * 0.8);
-      const reason = vectorScore > 0 ? `${lexical.reason}|vec:${vectorScore.toFixed(3)}` : lexical.reason;
+      const score = lexical.score + vectorScore * 0.8;
+      const reason =
+        vectorScore > 0 ? `${lexical.reason}|vec:${vectorScore.toFixed(3)}` : lexical.reason;
       return score > 0.15 ? { chunk, score, reason, document: doc } : null;
     })
     .filter((x): x is RagSearchHit => !!x)
@@ -191,7 +231,9 @@ export function buildRagContext(hits: RagSearchHit[], maxChars = 3500): string {
   return parts.join('\n\n');
 }
 
-export async function findRagDocumentById(id: string): Promise<{ meta: RagDocumentMeta; metaPath: string } | null> {
+export async function findRagDocumentById(
+  id: string,
+): Promise<{ meta: RagDocumentMeta; metaPath: string } | null> {
   const docs = await listRagDocuments();
   const meta = docs.find((d) => d.id === id);
   if (!meta) return null;
@@ -203,11 +245,15 @@ export async function findRagDocumentById(id: string): Promise<{ meta: RagDocume
     if (m?.id === id) return { meta, metaPath: f };
   }
   // fallback guess
-  const abs = path.isAbsolute(meta.normalized_path) ? meta.normalized_path : path.join(ROOT, meta.normalized_path);
+  const abs = path.isAbsolute(meta.normalized_path)
+    ? meta.normalized_path
+    : path.join(ROOT, meta.normalized_path);
   return { meta, metaPath: abs.replace(/\.md$/i, '.meta.json') };
 }
 
-export async function deleteRagDocument(id: string): Promise<{ deleted: boolean; id: string; files: string[] }> {
+export async function deleteRagDocument(
+  id: string,
+): Promise<{ deleted: boolean; id: string; files: string[] }> {
   const found = await findRagDocumentById(id);
   if (!found) return { deleted: false, id, files: [] };
   const metaAbs = found.metaPath;
@@ -215,38 +261,99 @@ export async function deleteRagDocument(id: string): Promise<{ deleted: boolean;
   const candidates = [metaAbs, baseAbs + '.md', baseAbs + '.chunks.json'];
   const deleted: string[] = [];
   for (const f of candidates) {
-    try { await fs.unlink(f); deleted.push(path.relative(ROOT, f).replace(/\\/g, '/')); } catch { /* ignore */ }
+    try {
+      await fs.unlink(f);
+      deleted.push(path.relative(ROOT, f).replace(/\\/g, '/'));
+    } catch {
+      /* ignore */
+    }
   }
   return { deleted: deleted.length > 0, id, files: deleted };
 }
 
-export async function findDuplicateRagDocument(input: { collection: RagCollection; source_url?: string; title: string; document_type: string; }): Promise<RagDocumentMeta | null> {
+export async function findDuplicateRagDocument(input: {
+  collection: RagCollection;
+  source_url?: string;
+  title: string;
+  document_type: string;
+}): Promise<RagDocumentMeta | null> {
   const docs = await listRagDocuments(input.collection);
   const normTitle = normalizeText(input.title);
   const src = (input.source_url || '').trim();
-  return docs.find((d) => {
-    if (d.document_type !== input.document_type) return false;
-    if (src) {
-      const ds = (d.canonical_url || d.source_url || '').trim();
-      if (ds && ds === src) return normalizeText(d.title) === normTitle || true;
-    }
-    if (normalizeText(d.title) !== normTitle) return false;
-    if (!src && !(d.canonical_url || d.source_url)) return true;
-    return false;
-  }) || null;
+  return (
+    docs.find((d) => {
+      if (d.document_type !== input.document_type) return false;
+      if (src) {
+        const ds = (d.canonical_url || d.source_url || '').trim();
+        if (ds && ds === src) return normalizeText(d.title) === normTitle || true;
+      }
+      if (normalizeText(d.title) !== normTitle) return false;
+      if (!src && !(d.canonical_url || d.source_url)) return true;
+      return false;
+    }) || null
+  );
 }
 
-export async function findDuplicateByHash(collection: RagCollection, hash: string): Promise<RagDocumentMeta | null> {
+export async function findDuplicateByHash(
+  collection: RagCollection,
+  hash: string,
+): Promise<RagDocumentMeta | null> {
   if (!hash) return null;
   const docs = await listRagDocuments(collection);
   return docs.find((d) => d.content_hash === hash) || null;
 }
 
-export async function rechunkRagDocument(id: string): Promise<{ ok: boolean; id: string; chunksCount: number }> {
+export function contentTokenOverlap(a: string, b: string): number {
+  const ta = new Set(tokenize(a));
+  const tb = new Set(tokenize(b));
+  if (ta.size === 0 || tb.size === 0) return 0;
+  let inter = 0;
+  for (const t of ta) if (tb.has(t)) inter += 1;
+  const union = ta.size + tb.size - inter;
+  return union === 0 ? 0 : inter / union;
+}
+
+export async function findDuplicateByNormalizedTitleOverlap(input: {
+  collection: RagCollection;
+  document_type: string;
+  title: string;
+  content: string;
+  source_url?: string;
+  overlapThreshold?: number;
+}): Promise<RagDocumentMeta | null> {
+  const docs = await listRagDocuments(input.collection);
+  const normTitle = normalizeText(input.title);
+  const src = (input.source_url || '').trim();
+  const threshold = typeof input.overlapThreshold === 'number' ? input.overlapThreshold : 0.8;
+  for (const d of docs) {
+    if (d.document_type !== input.document_type) continue;
+    if (normalizeText(d.title) !== normTitle) continue;
+    const ds = (d.canonical_url || d.source_url || '').trim();
+    if (src && ds && ds === src) return d;
+    // Conservative: only flag as duplicate when normalized titles match AND content overlap is high.
+    try {
+      const abs = path.isAbsolute(d.normalized_path)
+        ? d.normalized_path
+        : path.join(ROOT, d.normalized_path);
+      const existing = await fs.readFile(abs, 'utf8');
+      const overlap = contentTokenOverlap(input.content, existing);
+      if (overlap >= threshold) return d;
+    } catch {
+      // ignore unreadable candidate; do not block ingestion
+    }
+  }
+  return null;
+}
+
+export async function rechunkRagDocument(
+  id: string,
+): Promise<{ ok: boolean; id: string; chunksCount: number }> {
   const found = await findRagDocumentById(id);
   if (!found) return { ok: false, id, chunksCount: 0 };
   const root = process.cwd();
-  const absMd = path.isAbsolute(found.meta.normalized_path) ? found.meta.normalized_path : path.join(root, found.meta.normalized_path);
+  const absMd = path.isAbsolute(found.meta.normalized_path)
+    ? found.meta.normalized_path
+    : path.join(root, found.meta.normalized_path);
   const md = await fs.readFile(absMd, 'utf8');
   const chunks = chunkMarkdownSmart(found.meta, md);
   const absChunks = absMd.replace(/\.md$/i, '.chunks.json');
