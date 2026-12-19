@@ -1,0 +1,19 @@
+{
+  "base": "http://localhost:3011",
+  "projectId": "cmx9ieclu002oucfcdsa8p74r",
+  "login": 200,
+  "dryRun": {
+    "status": 200,
+    "ok": true,
+    "runId": "pont-1797686925752",
+    "collectedCount": 5,
+    "normalizedCount": 5,
+    "noNetwork": true,
+    "warningsCount": 0
+  },
+  "enableDb": {
+    "status": 409,
+    "ok": false,
+    "error": "enable_db_refused"
+  }
+}
