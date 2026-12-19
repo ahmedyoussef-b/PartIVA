@@ -1,0 +1,25 @@
+{
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "httpStatus": 200,
+  "ms": 175183,
+  "ok": true,
+  "routing": {
+    "mode": "external_freerouting",
+    "status": "error",
+    "detail": "Freerouting a produit un SES sans pistes.  (0 unrouted and 0 violations).\r\n2026-12-19 16:08:42.397 INFO   Saving 'F:\\PartIVA\\data\\pcb-gerbers\\cmxcgfelq00002ofc4sty18if\\cmxcgfelq00002ofc4sty18if.ses'...\r\n2026-12-19 16:08:42.400 INFO   Saved 483 bytes to 'F:\\PartIVA\\data\\pcb-gerbers\\cmxcgfelq00002ofc4sty18if\\cmxcgfelq00002ofc4sty18if.ses'.\r\n\n | Export KiCad réel depuis carte-test.kicad_pcb (gerbers=true, drill=true) sans routage auto confirmé."
+  },
+  "drcSummary": {
+    "pass": 4,
+    "fail": 1,
+    "warning": 2,
+    "todo": 0
+  },
+  "fileNames": [
+    "cmxcgfelq00002ofc4sty18if-gerber1.zip",
+    "bom.csv",
+    "cpl.csv",
+    "drc-report.json"
+  ],
+  "realExport": true,
+  "zipPath": "F:\\PartIVA\\data\\pcb-gerbers\\cmxcgfelq00002ofc4sty18if\\cmxcgfelq00002ofc4sty18if-gerber1.zip"
+}

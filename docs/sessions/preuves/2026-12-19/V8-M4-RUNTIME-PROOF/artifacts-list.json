@@ -1,0 +1,97 @@
+﻿[
+    {
+        "Name":  "bom.csv",
+        "Length":  602,
+        "LastWriteTime":  "\/Date(1797692926417)\/"
+    },
+    {
+        "Name":  "cmxcgfelq00002ofc4sty18if-gerber1.zip",
+        "Length":  211326,
+        "LastWriteTime":  "\/Date(1797692926413)\/"
+    },
+    {
+        "Name":  "cmxcgfelq00002ofc4sty18if.dsn",
+        "Length":  1088,
+        "LastWriteTime":  "\/Date(1797692887014)\/"
+    },
+    {
+        "Name":  "cmxcgfelq00002ofc4sty18if.ses",
+        "Length":  483,
+        "LastWriteTime":  "\/Date(1797692922399)\/"
+    },
+    {
+        "Name":  "cpl.csv",
+        "Length":  242,
+        "LastWriteTime":  "\/Date(1797692926419)\/"
+    },
+    {
+        "Name":  "drc-report.json",
+        "Length":  5778,
+        "LastWriteTime":  "\/Date(1797692926423)\/"
+    },
+    {
+        "Name":  "drc.json",
+        "Length":  35113,
+        "LastWriteTime":  "\/Date(1796621240305)\/"
+    },
+    {
+        "Name":  "drc2.json",
+        "Length":  67874,
+        "LastWriteTime":  "\/Date(1796621544240)\/"
+    },
+    {
+        "Name":  "drc3.json",
+        "Length":  54501,
+        "LastWriteTime":  "\/Date(1796664116280)\/"
+    },
+    {
+        "Name":  "drc_pcbnew.json",
+        "Length":  1635,
+        "LastWriteTime":  "\/Date(1796669718580)\/"
+    },
+    {
+        "Name":  "drc_real.json",
+        "Length":  230544,
+        "LastWriteTime":  "\/Date(1796668207386)\/"
+    },
+    {
+        "Name":  "drc_real2.json",
+        "Length":  232203,
+        "LastWriteTime":  "\/Date(1796668302318)\/"
+    },
+    {
+        "Name":  "drc_real3.json",
+        "Length":  47660,
+        "LastWriteTime":  "\/Date(1796668834461)\/"
+    },
+    {
+        "Name":  "drc_rules.json",
+        "Length":  49883,
+        "LastWriteTime":  "\/Date(1796669023335)\/"
+    },
+    {
+        "Name":  "drc_silk.json",
+        "Length":  1635,
+        "LastWriteTime":  "\/Date(1796669885325)\/"
+    },
+    {
+        "Name":  "drc_space.json",
+        "Length":  232865,
+        "LastWriteTime":  "\/Date(1796668671628)\/"
+    },
+    {
+        "Name":  "test_fix.dsn",
+        "Length":  3774,
+        "LastWriteTime":  "\/Date(1796618690205)\/"
+    },
+    {
+        "Name":  "test_fix.ses",
+        "Length":  3553,
+        "LastWriteTime":  "\/Date(1796618708126)\/"
+    },
+    {
+        "Name":  "test_pcbnew.dsn",
+        "Length":  15343,
+        "LastWriteTime":  "\/Date(1796669652684)\/"
+    }
+]
