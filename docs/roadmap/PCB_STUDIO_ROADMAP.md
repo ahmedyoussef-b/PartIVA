@@ -1,5 +1,8 @@
 # P12 - Feuille de route PCB Studio : du prototype à l'outil d'ingénierie
 
+> **Mise a jour 2026-12-19 - voir ETAT_COURANT.md / PASSATION.md pour l'etat reel ; les statuts internes peuvent etre anterieurs. (Sync doc SYNC-DOC-2026-12-19)**
+
+
 **Version :** 2.2 (précédente : 2.1)
 **Date :** 2026-11-26
 **Dernière mise à jour :** 2026-12-08

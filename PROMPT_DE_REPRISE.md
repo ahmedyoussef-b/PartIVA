@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.40
-**Date :** 2026-12-15
-**Commit HEAD :** `8e32187` (fix(pcb): empilement reoptimise - repli local, cascade dependants, arrondi 2 decimales)
+**Version :** 8.43
+**Date :** 2026-12-19
+**Commit HEAD :** `ed27472` (docs: cloture session 2026-12-19 suite - consensus mode + RAG topo reporte)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Dernière étape close :** **Correctif empilement / ré-optimisation (2026-12-15)** — commit `8e32187` : `fallbackPosition` local en ré-optimisation, cascade de re-validation des dépendants (R1/R2/C1/C2 vs U1), arrondi 2 décimales, isolation des tests (`placement-state.test.ts` sauvegarde/restaure l'état réel). Clôture des dettes `D-MGF-PLACEMENT-EMPILE`, `D-MGF-REOPTIMIZE-CASCADE`, `D-UI-FLOTTANTS-NON-ARRONDIS`. 82 tests MGF verts.
-**Prochaine étape :** validation runtime UI du correctif (`Re-optimiser U1` → U1 au centre + cascade visible à 2 mm), puis **Phase E.2** (règles d'assemblage : courtyard IPC-7351, clearance de bord, orientation, THT, tombstoning, via-in-pad), **E.3** (regroupement fonctionnel, thermique, fiduciaux), puis axes 6-10 (ragHits, libellé Valider emplacement, itération 0, badge dégradé, congestion proxy).
+**Derniere etape close :** Cloture session 2026-12-19 (master `ed27472`, PR #339). Bilan: CI/lint loté, UI flake mitigé, CDC runtime/constraints prouvés, M3 preuves HTTP+probe UI, RAG/Pont A1 dryRun, Chantier 4 décisions+preuve FAB, consensus C.7 flag défaut single, RAG topologique reporté (Option A, corpus absent).
+**Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) ; (2) E2E check-kct si kct+DB test dispo ; (3) RAG topologique C.1 reporté jusqu'a constitution d'un corpus de paires placement initial->optimise ; (4) Neon distant/P1001 hors portee. Dette active prioritaire code: D-DESIGN-LLM-FLAKY (GO investigation emis).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -318,7 +318,7 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 
 ## 4. Prochaine action attendue
 
-**Note v8.40 (2026-12-15)** : la chaîne MGF complète est validée côté code et API (82 tests verts, HEAD `8e32187`). Dernier correctif : ré-optimisation sans empilement (repli local + cascade des dépendants + arrondi). Prochaine action = **validation runtime UI** du correctif (`Re-optimiser U1` → U1 au centre, R1/R2/C1/C2 recalculés à ~2 mm), puis **Phase E.2** (courtyard IPC-7351, bords, orientation, THT, tombstoning, via-in-pad), **E.3** (regroupement fonctionnel, thermique, fiduciaux) et axes 6-10. Le shell `tauri dev` a été annulé par un redémarrage du serveur : **relancer `npm run tauri:dev` depuis `F:\PartIVA\desktop` avec `PARTIVA_DEV_WEBPACK=1`** avant tout test runtime. Historique v8.34 conservé ci-dessous.
+**Note v8.43 (2026-12-19, HEAD ed27472)** : session 2026-12-19 cloturee (PR #339). Etat réel: voir `docs/etat/ETAT_COURANT.md` et `docs/sessions/PASSATION.md`. Priorites: (1) preuve UI Valider emplacement sur projet éligible CDC+composants validés (sans replay destructif), (2) E2E check-kct si kct+DB test dispo, (3) RAG topologique C.1 reporté (corpus absent, Option A), (4) Neon distant/P1001 hors portee. Dette code active: `D-DESIGN-LLM-FLAKY` (GO investigation emis). Les notes historiques ci-dessous sont conservees pour trace.
 
 **Note v8.34 (2026-12-12)** : module `kicad-tools` M3 clos sur le code (lots 0-2 + note §8.1), validation runtime suspendue faute de Docker/Postgres. Prochaine action = choix coordinateur : lever Docker pour reprendre (c)→(a)→(b), ou nouveau chantier. Historique conservé ci-dessous.
 
