@@ -1,0 +1,8 @@
+{
+  "status": 409,
+  "body": {
+    "ok": false,
+    "error": "enable_db_refused",
+    "reason": "endpoint web ne persiste pas ; utiliser CLI local --enableDb"
+  }
+}

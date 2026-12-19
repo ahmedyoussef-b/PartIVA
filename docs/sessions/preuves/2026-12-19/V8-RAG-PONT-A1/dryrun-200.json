@@ -1,0 +1,272 @@
+{
+  "status": 200,
+  "body": {
+    "ok": true,
+    "runId": "pont-1797686925752",
+    "collected": [
+      {
+        "id": "2f307b55aef08625",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_doc-md.cd1lyk.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_doc-md.cd1lyk.md",
+        "sourceType": "markdown",
+        "contentHash": "ca3b61f29c27572e3bf6a3a6a117d9189ec4232272e6dd4c5d75aabb606d59d6",
+        "sizeBytes": 2054,
+        "collectedAt": "2026-12-19T13:28:45.753Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_doc-md.cd1lyk.md"
+        }
+      },
+      {
+        "id": "f210bb741fe6290c",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cd1nhj.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cd1nhj.md",
+        "sourceType": "markdown",
+        "contentHash": "73b066d770bd369e1aa35cd9400e0b0ab65d8f85027b42c713b4a59689f33446",
+        "sizeBytes": 8174,
+        "collectedAt": "2026-12-19T13:28:45.753Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cd1nhj.md"
+        }
+      },
+      {
+        "id": "060bebe91391b1e5",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cdo3u1.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdo3u1.md",
+        "sourceType": "markdown",
+        "contentHash": "f10631e358154137fb025d3b6a6262777b7fab0444a3dcb8271135c145578195",
+        "sizeBytes": 1728,
+        "collectedAt": "2026-12-19T13:28:45.753Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdo3u1.md"
+        }
+      },
+      {
+        "id": "e7efc2cae72666fd",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cdxzjp.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdxzjp.md",
+        "sourceType": "markdown",
+        "contentHash": "c3600a185072d58d8599ac232552ecf072d97df273a288675995a70d75a7af14",
+        "sizeBytes": 15276,
+        "collectedAt": "2026-12-19T13:28:45.753Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdxzjp.md"
+        }
+      },
+      {
+        "id": "ced2cc4623ed0a22",
+        "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cee81e.md",
+        "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee81e.md",
+        "sourceType": "markdown",
+        "contentHash": "4a952080072218a19b4d51b6db036d01101e880bb6dca79e5221492a160837fa",
+        "sizeBytes": 17271,
+        "collectedAt": "2026-12-19T13:28:45.753Z",
+        "provenance": {
+          "kind": "local_file",
+          "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee81e.md"
+        }
+      }
+    ],
+    "normalized": [
+      {
+        "source": {
+          "id": "2f307b55aef08625",
+          "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_doc-md.cd1lyk.md",
+          "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_doc-md.cd1lyk.md",
+          "sourceType": "markdown",
+          "contentHash": "ca3b61f29c27572e3bf6a3a6a117d9189ec4232272e6dd4c5d75aabb606d59d6",
+          "sizeBytes": 2054,
+          "collectedAt": "2026-12-19T13:28:45.753Z",
+          "provenance": {
+            "kind": "local_file",
+            "locator": "rag_data/rag_cdc/cdc_reference/cdc_doc-md.cd1lyk.md"
+          }
+        },
+        "title": "doc.md",
+        "documentType": "cdc_reference",
+        "collectionHint": "rag_cdc",
+        "warnings": [],
+        "chunkCount": 5
+      },
+      {
+        "source": {
+          "id": "f210bb741fe6290c",
+          "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cd1nhj.md",
+          "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cd1nhj.md",
+          "sourceType": "markdown",
+          "contentHash": "73b066d770bd369e1aa35cd9400e0b0ab65d8f85027b42c713b4a59689f33446",
+          "sizeBytes": 8174,
+          "collectedAt": "2026-12-19T13:28:45.753Z",
+          "provenance": {
+            "kind": "local_file",
+            "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cd1nhj.md"
+          }
+        },
+        "title": "README.md",
+        "documentType": "cdc_reference",
+        "collectionHint": "rag_cdc",
+        "warnings": [],
+        "chunkCount": 30
+      },
+      {
+        "source": {
+          "id": "060bebe91391b1e5",
+          "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cdo3u1.md",
+          "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdo3u1.md",
+          "sourceType": "markdown",
+          "contentHash": "f10631e358154137fb025d3b6a6262777b7fab0444a3dcb8271135c145578195",
+          "sizeBytes": 1728,
+          "collectedAt": "2026-12-19T13:28:45.753Z",
+          "provenance": {
+            "kind": "local_file",
+            "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdo3u1.md"
+          }
+        },
+        "title": "README.md",
+        "documentType": "cdc_reference",
+        "collectionHint": "rag_cdc",
+        "warnings": [],
+        "chunkCount": 4
+      },
+      {
+        "source": {
+          "id": "e7efc2cae72666fd",
+          "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cdxzjp.md",
+          "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdxzjp.md",
+          "sourceType": "markdown",
+          "contentHash": "c3600a185072d58d8599ac232552ecf072d97df273a288675995a70d75a7af14",
+          "sizeBytes": 15276,
+          "collectedAt": "2026-12-19T13:28:45.753Z",
+          "provenance": {
+            "kind": "local_file",
+            "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cdxzjp.md"
+          }
+        },
+        "title": "README.md",
+        "documentType": "cdc_reference",
+        "collectionHint": "rag_cdc",
+        "warnings": [],
+        "chunkCount": 15
+      },
+      {
+        "source": {
+          "id": "ced2cc4623ed0a22",
+          "path": "F:\\PartIVA\\rag_data\\rag_cdc\\cdc_reference\\cdc_readme-md.cee81e.md",
+          "relativePath": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee81e.md",
+          "sourceType": "markdown",
+          "contentHash": "4a952080072218a19b4d51b6db036d01101e880bb6dca79e5221492a160837fa",
+          "sizeBytes": 17271,
+          "collectedAt": "2026-12-19T13:28:45.753Z",
+          "provenance": {
+            "kind": "local_file",
+            "locator": "rag_data/rag_cdc/cdc_reference/cdc_readme-md.cee81e.md"
+          }
+        },
+        "title": "README.md",
+        "documentType": "standard",
+        "collectionHint": "rag_cdc",
+        "warnings": [],
+        "chunkCount": 19
+      }
+    ],
+    "enrichedSummary": {
+      "rules": 0,
+      "references": 5,
+      "components": 0,
+      "needsReview": 5
+    },
+    "routedSummary": {
+      "rag": 5,
+      "prismaRules": 0,
+      "prismaRefs": 5,
+      "prismaComponents": 0
+    },
+    "indexReports": [
+      {
+        "sourceId": "2f307b55aef08625",
+        "ragIndexed": false,
+        "ragCollection": "rag_cdc",
+        "dbIndexed": false,
+        "db": {
+          "ruleCategories": 0,
+          "rules": 0,
+          "cdcReferences": 0,
+          "components": 0,
+          "ruleApplications": 0,
+          "ruleValidations": 0
+        },
+        "artifacts": [],
+        "warnings": []
+      },
+      {
+        "sourceId": "f210bb741fe6290c",
+        "ragIndexed": false,
+        "ragCollection": "rag_cdc",
+        "dbIndexed": false,
+        "db": {
+          "ruleCategories": 0,
+          "rules": 0,
+          "cdcReferences": 0,
+          "components": 0,
+          "ruleApplications": 0,
+          "ruleValidations": 0
+        },
+        "artifacts": [],
+        "warnings": []
+      },
+      {
+        "sourceId": "060bebe91391b1e5",
+        "ragIndexed": false,
+        "ragCollection": "rag_cdc",
+        "dbIndexed": false,
+        "db": {
+          "ruleCategories": 0,
+          "rules": 0,
+          "cdcReferences": 0,
+          "components": 0,
+          "ruleApplications": 0,
+          "ruleValidations": 0
+        },
+        "artifacts": [],
+        "warnings": []
+      },
+      {
+        "sourceId": "e7efc2cae72666fd",
+        "ragIndexed": false,
+        "ragCollection": "rag_cdc",
+        "dbIndexed": false,
+        "db": {
+          "ruleCategories": 0,
+          "rules": 0,
+          "cdcReferences": 0,
+          "components": 0,
+          "ruleApplications": 0,
+          "ruleValidations": 0
+        },
+        "artifacts": [],
+        "warnings": []
+      },
+      {
+        "sourceId": "ced2cc4623ed0a22",
+        "ragIndexed": false,
+        "ragCollection": "rag_cdc",
+        "dbIndexed": false,
+        "db": {
+          "ruleCategories": 0,
+          "rules": 0,
+          "cdcReferences": 0,
+          "components": 0,
+          "ruleApplications": 0,
+          "ruleValidations": 0
+        },
+        "artifacts": [],
+        "warnings": []
+      }
+    ],
+    "warnings": [],
+    "noNetwork": true
+  }
+}
