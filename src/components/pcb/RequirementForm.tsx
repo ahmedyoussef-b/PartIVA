@@ -471,7 +471,7 @@ export function RequirementForm({
                   <div data-testid="split-view" className="mt-1 grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div
                       data-testid="markdown-compiled"
-                      className="mt-1 max-h-[400px] w-full flex-1 overflow-y-auto rounded-md border p-4 text-sm text-foreground [&_h1]:mt-2 [&_h1]:text-xl [&_h1]:font-bold [&_h2]:mt-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mt-1.5 [&_h3]:text-base [&_h3]:font-bold [&_h4]:text-sm [&_h4]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                      className="mt-1 max-h-[400px] w-full overflow-y-auto rounded-md border p-4 text-sm text-foreground [&_h1]:mt-2 [&_h1]:text-xl [&_h1]:font-bold [&_h2]:mt-2 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mt-1.5 [&_h3]:text-base [&_h3]:font-bold [&_h4]:text-sm [&_h4]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
                       dangerouslySetInnerHTML={{ __html: markdownToHtml(compiledText) }}
                     />
                     <div data-testid="split-answers" className="max-h-[400px] overflow-y-auto rounded-md border p-4 text-sm">
