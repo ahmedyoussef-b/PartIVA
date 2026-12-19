@@ -626,12 +626,11 @@
 
 ### `D-DELTA-SPLICE-NOOP` - M2.2 delta : condition sans corps (code mort)
 
-- **Statut :** Active
-- **Description :** M2.2 : dans `route.ts` (branche delta), le bloc `if (nextCompiled === compiled && !compiled.includes(blockRaw)) { // ... }` est sans corps (commentaire seul), code mort.
+- **Statut :** Résolu (2026-12-19, PR #355 / merge 42359ec)
+- **Description :** M2.2 : dans `route.ts` (branche delta), le bloc `if (nextCompiled === compiled && !compiled.includes(blockRaw)) { // ... }` était sans corps (commentaire seul), code mort.
+- **Correctif :** bloc if mort supprimé dans `src/app/api/pcb/requirements/compile/route.ts`.
 - **Périmètre :** `src/app/api/pcb/requirements/compile/route.ts`.
-- **Effort estimé :** Faible.
-- **Bloquant :** Non.
-- **Condition de résolution :** nettoyage au prochain passage (supprimer la condition morte ou la rendre explicite).
+- **Référence :** PR #355.
 
 ---
 
