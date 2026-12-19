@@ -770,13 +770,12 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 
 ### `D-DESIGN-LLM-FLAKY` - generateDesign() peut produire un DESIGN1 invalide (0 nets)
 
-- **Statut :** Active
-- **Cause :** `generateDesign()` accepte la sortie LLM si composants/nets existent partiellement; une réponse LLM dégradée peut écraser un DESIGN1 valide avec un design incomplet (observé: 0 nets après rerun LLM).
-- **Perimetre :** `src/lib/pcb/design/design-engine.ts`, `design-validation.ts`.
-- **Impact :** Régression silencieuse du design, impacte Étape 4 (DRC fail GND/VCC).
-- **Effort estime :** Moyen.
-- **Bloquant :** Non (régénération possible), mais risque élevé.
-- **Condition de resolution :** garde-fou/fallback déterministe si LLM renvoie netlist invalide (nets vides, pins orphelines) + test de non-régression.
+- **Statut :** Resolu (garde-fou persistance, 2026-12-19, PR #340 / merge ac46eb8)
+- **Cause racine :** `validateLlmNetlist()` etait applique au candidat LLM seulement (`design-engine.ts` L290) mais pas au netlist final avant `storeDesign()`. Le fallback deterministe (`buildFallbackNetlist`) peut retourner 0 composant/0 net hors pattern LED/555/astable ; ce netlist pouvait alors etre persiste.
+- **Correctif :** `assertDesignNetlistValid()` (exportee) + appel apres selection du netlist final, avant enrichissement/persistance (`src/lib/pcb/design/design-engine.ts`). Erreur explicite `DESIGN1_INVALID_NETLIST:<reason>` (route `/api/pcb/design` renvoie 500 JSON explicite existant).
+- **Preuves :** test `src/lib/pcb/design/__tests__/design-engine.netlist-validation.test.ts` (6/6 PASS) ; `npx tsc --noEmit` EXIT 0 ; CI PR #340 verte. Repro bornee sans appel LLM.
+- **Limite :** garde-fou empeche la persistance invalide (symptome) ; ne rend pas le LLM plus fiable. Mapping 500->422 a arbitrer si souhaite.
+
 
 ### `D-LAYOUT-EDITOR-UNTESTED` - Tests E2E éditeur PCB absents
 
@@ -1110,9 +1109,12 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-LLM-NETLIST-VALIDATION-NON-PROUVEE` - Validation de netlist LLM (soldee par test direct)
 
-- **Statut :** Soldee (2026-12-15, LOT 5 v2 / E.3-u-bis)
-- **Preuve :** `src/lib/net/validate-llm-netlist.test.ts` (2 tests : cas valide => `{ok:true}`, cas invalide => `missing_power_or_gnd` et `unknown_pin_refs`) execute en appel direct de `validateLlmNetlist` (`src/lib/pcb/design/design-engine.ts:221`). Resultat brut : 1 fichier, 2 tests PASS (vitest).
-- **Condition de resolution :** satisfaite (test direct valide+invalide vert).
+- **Statut :** Soldee (2026-12-15, LOT 5 v2 / E.3-u-bis) — couverture partielle etendue (2026-12-19, PR #340)
+- **Preuve initiale :** `src/lib/net/validate-llm-netlist.test.ts` (2 tests : cas valide => `{ok:true}`, cas invalide => `missing_power_or_gnd` et `unknown_pin_refs`) execute en appel direct de `validateLlmNetlist` (`src/lib/pcb/design/design-engine.ts:221`). Resultat brut : 1 fichier, 2 tests PASS (vitest).
+- **Couverture additionnelle (2026-12-19, PR #340 / D-DESIGN-LLM-FLAKY) :** `src/lib/pcb/design/__tests__/design-engine.netlist-validation.test.ts` (6 tests) couvre aussi 0 comps/0 nets (`too_few_components`), >=3 comps mais 0 nets (`too_few_nets`), missing power/gnd, cas minimal valide, et garde-fou `assertDesignNetlistValid` (throw explicite / ok).
+- **Cas non couverts (reste a prouver si requis) :** `too_few_components` (1-2 comps), `too_few_nets` (1 net), `duplicate_refs`, `unknown_pin_refs` (deja couvert par test 2026-12-15), variantes VDD/VIN/3V3/5V/ground, cas degrade mais passant semantiquement.
+- **Condition de resolution :** satisfaite pour la validation directe de base ; extension de couverture optionnelle.
+
 
 ### `D-RAG-DOUBLON-TITRE` - Deux documents IPC-2221 de même titre
 
@@ -2125,3 +2127,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Cause (2026-12-18, PR #299) :** PR basée sur l'avance locale faisait échouer ESLint+Prettier repo-wide (431 erreurs / 435 problèmes). Contournement temporaire `continue-on-error: true` + `|| true` (commit `00bbd0c`, PR #299).
 - **Résolution (2026-12-19, PR #303..#314) :** chantier par lots (0,1,2a,2b,2c-1,2c-1b,2c-2,2c-3,2c-4,2c-4b,3,final). `@typescript-eslint/no-explicit-any` ramené à 0; erreurs lint non-any corrigées (no-require-imports, react-hooks/set-state-in-effect, react/no-unescaped-entities, no-assign-module-variable). ESLint global = **0 erreur** (`npm run lint` exit 0). Job lint CI redevenu bloquant (`continue-on-error` / `|| true` retirés sur lint; `format:check` reste non bloquant temporaire — dette format repo-wide, hors scope).
 - **Preuves :** PR #303 #304 #305 #306 #307 #308 #309 #310 #311 #312 #313 #314 (checks verts).
+
+## Gouvernance — ecart procedure/pratique (2026-12-19)
+
+### `D-PROCEDURE-5-VS-PRATIQUE` - Procedure §5 interdit commit/push vs pratique PASSATION autorise PR/merge
+
+- **Statut :** Active
+- **Severite :** Basse
+- **Constat (2026-12-19, SYNC-DOC-2026-12-19) :** `docs/gouvernance/PROCEDURE_INTERACTION.md` §5 indique "Aucun commit. Aucun push" dans le format prompt unitaire ; la pratique observee (PASSATION 2026-12-19) autorise branche/commit/push/PR/checks/merge par lot avec preuves L50/R9.
+- **Impact :** divergence procedure/pratique pouvant brouiller les instructions executeur/relecteur.
+- **Condition de resolution :** arbitrage coordinateur puis mise a jour coherente de PROCEDURE_INTERACTION.md (ou de PASSATION) — sans modification unilaterale.
