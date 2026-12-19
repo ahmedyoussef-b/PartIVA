@@ -21,7 +21,71 @@ type RagDoc = {
   normalized_path: string;
 };
 
-type Preview = { title: string; content: string; source_url: string; canonical_url?: string; contentLength?: number; chunkPreview?: { count: number; chunks: Array<{index:number; section:string; chars:number; preview:string}> }; suggestion?: any; quality?: any; smokeQueries?: string[]; chunkProfile?: any; pipeline?: any };
+type RagSuggestion = {
+  title?: string;
+  collection?: RagCollection;
+  document_type?: string;
+  module?: 'cdc' | 'spec' | 'design' | 'fab';
+  component?: string;
+  function?: string;
+  tags?: string[];
+  confidence?: number;
+};
+
+type QualityReport = {
+  score?: number;
+  level?: string;
+  issues?: string[];
+  [key: string]: unknown;
+};
+
+type ChunkPreviewItem = { index: number; section: string; chars: number; preview: string };
+type ChunkPreview = { count: number; chunks: ChunkPreviewItem[] };
+type ChunkProfile = { [key: string]: unknown } | null;
+type PipelineInfo = {
+  duplicate?: boolean;
+  reason?: string;
+  document?: { title?: string };
+  status_applied?: string;
+  quality?: QualityReport;
+  chunksCount?: number;
+  smoke?: { passed: number; total: number } | Array<{ ok?: boolean }>;
+  createdCount?: number;
+  skippedCount?: number;
+  [key: string]: unknown;
+};
+
+type Preview = {
+  title: string;
+  content: string;
+  source_url: string;
+  canonical_url?: string;
+  contentLength?: number;
+  chunkPreview?: ChunkPreview;
+  suggestion?: RagSuggestion;
+  quality?: QualityReport;
+  smokeQueries?: string[];
+  chunkProfile?: ChunkProfile;
+  pipeline?: PipelineInfo;
+};
+
+type CollectionStatus = { total?: number; activeOrReviewed?: number; index?: { exists?: boolean; count?: number } };
+type RagStatusResponse = { collections?: Record<string, CollectionStatus> } | null;
+type SearchHit = {
+  score?: number;
+  chunk?: { section?: string; content?: string; source_path?: string };
+  document?: { id?: string; title?: string; collection?: string; document_type?: string };
+  [key: string]: unknown;
+};
+type PreviewDoc = { meta: RagDoc & { [key: string]: unknown }; content: string; path: string };
+type EditMeta = { [key: string]: unknown; id?: string; title?: string; status?: RagStatus; module?: string; component?: string; function?: string; source?: string; source_url?: string; tagsText?: string; collection?: RagCollection; document_type?: string } | null;
+type SplitRule = { match?: string; collection?: RagCollection; document_type?: string; module?: string; function?: string; component?: string; tags?: string[]; [key: string]: unknown };
+
+function getErrorMessage(e: unknown, fallback: string): string {
+  if (e instanceof Error && e.message) return e.message;
+  if (typeof e === 'string' && e) return e;
+  return fallback;
+}
 
 const DOC_TYPES: Record<RagCollection, { value: string; label: string }[]> = {
   rag_cdc: [
@@ -106,12 +170,12 @@ export default function RagAdminPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [, setMsg] = useState<string | null>(null);
   const [, setErr] = useState<string | null>(null);
-  const [ragStatus, setRagStatus] = useState<any>(null);
+  const [ragStatus, setRagStatus] = useState<RagStatusResponse>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchHits, setSearchHits] = useState<any[]>([]);
-  const [pipelineResult, setPipelineResult] = useState<any>(null);
-  const [previewDoc, setPreviewDoc] = useState<{meta:any; content:string; path:string} | null>(null);
-  const [editMeta, setEditMeta] = useState<any | null>(null);
+  const [searchHits, setSearchHits] = useState<SearchHit[]>([]);
+  const [pipelineResult, setPipelineResult] = useState<PipelineInfo | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<PreviewDoc | null>(null);
+  const [editMeta, setEditMeta] = useState<EditMeta>(null);
 
   const filteredDocs = useMemo(() => {
     return docs.filter((d) => {
@@ -136,8 +200,8 @@ export default function RagAdminPage() {
       if (!dRes.ok) throw new Error(d.error || 'Erreur chargement documents');
       if (sRes.ok) setRagStatus(s);
       setDocs(Array.isArray(d.documents) ? d.documents : []);
-    } catch (e: any) {
-      setErr(e.message || 'Erreur chargement');
+    } catch (e: unknown) {
+      setErr(getErrorMessage(e, 'Erreur chargement'));
     } finally {
       setLoading(false);
     }
@@ -146,7 +210,7 @@ export default function RagAdminPage() {
   useEffect(() => { loadAll(); }, []);
   useEffect(() => { setDocType(DOC_TYPES[collection][0]?.value || ''); }, [collection]);
 
-  function applySuggestion(sug: any) {
+  function applySuggestion(sug?: RagSuggestion | null) {
     if (!sug) return;
     if (sug.title) setTitle(String(sug.title));
     if (sug.collection) setCollection(sug.collection);
@@ -162,18 +226,19 @@ export default function RagAdminPage() {
     if (!url) { setErr('URL requise pour le pipeline split.'); return; }
     setBusy('pipeline-split'); setErr(null); setMsg(null); setPipelineResult(null);
     try {
-      let rules: any[] = [];
+      let rules: SplitRule[] = [];
       try { rules = JSON.parse(splitRulesJson); } catch { throw new Error('JSON des règles invalide'); }
       if (!Array.isArray(rules) || rules.length === 0) throw new Error('rules[] requis');
       const res = await fetch('/api/rag/pipeline/url', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ source_url: url, rules, auto_promote: true, min_quality_score: 60 }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Pipeline split échoué');
       setPipelineResult(data);
-      const smokeOk = Array.isArray(data.smoke) ? data.smoke.filter((x:any)=>x.ok).length : 0;
-      const smokeTotal = Array.isArray(data.smoke) ? data.smoke.length : 0;
+      const smokeArr = Array.isArray(data.smoke) ? (data.smoke as Array<{ok?:boolean}>) : [];
+      const smokeOk = smokeArr.filter((x)=>Boolean(x.ok)).length;
+      const smokeTotal = smokeArr.length;
       setMsg(`Pipeline split terminé: ${data.createdCount || 0} doc(s) créés, ${data.skippedCount || 0} ignorés, smoke ${smokeOk}/${smokeTotal}`);
       await loadAll();
-    } catch (e:any) { setErr(e.message || 'Erreur pipeline split'); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur pipeline split')); } finally { setBusy(null); }
   }
 
   async function runUrlPipeline() {
@@ -190,7 +255,7 @@ export default function RagAdminPage() {
       }
       setPipelineResult(data);
       await loadAll();
-    } catch (e:any) { setErr(e.message || 'Erreur pipeline URL'); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur pipeline URL')); } finally { setBusy(null); }
   }
 
   async function doPreview(urlOverride?: string) {
@@ -207,7 +272,7 @@ export default function RagAdminPage() {
       setContent(data.content || '');
       if (autoSuggest && data.suggestion) applySuggestion(data.suggestion);
       setMsg(`Prévisualisation prête (${data.contentLength || (data.content || '').length} caractères, ${data.chunkPreview?.count || 0} chunk(s) détectés)${data.suggestion ? ` · suggestion métadonnées ${Math.round((data.suggestion.confidence||0)*100)}%` : ''}. Vérifie puis enregistre.`);
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
   async function ingestCurrent() {
@@ -228,13 +293,13 @@ export default function RagAdminPage() {
       if (data.duplicate) setMsg(`Doublon détecté : document déjà présent (${data.meta?.title || title}). Import ignoré.`);
       else setMsg(`Document enregistré (${data.chunksCount} morceau(x), statut ${data.meta?.status}). Étape suivante : reconstruire l'index.`);
       await loadAll();
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
   async function ingestSplit() {
     setBusy('split'); setErr(null); setMsg(null);
     try {
-      let rules: any[] = [];
+      let rules: SplitRule[] = [];
       try { rules = JSON.parse(splitRulesJson); } catch { throw new Error('JSON des règles invalide'); }
       if (!Array.isArray(rules) || rules.length === 0) throw new Error('rules[] requis');
       const url = (splitUrl || sourceUrl).trim();
@@ -244,7 +309,7 @@ export default function RagAdminPage() {
       if (!res.ok) throw new Error(data.error || 'Import split échoué');
       setMsg(`Découpage/import terminé: ${data.createdCount} créé(s), ${data.duplicates || 0} doublon(s) ignoré(s), ${data.skippedCount} section(s) sans règle / ${data.sections} détectées.`);
       await loadAll();
-    } catch (e:any) { setErr(e.message || 'Erreur import split'); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur import split')); } finally { setBusy(null); }
   }
 
   async function setDocStatus(id: string, nextStatus: RagStatus) {
@@ -254,7 +319,7 @@ export default function RagAdminPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'MAJ statut échouée');
       await loadAll();
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
   async function openPreviewDoc(id: string) {
@@ -265,7 +330,7 @@ export default function RagAdminPage() {
       if (!res.ok) throw new Error(data.error || 'Prévisualisation impossible');
       setPreviewDoc({ meta: data.meta, content: data.content || '', path: data.path || '' });
       setEditMeta({ ...data.meta, tagsText: (data.meta?.tags || []).join(', ') });
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
   async function smokeDoc(id: string, queries?: string[]) {
@@ -278,7 +343,7 @@ export default function RagAdminPage() {
       await loadAll();
       if (previewDoc?.meta?.id === id) await openPreviewDoc(id);
       return data;
-    } catch (e:any) { setErr(e.message || 'Erreur smoke test'); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur smoke test')); } finally { setBusy(null); }
   }
 
   async function rechunkDoc(id: string) {
@@ -290,7 +355,7 @@ export default function RagAdminPage() {
       setMsg(`Document re-découpé (${data.chunksCount} chunk(s)). Pense à reconstruire l'index de la collection.`);
       await loadAll();
       if (previewDoc?.meta?.id === id) await openPreviewDoc(id);
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
   async function resetRagAll() {
@@ -307,11 +372,11 @@ export default function RagAdminPage() {
       setPreview(null); setPreviewDoc(null); setEditMeta(null); setSearchHits([]);
       setMsg('RAG local réinitialisé (rag_cdc, rag_spec, index vectoriels). Base saine prête.');
       await loadAll();
-    } catch (e:any) { setErr(e.message || 'Erreur reset RAG'); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur reset RAG')); } finally { setBusy(null); }
   }
 
   async function bulkValidateAndRebuild() {
-    const targets = filteredDocs.filter((d:any)=>d.status === 'draft');
+    const targets = filteredDocs.filter((d)=>d.status === 'draft');
     if (!confirm(`Valider ${targets.length} brouillon(s) visible(s) puis reconstruire les 2 index ?`)) return;
     setBusy('bulk-auto'); setErr(null); setMsg(null);
     try {
@@ -326,11 +391,11 @@ export default function RagAdminPage() {
       if (spec.error) throw new Error(spec.error);
       setMsg(`Auto terminé: ${targets.length} validé(s), index rag_cdc=${cdc.count}, rag_spec=${spec.count}.`);
       await loadAll();
-    } catch(e:any){ setErr(e.message||'Erreur auto'); } finally { setBusy(null); }
+    } catch(e: unknown){ setErr(getErrorMessage(e,'Erreur auto')); } finally { setBusy(null); }
   }
 
   async function bulkValidateVisible() {
-    const targets = filteredDocs.filter((d:any)=>d.status === 'draft');
+    const targets = filteredDocs.filter((d)=>d.status === 'draft');
     if (targets.length === 0) { setMsg('Aucun brouillon à valider dans la vue.'); return; }
     if (!confirm(`Valider ${targets.length} document(s) brouillon(s) affiché(s) ?`)) return;
     setBusy('bulk-validate'); setErr(null); setMsg(null);
@@ -342,7 +407,7 @@ export default function RagAdminPage() {
       }
       setMsg(`${targets.length} document(s) validé(s). Pense à reconstruire l'index.`);
       await loadAll();
-    } catch(e:any){ setErr(e.message||'Erreur validation lot'); } finally { setBusy(null); }
+    } catch(e: unknown){ setErr(getErrorMessage(e,'Erreur validation lot')); } finally { setBusy(null); }
   }
 
   async function savePreviewMeta() {
@@ -364,10 +429,10 @@ export default function RagAdminPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Mise à jour échouée');
       setMsg('Métadonnées mises à jour.');
-      setPreviewDoc((p:any) => p ? { ...p, meta: data.meta } : p);
-      setEditMeta((m:any) => ({ ...m, ...data.meta, tagsText: (data.meta.tags || []).join(', ') }));
+      setPreviewDoc((p) => p ? { ...p, meta: data.meta as PreviewDoc['meta'] } : p);
+      setEditMeta((m) => ({ ...((m ?? {}) as Record<string, unknown>), ...(data.meta as Record<string, unknown>), tagsText: (((data.meta as {tags?: string[]})?.tags) || []).join(', ') }) as EditMeta);
       await loadAll();
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
   async function deleteDoc(id: string, title: string) {
@@ -379,7 +444,7 @@ export default function RagAdminPage() {
       if (!res.ok) throw new Error(data.error || 'Suppression échouée');
       setMsg(`Document supprimé: ${title}`);
       await loadAll();
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
     async function rebuildBoth() {
@@ -391,7 +456,7 @@ export default function RagAdminPage() {
       if (spec.error) throw new Error(spec.error);
       setMsg(`Index reconstruits: rag_cdc=${cdc.count} chunk(s), rag_spec=${spec.count} chunk(s).`);
       await loadAll();
-    } catch (e:any) { setErr(e.message || 'Rebuild échoué'); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Rebuild échoué')); } finally { setBusy(null); }
   }
 
   async function rebuildIndex(target: RagCollection) {
@@ -402,7 +467,7 @@ export default function RagAdminPage() {
       if (!res.ok) throw new Error(data.error || 'Rebuild échoué');
       setMsg(`Index ${target} reconstruit (${data.count} morceaux).`);
       await loadAll();
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
   async function runSearch() {
@@ -413,7 +478,7 @@ export default function RagAdminPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Recherche échouée');
       setSearchHits(data.hits || []);
-    } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+    } catch (e: unknown) { setErr(getErrorMessage(e, 'Erreur')); } finally { setBusy(null); }
   }
 
   function prefillSource(s: typeof SOURCES[number]) {
@@ -469,13 +534,13 @@ export default function RagAdminPage() {
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-sm">Collection RAG
-            <select className="mt-1 w-full rounded border px-2 py-2" value={collection} onChange={(e) => setCollection(e.target.value as any)}>
+            <select className="mt-1 w-full rounded border px-2 py-2" value={collection} onChange={(e) => setCollection(e.target.value as RagCollection)}>
               <option value="rag_spec">RAG SPEC (M2 règles/composants)</option>
               <option value="rag_cdc">RAG CDC (M1 CDC/références)</option>
             </select>
           </label>
           <label className="text-sm">Module
-            <select className="mt-1 w-full rounded border px-2 py-2" value={moduleName} onChange={(e) => setModuleName(e.target.value as any)}>
+            <select className="mt-1 w-full rounded border px-2 py-2" value={moduleName} onChange={(e) => setModuleName(e.target.value as 'cdc'|'spec'|'design'|'fab')}>
               <option value="cdc">CDC</option>
               <option value="spec">SPEC</option>
               <option value="design">Design</option>
@@ -509,18 +574,18 @@ export default function RagAdminPage() {
       </section>
 
       {pipelineResult && (<section className="rounded-lg border bg-card p-4 space-y-3"><h2 className="font-semibold">Résultat pipeline (étapes ordonnées)</h2>
-        <div className="text-sm text-muted-foreground">Mode: {pipelineResult.mode || 'single'} · créés: {pipelineResult.createdCount ?? (pipelineResult.duplicate ? 0 : 1)} · ignorés: {pipelineResult.skippedCount ?? 0}</div>
+        <div className="text-sm text-muted-foreground">Mode: {String(pipelineResult.mode || 'single')} · créés: {String(pipelineResult.createdCount ?? (pipelineResult.duplicate ? 0 : 1))} · ignorés: {String(pipelineResult.skippedCount ?? 0)}</div>
         {Array.isArray(pipelineResult.stages) && (
           <div className="space-y-2">
-            {pipelineResult.stages.map((st:any, i:number) => (
-              <div key={st.name || i} className={"rounded border p-2 text-xs " + (st.status==='error' ? 'border-red-300 bg-red-50' : st.status==='warning' ? 'border-amber-300 bg-amber-50' : st.status==='skipped' ? 'border-gray-300 bg-gray-50' : 'border-green-300 bg-green-50')}>
-                <div className="font-medium">{i+1}. {st.name} — {st.status} ({st.duration_ms ?? 0} ms)</div>
-                <div>{st.message}</div>
-                {st.data && <pre className="mt-1 whitespace-pre-wrap break-all text-[11px] text-muted-foreground">{JSON.stringify(st.data).slice(0, 1200)}</pre>}
+            {((pipelineResult.stages as Array<Record<string, unknown>> | undefined) || []).map((st: Record<string, unknown>, i: number) => (
+              <div key={String(st.name ?? i)} className={"rounded border p-2 text-xs " + (st.status==='error' ? 'border-red-300 bg-red-50' : st.status==='warning' ? 'border-amber-300 bg-amber-50' : st.status==='skipped' ? 'border-gray-300 bg-gray-50' : 'border-green-300 bg-green-50')}>
+                <div className="font-medium">{i+1}. {String(st.name ?? '')} — {String(st.status ?? '')} ({String(st.duration_ms ?? 0)} ms)</div>
+                <div>{String(st.message ?? '')}</div>
+                {st.data ? <pre className="mt-1 whitespace-pre-wrap break-all text-[11px] text-muted-foreground">{JSON.stringify(st.data).slice(0, 1200)}</pre> : null}
               </div>
             ))}
           </div>
-        )}{Array.isArray(pipelineResult.created) && pipelineResult.created.length > 0 && (<div className="overflow-auto rounded border"><table className="w-full text-xs"><thead className="bg-muted/40"><tr><th className="p-2 text-left">Section/Doc</th><th className="p-2">Collection</th><th className="p-2">Statut</th><th className="p-2">Qualité</th><th className="p-2">Chunks</th></tr></thead><tbody>{pipelineResult.created.map((d:any)=> (<tr key={d.id} className="border-t"><td className="p-2">{d.title || d.heading}</td><td className="p-2 text-center">{d.collection}</td><td className="p-2 text-center">{d.status}</td><td className="p-2 text-center">{d.quality?.score ?? '-'}</td><td className="p-2 text-center">{d.chunksCount ?? '-'}</td></tr>))}</tbody></table></div>)}{Array.isArray(pipelineResult.smoke) && pipelineResult.smoke.length > 0 && (<div className="space-y-2"><div className="text-sm font-medium">Smoke tests</div>{pipelineResult.smoke.map((sm:any, i:number)=> (<div key={sm.id || i} className="rounded border p-2 text-xs"><div className="font-medium">{sm.title || sm.id || 'test'} — {sm.passed}/{sm.total} OK</div>{Array.isArray(sm.results) && sm.results.map((r:any,j:number)=> (<div key={j} className={r.ok ? 'text-green-700' : 'text-amber-700'}>{r.ok ? 'OK' : 'KO'} · {r.query} {r.top_score ? '(score ' + Number(r.top_score).toFixed(2) + ')' : ''}</div>))}</div>))}</div>)}{pipelineResult.smoke && !Array.isArray(pipelineResult.smoke) && pipelineResult.smoke.results && (<div className="rounded border p-2 text-xs"><div className="font-medium">Smoke test — {pipelineResult.smoke.passed}/{pipelineResult.smoke.total} OK</div>{pipelineResult.smoke.results.map((r:any,i:number)=> (<div key={i} className={r.ok ? 'text-green-700' : 'text-amber-700'}>{r.ok ? 'OK' : 'KO'} · {r.query} {r.top_score ? '(score ' + Number(r.top_score).toFixed(2) + ')' : ''}</div>))}</div>)}</section>)}
+        )}{Array.isArray(pipelineResult.created) && pipelineResult.created.length > 0 && (<div className="overflow-auto rounded border"><table className="w-full text-xs"><thead className="bg-muted/40"><tr><th className="p-2 text-left">Section/Doc</th><th className="p-2">Collection</th><th className="p-2">Statut</th><th className="p-2">Qualité</th><th className="p-2">Chunks</th></tr></thead><tbody>{((pipelineResult.created as Array<Record<string, unknown>> | undefined) || []).map((d: Record<string, unknown>)=> (<tr key={String(d.id ?? '')} className="border-t"><td className="p-2">{String(d.title ?? d.heading ?? '')}</td><td className="p-2 text-center">{String(d.collection ?? '')}</td><td className="p-2 text-center">{String(d.status ?? '')}</td><td className="p-2 text-center">{String((d.quality as {score?:unknown} | undefined)?.score ?? '-')}</td><td className="p-2 text-center">{String(d.chunksCount ?? '-')}</td></tr>))}</tbody></table></div>)}{Array.isArray(pipelineResult.smoke) && pipelineResult.smoke.length > 0 && (<div className="space-y-2"><div className="text-sm font-medium">Smoke tests</div>{((pipelineResult.smoke as Array<Record<string, unknown>>)).map((sm: Record<string, unknown>, i: number)=> (<div key={String(sm.id ?? i)} className="rounded border p-2 text-xs"><div className="font-medium">{String(sm.title ?? sm.id ?? 'test')} — {String(sm.passed ?? 0)}/{String(sm.total ?? 0)} OK</div>{Array.isArray(sm.results) && (sm.results as Array<Record<string, unknown>>).map((r: Record<string, unknown>, j: number)=> (<div key={j} className={r.ok ? 'text-green-700' : 'text-amber-700'}>{String(r.ok ? 'OK' : 'KO')} · {String(r.query ?? '')} {r.top_score ? '(score ' + Number(r.top_score as number).toFixed(2) + ')' : ''}</div>))}</div>))}</div>)}{pipelineResult.smoke && !Array.isArray(pipelineResult.smoke) && !!((pipelineResult.smoke as Record<string, unknown>).results) && (<div className="rounded border p-2 text-xs"><div className="font-medium">Smoke test — {(pipelineResult.smoke as {passed?:number;total?:number}).passed}/{(pipelineResult.smoke as {passed?:number;total?:number}).total} OK</div>{(((pipelineResult.smoke as Record<string, unknown>).results) as Array<Record<string, unknown>>).map((r: Record<string, unknown>, i: number)=> (<div key={i} className={r.ok ? 'text-green-700' : 'text-amber-700'}>{String(r.ok ? 'OK' : 'KO')} · {String(r.query ?? '')} {r.top_score ? '(score ' + Number(r.top_score as number).toFixed(2) + ')' : ''}</div>))}</div>)}</section>)}
 
 <section className="rounded-lg border bg-card p-4 space-y-4">
           <h2 className="font-semibold">Étape 2 — Prévisualisation et triage</h2>
@@ -553,7 +618,7 @@ export default function RagAdminPage() {
               {preview?.smokeQueries?.length ? <div className="text-xs text-muted-foreground">Smoke tests proposés: {preview.smokeQueries.join(' | ')}</div> : null}
               <div className="text-sm font-medium">Découpage interne proposé ({preview.chunkPreview?.count || 0} chunk(s)) — <span className="font-normal text-muted-foreground">chunks à l'intérieur d'1 seul document (pas plusieurs fichiers)</span></div>
               <div className="max-h-[220px] overflow-auto space-y-2">
-                {(preview.chunkPreview?.chunks || []).map((c: any) => (
+                {(preview.chunkPreview?.chunks || []).map((c: ChunkPreviewItem) => (
                   <div key={c.index} className="rounded border bg-background p-2">
                     <div className="text-[11px] text-muted-foreground">#{c.index} · {c.section} · {c.chars} car.</div>
                     <div className="text-xs mt-1 whitespace-pre-wrap">{c.preview}{c.chars > 220 ? '…' : ''}</div>
@@ -598,7 +663,7 @@ export default function RagAdminPage() {
           <div className="text-muted-foreground">(après validation/rejet/suppression/re-découpage : reconstruire l’index de la collection)</div>
         </div>
         <div className="grid gap-3 sm:grid-cols-4">
-          <select className="rounded border px-2 py-2 text-sm" value={listCollection} onChange={(e) => setListCollection(e.target.value as any)}>
+          <select className="rounded border px-2 py-2 text-sm" value={listCollection} onChange={(e) => setListCollection(e.target.value as 'all' | RagCollection)}>
             <option value="all">Toutes les collections</option>
             <option value="rag_cdc">RAG CDC</option>
             <option value="rag_spec">RAG SPEC</option>
@@ -627,7 +692,7 @@ export default function RagAdminPage() {
             </thead>
             <tbody>
               {filteredDocs.map((d) => (
-                <tr key={d.id} className="border-t align-top">
+                <tr key={String(d.id ?? '')} className="border-t align-top">
                   <td className="p-2">
                     <div className="font-medium">{d.title}</div>
                     <div className="text-xs text-muted-foreground">{d.component || d.function || '—'} {d.tags?.length ? `· ${d.tags.slice(0,4).join(', ')}` : ''}</div>
@@ -638,13 +703,13 @@ export default function RagAdminPage() {
                   <td className="p-2 text-xs max-w-[240px] truncate" title={d.source_url || d.source || ''}>{d.source_url || d.source || '—'}</td>
                   <td className="p-2">
                     <div className="flex flex-wrap gap-1">
-                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`preview:${d.id}`} onClick={() => openPreviewDoc(d.id)}>Prévisualiser</button>
-                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`status:${d.id}`} onClick={() => setDocStatus(d.id, 'reviewed')}>Valider</button>
-                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`rechunk:${d.id}`} onClick={() => rechunkDoc(d.id)}>Re-découper</button>
-                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`smoke:${d.id}`} onClick={() => smokeDoc(d.id)}>Smoke test</button>
-                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`status:${d.id}`} onClick={() => setDocStatus(d.id, 'active')}>Activer</button>
-                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`status:${d.id}`} onClick={() => setDocStatus(d.id, 'rejected')}>Rejeter</button>
-                      <button className="rounded border border-red-300 px-2 py-1 text-xs text-red-700" disabled={busy===`delete:${d.id}`} onClick={() => deleteDoc(d.id, d.title)}>Supprimer</button>
+                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`preview:${String(d.id ?? '')}`} onClick={() => openPreviewDoc(d.id)}>Prévisualiser</button>
+                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`status:${String(d.id ?? '')}`} onClick={() => setDocStatus(d.id, 'reviewed')}>Valider</button>
+                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`rechunk:${String(d.id ?? '')}`} onClick={() => rechunkDoc(d.id)}>Re-découper</button>
+                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`smoke:${String(d.id ?? '')}`} onClick={() => smokeDoc(d.id)}>Smoke test</button>
+                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`status:${String(d.id ?? '')}`} onClick={() => setDocStatus(d.id, 'active')}>Activer</button>
+                      <button className="rounded border px-2 py-1 text-xs" disabled={busy===`status:${String(d.id ?? '')}`} onClick={() => setDocStatus(d.id, 'rejected')}>Rejeter</button>
+                      <button className="rounded border border-red-300 px-2 py-1 text-xs text-red-700" disabled={busy===`delete:${String(d.id ?? '')}`} onClick={() => deleteDoc(d.id, d.title)}>Supprimer</button>
                     </div>
                   </td>
                 </tr>
@@ -670,10 +735,10 @@ export default function RagAdminPage() {
             {editMeta && (
               <div className="grid gap-3 md:grid-cols-2">
                 <label className="text-sm">Titre
-                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.title || ''} onChange={(e)=>setEditMeta((m:any)=>({...m,title:e.target.value}))} />
+                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.title || ''} onChange={(e)=>setEditMeta((m)=>({ ...((m ?? {}) as Record<string, unknown>), title:e.target.value }) as EditMeta)} />
                 </label>
                 <label className="text-sm">Statut
-                  <select className="mt-1 w-full rounded border px-2 py-2" value={editMeta.status || 'draft'} onChange={(e)=>setEditMeta((m:any)=>({...m,status:e.target.value}))}>
+                  <select className="mt-1 w-full rounded border px-2 py-2" value={editMeta.status || 'draft'} onChange={(e)=>setEditMeta((m)=>({ ...((m ?? {}) as Record<string, unknown>), status:e.target.value as RagStatus }) as EditMeta)}>
                     <option value="draft">Brouillon</option>
                     <option value="reviewed">Validé</option>
                     <option value="active">Actif</option>
@@ -681,7 +746,7 @@ export default function RagAdminPage() {
                   </select>
                 </label>
                 <label className="text-sm">Module
-                  <select className="mt-1 w-full rounded border px-2 py-2" value={editMeta.module || ''} onChange={(e)=>setEditMeta((m:any)=>({...m,module:e.target.value}))}>
+                  <select className="mt-1 w-full rounded border px-2 py-2" value={String(editMeta.module || '')} onChange={(e)=>setEditMeta((m)=>({ ...((m ?? {}) as Record<string, unknown>), module:e.target.value }) as EditMeta)}>
                     <option value="">(non défini)</option>
                     <option value="cdc">cdc</option>
                     <option value="spec">spec</option>
@@ -690,23 +755,23 @@ export default function RagAdminPage() {
                   </select>
                 </label>
                 <label className="text-sm">Composant
-                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.component || ''} onChange={(e)=>setEditMeta((m:any)=>({...m,component:e.target.value}))} />
+                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.component || ''} onChange={(e)=>setEditMeta((m)=>({ ...((m ?? {}) as Record<string, unknown>), component:e.target.value }) as EditMeta)} />
                 </label>
                 <label className="text-sm">Fonction
-                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.function || ''} onChange={(e)=>setEditMeta((m:any)=>({...m,function:e.target.value}))} />
+                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.function || ''} onChange={(e)=>setEditMeta((m)=>({ ...((m ?? {}) as Record<string, unknown>), function:e.target.value }) as EditMeta)} />
                 </label>
                 <label className="text-sm">Source
-                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.source || ''} onChange={(e)=>setEditMeta((m:any)=>({...m,source:e.target.value}))} />
+                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.source || ''} onChange={(e)=>setEditMeta((m)=>({ ...((m ?? {}) as Record<string, unknown>), source:e.target.value }) as EditMeta)} />
                 </label>
                 <label className="text-sm md:col-span-2">URL source
-                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.source_url || ''} onChange={(e)=>setEditMeta((m:any)=>({...m,source_url:e.target.value}))} />
+                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.source_url || ''} onChange={(e)=>setEditMeta((m)=>({ ...((m ?? {}) as Record<string, unknown>), source_url:e.target.value }) as EditMeta)} />
                 </label>
                 <label className="text-sm md:col-span-2">Tags (virgules)
-                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.tagsText || ''} onChange={(e)=>setEditMeta((m:any)=>({...m,tagsText:e.target.value}))} />
+                  <input className="mt-1 w-full rounded border px-2 py-2" value={editMeta.tagsText || ''} onChange={(e)=>setEditMeta((m)=>({ ...((m ?? {}) as Record<string, unknown>), tagsText:e.target.value }) as EditMeta)} />
                 </label>
                 <div className="md:col-span-2 flex gap-2 items-center">
                   <button className="rounded bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={busy==='save-meta'} onClick={savePreviewMeta}>Enregistrer métadonnées</button>
-                  <span className="text-xs text-muted-foreground">{previewDoc.meta?.collection} · {previewDoc.meta?.document_type} · qualité: {previewDoc.meta?.quality_score ?? '-'} · smoke: {previewDoc.meta?.smoke_tests ? `${previewDoc.meta.smoke_tests.filter((x:any)=>x.ok).length}/${previewDoc.meta.smoke_tests.length}` : '-'} · id: {previewDoc.meta?.id}</span>
+                  <span className="text-xs text-muted-foreground">{String(previewDoc.meta?.collection ?? '')} · {String(previewDoc.meta?.document_type ?? '')} · qualité: {String((previewDoc.meta as unknown as Record<string, unknown>)?.quality_score ?? '-')} · smoke: {Array.isArray((previewDoc.meta as unknown as Record<string, unknown>)?.smoke_tests) ? `${(((previewDoc.meta as unknown as Record<string, unknown>).smoke_tests as Array<{ok?:boolean}>)).filter((x)=>Boolean(x.ok)).length}/${(((previewDoc.meta as unknown as Record<string, unknown>).smoke_tests as Array<unknown>)).length}` : '-'} · id: {String(previewDoc.meta?.id ?? '')}</span>
                 </div>
               </div>
             )}
@@ -739,7 +804,7 @@ export default function RagAdminPage() {
               <div key={i} className="rounded border p-2 text-xs">
                 <div className="font-medium">{h.document?.title} <span className="text-muted-foreground">(score {h.score})</span></div>
                 <div className="text-muted-foreground">{h.chunk?.source_path} · {h.chunk?.section}</div>
-                <div className="mt-1 whitespace-pre-wrap">{h.chunk?.content}</div>
+                <div className="mt-1 whitespace-pre-wrap">{String(h.chunk?.content ?? '')}</div>
               </div>
             ))}
             {searchHits.length === 0 && <div className="text-xs text-muted-foreground">Aucun résultat. Vérifie que le document est Validé/Actif et que l’index est reconstruit.</div>}
