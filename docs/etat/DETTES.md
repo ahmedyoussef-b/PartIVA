@@ -763,13 +763,10 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 
 ### `D-FAB-TEST-DYNAMIQUE` - Test Étape 4 limité au cas LED flasher
 
-- **Statut :** Active
-- **Cause :** validation réalisée sur un projet réel spécifique (clignotant LED 5V). Aucun test dynamique CDC générique / non-régression.
-- **Perimetre :** `src/lib/pcb/fab/`, tests Vitest/Playwright.
-- **Impact :** Risque de régression sur autres types de projets.
-- **Effort estime :** Moyen.
-- **Bloquant :** Non.
-- **Condition de resolution :** au moins 1 test automatisé (Vitest ou Playwright) couvre un CDC générique et le pipeline Étape 4.
+- **Statut :** Résolu (2026-12-19, PR #328 / 74621a2)
+- **Résolution :** test Vitest `src/lib/pcb/fab/fab-engine.test.ts` (fixtures/mocks, sans KiCad/Freerouting réel) couvre le pipeline FAB: génération DESIGN1 mockée -> BOM CSV, CPL CSV, manifest fichiers, zip `*-gerber1.zip`, `drc-report.json`, storeGerber; + cas erreur explicite si DESIGN1 absent.
+- **Limite :** pas de preuve runtime KiCad/Freerouting réel dans ce lot (dépendance environnement) ; gate CDC non applicable à fab-engine (gates sur routes routage).
+
 
 ### `D-DESIGN-LLM-FLAKY` - generateDesign() peut produire un DESIGN1 invalide (0 nets)
 
