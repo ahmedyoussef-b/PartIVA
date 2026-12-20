@@ -91,18 +91,28 @@ export function groupByStatus(proposals: NetProposal[]): Record<ProposalStatus, 
 }
 
 /** Génère 4 variations déterministes à partir des candidats existants. */
-export function generateProposals(projectId: string, candidates: ConnectionCandidate[]): NetProposal[] {
+export function generateProposals(
+  projectId: string,
+  candidates: ConnectionCandidate[],
+): NetProposal[] {
   const byName = (name: string) => candidates.filter((c) => c.net === name);
   const get = (name: string) => byName(name)[0];
   const minimalNames = ['VCC_5V', 'GND', 'OUT'];
   const minimal = minimalNames.map(get).filter((c): c is ConnectionCandidate => !!c);
   const contraintes = candidates.filter(
-    (c) => c.net !== 'OUT' && !duplicates(candidates.map((x) => ({ name: x.net, pins: x.pins }))).includes(c.pins[0] ?? ''),
+    (c) =>
+      !duplicates(candidates.map((x) => ({ name: x.net, pins: x.pins }))).includes(c.pins[0] ?? ''),
   );
   return [
     make(projectId, 'minimal', 'A — Minimal (alimentation + sortie)', minimal, candidates),
     make(projectId, 'simplicite', 'B — Simplicité (tous les nets)', candidates, candidates),
-    make(projectId, 'contraintes', 'C — Contraintes (pas de broche multi-net)', contraintes, candidates),
+    make(
+      projectId,
+      'contraintes',
+      'C — Contraintes (pas de broche multi-net)',
+      contraintes,
+      candidates,
+    ),
     make(projectId, 'routage', 'D — Routage (tous les nets, regroupés)', candidates, candidates),
   ];
 }
