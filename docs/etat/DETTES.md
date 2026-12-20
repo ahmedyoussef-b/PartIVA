@@ -537,11 +537,9 @@
 
 ### `D-NEXT-IMAGES-DOMAINS-DEPRECATED` — Dépréciation `images.domains`
 
-- **Statut :** Active
-- **Description :** Warning Next.js demandant de migrer vers `images.remotePatterns` dans `next.config.mjs`.
-- **Effort estimé :** Faible.
-- **Bloquant :** Non.
-- **Condition de résolution :** Mise à jour de la configuration Next.js.
+- **Statut :** Résolu (obsolète — config déjà migrée, constat 2026-12-20)
+- **Constat :** `next.config.mjs` utilise `images.remotePatterns` (res.cloudinary.com) et ne contient pas `images.domains`. La dette était déjà notée résolue (PR #133) dans `PROMPT_DE_REPRISE.md` mais restait Active dans `DETTES.md`.
+- **Référence :** `next.config.mjs` (images.remotePatterns) ; `PROMPT_DE_REPRISE.md` note v8.9.
 
 ---
 
