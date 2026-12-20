@@ -1436,9 +1436,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-KCT-DRC-DOUBLE` — LOT 3 introduirait le double moteur DRC (Moyenne)
 
-- **Statut :** Active
-- **Cause :** LOT 3/E.3-h demande d'« articuler `kct` (consultatif) et `kicad-cli` (référent) — amendement A4, sans dupliquer `D-KCT-DRC-DOUBLE-ENGINE` ». Or l'inventaire prouve que **ni `kct` ni `kicad-cli` ne sont dans le chemin CDC→Netlist** ; ils n'existent que dans `place-kct`, `check-kct`, `drc`, `autoroute/freerouting`. Les introduire ensemble dans la validation des NETS recrée exactement la situation de la dette `D-KCT-DRC-DOUBLE-ENGINE`.
-- **Condition de resolution :** choisir un seul référent pour la validation NETS ou documenter pourquoi les deux sont nécessaires, sans altérer le verdict.
+- **Statut :** Résolu (obsolète — risque planning périmé, constat 2026-12-20)
+- **Constat :** la dette décrivait un risque futur (« LOT 3 introduirait le double moteur DRC »). Le chantier NET est clos post-clôture (2026-12-15) ; `D-KCT-DRC-DOUBLE-ENGINE` est résolu par décision Chantier 4 (2026-12-19, `(ds)`) : `kicad-cli` référent bloquant, `kct check` consultatif isolé, pas de fusion. Le risque n'a pas été introduit ; le cadre de décision existe déjà.
+- **Cause historique :** risque planning LOT 3/E.3-h avant clôture chantier NET et décision `(ds)`.
+- **Référence :** DETTES `D-KCT-DRC-DOUBLE-ENGINE` (résolu Chantier 4) ; annotations post-clôture chantier NET ; vérification locale 2026-12-20.
 
 ### `D-NET-DEBT-SOLD-FAUX` — Solarisation partielle de `D-RAG-M1-M2-NON-BRANCHE` (Moyenne)
 
