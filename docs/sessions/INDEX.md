@@ -10,6 +10,7 @@
 
 | ID | Date | Objet | Statut | Référence |
 |---|---|---|---|---|
+| 2026-12-20-suite10 | 2026-12-20 | Hygiène branches locales : 21 mergées supprimées (`git branch -d`), 17 restantes, MAJ dette partielle | CLOS — HEAD `4fcead9` | PR #394 |
 | 2026-12-20-suite9 | 2026-12-20 | Décision `(dt)` actée (Option A) : §5 procédure alignée, `D-PROCEDURE-5-VS-PRATIQUE` résolu | CLOS — HEAD `3ff039b` | PR #392 |
 | 2026-12-20-suite8 | 2026-12-20 | Correction champ `Commit HEAD` dans `PROMPT_DE_REPRISE.md` (alignement doc) | CLOS — HEAD `6d6e66d` | PR #390 |
 | 2026-12-20-suite7 | 2026-12-20 | `D-NET-COMPLETENESS-ISSUES` résolu (Option 1 : OUT inclus dans `contraintes`) ; `D-NET-LED-PIN-MAPPING` résolu (Lot B #384) | CLOS — HEAD `164eb34` | PRs #387, #388 |

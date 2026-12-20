@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.57
+**Version :** 8.58
 **Date :** 2026-12-20
-**Commit HEAD :** `3ff039b` (Merge pull request #392 from ahmedyoussef-b/docs/acter-dt-procedure-5-2026-12-20)
+**Commit HEAD :** `4fcead9` (Merge pull request #394 from ahmedyoussef-b/docs/dettes-git-branch-hygiene-maj-v2)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Derniere etape close :** Session 2026-12-20 (suite 9) — décision `(dt)` actée (Option A, PR #392) : `PROCEDURE_INTERACTION.md` §5 alignée (commit/push/PR/merge autorisés uniquement sur instruction explicite du prompt unitaire, garde-fous L50/R9) ; `D-PROCEDURE-5-VS-PRATIQUE` résolu. HEAD `3ff039b`.
-**Prochaine etape :** options v8.56 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon distant/P1001 hors portée). `(dt)` ACTÉ (PR #392), retiré de la liste.
+**Derniere etape close :** Session 2026-12-20 (suite 10) — `D-GIT-BRANCH-HYGIENE` : 21 branches mergées locales supprimées (`git branch -d`), MAJ dette partielle (PR #394, 17 branches restantes : master + 13 non-mergées + 3 refusées `-d`). HEAD `4fcead9`.
+**Prochaine etape :** options v8.57 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon distant/P1001 hors portée).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -317,6 +317,8 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.58 (2026-12-20, HEAD 4fcead9)** : `D-GIT-BRANCH-HYGIENE` — suppression 21 branches mergées locales (`git branch -d`, aucun `-D`, aucune action remote). 17 restantes : master + 13 non-mergées + 3 refusées `-d` (`docs/audit-freerouting`, `feat/v6-c-photo-search`, `fix/desktop-dev-server-lock` ; merged HEAD mais non mergées dans remote-tracking origin/*). 297 refs origin/* non touchées. Arbitrage coordinateur encore requis pour 13 non-mergées + 3 refusées + remote. Priorités v8.57 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon distant/P1001 hors portée).
 
 **Note v8.57 (2026-12-20, HEAD 3ff039b)** : décision `(dt)` ACTÉE (Option A, PR #392) ; `PROCEDURE_INTERACTION.md` §5 alignée ; `D-PROCEDURE-5-VS-PRATIQUE` résolu. Plus d'arbitrage `(dt)` en attente. Options restantes : (1) UI Valider emplacement — bloqué projet éligible ; (2) E2E check-kct — bloqué env ; (3) RAG topo reporté ; (4) Neon distant/P1001 hors portée.
 
