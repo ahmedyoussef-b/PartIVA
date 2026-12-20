@@ -269,10 +269,10 @@
 
 - **Statut :** Partiellement résolu (2026-12-20) — reste Active
 - **Cause (historique) :** branches issues de phases closes (V3, V4-A, V4-B, V5, V6, V8) non supprimées après merge, plus 2 branches de backup (`backup-dfb2dcf`, `backup-pre-rebase-e16`) et une branche au nom non conventionnel (`bonsoir`). Branche `refactor/v7-clean-ui` incluse (obsolète, mergée dans `master` et `origin/master`, aucun commit en avance — vérifié en 0-C-bis).
-- **Constat (2026-12-20) :** suppression locale de 21 branches mergées dans master via `git branch -d` (aucun `-D`, aucune action remote). Restent 17 branches locales : `master` + 13 non mergées + 3 refusées par `-d` (merged HEAD mais non mergées dans remote-tracking `origin/*` : `docs/audit-freerouting`, `feat/v6-c-photo-search`, `fix/desktop-dev-server-lock`). 297 refs `origin/*` non touchées.
+- **Constat (2026-12-20) :** suppression locale de 23 branches mergées dans master via `git branch -d` (21 + 2 récentes ; aucun `-D`, aucune action remote). Restent 17 branches locales : `master` + 13 non mergées + 3 refusées par `-d` (`docs/audit-freerouting`, `feat/v6-c-photo-search`, `fix/desktop-dev-server-lock` ; merged HEAD mais non mergées dans remote-tracking `origin/*`). 297 refs `origin/*` non touchées.
 - **Reste à faire :** arbitrage coordinateur sur les 13 non mergées (suppression ou conservation documentée) + les 3 refusées (décision `-D` ou conservation) ; nettoyage remote (`git push --delete`) non fait (hors périmètre, décision séparée).
 - **Bloquant :** Non.
-- **Référence :** vérification locale 2026-12-20 (suppression 21 branches, `git branch` final 17 branches).
+- **Référence :** vérification locale 2026-12-20 (suppression 23 branches, `git branch` final 17 branches).
 
 ---
 
