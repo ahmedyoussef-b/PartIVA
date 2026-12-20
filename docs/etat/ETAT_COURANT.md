@@ -1,9 +1,9 @@
 # ETAT COURANT DU PROJET
 
 **Date de mise a jour :** 2026-12-20
-**Derniere sous-etape :** Session 2026-12-20 (suite 6) — HEAD `5372df0`. 3 lots D-NET-COMPLETENESS-ISSUES (PR #383/#384/#385) ; D-NET-LED-PIN-MAPPING résolu ; D-NET-COMPLETENESS-ISSUES partiel (reste 2 orphelins U1.3/R3.1 sur `contraintes`, OUT exclu par `proposals.ts`, décision coordinateur requise).
+**Derniere sous-etape :** Session 2026-12-20 (suite 7) — HEAD `164eb34`. `D-NET-COMPLETENESS-ISSUES` résolu (Option 1 : PR #387 inclut OUT dans `contraintes`, doc PR #388) ; `D-NET-LED-PIN-MAPPING` résolu (Lot B #384).
 **Branche courante :** `master`
-**Prochaine etape :** (1) preuve UI Valider emplacement sur projet éligible CDC+composants validés (sans replay destructif) — bloqué projet éligible ; (2) E2E check-kct si kct+DB test dispo — bloqué env ; (3) RAG topologique C.1 reporté (corpus absent, Option A) ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` en attente (PROPOSÉ).
+**Prochaine etape :** options v8.54 §4 conservées (1 UI Valider emplacement sur projet éligible CDC+composants validés, sans replay destructif — bloqué projet éligible ; 2 E2E check-kct si kct+DB test dispo — bloqué env ; 3 RAG topologique C.1 reporté, corpus absent, Option A ; 4 Neon distant/P1001 hors portée ; 5 arbitrage coordinateur `(dt)` en attente, PROPOSÉ).
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
