@@ -235,3 +235,10 @@ Noms canoniques des fonctionnalités traitées, avec les sessions correspondante
 - **Perimetre :** resolution dettes Basse/NET (code+doc) + MAJ dettes.
 - **PRs :** #359 fix RAG doublon titre dedupe, #360 MAJ dette ; #361 fix NET gate vs status UI, #362 MAJ dette ; #363 fix NET conflict scope detail, #364 MAJ dette.
 - **Traces :** `PROMPT_DE_REPRISE.md` v8.48 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.
+
+### Session 2026-12-20 — requalification dettes stale (2026-12-20)
+
+- **Statut :** CLOS (HEAD `9d52e32`).
+- **Perimetre :** requalification doc de 4 dettes stale (aucune modification code) ; override Vercel rate-limit documenté (PR #366, décision coordinateur).
+- **PRs :** #366 requalifier D-NEXT-IMAGES-DOMAINS-DEPRECATED stale (override Vercel rate-limit, merge `ebe25f8`) ; #367 requalifier D-NET-DECOMPOSITION-DUP stale (merge `0c2b6ec`) ; #368 requalifier D-CLOUDINARY-KEY-LOGGED stale + correction texte upload.ts (merge `9d52e32`).
+- **Traces :** `PROMPT_DE_REPRISE.md` v8.49 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.
