@@ -1410,9 +1410,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-LOT1-PREREQUIS-E2` — Prérequis LOT 1 contradictoire avec la roadmap Phase E (Moyenne)
 
-- **Statut :** Active
-- **Cause :** LOT 1 exige « vérifier E.1 clos (2d85f1d) et E.2 clos (ou dire si non clos) ». Or `ROADMAP_EVOLUTION.md` §Phase E marque **E.2 (règles d'assemblage) à faire** ; seul E.1 est clos. Le prérequis ne peut pas être satisfait.
-- **Condition de resolution :** retirer E.2 des prérequis LOT 1 ou exécuter E.2 d'abord ; trancher par le coordinateur.
+- **Statut :** Résolu (obsolète — E.2 clos + LOT 1/chantier NET clos, constat 2026-12-20)
+- **Constat :** la dette signalait un prérequis LOT 1 impossible (« E.2 clos ou dire si non clos » alors qu'E.2 était marqué « à faire »). E.2 est désormais clos (ETAT_COURANT L24 : « MGF Phase E.2 (2026-12-16, clos code+tests+preuve script) »). Le chantier NET est clos post-clôture (2026-12-15) ; LOT 1 a été exécuté. La condition est donc obsolète.
+- **Cause historique :** contradiction temporaire entre prérequis LOT 1 et état roadmap E.2 avant exécution/clôture.
+- **Référence :** ETAT_COURANT L24 (E.2 clos) ; annotations post-clôture chantier NET (DETTES).
 
 ### `D-NET-PIN-DATA-ABSENT` — Pin Intelligence : données électriques indisponibles (Haute)
 
