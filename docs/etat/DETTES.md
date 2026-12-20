@@ -1430,9 +1430,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-RAG-DUP` — LOT 3 brancherait un RAG déjà branché (Moyenne)
 
-- **Statut :** Active
-- **Cause :** LOT 3/E.3-m demande « utiliser `searchRag('rag_spec')` et `searchRag('rag_cdc')` — amendement A3 ». Preuve inventaire : `generate-nets/route.ts:86` appelle déjà `searchRag('rag_spec', …)` et transmet `ragContext` à l'engine (L.101) ; `design-engine.ts:254-255` appelle déjà `rag_spec` et `rag_cdc`. Risque de double appel.
-- **Condition de resolution :** préciser si LOT 3 étend le contexte RAG existant ou crée un second chemin ; interdire le double appel dans la spec.
+- **Statut :** Résolu (obsolète — risque planning périmé, constat 2026-12-20)
+- **Constat :** la dette décrivait un risque futur (« LOT 3 brancherait un RAG déjà branché »). Le chantier NET est clos post-clôture (2026-12-15). Vérification code locale 2026-12-20 : `src/app/api/pcb/flux/generate-nets/route.ts` contient un seul appel `searchRag('rag_spec', ...)` ; `src/lib/pcb/design/design-engine.ts` contient un appel `searchRag('rag_spec', ...)` et un appel `searchRag('rag_cdc', ...)` distincts. Aucun double appel ajouté.
+- **Cause historique :** risque planning LOT 3/E.3-m avant clôture chantier NET.
+- **Référence :** vérification locale 2026-12-20 (`rg searchRag` sur les deux fichiers) ; annotations post-clôture chantier NET.
 
 ### `D-NET-KCT-DRC-DOUBLE` — LOT 3 introduirait le double moteur DRC (Moyenne)
 
