@@ -242,3 +242,10 @@ Noms canoniques des fonctionnalités traitées, avec les sessions correspondante
 - **Perimetre :** requalification doc de 4 dettes stale (aucune modification code) ; override Vercel rate-limit documenté (PR #366, décision coordinateur).
 - **PRs :** #366 requalifier D-NEXT-IMAGES-DOMAINS-DEPRECATED stale (override Vercel rate-limit, merge `ebe25f8`) ; #367 requalifier D-NET-DECOMPOSITION-DUP stale (merge `0c2b6ec`) ; #368 requalifier D-CLOUDINARY-KEY-LOGGED stale + correction texte upload.ts (merge `9d52e32`).
 - **Traces :** `PROMPT_DE_REPRISE.md` v8.49 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.
+
+### Session 2026-12-20 (suite 2) — requalification dettes NET stale (2026-12-20)
+
+- **Statut :** CLOS (HEAD `b8b97e9`).
+- **Perimetre :** requalification doc de 4 dettes NET stale (aucune modification code) + réconciliation contradiction ETAT_COURANT L48/L79.
+- **PRs :** #370 requalifier D-NET-DEBT-SOLD-FAUX stale (merge `f41f9d2`) ; #371 requalifier D-NET-LOT1-PREREQUIS-E2 stale (merge `ec6d729`) ; #372 requalifier D-NET-KCT-DRC-DOUBLE stale (merge `49f9eaf`) ; #373 requalifier D-NET-DECOUPLING-DISTANCE stale + réconciliation ETAT_COURANT L48 (merge `b8b97e9`).
+- **Traces :** `PROMPT_DE_REPRISE.md` v8.50 ; `docs/etat/ETAT_COURANT.md` ; `docs/etat/DETTES.md`.
