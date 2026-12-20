@@ -1,12 +1,12 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.49
+**Version :** 8.50
 **Date :** 2026-12-20
-**Commit HEAD :** `9d52e32` (Merge pull request #368 from ahmedyoussef-b/docs/dettes-cloudinary-key-logged-stale)
+**Commit HEAD :** `b8b97e9` (Merge pull request #373 from ahmedyoussef-b/docs/dettes-net-decoupling-distance-stale)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Derniere etape close :** Session 2026-12-20 — 4 dettes stale requalifiées : D-NEXT-IMAGES-DOMAINS-DEPRECATED (PR #366, override Vercel rate-limit), D-NET-DECOMPOSITION-DUP (PR #367), D-CLOUDINARY-KEY-LOGGED (PR #368, texte corrigé upload.ts). HEAD `9d52e32`.
+**Derniere etape close :** Session 2026-12-20 (suite 2) — 4 dettes NET stale requalifiées : D-NET-DEBT-SOLD-FAUX (PR #370), D-NET-LOT1-PREREQUIS-E2 (PR #371), D-NET-KCT-DRC-DOUBLE (PR #372), D-NET-DECOUPLING-DISTANCE (PR #373, réconciliation ETAT_COURANT L48). HEAD `b8b97e9`.
 **Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) — bloqué projet éligible ; (2) E2E check-kct si kct+DB test dispo — bloqué env ; (3) RAG topologique C.1 reporté jusqu'à constitution d'un corpus de paires placement initial->optimisé ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` (procédure §5 vs pratique PASSATION) en attente (statut PROPOSÉ).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
@@ -317,6 +317,8 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.50 (2026-12-20, HEAD b8b97e9)** : 4 dettes NET stale requalifiées (PR #370 D-NET-DEBT-SOLD-FAUX, PR #371 D-NET-LOT1-PREREQUIS-E2, PR #372 D-NET-KCT-DRC-DOUBLE, PR #373 D-NET-DECOUPLING-DISTANCE, réconciliation ETAT_COURANT L48). Cumul 2026-12-20 : 4 dettes stale requalifiées (PR #366/#367/#368) + 4 dettes NET stale requalifiées (PR #370-#373) = 8 dettes stale requalifiées. Contradiction ETAT_COURANT L48/L79 réconciliée (PR #373). Priorités (v8.49 §4 conservées) : (1) UI Valider emplacement — bloqué projet éligible ; (2) E2E check-kct — bloqué env ; (3) RAG topologique C.1 reporté (corpus absent, Option A) ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` en attente (PROPOSÉ).
 
 **Note v8.49 (2026-12-20, HEAD 9d52e32)** : 4 dettes stale requalifiées (PR #366 D-NEXT-IMAGES-DOMAINS-DEPRECATED, PR #367 D-NET-DECOMPOSITION-DUP, PR #368 D-CLOUDINARY-KEY-LOGGED). Override Vercel rate-limit documenté (PR #366, décision coordinateur explicite ; checks GitHub Actions/Sourcery verts). Correction texte upload.ts (3 logs CLOUDINARY différents, préfixes `UPLOAD-CLOUDINARY-REST*`, sans fuite `api_key`). Dettes actives notables inchangées. Priorités (v8.48 §4 conservées) : (1) UI Valider emplacement — bloqué projet éligible ; (2) E2E check-kct — bloqué env ; (3) RAG topologique reporté (corpus absent, Option A) ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` PROPOSÉ.
 

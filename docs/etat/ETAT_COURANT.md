@@ -1,7 +1,7 @@
 # ETAT COURANT DU PROJET
 
 **Date de mise a jour :** 2026-12-20
-**Derniere sous-etape :** Session 2026-12-20 — HEAD `9d52e32`. 4 dettes stale requalifiées (PR #366/#367/#368), override Vercel rate-limit documenté.
+**Derniere sous-etape :** Session 2026-12-20 (suite 2) — HEAD `b8b97e9`. 4 dettes NET stale requalifiées (PR #370-#373), réconciliation ETAT_COURANT L48.
 **Branche courante :** `master`
 **Prochaine etape :** (1) preuve UI Valider emplacement sur projet eligible CDC+composants valides (sans replay destructif) — bloque projet eligible ; (2) E2E check-kct si kct+DB test dispo — bloque env ; (3) RAG topologique C.1 reporte (corpus absent, Option A) ; (4) Neon distant/P1001 hors portee ; (5) arbitrage coordinateur `(dt)` en attente (PROPOSÉ).
 
