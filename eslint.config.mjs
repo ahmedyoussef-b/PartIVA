@@ -24,7 +24,7 @@ const compat = new FlatCompat({
 // D76 — le tableau est nommé avant l'export pour satisfaire
 // import/no-anonymous-default-export (eslint-plugin-import).
 const config = [
-  // Ignores globaux — convertis depuis .eslintignore (9 entrées)
+  // Ignores globaux (migration depuis l'ancien .eslintignore, supprimé)
   // + e2e/** (D69 point 1 : fixtures Playwright, pas du code React — les
   // règles react-hooks ne s'appliquent pas à l'API base.extend de Playwright).
   {
@@ -44,6 +44,7 @@ const config = [
       'next-env.d.ts',
       'e2e/**',
       'docs/app/**',
+      'docs/**',
       'test-results/**',
       'playwright-report/**',
       // E16-R1 — artefacts WASM vendored (occt-import-js, LGPL-2.1).
