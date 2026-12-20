@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.59
+**Version :** 8.60
 **Date :** 2026-12-20
-**Commit HEAD :** `8be2e79` (Merge pull request #396 from ahmedyoussef-b/docs/dettes-git-branch-hygiene-maj-v3)
+**Commit HEAD :** `e939e55` (Merge pull request #398 from ahmedyoussef-b/docs/dettes-git-branch-hygiene-decision-2026-12-20)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Derniere etape close :** Session 2026-12-20 (suite 11) — alignement doc sur HEAD réel `8be2e79` (PR #395 clôture v8.58 + PR #396 MAJ `D-GIT-BRANCH-HYGIENE` 23 suppressions / 17 restantes).
-**Prochaine etape :** options v8.58 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée). **Ajouter** : `D-GIT-BRANCH-HYGIENE` — arbitrage coordinateur en attente (Axe 1 : 13 non-mergées ; Axe 2 : 3 refusées `-d` ; remote hors périmètre).
+**Derniere etape close :** Session 2026-12-20 (suite 12) — `D-GIT-BRANCH-HYGIENE` : décision Axe 1=A / Axe 2=B documentée (PR #398, override Vercel rate-limit, merge `e939e55`). 17 branches locales restantes (master + 13 non-mergées + 3 refusées `-d`) ; 297 refs origin non touchées. HEAD `e939e55`.
+**Prochaine etape :** options v8.59 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -317,6 +317,8 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.60 (2026-12-20, HEAD e939e55)** : décision `D-GIT-BRANCH-HYGIENE` Axe 1=A / Axe 2=B documentée (PR #398, merge `e939e55`, override Vercel rate-limit) ; dette reste Partiellement résolu — Active (17 branches locales + 297 refs remote non touchées) ; reste : revue humaine 8 branches, arbitrage remote, décision PR ouvertes #11/#9/#27/#14. Priorités v8.59 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée).
 
 **Note v8.59 (2026-12-20, HEAD 8be2e79)** : alignement doc sur HEAD réel `8be2e79` (PR #395 clôture v8.58 + PR #396 MAJ `D-GIT-BRANCH-HYGIENE` 23 suppressions / 17 restantes). `D-GIT-BRANCH-HYGIENE` : 23 suppressions / 17 restantes (master + 13 non-mergées + 3 refusées `-d`) ; 297 refs origin/* non touchées ; arbitrage coordinateur requis (Axe 1 : 13 non-mergées ; Axe 2 : 3 refusées `-d` ; remote hors périmètre). Priorités v8.58 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée).
 
