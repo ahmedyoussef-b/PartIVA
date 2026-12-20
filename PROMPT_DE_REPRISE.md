@@ -1,12 +1,12 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.51
+**Version :** 8.52
 **Date :** 2026-12-20
-**Commit HEAD :** `261ceab` (Merge pull request #379 from ahmedyoussef-b/docs/cloture-session-2026-12-20-suite3-v851)
+**Commit HEAD :** `e345b2f` (Merge pull request #380 from ahmedyoussef-b/docs/fix-prompt-head-261ceab)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Derniere etape close :** Session 2026-12-20 (suite 3) — `D-ESLINT-IGNORE-DEPRECATED` résolu (PR #376 config + PR #377 dette) ; `D-GIT-BRANCH-HYGIENE` partiellement résolu (219 branches locales supprimées via `git branch -d`, 22 restantes, PR #378 MAJ dette). HEAD `b74e016`.
+**Derniere etape close :** Session 2026-12-20 (suite 4) — correction champ `Commit HEAD` (PR #380, HEAD `e345b2f`).
 **Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) — bloqué projet éligible ; (2) E2E check-kct si kct+DB test dispo — bloqué env ; (3) RAG topologique C.1 reporté jusqu'à constitution d'un corpus de paires placement initial->optimisé ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` (procédure §5 vs pratique PASSATION) en attente (statut PROPOSÉ).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
@@ -317,6 +317,8 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.52 (2026-12-20, HEAD e345b2f)** : correction champ `Commit HEAD` dans `PROMPT_DE_REPRISE.md` (PR #380) ; doc alignée HEAD `e345b2f`. Dettes actives inchangées. Priorités (conservées v8.51 §4) : (1) UI Valider emplacement — bloqué projet éligible ; (2) E2E check-kct — bloqué env ; (3) RAG topologique C.1 reporté (corpus absent, Option A) ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` en attente (PROPOSÉ).
 
 **Note v8.51 (2026-12-20, HEAD b74e016)** : `D-ESLINT-IGNORE-DEPRECATED` résolu (PR #376 config : migration `.eslintignore` → `eslint.config.mjs` ignores, ajout `docs/**`, aucun ignore retiré, lint EXIT 0 sans warning ; PR #377 MAJ dette). `D-GIT-BRANCH-HYGIENE` partiellement résolu (PR #378 MAJ dette) : 219 branches locales mergées supprimées via `git branch -d` (aucun `-D`, aucune action remote) ; restent 22 branches locales (master + 13 non mergées dont 4 PR ouvertes/1 rescue WIP + 8 cas particuliers) ; 281 refs `origin/*` non touchées. Cumul 2026-12-20 : 9 dettes stale requalifiées + `D-ESLINT-IGNORE-DEPRECATED` résolu + `D-GIT-BRANCH-HYGIENE` partiel. Priorités (conservées) : (1) UI Valider emplacement — bloqué projet éligible ; (2) E2E check-kct — bloqué env ; (3) RAG topologique C.1 reporté (corpus absent, Option A) ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` en attente (PROPOSÉ).
 
