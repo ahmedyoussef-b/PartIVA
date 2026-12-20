@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.61
+**Version :** 8.62
 **Date :** 2026-12-20
-**Commit HEAD :** `ca174d7` (Merge pull request #401 from ahmedyoussef-b/docs/cloture-session-2026-12-20-suite13-v861)
+**Commit HEAD :** `da300b8` (Merge pull request #402 from ahmedyoussef-b/docs/fix-prompt-head-ca174d7)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Derniere etape close :** Session 2026-12-20 (suite 13) — alignement champ `Commit HEAD` (PR #400, HEAD `92c0b68`).
-**Prochaine etape :** options v8.60 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée).
+**Derniere etape close :** Session 2026-12-20 (suite 14) — alignement champ `Commit HEAD` (PR #402, HEAD `da300b8`).
+**Prochaine etape :** options v8.61 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -317,6 +317,8 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.62 (2026-12-20, HEAD da300b8)** : alignement `Commit HEAD` sur HEAD réel `da300b8` (PR #402). Dettes actives inchangées. Priorités v8.61 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée).
 
 **Note v8.61 (2026-12-20, HEAD 92c0b68)** : alignement `Commit HEAD` sur HEAD réel `92c0b68` (PR #400). Dettes actives inchangées. Priorités v8.60 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée).
 

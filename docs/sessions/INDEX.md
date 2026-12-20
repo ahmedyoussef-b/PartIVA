@@ -10,6 +10,7 @@
 
 | ID | Date | Objet | Statut | Référence |
 |---|---|---|---|---|
+| 2026-12-20-suite14 | 2026-12-20 | Correction champ `Commit HEAD` du prompt de reprise (alignement doc) | CLOS — HEAD `da300b8` | PR #402 |
 | 2026-12-20-suite13 | 2026-12-20 | Correction champ `Commit HEAD` du prompt de reprise (alignement doc) | CLOS — HEAD `92c0b68` | PR #400 |
 | 2026-12-20-suite12 | 2026-12-20 | Décision Axe 1=A / Axe 2=B `D-GIT-BRANCH-HYGIENE` documentée (conservation) | CLOS — HEAD `e939e55` | PR #398 |
 | 2026-12-20-suite11 | 2026-12-20 | Alignement doc sur HEAD réel `8be2e79` (PR #395 clôture v8.58 + PR #396 MAJ `D-GIT-BRANCH-HYGIENE` 23 suppressions / 17 restantes) | CLOS — HEAD `8be2e79` | PRs #395, #396 |
