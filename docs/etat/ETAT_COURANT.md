@@ -1,9 +1,9 @@
 # ETAT COURANT DU PROJET
 
 **Date de mise a jour :** 2026-12-20
-**Derniere sous-etape :** Session 2026-12-20 (suite 9) — HEAD `3ff039b`. Décision `(dt)` actée (Option A, PR #392) : `PROCEDURE_INTERACTION.md` §5 alignée, `D-PROCEDURE-5-VS-PRATIQUE` résolu.
+**Derniere sous-etape :** Session 2026-12-20 (suite 10) — HEAD `4fcead9`. `D-GIT-BRANCH-HYGIENE` : 21 branches mergées locales supprimées (`git branch -d`), 17 restantes (master + 13 non-mergées + 3 refusées `-d`), MAJ dette partielle (PR #394).
 **Branche courante :** `master`
-**Prochaine etape :** (1) UI Valider emplacement sur projet éligible CDC+composants validés, sans replay destructif — bloqué projet éligible ; (2) E2E check-kct si kct+DB test dispo — bloqué env ; (3) RAG topologique C.1 reporté, corpus absent, Option A ; (4) Neon distant/P1001 hors portée. (`(dt)` acté, PR #392).
+**Prochaine etape :** options v8.57 §4 conservées (1 UI Valider emplacement sur projet éligible CDC+composants validés, sans replay destructif — bloqué projet éligible ; 2 E2E check-kct si kct+DB test dispo — bloqué env ; 3 RAG topologique C.1 reporté, corpus absent, Option A ; 4 Neon distant/P1001 hors portée).
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
