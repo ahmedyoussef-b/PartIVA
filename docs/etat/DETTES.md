@@ -265,14 +265,14 @@
 
 ---
 
-### `D-GIT-BRANCH-HYGIENE` — 14 branches locales résiduelles
+### `D-GIT-BRANCH-HYGIENE` — Hygiène branches locales (résiduelles post-merge)
 
-- **Statut :** Active
-- **Cause :** branches issues de phases closes (V3, V4-A, V4-B, V5, V6, V8) non supprimées après merge, plus 2 branches de backup (`backup-dfb2dcf`, `backup-pre-rebase-e16`) et une branche au nom non conventionnel (`bonsoir`). Branche `refactor/v7-clean-ui` incluse (obsolète, mergée dans `master` et `origin/master`, aucun commit en avance — vérifié en 0-C-bis).
-- **Périmètre :** `git branch` local (et vérification `origin` correspondant).
-- **Effort estimé :** Faible (audit + suppression sélective, une session).
+- **Statut :** Partiellement résolu (2026-12-20) — reste Active
+- **Cause (historique) :** branches issues de phases closes (V3, V4-A, V4-B, V5, V6, V8) non supprimées après merge, plus 2 branches de backup (`backup-dfb2dcf`, `backup-pre-rebase-e16`) et une branche au nom non conventionnel (`bonsoir`). Branche `refactor/v7-clean-ui` incluse (obsolète, mergée dans `master` et `origin/master`, aucun commit en avance — vérifié en 0-C-bis).
+- **Constat (2026-12-20) :** suppression locale de 219 branches mergées dans master via `git branch -d` (aucun `-D`, aucune action remote). Restent 22 branches locales : `master` + 13 non mergées (dont 4 avec PR ouverte, 1 rescue WIP) + 8 cas particuliers/exclusions (tracking inhabituel, ahead/behind, remote gone, `feat/v6-c-photo-search` refusée par `-d` car non mergée dans son remote tracking). 281 refs `origin/*` non touchées.
+- **Reste à faire :** arbitrage coordinateur sur les 13 non mergées (suppression ou conservation documentée) + les 8 cas particuliers ; nettoyage remote (`git push --delete`) non fait (hors périmètre, décision séparée).
 - **Bloquant :** Non.
-- **Condition de résolution :** chaque branche est soit supprimée (si mergée et sans usage), soit documentée comme conservée avec motif. Preuve : `git branch` final + justification par branche.
+- **Référence :** vérification locale 2026-12-20 (suppression 219 branches, `git branch` final).
 
 ---
 
