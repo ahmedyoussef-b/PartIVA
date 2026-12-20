@@ -77,7 +77,7 @@ Structure obligatoire :
 
 ```
 === PROMPT UNITAIRE — <étape> ===
-RÔLE : IA interne. Aucun commit. Aucun push.
+RÔLE : IA interne. Aucun commit/push/PR/merge sauf instruction explicite du prompt unitaire. Si autorisé : preuves brutes L50/R9, 1 commit = 1 périmètre, checks bloquants verts avant merge, STOP + log brut si check bloquant (pas de merge), pas de push direct sur master.
 PRÉREQUIS : <étape précédente close>.
 CONTRAINTE : <périmètre>.
 
