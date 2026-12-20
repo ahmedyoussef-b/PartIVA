@@ -10,6 +10,7 @@
 
 | ID | Date | Objet | Statut | Référence |
 |---|---|---|---|---|
+| 2026-12-20-suite8 | 2026-12-20 | Correction champ `Commit HEAD` dans `PROMPT_DE_REPRISE.md` (alignement doc) | CLOS — HEAD `6d6e66d` | PR #390 |
 | 2026-12-20-suite7 | 2026-12-20 | `D-NET-COMPLETENESS-ISSUES` résolu (Option 1 : OUT inclus dans `contraintes`) ; `D-NET-LED-PIN-MAPPING` résolu (Lot B #384) | CLOS — HEAD `164eb34` | PRs #387, #388 |
 | 2026-12-20-suite6 | 2026-12-20 | 3 lots D-NET-COMPLETENESS-ISSUES (Lot A fixture R3 + tests, Lot B mapping D1 A/K->1/2, Lot C doc dette) ; D-NET-LED-PIN-MAPPING résolu ; D-NET-COMPLETENESS-ISSUES partiel | CLOS — HEAD `5372df0` | PRs #383, #384, #385 |
 | 2026-12-20-suite5 | 2026-12-20 | Alignement doc v8.53 + inventaire dettes actives (aucun quick win propre) | CLOS — HEAD `75c310c` | PR #381 |
