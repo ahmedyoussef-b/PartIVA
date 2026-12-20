@@ -10,6 +10,7 @@
 
 | ID | Date | Objet | Statut | Référence |
 |---|---|---|---|---|
+| 2026-12-20-suite11 | 2026-12-20 | Alignement doc sur HEAD réel `8be2e79` (PR #395 clôture v8.58 + PR #396 MAJ `D-GIT-BRANCH-HYGIENE` 23 suppressions / 17 restantes) | CLOS — HEAD `8be2e79` | PRs #395, #396 |
 | 2026-12-20-suite10 | 2026-12-20 | Hygiène branches locales : 21 mergées supprimées (`git branch -d`), 17 restantes, MAJ dette partielle | CLOS — HEAD `4fcead9` | PR #394 |
 | 2026-12-20-suite9 | 2026-12-20 | Décision `(dt)` actée (Option A) : §5 procédure alignée, `D-PROCEDURE-5-VS-PRATIQUE` résolu | CLOS — HEAD `3ff039b` | PR #392 |
 | 2026-12-20-suite8 | 2026-12-20 | Correction champ `Commit HEAD` dans `PROMPT_DE_REPRISE.md` (alignement doc) | CLOS — HEAD `6d6e66d` | PR #390 |
