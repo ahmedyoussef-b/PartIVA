@@ -1595,13 +1595,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-COMPLETENESS-ISSUES` — 4 issues de complétude du gate LOT 4 (Basse)
 
-- **Statut :** Partiellement résolu (2026-12-20) — reste Active
+- **Statut :** Résolu (2026-12-20, Option 1 / PR #387)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Documentation LOT 8-a/b (2026-12-15) :** 4 issues de complétude du gate LOT 4 (mesurées) : pins non connectées dans la variante `contraintes` = `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). Cause : la proposition `contraintes` exclut OUT/LED_A, donc ces pins restent non connectées ; `gate.ok=false` et `approve` refuse 422 (échec documenté, pas masqué). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
 - **Cause (2026-12-15, LOT 5 v2) :** gate LOT 4 : `completenessIssues=4`. Proposition `contraintes` exclut OUT/LED_A ; pins non connectées dans cette variante : `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). `gate.ok=false`, route `approve` refuse 422 — échec documenté.
-- **Constat (2026-12-20) :** Lot A (PR #383, merge `1ccae6f`) a corrigé la topologie R3 dans la fixture locale (`OUT={U1.3,R3.1}`, `LED_A={R3.2,D1.A}`, R3.1 retiré de `VCC_5V` ; fixture `data/` gitignored). Lot B (PR #384, merge `adb4bd8`) a résolu le mapping D1 A/K→pads 1/2 (table sourcée KiCad, `src/lib/net/pin-mapping.ts`, normalisation dans `src/lib/net/inference.ts`). Résultat prouvé (script déterministe, no-LLM) : `simplicite`/`routage` gate.ok=true, completenessIssues=0 ; `contraintes` gate.ok=false, completenessIssues=2 (U1.3, R3.1 orphelins car `proposals.ts` L99-L101 exclut OUT par nom). D1.1/D1.2 (pads réels ; alias D1.A/D1.K mappés en Lot B) ne sont plus orphelins.
-- **Reste à faire :** décider du sort de la variante `contraintes` (OUT exclu par règle existante `proposals.ts` L99-L101) : inclure OUT dans la variante contraintes, accepter explicitement les 2 orphelins U1.3/R3.1 avec justification tracée, ou requalifier la règle de gate pour ne pas pénaliser cette variante.
-- **Référence :** PR #383 (Lot A, tests/fixture R3), PR #384 (Lot B, mapping D1), preuve script déterministe 2026-12-20.
+- **Résolution (2026-12-20) :** Lot A (PR #383, merge `1ccae6f`) a corrigé la topologie R3 dans la fixture locale (`OUT={U1.3,R3.1}`, `LED_A={R3.2,D1.A}`, R3.1 retiré de `VCC_5V` ; fixture `data/` gitignored). Lot B (PR #384, merge `adb4bd8`) a résolu le mapping D1 A/K→pads 1/2 (table sourcée KiCad, `src/lib/net/pin-mapping.ts`, normalisation dans `src/lib/net/inference.ts`). Option 1 (décision coordinateur, PR #387, merge `9ad35d0`) : suppression du filtre `c.net !== 'OUT'` dans `proposals.ts` (filtre duplicate-pins conservé) — OUT={U1.3,R3.1} non multi-net, exclusion par nom injustifiée.
+- **Preuve (script déterministe, no-LLM) :** `simplicite`/`routage`/`contraintes` gate.ok=true, completenessIssues=0 (toutes pins connectées). D1.1/D1.2 (pads réels ; alias D1.A/D1.K mappés en Lot B) ne sont plus orphelins ; U1.3/R3.1 ne sont plus orphelins (OUT inclus).
+- **Référence :** PR #383 (Lot A), PR #384 (Lot B), PR #387 (Option 1).
 
 ### `D-NET-CONFLICT-SCOPE` — Scope du contrôle conflict (proposition vs graphe) (Basse)
 
