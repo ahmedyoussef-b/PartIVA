@@ -1,9 +1,9 @@
 # ETAT COURANT DU PROJET
 
 **Date de mise a jour :** 2026-12-20
-**Derniere sous-etape :** Session 2026-12-20 (suite 8) — HEAD `6d6e66d`. Alignement champ `Commit HEAD` dans `PROMPT_DE_REPRISE.md` (PR #390).
+**Derniere sous-etape :** Session 2026-12-20 (suite 9) — HEAD `3ff039b`. Décision `(dt)` actée (Option A, PR #392) : `PROCEDURE_INTERACTION.md` §5 alignée, `D-PROCEDURE-5-VS-PRATIQUE` résolu.
 **Branche courante :** `master`
-**Prochaine etape :** options v8.55 §4 conservées (1 UI Valider emplacement sur projet éligible CDC+composants validés, sans replay destructif — bloqué projet éligible ; 2 E2E check-kct si kct+DB test dispo — bloqué env ; 3 RAG topologique C.1 reporté, corpus absent, Option A ; 4 Neon distant/P1001 hors portée ; 5 arbitrage coordinateur `(dt)` en attente, PROPOSÉ).
+**Prochaine etape :** (1) UI Valider emplacement sur projet éligible CDC+composants validés, sans replay destructif — bloqué projet éligible ; (2) E2E check-kct si kct+DB test dispo — bloqué env ; (3) RAG topologique C.1 reporté, corpus absent, Option A ; (4) Neon distant/P1001 hors portée. (`(dt)` acté, PR #392).
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
