@@ -10,6 +10,7 @@
 
 | ID | Date | Objet | Statut | Référence |
 |---|---|---|---|---|
+| 2026-12-20-suite5 | 2026-12-20 | Alignement doc v8.53 + inventaire dettes actives (aucun quick win propre) | CLOS — HEAD `75c310c` | PR #381 |
 | 2026-12-20-suite4 | 2026-12-20 | Correction champ Commit HEAD PROMPT_DE_REPRISE (alignement doc) | CLOS — HEAD `e345b2f` | PR #380 |
 | 2026-12-20-suite3 | 2026-12-20 | ESLint ignore deprecated + hygiène branches locales (audit+suppression mergées+MAJ dette) | CLOS — HEAD `b74e016` | PRs #376, #377, #378 |
 
