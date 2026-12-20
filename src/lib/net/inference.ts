@@ -10,6 +10,7 @@ import { searchRag } from '@/lib/rag/store';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
 import { NEEDS_REVIEW, type ElectricalGraph } from './graph';
 import type { NormalizedProject } from './integration';
+import { normalizePinAliases } from './pin-mapping';
 
 export interface Evidence {
   source: 'graph' | 'rag' | 'llm';
@@ -57,7 +58,11 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
   const ragHits: Array<{ title: string; section: string; score: number }> = [];
   let ragContext = '';
   try {
-    const spec = await searchRag('rag_spec', 'netlist connection inference decoupling power ground LED', 5);
+    const spec = await searchRag(
+      'rag_spec',
+      'netlist connection inference decoupling power ground LED',
+      5,
+    );
     const cdc = await searchRag('rag_cdc', 'LED flasher circuit connections resistor MCU', 3);
     for (const h of [...spec, ...cdc]) {
       ragHits.push({ title: h.document.title, section: h.chunk.section, score: h.score });
@@ -70,16 +75,28 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
   }
 
   // Candidats de base = connexions déjà présentes dans le graphe (source A).
-  const candidates: ConnectionCandidate[] = graph.nets.map((net, i) => ({
-    id: `infer:${projectId}:${i}`,
-    net: net.net_name,
-    pins: net.member_pin_ids.map((id) => id.split(':').slice(2).join('.')),
-    evidence: [
-      { source: 'graph', detail: net.origin },
-      ...(ragHits.length ? [{ source: 'rag' as const, detail: ragHits[0]!.title }] : []),
-    ],
-    status: 'proposed',
-  }));
+  const candidates: ConnectionCandidate[] = graph.nets.map((net, i) => {
+    const rawPins = net.member_pin_ids.map((id) => id.split(':').slice(2).join('.'));
+    const norm = normalizePinAliases(rawPins);
+    return {
+      id: `infer:${projectId}:${i}`,
+      net: net.net_name,
+      pins: norm.pins,
+      evidence: [
+        { source: 'graph', detail: net.origin },
+        ...(norm.mappings.length > 0
+          ? [
+              {
+                source: 'graph' as const,
+                detail: `pin_mapping: ${norm.mappings.map((m) => `${m.from}->${m.to}`).join(', ')} (${norm.mappings[0]!.source})`,
+              },
+            ]
+          : []),
+        ...(ragHits.length ? [{ source: 'rag' as const, detail: ragHits[0]!.title }] : []),
+      ],
+      status: 'proposed',
+    };
+  });
 
   let source: 'llm' | 'graph' = 'graph';
   if (guard.ok && input.useLlm !== false) {
@@ -98,17 +115,29 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
         maxTokens: 1024,
         temperature: 0,
       });
-      const parsed = JSON.parse(llm.content) as { nets?: Array<{ name?: string; pins?: string[] }> };
+      const parsed = JSON.parse(llm.content) as {
+        nets?: Array<{ name?: string; pins?: string[] }>;
+      };
       for (const candidate of parsed.nets ?? []) {
         if (!candidate.name || !Array.isArray(candidate.pins)) continue;
         const known = graph.nets.find((n) => n.net_name === candidate.name);
         if (known) continue; // ne jamais écraser une connexion approuvée
+        const rawPins = candidate.pins.map(String);
+        const norm = normalizePinAliases(rawPins);
         candidates.push({
           id: `infer:${projectId}:llm:${candidate.name}`,
           net: candidate.name,
-          pins: candidate.pins.map(String),
+          pins: norm.pins,
           evidence: [
             { source: 'llm', detail: `${llm.provider}/${llm.model}` },
+            ...(norm.mappings.length > 0
+              ? [
+                  {
+                    source: 'graph' as const,
+                    detail: `pin_mapping: ${norm.mappings.map((m) => `${m.from}->${m.to}`).join(', ')} (${norm.mappings[0]!.source})`,
+                  },
+                ]
+              : []),
             ...(ragHits.length ? [{ source: 'rag' as const, detail: ragHits[0]!.title }] : []),
           ],
           status: NEEDS_REVIEW,
@@ -121,10 +150,11 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
   }
   guard.release();
 
-  // LED mapping symbole (K/A) vs empreinte (1/2) — jamais résolu par invention.
+  // LED mapping symbole (K/A) vs empreinte (1/2).
+  // Mapping sourcé (KiCad LED_THT: pad 1 rect=cathode/K, pad 2 circle=anode/A) appliqué
+  // aux candidats via normalizePinAliases(). On n'émet needs_review que si un symbole
+  // reste sans mapping sourcé.
   const ledRefs = graph.components.filter((c) => /^D/.test(c.reference)).map((c) => c.reference);
-  // DESIGN1 référence les broches LED par K/A ; l'empreinte KiCad donne des
-  // numéros 1/2. On compare les deux espaces sans inventer de correspondance.
   const symbolicFromNets = new Set<string>();
   for (const net of graph.nets) {
     for (const pinId of net.member_pin_ids) {
@@ -135,22 +165,31 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
       }
     }
   }
-  const numericLedPins = graph.pins.filter((p) =>
-    ledRefs.some((ref) => p.component_id.endsWith(':' + ref)) && /^\d+$/.test(p.pin_number),
+  const numericLedPins = graph.pins.filter(
+    (p) => ledRefs.some((ref) => p.component_id.endsWith(':' + ref)) && /^\d+$/.test(p.pin_number),
   );
   if (symbolicFromNets.size > 0 && numericLedPins.length > 0) {
-    needsReview.push({
-      type: 'led_pin_mapping',
-      detail: `${[...symbolicFromNets].join(',')} (DESIGN1) vs ${numericLedPins.map((p) => p.pin_number).join(',')} (kicad_mod) — mapping non résolu`,
-      status: NEEDS_REVIEW,
-    });
+    const unresolved = [...symbolicFromNets].filter(
+      (s) => !normalizePinAliases([s]).mappings.length,
+    );
+    if (unresolved.length > 0) {
+      needsReview.push({
+        type: 'led_pin_mapping',
+        detail: `${unresolved.join(',')} (DESIGN1) vs ${numericLedPins.map((p) => p.pin_number).join(',')} (kicad_mod) — mapping non résolu`,
+        status: NEEDS_REVIEW,
+      });
+    }
+    // sinon: tous les symboliques ont un mapping sourcé (appliqué aux candidats) => pas de needs_review.
   }
 
-  if (/\bLDO\b/i.test(`${design.specSummary?.description ?? ''} ${input.projectDescription ?? ''}`) &&
-      !graph.components.some((c) => /^LDO|U\d+.*ldo/i.test(c.reference))) {
+  if (
+    /\bLDO\b/i.test(`${design.specSummary?.description ?? ''} ${input.projectDescription ?? ''}`) &&
+    !graph.components.some((c) => /^LDO|U\d+.*ldo/i.test(c.reference))
+  ) {
     needsReview.push({
       type: 'ldo_absent',
-      detail: 'LDO mentionné dans la description mais absent du graphe (8 composants) — aucune connexion inférée',
+      detail:
+        'LDO mentionné dans la description mais absent du graphe (8 composants) — aucune connexion inférée',
       status: NEEDS_REVIEW,
     });
   }
@@ -158,7 +197,8 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
   if (graph.pins.length > 0 && graph.pins.every((p) => p.voltage_limits === null)) {
     needsReview.push({
       type: 'voltage_absent',
-      detail: 'voltage_limits absent sur toutes les broches (D-NET-PIN-DATA-ABSENT) — compatibilité non vérifiable',
+      detail:
+        'voltage_limits absent sur toutes les broches (D-NET-PIN-DATA-ABSENT) — compatibilité non vérifiable',
       status: NEEDS_REVIEW,
     });
   }

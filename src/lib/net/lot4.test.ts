@@ -126,17 +126,18 @@ describe('LOT 4 / E.3-i + E.3-j - compileNetlist / gate R1', () => {
     const { design, graph, proposals, verifications } = await fixture();
     const i = proposals.findIndex((p) => p.status === 'validated');
     const compiled = compileNetlist(design.projectId, proposals[i]!, graph, verifications[i]!);
-    // Lot A corrige R3 (R3.1 retire de VCC_5V, OUT={U1.3,R3.1}, LED_A={R3.2,D1.A}).
-    // Restent 4 orphelins sur la variante contraintes (OUT exclu par nom + D1 alias A/K non mappe Lot B):
-    // U1.3, R3.1 (car OUT exclu) + D1.1, D1.2 (alias A/K vs pads 1/2).
-    expect(compiled.gate.completenessIssues).toBe(4);
+    // Lot A: R3 corrige (R3.1 retire de VCC_5V, OUT={U1.3,R3.1}, LED_A={R3.2,D1.A}).
+    // Lot B: mapping sourcé D1.A/K -> D1.2/D1.1 (KiCad LED_THT pad1 rect=cathode, pad2 circle=anode).
+    // Variante contraintes: OUT reste exclu par règle proposals.ts (nom) => U1.3 + R3.1 orphelins.
+    // D1.1/D1.2 ne sont plus orphelins grâce au mapping.
+    expect(compiled.gate.completenessIssues).toBe(2);
+    expect(compiled.gate.errors).toEqual([]);
     const issues = JSON.stringify(compiled.gate.errors) + JSON.stringify(compiled.gate.warnings);
-    // Gate reste non-ok tant que D1 mapping (Lot B) + regle OUT/contraintes non resolus.
+    // Gate non-ok car completeness != 0 (OUT exclu sur variante contraintes).
     expect(compiled.gate.ok).toBe(false);
     expect(['pass', 'fail', 'needs_review']).toContain(compiled.gate.compatibility);
     expect(['pass', 'fail', 'needs_review']).toContain(compiled.gate.constraints);
     expect(['pass', 'fail', 'needs_review']).toContain(compiled.gate.traceability);
-    // sanity: erreurs/warnings sont des strings (pas de crash)
     expect(typeof issues).toBe('string');
   });
 
