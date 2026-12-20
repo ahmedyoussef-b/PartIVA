@@ -1460,9 +1460,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-DECOMPOSITION-DUP` — Nouveau module graphe vs enrichment de nets-generation (Basse)
 
-- **Statut :** Active
-- **Cause :** LOT 1 demande « créer `src/lib/net/graph.ts` … `buildElectricalGraph` » et en même temps « ne pas dupliquer `nets-generation.ts` — enrichir ». Les deux instructions peuvent produire deux représentations concurrentes du graphe nets.
-- **Condition de resolution :** spécifier que `graph.ts` est la source unique et que `nets-generation.ts` la consomme (ou l'inverse) avant LOT 1. **Résolue en LOT 1** : `graph.ts` source unique, `nets-generation.ts` l'importe via `withGraph`.
+- **Statut :** Résolu (obsolète — contradiction interne, déjà résolu en LOT 1, constat 2026-12-20)
+- **Constat :** le bloc marquait `Active` tout en portant déjà "Résolue en LOT 1 : graph.ts source unique, nets-generation.ts l'importe via withGraph". Preuve code : `src/lib/net/graph.ts` définit `buildElectricalGraph` (source unique, commentaire « ne duplique pas le graphe ») ; `src/lib/net/generation.ts` consomme la couche nets existante.
+- **Cause historique :** risque de double représentation graphe lors du cadrage LOT 1.
+- **Référence :** vérification locale 2026-12-20.
 
 ## Note de synthèse NET (post-clôture 2026-12-15)
 
