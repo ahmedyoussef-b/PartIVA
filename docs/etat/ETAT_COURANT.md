@@ -1,7 +1,7 @@
 # ETAT COURANT DU PROJET
 
 **Date de mise a jour :** 2026-12-20
-**Derniere sous-etape :** Session 2026-12-20 (suite 3) — HEAD `b74e016`. `D-ESLINT-IGNORE-DEPRECATED` résolu (PR #376 config + PR #377 dette). `D-GIT-BRANCH-HYGIENE` partiellement résolu (219 branches locales mergées supprimées via `git branch -d`, 22 restantes ; PR #378 MAJ dette). Dette non clôturée (reste Active/partielle).
+**Derniere sous-etape :** Session 2026-12-20 (suite 4) — HEAD `e345b2f`. Correction champ `Commit HEAD` dans PROMPT_DE_REPRISE (PR #380).
 **Branche courante :** `master`
 **Prochaine etape :** (1) preuve UI Valider emplacement sur projet éligible CDC+composants validés (sans replay destructif) — bloqué projet éligible ; (2) E2E check-kct si kct+DB test dispo — bloqué env ; (3) RAG topologique C.1 reporté (corpus absent, Option A) ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` en attente (PROPOSÉ).
 
