@@ -1441,9 +1441,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-DEBT-SOLD-FAUX` — Solarisation partielle de `D-RAG-M1-M2-NON-BRANCHE` (Moyenne)
 
-- **Statut :** Active
-- **Cause :** le tableau §8 annonce « `D-RAG-M1-M2-NON-BRANCHE` soldée (partiel, M4 branché, M1/M2 encore absent) ». Le périmètre de la dette est **M1/M2** (`analyze/route.ts`, `requirements/compile/route.ts`) ; l'inventaire confirme l'absence de `searchRag` dans ces deux routes. Brancher M4 (déjà fait) ne solde pas une dette M1/M2.
-- **Condition de resolution :** maintenir la dette ouverte jusqu'à preuve de `searchRag` dans `analyze` et `compile`, ou la requalifier explicitement en dette M4 séparée.
+- **Statut :** Résolu (obsolète — condition satisfaite par CDC-2, constat 2026-12-20)
+- **Constat :** la dette demandait de maintenir `D-RAG-M1-M2-NON-BRANCHE` ouverte jusqu'à preuve de `searchRag` dans `analyze` et `compile`. `D-RAG-M1-M2-NON-BRANCHE` est maintenant `Soldee (2026-12-15, CDC-2)` avec preuve code : `src/app/api/pcb/analyze/route.ts` appelle `searchRag('rag_cdc', ...)` ; `src/app/api/pcb/requirements/compile/route.ts` appelle `searchRag('rag_spec', ...)`. La condition est donc satisfaite.
+- **Cause historique :** annonce prématurée de « soldée partielle M4 » alors que M1/M2 n'étaient pas encore branchés.
+- **Référence :** DETTES `D-RAG-M1-M2-NON-BRANCHE` ; vérification locale 2026-12-20.
 
 ### `D-NET-VALIDATION-TEST-NON-PROUVE` - Test direct validateLlmNetlist (soldee)
 
