@@ -2128,8 +2128,9 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-PROCEDURE-5-VS-PRATIQUE` - Procedure §5 interdit commit/push vs pratique PASSATION autorise PR/merge
 
-- **Statut :** Active
+- **Statut :** Résolu (2026-12-20, décision (dt) Option A actée)
 - **Severite :** Basse
 - **Constat (2026-12-19, SYNC-DOC-2026-12-19) :** `docs/gouvernance/PROCEDURE_INTERACTION.md` §5 indique "Aucun commit. Aucun push" dans le format prompt unitaire ; la pratique observee (PASSATION 2026-12-19) autorise branche/commit/push/PR/checks/merge par lot avec preuves L50/R9.
 - **Impact :** divergence procedure/pratique pouvant brouiller les instructions executeur/relecteur.
 - **Condition de resolution :** arbitrage coordinateur puis mise a jour coherente de PROCEDURE_INTERACTION.md (ou de PASSATION) — sans modification unilaterale.
+- **Résolution :** procédure §5 alignée (commit/push/PR/merge autorisés uniquement sur instruction explicite du prompt unitaire, garde-fous L50/R9) ; cohérence procédure/pratique rétablie.
