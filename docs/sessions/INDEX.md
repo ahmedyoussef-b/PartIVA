@@ -6,6 +6,12 @@
 
 ---
 
+## 0. Sessions récentes (2026-12)
+
+| ID | Date | Objet | Statut | Référence |
+|---|---|---|---|---|
+| 2026-12-20-suite3 | 2026-12-20 | ESLint ignore deprecated + hygiène branches locales (audit+suppression mergées+MAJ dette) | CLOS — HEAD `b74e016` | PRs #376, #377, #378 |
+
 ## 1. Sessions documentées (E17 → E29 — historique conservé)
 
 | ID | Date | Objectif | Fonctionnalités | Statut | Rapport |
