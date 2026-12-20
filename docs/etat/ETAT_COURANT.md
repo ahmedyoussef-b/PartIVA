@@ -45,7 +45,7 @@
 - `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — fallback graphe prouvé, LLM non relancé.
 - `D-NET-UI-CAPTURE-NON-BROWSER` (Basse) — preuve HTML persistée, pas de capture PNG navigateur/Tauri.
 - A1/A6 non validés (`D-NET-A1-A7-NON-VALIDES`) — pas d’endpoints NET supplémentaires, pas de table Prisma NET.
-- `D-NET-DECOUPLING-DISTANCE` (Moyenne) — écart placement (C2↔U1 21.63 mm > 5 mm), remontée MGF faite (O4) via `D-MGF-DECOUPLING-DISTANCE` (active côté MGF ; trace NET conservée).
+- `D-NET-DECOUPLING-DISTANCE` (Moyenne) — écart placement (C2↔U1 21.63 mm > 5 mm), remontée MGF faite (O4) via `D-MGF-DECOUPLING-DISTANCE` (clos côté MGF, runtime pin-à-pin fait foi ; trace NET requalifiée résolue, constat 2026-12-20).
 
 **Prochaine étape (séquentiel R2) :** pipeline RAG-ELK LOT1-LOT5 clos. Suite à arbitrer. (O1/CDC-2/O3/O4/O8-a/b/CDC-3/CDC-4/CDC-5/CDC-6/CDC-7/RAG-ELK-LOT1/LOT2/LOT3/LOT4/LOT5 clos.)
 **Tests :** `npm run typecheck` ✅ · `npm run lint` ✅ · `prettier --check` ✅ (tous fichiers) · validation Playwright responsive admin sur 3 formats (mobile 390×844, tablette 768×1024, desktop 1440×900) — 0 overflow horizontal · 0 erreur console · tiroir mobile ouvert/fermé · captures ×2 clair/sombre.

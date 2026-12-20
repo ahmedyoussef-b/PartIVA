@@ -1564,11 +1564,10 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-DECOUPLING-DISTANCE` — C2 à 21,63 mm de U1 (> 5 mm, règle DESIGN1) (Moyenne)
 
-- **Statut :** Active
-- **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
-- **Remontée MGF (O4, 2026-12-15) :** remontée au chantier MGF via `D-MGF-DECOUPLING-DISTANCE`. Reste active côté NET (traçabilité), traitée côté MGF.
-- **Cause (2026-12-15) :** la distance centre-à-centre C2—U1 mesurée depuis `DESIGN1.placement` est 21,63 mm, alors que la règle DESIGN1 exige ≤ 5 mm. Écart de **placement** (chantier MGF), pas de netlist ; tracé dans le rapport de vérification LOT 4 sans correction inventée.
-- **Condition de resolution :** corriger le placement MGF (C2 près de U1) puis rejouer la mesure dans le rapport de vérification.
+- **Statut :** Résolu (obsolète — côté MGF clos, constat 2026-12-20)
+- **Constat :** la dette côté NET était conservée pour traçabilité (« traitée côté MGF »). `D-MGF-DECOUPLING-DISTANCE` est clos (ETAT_COURANT L79 : « close (runtime pin-à-pin fait foi) »). La mesure de distance C2↔U1 relève du placement MGF ; le côté NET n'a plus d'action propre. Aucune mesure replay LOT 4 n'a été refaite.
+- **Cause historique :** écart placement C2↔U1 21,63 mm > 5 mm (règle DESIGN1), remonté MGF via `D-MGF-DECOUPLING-DISTANCE` (O4, 2026-12-15).
+- **Référence :** `D-MGF-DECOUPLING-DISTANCE` (clos) ; ETAT_COURANT L79 ; vérification locale 2026-12-20.
 
 ### `D-NET-INFERENCE-LLM-NON-PROUVE` — Inférence LLM non prouvée en runtime (Moyenne)
 
