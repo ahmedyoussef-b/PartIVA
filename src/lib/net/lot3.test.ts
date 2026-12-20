@@ -70,7 +70,7 @@ describe('LOT 3 / E.3-m — inferConnections', () => {
     g1.release();
   });
 
-  it('3. LED mapping non résolu -> needs_review (pas d’invention)', async () => {
+  it('3. LED mapping symbole A/K -> pads 1/2 resolu par table sourcee (pas d’invention)', async () => {
     const { design, graph, normalized } = await fixture();
     const r = await inferConnections({
       projectId: design.projectId,
@@ -79,9 +79,14 @@ describe('LOT 3 / E.3-m — inferConnections', () => {
       design,
       useLlm: false,
     });
+    // Mapping sourcé (KiCad LED_THT: pad 1 rect=cathode/K, pad 2 circle=anode/A).
     const led = r.needsReview.find((n) => n.type === 'led_pin_mapping');
-    expect(led).toBeDefined();
-    expect(led?.detail).toContain('mapping non résolu');
+    expect(led).toBeUndefined();
+    const allPins = r.candidates.flatMap((c) => c.pins);
+    expect(allPins).toContain('D1.1');
+    expect(allPins).toContain('D1.2');
+    expect(allPins).not.toContain('D1.K');
+    expect(allPins).not.toContain('D1.A');
   });
 
   it('4. LDO absent du graphe -> needs_review', async () => {
