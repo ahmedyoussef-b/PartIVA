@@ -1523,12 +1523,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Preuve :** `lot6b-net-diagnostics.html` section `diag-inference` montre 7 candidats (VCC_5V,GND,TRIG_THRESH,DISCH,OUT,LED_A,CTRL) status `proposed`, evidence `[graph,rag]`.
 - **Limite :** inférence LLM non prouvée (`D-NET-INFERENCE-LLM-NON-PROUVE` reste active).
 
-### `D-NET-LED-PIN-MAPPING` — Mapping D1.K/D1.A vs 1/2 non résolu (Moyenne)
+### `D-NET-LED-PIN-MAPPING` — Mapping D1.K/D1.A vs 1/2 résolu (Moyenne)
 
-- **Statut :** Active
+- **Statut :** Résolu (2026-12-20, PR #384)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** DESIGN1 référence les broches LED par `D1.K` / `D1.A`, alors que `LED_THT/LED_D5.0mm.kicad_mod` fournit `1` / `2`. `inferConnections()` trace `needs_review` (aucune correspondance inventée) ; les broches D1 restent non rattachées aux nets.
-- **Condition de resolution :** établir une table de mapping symbole↔numéro sourcée (symbole KiCad ou documentation) puis rejouer l'inférence et la compatibilité.
+- **Résolution (2026-12-20, PR #384 / merge adb4bd8) :** table de mapping sourcée `D*` LED KiCad (`K/CATHODE -> 1`, `A/ANODE -> 2`, convention KiCad LED_THT: pad 1 rect=cathode, pad 2 circle=anode ; source footprint `LED_D5.0mm.kicad_mod`) ajoutée dans `src/lib/net/pin-mapping.ts` ; normalisation appliquée dans `src/lib/net/inference.ts` (candidats graph+LLM) avec evidence `pin_mapping: from->to (source)`. `needs_review` `led_pin_mapping` émis seulement si symbole sans mapping sourcé.
+- **Preuves :** `src/lib/net/pin-mapping.ts`, `src/lib/net/pin-mapping.test.ts` (3 tests), `src/lib/net/lot3.test.ts` (test 3 adapté : mapping résolu), `src/lib/net/lot4.test.ts` (test 9 : D1.1/D1.2 plus orphelins).
 
 ### `D-NET-LDO-ABSENT-GRAPH` — LDO absent du graphe (Moyenne)
 
@@ -1594,11 +1595,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-COMPLETENESS-ISSUES` — 4 issues de complétude du gate LOT 4 (Basse)
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (2026-12-20) — reste Active
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Documentation LOT 8-a/b (2026-12-15) :** 4 issues de complétude du gate LOT 4 (mesurées) : pins non connectées dans la variante `contraintes` = `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). Cause : la proposition `contraintes` exclut OUT/LED_A, donc ces pins restent non connectées ; `gate.ok=false` et `approve` refuse 422 (échec documenté, pas masqué). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
 - **Cause (2026-12-15, LOT 5 v2) :** gate LOT 4 : `completenessIssues=4`. Proposition `contraintes` exclut OUT/LED_A ; pins non connectées dans cette variante : `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). `gate.ok=false`, route `approve` refuse 422 — échec documenté.
-- **Condition de resolution :** soit compléter la proposition (ajouter nets manquants) soit accepter explicitement les broches non connectées avec justification tracée.
+- **Constat (2026-12-20) :** Lot A (PR #383, merge `1ccae6f`) a corrigé la topologie R3 dans la fixture locale (`OUT={U1.3,R3.1}`, `LED_A={R3.2,D1.A}`, R3.1 retiré de `VCC_5V` ; fixture `data/` gitignored). Lot B (PR #384, merge `adb4bd8`) a résolu le mapping D1 A/K→pads 1/2 (table sourcée KiCad, `src/lib/net/pin-mapping.ts`, normalisation dans `src/lib/net/inference.ts`). Résultat prouvé (script déterministe, no-LLM) : `simplicite`/`routage` gate.ok=true, completenessIssues=0 ; `contraintes` gate.ok=false, completenessIssues=2 (U1.3, R3.1 orphelins car `proposals.ts` L99-L101 exclut OUT par nom). D1.1/D1.2 (pads réels ; alias D1.A/D1.K mappés en Lot B) ne sont plus orphelins.
+- **Reste à faire :** décider du sort de la variante `contraintes` (OUT exclu par règle existante `proposals.ts` L99-L101) : inclure OUT dans la variante contraintes, accepter explicitement les 2 orphelins U1.3/R3.1 avec justification tracée, ou requalifier la règle de gate pour ne pas pénaliser cette variante.
+- **Référence :** PR #383 (Lot A, tests/fixture R3), PR #384 (Lot B, mapping D1), preuve script déterministe 2026-12-20.
 
 ### `D-NET-CONFLICT-SCOPE` — Scope du contrôle conflict (proposition vs graphe) (Basse)
 
