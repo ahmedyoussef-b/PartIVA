@@ -296,10 +296,10 @@
 
 ### `D-ESLINT-IGNORE-DEPRECATED` — `.eslintignore` déprécié
 
-- **Statut :** Active
-- **Cause :** warning `.eslintignore` déprécié (Prisma 7 / ESLint 9). **Pré-existant**, non bloquant.
-- **Action future :** migrer vers `eslint.config.mjs` `ignores` quand le temps le permettra.
-- **Condition de résolution :** configuration ESLint migrée, warning absent.
+- **Statut :** Résolu (2026-12-20, PR #376 / merge `dd0974f`)
+- **Constat :** `.eslintignore` supprimé ; `docs/**` ajouté aux `ignores` de `eslint.config.mjs` (aucun ignore existant retiré) ; commentaire migré. `npm run lint` EXIT 0 sans warning `.eslintignore` ; `tsc --noEmit` EXIT 0 ; `prettier --check` OK.
+- **Cause historique :** warning `.eslintignore` déprécié (ESLint 9 flat config).
+- **Référence :** PR #376 (merge `dd0974f61fdb1bdc43710c6e3fccff8abe063d11`).
 
 ---
 
