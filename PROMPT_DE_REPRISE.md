@@ -1,13 +1,13 @@
 # PROMPT DE REPRISE — PartIVA
 
 **Type :** Point d'entrée de reprise (auto-suffisant)
-**Version :** 8.54
+**Version :** 8.55
 **Date :** 2026-12-20
-**Commit HEAD :** `5372df0` (Merge pull request #385 from ahmedyoussef-b/docs/dettes-net-completeness-lot-c-2026-12-20)
+**Commit HEAD :** `164eb34` (Merge pull request #388 from ahmedyoussef-b/docs/dettes-net-completeness-resolu-2026-12-20)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Derniere etape close :** Session 2026-12-20 (suite 6) — 3 lots `D-NET-COMPLETENESS-ISSUES` : Lot A (PR #383, fixture R3 corrigée + tests adaptés), Lot B (PR #384, mapping D1 A/K→pads 1/2), Lot C (PR #385, doc dette : `D-NET-LED-PIN-MAPPING` résolu, `D-NET-COMPLETENESS-ISSUES` partiel). HEAD `5372df0`.
-**Prochaine etape :** (1) preuve UI Valider emplacement uniquement sur projet CDC+composants validés (sans replay destructif) — bloqué projet éligible ; (2) E2E check-kct si kct+DB test dispo — bloqué env ; (3) RAG topologique C.1 reporté jusqu'à constitution d'un corpus de paires placement initial->optimisé ; (4) Neon distant/P1001 hors portée ; (5) arbitrage coordinateur `(dt)` (procédure §5 vs pratique PASSATION) en attente (statut PROPOSÉ).
+**Derniere etape close :** Session 2026-12-20 (suite 7) — `D-NET-COMPLETENESS-ISSUES` résolu (Option 1 : PR #387 inclut OUT dans `contraintes` ; doc PR #388) ; `D-NET-LED-PIN-MAPPING` résolu (Lot B #384). HEAD `164eb34`.
+**Prochaine etape :** options v8.54 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon distant/P1001 hors portée ; 5 arbitrage `(dt)` en attente).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
 
@@ -317,6 +317,8 @@ La feuille de route en 4 chantiers est définie dans `docs/roadmap/ROADMAP_EVOLU
 ---
 
 ## 4. Prochaine action attendue
+
+**Note v8.55 (2026-12-20, HEAD 164eb34)** : Option 1 `D-NET-COMPLETENESS-ISSUES` résolu (PR #387 code + PR #388 doc) ; preuve déterministe `simplicite`/`routage`/`contraintes` gate.ok=true, completenessIssues=0. Cumul 2026-12-20 : Lots A/B/C (PR #383-#385) + Option 1 (PR #387-#388). `D-NET-LED-PIN-MAPPING` résolu (Lot B #384). Dettes actives notables inchangées. Priorités v8.54 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon distant/P1001 hors portée ; 5 arbitrage `(dt)` PROPOSÉ).
 
 **Note v8.54 (2026-12-20, HEAD 5372df0)** : 3 lots `D-NET-COMPLETENESS-ISSUES` clôturés. Lot A (PR #383, merge 1ccae6f) : fixture R3 corrigée + tests lot2/3/4 adaptés (fixture `data/` gitignored, modification locale non commitée). Lot B (PR #384, merge adb4bd8) : mapping D1 A/K→pads 1/2 (table sourcée KiCad LED_THT, `src/lib/net/pin-mapping.ts`, normalisation dans `inference.ts`, 24/24 lot2-4 + 39/39 net). Lot C (PR #385, merge 5372df0) : doc dette. `D-NET-LED-PIN-MAPPING` résolu. `D-NET-COMPLETENESS-ISSUES` partiellement résolu (reste 2 orphelins U1.3/R3.1 sur variante `contraintes` — OUT exclu par règle `proposals.ts` L99-L101 inchangée ; décision coordinateur requise : inclure OUT dans contraintes, accepter les 2 orphelins, ou requalifier la règle de gate). Normalisation EOL 5 hunks (non sémantique) dans PR #385. Priorités v8.53 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée ; 5 arbitrage `(dt)` PROPOSÉ).
 
