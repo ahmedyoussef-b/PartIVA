@@ -147,11 +147,10 @@
 
 ### `D-CLOUDINARY-KEY-LOGGED` — Fuite d'API Key dans les logs de build
 
-- **Statut :** Active
-- **Description :** L'API Key Cloudinary (`api_key: '844862'`) est imprimée en clair dans les logs de build Next.js (`[CLOUDINARY-CONFIG-FINAL]`).
-- **Effort estimé :** Faible.
-- **Bloquant :** Non.
-- **Condition de résolution :** Suppression du `console.log` ou masquage des credentials.
+- **Statut :** Résolu (obsolète — déjà résolu PR #133, constat 2026-12-20)
+- **Constat :** `PROMPT_DE_REPRISE.md` note v8.9 indique résolution PR #133 (suppression du `console.log` dans `src/lib/cloudinary.ts`). Vérification locale 2026-12-20 : fichier `src/lib/cloudinary.ts` absent ; aucune occurrence `CLOUDINARY-CONFIG-FINAL` dans `src/` ; les 3 `console.log` contenant `CLOUDINARY` restants (`src/lib/upload.ts` L76/80/111, préfixes `UPLOAD-CLOUDINARY-REST*`) sont des logs différents, sans fuite `api_key`. Dette restait Active dans `DETTES.md` par oubli de requalification.
+- **Cause historique :** fuite d'API Key Cloudinary dans logs build Next.js.
+- **Référence :** `PROMPT_DE_REPRISE.md` note v8.9 ; vérification locale 2026-12-20.
 
 ---
 
