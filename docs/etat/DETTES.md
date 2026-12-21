@@ -1211,9 +1211,11 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-MGF-OPENROUTER-RATE-LIMIT` - OpenRouter retire du pool (429/quota inconnu)
 
-- **Statut :** Active
+- **Statut :** Résolu (écarté par allowlist PARTIVA_MGF_PROVIDERS — réactivation conditionnée crédits/quota + test réseau — 2026-12-21)
 - **Cause (2026-12-13) :** OpenRouter ecarte du MGF (429/quota inconnu ; 402 credits insuffisants sur une requete de 2048 tokens). Cle conservee mais commentee dans `.env`/`.env.local`.
 - **Condition de resolution :** credits recharges et quota stable, puis re-test provider OK (et remise dans `PARTIVA_MGF_PROVIDERS`).
+- **Résolution (2026-12-21) :** l'écartement d'OpenRouter est désormais explicite et appliqué par l'allowlist `PARTIVA_MGF_PROVIDERS=groq,gemini,cloudflare` (implémentée PR #444 dans `buildProviders()`). Clé `OPENROUTER_API_KEY` commentée dans `.env`/`.env.local` ; absente de `.env.test`. Support OpenRouter implémenté dans `buildProviders()` (l.229-239) mais inactif tant que (1) la clé n'est pas décommentée ET (2) `openrouter` n'est pas ajouté à `PARTIVA_MGF_PROVIDERS`. Aucune réactivation dans cette étape. Si réactivation ultérieure : prompt dédié (crédits/quota rétablis + test réseau contrôlé + mise à jour `.env.local` hors git + ajout `openrouter` à `PARTIVA_MGF_PROVIDERS`).
+
 
 ### `D-MGF-GITHUB-MODELS-FORMAT-NON-STANDARD` - GitHub Models non integre (reponse text/plain)
 
