@@ -1494,6 +1494,8 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests cumul verts, 13 dettes soldées). 12 dettes NET actives annotées "Chantier NET clos — dette active post-clôture" : 1 Haute (`D-NET-PIN-DATA-ABSENT`), 5 Moyenne (`D-NET-COMPAT-NEEDS-REVIEW`, `D-NET-LED-PIN-MAPPING`, `D-NET-LDO-ABSENT-GRAPH`, `D-NET-PROJECTCONTEXT-ABSENT`, `D-NET-INFERENCE-LLM-NON-PROUVE`), 6 Basse (`D-NET-UI-CAPTURE-NON-BROWSER`, `D-NET-GRAPH-FILE-ONLY`, `D-NET-ERC-TODO`, `D-NET-GATE-VS-STATUS`, `D-NET-COMPLETENESS-ISSUES`, `D-NET-CONFLICT-SCOPE`) + `D-NET-DECOUPLING-DISTANCE` (Moyenne, remontée MGF à tracer O4). Les dettes restent actives.
 
+> **Note d'harmonisation (2026-12-21, inventaire NET) :** statut synthèse historique (2026-12-15) conservé. Mises à jour postérieures : D-NET-PIN-DATA-ABSENT scindée (-> D-NET-PIN-FIXTURES-PROTOTYPE résolu, D-NET-PIN-VALIDATION-U1-LDO partiel/actif) ; résolues/requalifiées : D-NET-LED-PIN-MAPPING, D-NET-LDO-ABSENT-GRAPH, D-NET-PROJECTCONTEXT-ABSENT, D-NET-UI-CAPTURE-NON-BROWSER, D-NET-GRAPH-FILE-ONLY, D-NET-ERC-TODO, D-NET-GATE-VS-STATUS, D-NET-COMPLETENESS-ISSUES, D-NET-CONFLICT-SCOPE, D-NET-DECOUPLING-DISTANCE ; D-NET-INFERENCE-LLM-NON-PROUVE partiellement résolu (reste actif). Dettes NET réellement actives/partielles : D-NET-PIN-VALIDATION-U1-LDO, D-NET-COMPAT-NEEDS-REVIEW, D-NET-INFERENCE-LLM-NON-PROUVE (partiels), D-NET-ACTEURS-CONFUS (active).
+
 > **Note d'harmonisation (2026-12-21) :** `D-NET-PIN-DATA-ABSENT` a été scindée le 2026-12-21 (PR #419) en `D-NET-PIN-FIXTURES-PROTOTYPE` (Résolu — acceptation prototype fixtures C1/C2/D1) + `D-NET-PIN-VALIDATION-U1-LDO` (Active — datasheets NE555/AMS1117 locales présentes, extraction/validation needs_review). Les mentions historiques "reste active/Haute" ci-dessous sont antérieures à cette scission et doivent être lues comme telles.
 
 ### `D-NET-GRAPH-NON-PROUVE` — Graphe pin-level prouvé (rendu HTML diagnostics) (soldee)
@@ -1506,7 +1508,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Soldee (2026-12-15, LOT 6-b)
 - **Preuve :** `lot6b-net-diagnostics.html` sections `diag-pins-u1`/`diag-pins-c1` montrent U1 pins=8 et C1 pins=2 avec `functions`, `source_references`, `validation_status=needs_review`.
-- **Limite :** voltage/current limits restent null (`D-NET-PIN-DATA-ABSENT` reste active).
+- **Limite :** voltage/current limits restent null (`D-NET-PIN-DATA-ABSENT` reste active). (scindée 2026-12-21 — voir `D-NET-PIN-FIXTURES-PROTOTYPE` résolu + `D-NET-PIN-VALIDATION-U1-LDO` active)
 
 ### `D-NET-COMPAT-NON-PROUVE` — Compatibilité électrique prouvée (rendu HTML diagnostics) (soldee)
 
@@ -1558,7 +1560,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Soldee (2026-12-15, LOT 6-b)
 - **Preuve :** `lot6b-net-diagnostics.html` section `diag-inference` montre 7 candidats (VCC_5V,GND,TRIG_THRESH,DISCH,OUT,LED_A,CTRL) status `proposed`, evidence `[graph,rag]`.
-- **Limite :** inférence LLM non prouvée (`D-NET-INFERENCE-LLM-NON-PROUVE` reste active).
+- **Limite :** inférence LLM non prouvée (`D-NET-INFERENCE-LLM-NON-PROUVE` reste active). (partiellement résolu 2026-12-21 — observabilité + transport/parse prouvés ; Evidence llm absente)
 
 ### `D-NET-LED-PIN-MAPPING` — Mapping D1.K/D1.A vs 1/2 résolu (Moyenne)
 
@@ -1580,7 +1582,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Soldee (2026-12-15, LOT 6-b)
 - **Preuve :** `lot6b-net-diagnostics.html` montre `INFER_SOURCE=graph`, `GUARD={"key":"pcb:infer:fm0nkq","acquired":true}`, 7 candidats.
-- **Limite :** `D-NET-INFERENCE-LLM-NON-PROUVE` reste active (provider LLM indisponible, pas de relance).
+- **Limite :** `D-NET-INFERENCE-LLM-NON-PROUVE` reste active (provider LLM indisponible, pas de relance ; preuve runtime tentée 2026-12-21 — provider appelé, parse ok, source=llm ; Evidence llm absente).
 
 ### `D-NET-PROPOSALS-NON-PROUVE` — Propositions prouvées (rendu serveur/HTML) (soldee)
 
@@ -1598,7 +1600,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Résolu (acceptation prototype documentée — 2026-12-21)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
-- **Documentation LOT 8-a/b (2026-12-15) :** 2 items ERC todo identifiés et tracés (mesurés LOT 4/5) : `DRC-002` = clearance fabricant à vérifier avec le profil JLCPCB/PCBWay (non vérifié en runtime) ; `DRC-003` = largeur piste/courant à calculer via IPC-2221 ou outil KiCad (non calculé en runtime). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
+- **Documentation LOT 8-a/b (2026-12-15) :** 2 items ERC todo identifiés et tracés (mesurés LOT 4/5) : `DRC-002` = clearance fabricant à vérifier avec le profil JLCPCB/PCBWay (non vérifié en runtime) ; `DRC-003` = largeur piste/courant à calculer via IPC-2221 ou outil KiCad (non calculé en runtime). Documentée - reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite. (résolu 2026-12-21 — acceptation prototype documentée ; voir statut entrée)
 - **Cause (2026-12-15) :** `ERC_SUMMARY` = `pass=5 fail=0 todo=2`. Les 2 items sont identifiés et tracés : `DRC-002` (clearance fabricant à vérifier avec le profil JLCPCB/PCBWay) et `DRC-003` (largeur piste/courant à calculer via IPC-2221).
 - **Condition de resolution :** lever les 2 todo par une vérification fabricant réelle (profil + IPC-2221) ou acter formellement qu'ils restent hors périmètre prototype.
 - **Acceptation prototype (2026-12-21) :** acceptation prototype actée par coordinateur le 2026-12-21. DRC-002 (clearance fabricant) et DRC-003 (largeur piste/courant IPC-2221) restent hors périmètre prototype, visibles comme `todo/needs_review` dans `buildDrcErc` (`src/lib/pcb/design/design-engine.ts:172-173`). Aucune implémentation runtime. Couverture ERC/DRC interne actuelle : ERC-001..004 + DRC-001 + DRC-002/003 todo (`pass=5 fail=0 todo=2` sur cas nominal, cf. tests `src/lib/net/lot3.test.ts:127` et `src/lib/net/lot4.test.ts:94-95`). Si objectif fabrication réelle ultérieur : ouvrir un nouveau prompt dédié (profil fabricant JLCPCB/PCBWay + calcul IPC-2221 paramétré + tests unitaires dédiés `buildDrcErc`).
@@ -1638,7 +1640,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Résolu (2026-12-20, Option 1 / PR #387)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
-- **Documentation LOT 8-a/b (2026-12-15) :** 4 issues de complétude du gate LOT 4 (mesurées) : pins non connectées dans la variante `contraintes` = `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). Cause : la proposition `contraintes` exclut OUT/LED_A, donc ces pins restent non connectées ; `gate.ok=false` et `approve` refuse 422 (échec documenté, pas masqué). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
+- **Documentation LOT 8-a/b (2026-12-15) :** 4 issues de complétude du gate LOT 4 (mesurées) : pins non connectées dans la variante `contraintes` = `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). Cause : la proposition `contraintes` exclut OUT/LED_A, donc ces pins restent non connectées ; `gate.ok=false` et `approve` refuse 422 (échec documenté, pas masqué). Documentée - reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite. (résolu 2026-12-20 — Option 1 PR #387 ; voir statut entrée)
 - **Cause (2026-12-15, LOT 5 v2) :** gate LOT 4 : `completenessIssues=4`. Proposition `contraintes` exclut OUT/LED_A ; pins non connectées dans cette variante : `U1.3`, `R3.2`, `D1.A`, `D1.K` (4 pins). `gate.ok=false`, route `approve` refuse 422 — échec documenté.
 - **Résolution (2026-12-20) :** Lot A (PR #383, merge `1ccae6f`) a corrigé la topologie R3 dans la fixture locale (`OUT={U1.3,R3.1}`, `LED_A={R3.2,D1.A}`, R3.1 retiré de `VCC_5V` ; fixture `data/` gitignored). Lot B (PR #384, merge `adb4bd8`) a résolu le mapping D1 A/K→pads 1/2 (table sourcée KiCad, `src/lib/net/pin-mapping.ts`, normalisation dans `src/lib/net/inference.ts`). Option 1 (décision coordinateur, PR #387, merge `9ad35d0`) : suppression du filtre `c.net !== 'OUT'` dans `proposals.ts` (filtre duplicate-pins conservé) — OUT={U1.3,R3.1} non multi-net, exclusion par nom injustifiée.
 - **Preuve (script déterministe, no-LLM) :** `simplicite`/`routage`/`contraintes` gate.ok=true, completenessIssues=0 (toutes pins connectées). D1.1/D1.2 (pads réels ; alias D1.A/D1.K mappés en Lot B) ne sont plus orphelins ; U1.3/R3.1 ne sont plus orphelins (OUT inclus).
@@ -1656,7 +1658,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 - **Statut :** Soldee (2026-12-15, LOT 6-a)
 - **Preuve :** page admin créée `src/app/admin/pcb/[id]/net-proposals/page.tsx` (Server Component, lecture `proposal-store.ts` sans endpoint). Rendu HTML statique persiste `docs/sessions/preuves/2026-12-15/lot6a-net-decision-panel.html` (3 niveaux + 4 propositions).
-- **Limite :** Tauri/web non lancé dans ce run ; pas de capture PNG navigateur. Trace `D-NET-UI-CAPTURE-NON-BROWSER`.
+- **Limite :** Tauri/web non lancé dans ce run ; pas de capture PNG navigateur. Trace `D-NET-UI-CAPTURE-NON-BROWSER`. (résolu 2026-12-21 — acceptation prototype rendu HTML persisté)
 
 ### `D-NET-UI-CAPTURE-NON-BROWSER` — Preuve UI sans capture PNG navigateur (Basse)
 
@@ -1667,13 +1669,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Acceptation prototype (2026-12-21) :** preuves HTML statiques persistées acceptées comme preuve UI suffisante pour le prototype : `docs/sessions/preuves/2026-12-15/lot6a-net-decision-panel.html` (decision panel 3 niveaux + 4 propositions), `lot6b-net-diagnostics.html` (diagnostics NET : graphe/pins/compat/conflits/inférence/power/proposals/optimisation), `lot6c-net-optimization.html` (optimisation), `lot6a-runtime-proof.txt` (preuve runtime route-logic). Pour le projet ciblé `cmxcgfelq00002ofc4sty18if`, `data/pcb-flux/<id>/` ne contient que `placement-state.json` ; `net-proposals.json` et `placement-graph.json` absents → pages ciblées `notFound()` (404). Une capture PNG navigateur exigerait de régénérer des artefacts différents du snapshot historique (risque de non-équivalence de preuve) + auth admin + serveur web + DB locale. Aucun spec E2E Playwright net-proposals/diagnostics n'existe ; aucune config `screenshot`. Si objectif fabrication/UI réelle ultérieur : ouvrir un prompt dédié (régénérer artefacts, spec Playwright admin, capture PNG, persistance). Aucune capture PNG dans cette étape.
 
 ### Annotations LOT 5 (dettes existantes)
-- `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout, confirmé LOT 6-b).
-- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — **reste active** (LOT 6-b : fallback graphe prouvé, LLM non relancé).
+- `D-NET-PIN-DATA-ABSENT` (Haute) - **reste active** (voltage_limits/current_limits null partout, confirmé LOT 6-b). (scindée 2026-12-21 — voir `D-NET-PIN-FIXTURES-PROTOTYPE` résolu + `D-NET-PIN-VALIDATION-U1-LDO` active)
+- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) - **reste active** (LOT 6-b : fallback graphe prouvé, LLM non relancé). (partiellement résolu 2026-12-21 — observabilité + transport/parse prouvés)
 
 ### Annotations LOT 6-b (dettes existantes)
-- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) — **reste active** (fallback graphe prouvé, LLM non relancé).
-- `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout).
-- `D-NET-UI-CAPTURE-NON-BROWSER` (Basse) — **reste active** (preuve HTML persistée, pas de PNG navigateur/Tauri).
+- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne) - **reste active** (fallback graphe prouvé, LLM non relancé). (partiellement résolu 2026-12-21 — observabilité + transport/parse prouvés)
+- `D-NET-PIN-DATA-ABSENT` (Haute) - **reste active** (voltage_limits/current_limits null partout). (scindée 2026-12-21 — voir `D-NET-PIN-FIXTURES-PROTOTYPE` résolu + `D-NET-PIN-VALIDATION-U1-LDO` active)
+- `D-NET-UI-CAPTURE-NON-BROWSER` (Basse) - **reste active** (preuve HTML persistée, pas de PNG navigateur/Tauri). (résolu 2026-12-21 — acceptation prototype rendu HTML persisté)
 
 ### `D-CDC-SEMANTIC-IR-NON-PROUVE` — Semantic IR non prouvé en runtime HTTP (Moyenne)
 
