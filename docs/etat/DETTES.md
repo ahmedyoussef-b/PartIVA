@@ -1409,9 +1409,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-A1-A7-NON-VALIDES` — Amendements A1-A7 : validés ou à valider ? (Moyenne)
 
-- **Statut :** Active
+- **Statut :** Résolu (obsolète — chantier NET LOTS 1-6-c clos)
 - **Cause :** le CONTEXTE de LOT 1 affirme « CDC v1.1, amendements A1-A7 validés » alors que le §9 demande « les valides-tu ? Sans validation, LOT 1 peut être émis mais LOT 3 (A3/A4/A5) et LOT 4 (A1) seront bloqués ».
 - **Condition de resolution :** décision coordinateur explicite sur A1-A7 avant émission de LOT 3 et LOT 4 ; LOT 1 reste émissible sans cette décision.
+- **Requalification (2026-12-21) :** requalifiée obsolète le 2026-12-21 : la condition de résolution (« décision coordinateur explicite sur A1-A7 avant émission LOT 3 et LOT 4 ») est contextuellement caduque — chantier NET LOTS 1-6-c clos (note de synthèse NET, `DETTES.md` l.1478 ; 8 lots, 8 commits, 118 tests cumul verts, 13 dettes soldées). Aucune action A1-A7 requise pour les lots déjà émis.
 
 ### `D-NET-LOT1-PREREQUIS-E2` — Prérequis LOT 1 contradictoire avec la roadmap Phase E (Moyenne)
 
@@ -1563,11 +1564,12 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-ERC-TODO` — 2 items ERC todo à documenter (Basse)
 
-- **Statut :** Active
+- **Statut :** Résolu (acceptation prototype documentée — 2026-12-21)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Documentation LOT 8-a/b (2026-12-15) :** 2 items ERC todo identifiés et tracés (mesurés LOT 4/5) : `DRC-002` = clearance fabricant à vérifier avec le profil JLCPCB/PCBWay (non vérifié en runtime) ; `DRC-003` = largeur piste/courant à calculer via IPC-2221 ou outil KiCad (non calculé en runtime). Documentée — reste active (Basse) jusqu'à résolution ou décision d'acceptation explicite.
 - **Cause (2026-12-15) :** `ERC_SUMMARY` = `pass=5 fail=0 todo=2`. Les 2 items sont identifiés et tracés : `DRC-002` (clearance fabricant à vérifier avec le profil JLCPCB/PCBWay) et `DRC-003` (largeur piste/courant à calculer via IPC-2221).
 - **Condition de resolution :** lever les 2 todo par une vérification fabricant réelle (profil + IPC-2221) ou acter formellement qu'ils restent hors périmètre prototype.
+- **Acceptation prototype (2026-12-21) :** acceptation prototype actée par coordinateur le 2026-12-21. DRC-002 (clearance fabricant) et DRC-003 (largeur piste/courant IPC-2221) restent hors périmètre prototype, visibles comme `todo/needs_review` dans `buildDrcErc` (`src/lib/pcb/design/design-engine.ts:172-173`). Aucune implémentation runtime. Couverture ERC/DRC interne actuelle : ERC-001..004 + DRC-001 + DRC-002/003 todo (`pass=5 fail=0 todo=2` sur cas nominal, cf. tests `src/lib/net/lot3.test.ts:127` et `src/lib/net/lot4.test.ts:94-95`). Si objectif fabrication réelle ultérieur : ouvrir un nouveau prompt dédié (profil fabricant JLCPCB/PCBWay + calcul IPC-2221 paramétré + tests unitaires dédiés `buildDrcErc`).
 
 ### `D-NET-DECOUPLING-DISTANCE` — C2 à 21,63 mm de U1 (> 5 mm, règle DESIGN1) (Moyenne)
 
