@@ -1522,10 +1522,13 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-COMPAT-NEEDS-REVIEW` — Compatibilité en needs_review tant que tensions non extraites (Moyenne)
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (2026-12-21) — reste Active
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `voltage_limits`/`current_limits` sont `null` sur les 22 pins (LOT 1) ; `D-NET-PIN-DATA-ABSENT` reste Haute. Le verdict de compatibilité est donc `needs_review` partout, y compris pour U1/VCC_5V et D1/LED_A. Aucune valeur 3.3V/5V n'est inventée, conformément à L50/R9.
 - **Condition de resolution :** extraire les plages de tension/courant depuis une datasheet sourcée (RAG ou `ComponentCatalog`) puis rejouer `checkElectricalCompatibility` avec des verdicts `valid`/`invalid`.
+- **Résolution partielle (2026-12-21) :** branchement RAG pins validés → `GraphPin` (`graph-input.ts` + `graph.ts`, mapping `{min_v,max_v}`/`{min_a,max_a}`) ; `netVoltage` minimal sourcé (`defaultNetVoltage`: ground=0V, power/signal=null sans invention) dans `compatibility.ts` + diagnostics ; règle courant documentée (absence de limite => needs_review ; limite présente acceptée sans comparaison charge/capacité, limite acceptée) ; artifact `data/rag-electrical/cmxcgfelq00002ofc4sty18if/pins-validated.json` régénéré (17 pins : 3 validated U1.4/U1.8/LDO.3, 8 needs_review, 6 fixture C1/C2/D1). Tests mis à jour (lot2 + graph-input-rag, 13/13 pass).
+- **Reste bloqué :** LDO.1/LDO.2 (variante AMS1117 non résolue + LDO absent du graphe `D-NET-LDO-ABSENT-GRAPH`) ; U1.1/2/5/6/7 (seuils relatifs/conditionnels ou pas de limite numérique) ; U1.3 (VOH/VOL conditionnels, non mappés) ; U1.4/LDO.3 partiels (courant null côté pin). Verdict compat reste `needs_review` pour ces pins ; U1.8 devient validable si `netVoltage` explicite fourni (testé), mais net power reste sans tension déclarée par défaut (pas d'invention).
+- **Note dépendance :** LDO.1/LDO.2 restent bloqués tant que LDO absent du graphe projet (`D-NET-LDO-ABSENT-GRAPH`).
 
 ### `D-NET-PROJECTCONTEXT-ABSENT` — ProjectContext absent, fallback DESIGN1 (Moyenne)
 
