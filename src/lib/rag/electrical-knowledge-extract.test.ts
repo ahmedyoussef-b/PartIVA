@@ -22,6 +22,27 @@ VCC Supply voltage 4.5 16 V
 IO Output current ±225 mA
 `;
 
+const ne555TextRich = `
+Table 4-1. Pin Functions
+GND 1 Ground
+TRIG 2 Input
+OUT 3 Output
+RESET 4 Input
+CONT 5 Input/output
+THRES 6 Input
+DISCH 7 Output
+VCC 8 Input supply voltage, 4.5 V to 16 V.
+VCC Supply voltage 4.5 16 V
+IO Output current ±225 mA
+RESET voltage level 0.3 0.7 1 V
+High-level output voltage
+VCC = 15V, IOH = -100mA NA555, NE555, SA555 12.75 13.3 V
+Low-level output voltage
+VCC = 15V, IOL = 10mA NA555, NE555, SA555 0.1 0.25 V
+Supply current
+Output low, no load, VCC = 15V NA555, NE555, SA555 10 15 mA
+`;
+
 const amsText = `
 1A LDO Voltage Regulator
 Input Supply Voltage VIN 18 V
@@ -52,7 +73,47 @@ describe('RAG-ELK-LOT2 extraction déterministe', () => {
     expect(vcc?.voltage_limits.nominal_v).toBeNull();
   });
 
-  it('extrait AMS1117 (VIN max + Iout max) avec needs_review', async () => {
+  it('extrait U1 NE555 (fixture riche): RESET verified, VCC ICC verified, OUT VOH/VOL conditionnels => needs_review', async () => {
+    const root = await mkTmp();
+    const ds = path.join(root, 'ne555-rich.md');
+    await writeText(ds, ne555TextRich);
+    const res = await extractPinData(ds, 'U1', { ref: 'U1', source: 'TI', sourceType: 'local-rag', hash: 'abc', path: ds, collectedAt: '2026-01-01T00:00:00Z', matchedBy: 'ne555' });
+    expect(res.status).toBe('partial');
+
+    const reset = res.pins.find(p => p.pin_number === '4');
+    expect(reset?.pin_name).toBe('RESET');
+    expect(reset?.voltage_limits.min_v).toBe(0.3);
+    expect(reset?.voltage_limits.max_v).toBe(1);
+    expect(reset?.voltage_limits.nominal_v).toBe(0.7);
+    expect(reset?.verification_status).toBe('verified');
+    expect(reset?.source_references.some(r => r.locator.includes('RESET voltage level'))).toBe(true);
+
+    const vcc = res.pins.find(p => p.pin_number === '8');
+    expect(vcc?.voltage_limits.min_v).toBe(4.5);
+    expect(vcc?.voltage_limits.max_v).toBe(16);
+    expect(vcc?.current_limits.max_a).toBeCloseTo(0.015, 6);
+    expect(vcc?.verification_status).toBe('verified');
+    expect(vcc?.source_references.some(r => r.locator.includes('Supply current ICC'))).toBe(true);
+
+    const out = res.pins.find(p => p.pin_number === '3');
+    expect(out?.current_limits.max_a).toBeCloseTo(0.225, 3);
+    // VOH/VOL présents mais conditionnels => pas de mapping voltage_limits, reste needs_review
+    expect(out?.voltage_limits.min_v).toBeNull();
+    expect(out?.voltage_limits.max_v).toBeNull();
+    expect(out?.verification_status).toBe('needs_review');
+    expect(out?.notes).toContain('VOH/VOL');
+
+    const trig = res.pins.find(p => p.pin_number === '2');
+    expect(trig?.verification_status).toBe('needs_review');
+    const cont = res.pins.find(p => p.pin_number === '5');
+    expect(cont?.verification_status).toBe('needs_review');
+    const thres = res.pins.find(p => p.pin_number === '6');
+    expect(thres?.verification_status).toBe('needs_review');
+    const disch = res.pins.find(p => p.pin_number === '7');
+    expect(disch?.verification_status).toBe('needs_review');
+  });
+
+  it('extrait AMS1117 (VIN max + Iout max) — LDO.3 verified, LDO.1/LDO.2 needs_review (variante)', async () => {
     const root = await mkTmp();
     const ds = path.join(root, 'ams1117.md');
     await writeText(ds, amsText);
@@ -62,8 +123,12 @@ describe('RAG-ELK-LOT2 extraction déterministe', () => {
     expect(vin?.voltage_limits.max_v).toBe(18);
     expect(vin?.electrical_type).toBe('power_in');
     expect(vin?.source_references.length).toBeGreaterThan(0);
+    expect(vin?.verification_status).toBe('verified');
     const vout = res.pins.find(p => p.pin_name === 'VOUT');
     expect(vout?.current_limits.max_a).toBe(1);
+    expect(vout?.verification_status).toBe('needs_review');
+    const adj = res.pins.find(p => p.pin_name === 'ADJ/GND');
+    expect(adj?.verification_status).toBe('needs_review');
   });
 
   it('ref sans datasheet dans manifest LOT1 => unknown explicite', async () => {

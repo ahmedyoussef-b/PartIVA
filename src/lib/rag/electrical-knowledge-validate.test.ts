@@ -70,7 +70,7 @@ describe('RAG-ELK-LOT3 validation', () => {
     expect(r.validation_status).toBe('unknown');
   });
 
-  it('fixture source (valeurs exemple, R1-R3 OK) => validation_status fixture (pas validated)', () => {
+  it('fixture source (valeurs exemple, R1-R5 OK) => validation_status fixture (pas validated)', () => {
     const r = validatePinData(pin({
       pin_id: 'C1.1', component_ref: 'C1', pin_number: '1', pin_name: 'PLUS', electrical_type: 'passive',
       voltage_limits: { min_v: null, max_v: 16, nominal_v: null },
@@ -81,5 +81,44 @@ describe('RAG-ELK-LOT3 validation', () => {
     }));
     expect(r.validation_status).toBe('fixture');
     expect(r.validation_notes.join(' ')).toContain('FIXTURE');
+  });
+
+  it('R5: R1-R3 OK + au moins un champ limite sourcé + verified extracteur => validated', () => {
+    const r = validatePinData(pin({
+      pin_id: 'U1.4', component_ref: 'U1', pin_number: '4', pin_name: 'RESET', electrical_type: 'input',
+      voltage_limits: { min_v: 0.3, max_v: 1, nominal_v: 0.7 },
+      current_limits: { min_a: null, max_a: null, nominal_a: null },
+      source_references: [{ source: 'datasheet', ref: 'spec_ne555.md', locator: 'RESET voltage level', confidence: 'medium' }],
+      verification_status: 'verified',
+      notes: 'RESET voltage level extrait.'
+    }));
+    expect(r.validation_status).toBe('validated');
+    expect(r.validation_notes.join(' ')).toContain('R1-R5 OK');
+  });
+
+  it('R5: R1-R3 OK mais aucun champ limite non-null => needs_review justifié', () => {
+    const r = validatePinData(pin({
+      pin_id: 'U1.1', component_ref: 'U1', pin_number: '1', pin_name: 'GND', electrical_type: 'ground',
+      voltage_limits: { min_v: null, max_v: null, nominal_v: null },
+      current_limits: { min_a: null, max_a: null, nominal_a: null },
+      source_references: [{ source: 'datasheet', ref: 'spec_ne555.md', locator: 'Pin Functions', confidence: 'medium' }],
+      verification_status: 'verified',
+      notes: 'Type connu, pas de limite numérique.'
+    }));
+    expect(r.validation_status).toBe('needs_review');
+    expect(r.validation_notes.join(' ')).toContain('R5');
+  });
+
+  it('Héritage LOT2 conservé: needs_review extracteur => needs_review même si R1-R3+R5 OK', () => {
+    const r = validatePinData(pin({
+      pin_id: 'U1.8', component_ref: 'U1', pin_number: '8', pin_name: 'VCC', electrical_type: 'power_in',
+      voltage_limits: { min_v: 4.5, max_v: 16, nominal_v: null },
+      current_limits: { min_a: null, max_a: null, nominal_a: null },
+      source_references: [{ source: 'datasheet', ref: 'spec_ne555.md', locator: 'Supply voltage', confidence: 'medium' }],
+      verification_status: 'needs_review',
+      notes: 'Extraction heuristique.'
+    }));
+    expect(r.validation_status).toBe('needs_review');
+    expect(r.validation_notes.join(' ')).toContain('Hérité LOT2');
   });
 });

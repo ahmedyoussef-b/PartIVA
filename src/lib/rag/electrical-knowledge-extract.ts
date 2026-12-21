@@ -79,35 +79,66 @@ function extractNE555(text: string, ref: string, src: DatasheetManifestEntry): P
   const supplyMax = firstNumber(text, [/4\.5\s*V\s*to\s*(16)\s*V/i, /Supply voltage[^0-9]{0,40}4\.5\s+(16)/i]);
   // Output current: datasheet lists ±225 mA (abs max) and ±200 mA (recommended). Keep as max_a with note.
   const outputMaxMa = firstNumber(text, [/Output current[^\n]{0,40}?([0-9]{2,3})\s*mA/i]);
+  // RESET voltage level (TI NE555): row "RESET voltage level 0.3 0.7 1 V" (min/typ/max, NA555/NE555/SA555).
+  const resetMatch = text.match(/RESET\s+voltage\s+level\s+([0-9]+(?:\.[0-9]+)?)\s+([0-9]+(?:\.[0-9]+)?)\s+([0-9]+(?:\.[0-9]+)?)\s*V/i);
+  const resetMinV = resetMatch ? Number(resetMatch[1]) : null;
+  const resetTypV = resetMatch ? Number(resetMatch[2]) : null;
+  const resetMaxV = resetMatch ? Number(resetMatch[3]) : null;
+  // Supply current ICC (conditional). Use max from "Output low, no load, VCC = 15V ... 10 15 mA" (NE555/NA555/SA555 row).
+  const iccMatch = text.match(/Supply\s+current[\s\S]{0,220}?Output\s+low,\s*no\s+load,\s*VCC\s*=\s*15V[^\n]*?([0-9]+(?:\.[0-9]+)?)\s+([0-9]+(?:\.[0-9]+)?)\s*mA/i);
+  const iccMaxMa = iccMatch ? Number(iccMatch[2]) : null;
+  // VOH/VOL are present but conditional (depend on VCC/IOH/IOL and output state) and do not map honestly to a single voltage_limits range.
+  const hasVohVol = /High-level\s+output\s+voltage/i.test(text) && /Low-level\s+output\s+voltage/i.test(text);
+
   const hasSupply = supplyMin !== null || supplyMax !== null;
+  const hasReset = resetMinV !== null && resetMaxV !== null;
+  const hasIcc = iccMaxMa !== null && Number.isFinite(iccMaxMa);
   const baseRef = { source: 'datasheet', ref: src.path, locator: 'NE555 datasheet (local rag_data)', confidence: 'medium' as const };
   const supplyRef = { ...baseRef, locator: 'TI NE555 datasheet: supply voltage 4.5V to 16V (recommended), Table/Recommended Operating Conditions' };
   const outRef = { ...baseRef, locator: 'TI NE555 datasheet: output current (mA), Recommended Operating Conditions/Abs Max' };
   const pinRef = { ...baseRef, locator: 'TI NE555 datasheet: Pin Functions table (TRIG/OUT/RESET/CONT/THRES/DISCH/VCC/GND)' };
+  const resetRef = { ...baseRef, locator: 'TI NE555 datasheet: RESET voltage level (Electrical Characteristics, NA555/NE555/SA555 row)' };
+  const iccRef = { ...baseRef, locator: 'TI NE555 datasheet: Supply current ICC (Electrical Characteristics, output low no load VCC=15V, NE555/NA555/SA555 row)' };
+  const voRef = { ...baseRef, locator: 'TI NE555 datasheet: VOH/VOL output voltage levels (Electrical Characteristics, conditional on VCC/IO)' };
 
   const pins: PinData[] = [
-    makePin(ref, '1', 'GND', 'ground', src, { notes: 'Ground. Source: TI NE555 pin functions.', source_references: [pinRef], verification_status: 'needs_review' }),
-    makePin(ref, '2', 'TRIG', 'input', src, { notes: 'Trigger input. Voltage limits not explicitly extracted (null).', source_references: [pinRef], verification_status: 'needs_review' }),
+    makePin(ref, '1', 'GND', 'ground', src, { notes: 'Ground. Source: TI NE555 pin functions. Pas de limite numérique à extraire.', source_references: [pinRef], verification_status: 'needs_review' }),
+    makePin(ref, '2', 'TRIG', 'input', src, { notes: 'Trigger input. Seuil relatif à VCC/CONT (non limite absolue statique) — non extrait.', source_references: [pinRef], verification_status: 'needs_review' }),
     makePin(ref, '3', 'OUT', 'output', src, {
-      notes: 'Output. Current limit extracted from datasheet text (mA, sign/direction not modeled).',
+      notes: hasVohVol
+        ? 'Output. Courant max extrait (mA, signe/direction non modélisé). VOH/VOL présents dans datasheet mais conditionnels (VCC/IOH/IOL) et non mappables honnêtement en une seule plage voltage_limits — conservé needs_review.'
+        : 'Output. Current limit extracted from datasheet text (mA, sign/direction not modeled).',
       current_limits: { min_a: null, max_a: outputMaxMa !== null ? outputMaxMa / 1000 : null, nominal_a: null },
-      source_references: [pinRef, ...(outputMaxMa !== null ? [outRef] : [])],
+      source_references: [pinRef, ...(outputMaxMa !== null ? [outRef] : []), ...(hasVohVol ? [voRef] : [])],
       verification_status: outputMaxMa !== null ? 'needs_review' : 'unknown',
     }),
-    makePin(ref, '4', 'RESET', 'input', src, { notes: 'Active low reset input. Voltage limits not explicitly extracted (null).', source_references: [pinRef], verification_status: 'needs_review' }),
-    makePin(ref, '5', 'CONT', 'bidirectional', src, { notes: 'Control voltage. Limits not explicitly extracted (null).', source_references: [pinRef], verification_status: 'needs_review' }),
-    makePin(ref, '6', 'THRES', 'input', src, { notes: 'Threshold input. Voltage limits not explicitly extracted (null).', source_references: [pinRef], verification_status: 'needs_review' }),
-    makePin(ref, '7', 'DISCH', 'output', src, { notes: 'Discharge open-collector output. Limits not explicitly extracted (null).', source_references: [pinRef], verification_status: 'needs_review' }),
+    makePin(ref, '4', 'RESET', 'input', src, {
+      notes: hasReset
+        ? 'Active low reset input. RESET voltage level extrait (min/typ/max, NA555/NE555/SA555). Seuil actif bas (condition fonctionnelle) documenté en note.'
+        : 'Active low reset input. Voltage limits not explicitly extracted (null).',
+      voltage_limits: { min_v: resetMinV, max_v: resetMaxV, nominal_v: resetTypV },
+      source_references: [pinRef, ...(hasReset ? [resetRef] : [])],
+      verification_status: hasReset ? 'verified' : 'needs_review',
+    }),
+    makePin(ref, '5', 'CONT', 'bidirectional', src, { notes: 'Control voltage. Seuil relatif à VCC (2/3 VCC) — non extrait comme limite absolue.', source_references: [pinRef], verification_status: 'needs_review' }),
+    makePin(ref, '6', 'THRES', 'input', src, { notes: 'Threshold input. Seuil relatif à VCC/CONT — non extrait comme limite absolue.', source_references: [pinRef], verification_status: 'needs_review' }),
+    makePin(ref, '7', 'DISCH', 'output', src, { notes: 'Discharge open-collector output. Limites conditionnelles (VCC/IO) — non extraites.', source_references: [pinRef], verification_status: 'needs_review' }),
     makePin(ref, '8', 'VCC', 'power_in', src, {
-      notes: 'Supply voltage. Extracted from local TI NE555 datasheet text.',
+      notes: hasIcc
+        ? 'Supply voltage extrait. ICC supply current max extrait (condition: output low, no load, VCC=15V, NE555/NA555/SA555).'
+        : 'Supply voltage. Extracted from local TI NE555 datasheet text. ICC non extrait de façon déterministe.',
       voltage_limits: { min_v: supplyMin, max_v: supplyMax, nominal_v: null },
-      source_references: [pinRef, ...(hasSupply ? [supplyRef] : [])],
-      verification_status: hasSupply ? 'needs_review' : 'unknown',
+      current_limits: { min_a: null, max_a: hasIcc ? iccMaxMa / 1000 : null, nominal_a: null },
+      source_references: [pinRef, ...(hasSupply ? [supplyRef] : []), ...(hasIcc ? [iccRef] : [])],
+      verification_status: hasSupply && hasIcc ? 'verified' : (hasSupply ? 'needs_review' : 'unknown'),
     }),
   ];
 
   const unknowns: string[] = [];
   if (!hasSupply) unknowns.push('VCC supply limits not found by deterministic parser (needs_review).');
+  if (!hasReset) unknowns.push('RESET voltage level not found by deterministic parser (needs_review).');
+  if (!hasIcc) unknowns.push('VCC ICC supply current not found by deterministic parser (needs_review).');
+  if (hasVohVol) unknowns.push('OUT VOH/VOL présents mais conditionnels (VCC/IO) — non mappés en voltage_limits unique (needs_review).');
   for (const p of pins) {
     if (p.voltage_limits.min_v === null && p.voltage_limits.max_v === null && p.voltage_limits.nominal_v === null && p.current_limits.min_a === null && p.current_limits.max_a === null && p.current_limits.nominal_a === null) {
       // electrical type known from pin functions table, but electrical limits unknown
@@ -129,16 +160,16 @@ function extractAMS1117(text: string, ref: string, src: DatasheetManifestEntry):
   const pins: PinData[] = [
     makePin(ref, '1', 'ADJ/GND', 'ground', src, { notes: 'ADJ (adjustable) or GND (fixed) depending on variant. Variant not resolved from project.', source_references: [pinRef], verification_status: 'needs_review' }),
     makePin(ref, '2', 'VOUT', 'power_out', src, {
-      notes: 'Regulated output. Output voltage variant-specific; not extracted as a single proven value.',
+      notes: 'Regulated output. Output voltage variant-specific; not extracted as a single proven value. Variante AMS1117 (fixed/adjustable) non résolue.',
       current_limits: { min_a: null, max_a: ioutMaxA, nominal_a: null },
       source_references: [pinRef, ...(ioutMaxA !== null ? [iRef] : [])],
       verification_status: ioutMaxA !== null ? 'needs_review' : 'unknown',
     }),
     makePin(ref, '3', 'VIN', 'power_in', src, {
-      notes: 'Input supply voltage. Max extracted from datasheet text when found.',
+      notes: 'Input supply voltage. Max extracted from datasheet text (sourcé).',
       voltage_limits: { min_v: null, max_v: vinMax, nominal_v: null },
       source_references: [pinRef, ...(vinMax !== null ? [vinRef] : [])],
-      verification_status: vinMax !== null ? 'needs_review' : 'unknown',
+      verification_status: vinMax !== null ? 'verified' : 'unknown',
     }),
   ];
   const unknowns: string[] = [];

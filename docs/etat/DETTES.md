@@ -1443,10 +1443,12 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-PIN-VALIDATION-U1-LDO` — Validation pin U1/LDO (datasheets réelles locales, extraction needs_review) (Moyenne)
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (2026-12-21) — reste Active
 - **Constat (2026-12-21) :** datasheets réelles locales présentes : `rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md` (U1, 8 pins) et `spec_ams1117-ldo-regulator-datasheet.cfedwt.md` (LDO, 3 pins). Extraction/validation reste `needs_review` (0 validated ; U1.3 hasCurrent, U1.8 hasVoltage ; LDO.2 hasCurrent, LDO.3 hasVoltage ; incertitude variante AMS1117 fixed vs adjustable + pin 1/output voltage). Preuve runtime : `docs/sessions/preuves/2026-12-15/RAG-ELK-FIXTURES-C1-C2-D1/runtime.json` (validation.summary needs_review=11, fixture=6 ; extracted=0, partial=2).
 - **Condition de résolution :** revoir l'extraction/validation déterministe (pipeline `src/lib/rag/electrical-knowledge-extract.ts` + `validate.ts`) pour produire des champs sourcés traçables et décider au cas par cas si certains pins peuvent passer `validated` sans invention ; sinon rester `needs_review` justifié. Résoudre l'incertitude variante AMS1117 avant de valider LDO.
 - **Dépendance :** `D-NET-COMPAT-NEEDS-REVIEW` (Moyenne) dépend directement de cette dette (voltage_limits/current_limits null sur 22 pins).
+- **Résolution partielle (2026-12-21) :** politique R5 définie dans `electrical-knowledge-validate.ts` (validated exige R1-R3 OK + au moins un champ limite non-null sourcé + verification_status verified extracteur + pas de conflit R4 ; sinon needs_review justifié). Extension `extractNE555` : U1.4 RESET voltage (0.3-1V) extrait + verified ; U1.8 VCC ICC extrait + verified (condition: output low, no load, VCC=15V, NE555/NA555/SA555) ; U1.3 OUT conserve needs_review (VOH/VOL présents datasheet mais conditionnels VCC/IO, non mappables honnêtement en une seule plage voltage_limits). Extension `extractAMS1117` : LDO.3 VIN max 18V verified. Restent needs_review justifié : U1.1 GND (pas de limite numérique), U1.2 TRIG / U1.5 CONT / U1.6 THRES / U1.7 DISCH (seuils relatifs à VCC ou conditionnels), U1.3 OUT (VOH/VOL conditionnels), LDO.1 ADJ/GND et LDO.2 Vout nominal (variante AMS1117 fixed vs adjustable non résolue dans le projet). Tests mis à jour (R5 + extraction NE555/AMS1117, 25/25 pass).
+- **Note dépendance :** Résolution partielle réduit le nombre de pins needs_review mais ne résout pas la dette compat tant que variante AMS1117 non résolue.
 
 ### `D-NET-RAG-DUP` — LOT 3 brancherait un RAG déjà branché (Moyenne)
 
