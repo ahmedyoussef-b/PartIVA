@@ -251,12 +251,13 @@
 
 ### `D-WS-HISTORY-UNAUTH-REDIRECT` — `[search/history]` redirige `/login`
 
-- **Statut :** Active
+- **Statut :** Résolu (obsolète — artefacts absents de l'arbre actuel : src/app/api/search/history + src/app/workspace absents, aucune occurrence search/history/history dans src/, aucun NEXT_REDIRECT serveur trouvé — 2026-12-21)
 - **Cause :** `[search/history]` GET lance `NEXT_REDIRECT /login;307` quand `/workspace` est ouvert sans session.
 - **Périmètre :** `src/app/api/search/history`, `src/app/workspace/`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** vérifier que `/api/search/history` répond `401 JSON` (pas redirect) sans session, ou que le client ne l'appelle pas sans session.
+- **Requalification obsolète (2026-12-21) :** les artefacts du périmètre déclaré sont absents de l'arbre actuel — `src/app/api/search/history` inexistant (dossier absent ; pas de dir `api/search`) et `src/app/workspace/` inexistant (pas de dir `workspace` sous `src/app`). Aucune occurrence `search/history` ni `history` dans `src/**/*.ts(x)`. Aucun middleware serveur (`src/middleware.ts` absent). La seule redirection login trouvée est `AuthGuard` (`src/lib/auth-guard.tsx:24`, client-side `router.replace('/login')`). Le symptôme décrit (`NEXT_REDIRECT /login;307` serveur sur `[search/history]` GET) n'est pas reproduit dans le code actuel. Condition de résolution non applicable. Aucune correction de code, aucun test ajouté, aucune route recréée. Si objectif investigation d'un symptôme équivalent ultérieur : identifier l'artefact réel avant tout correctif (prompt dédié).
 
 ---
 
