@@ -113,6 +113,7 @@ export default defineConfig({
     timeout: 1_200_000,
     env: {
       E2E_DISABLE_RATE_LIMIT: 'true',
+      AI_MOCK: 'true',
       BETTER_AUTH_URL: 'http://localhost:3000',
       DATABASE_URL: process.env.DATABASE_URL ?? '',
       DATABASE_URL_UNPOOLED: process.env.DATABASE_URL ?? '',
