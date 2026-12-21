@@ -90,7 +90,7 @@
 
 ### `D-E2E-PREEXISTANT-FAILURES` — Échecs E2E préexistants non tracés
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (causes historiques 2026-11-17 obsolètes — specs absentes de l'arbre actuel ; état réel à établir par run complet non exécuté — 2026-12-21) — reste Active
 - **Cause :** run complet du 2026-11-17 (P1-ETAT-LIEUX-PLAYWRIGHT) interrompu à 406/530 tests après 2100 s ; ≥ 50 blocs d'échec sur les 406 exécutés (décompte exact à établir sur run complet). Causes constatées : (1) `getByTestId('analyze-workspace-button')` absent (`e2e/admin/analyze-workspace.spec.ts:32` et `:60`) ; (2) `npx prisma db execute --url` non supporté — Prisma 7 exige `--config` (`e2e/admin/machine-recommendation-new.spec.ts:47`, `e2e/admin/machine-recommendation-v2.spec.ts:47`) ; (3) boutons `/Voir` et onglet `/dossier` introuvables (fixtures/DB) — `e2e/admin/completeness.spec.ts:30`, `:43`, `e2e/admin/part-dossier.spec.ts:32`, `:46`, `:60`, `e2e/admin/machine-recommendation*.spec.ts:24`.
 - **Périmètre :** `e2e/` + `.github/workflows/ci.yml`.
 - **Effort estimé :** Moyen.
@@ -100,6 +100,8 @@
 - **Réf. :** P1-ETAT-LIEUX-PLAYWRIGHT (2026-11-17).
 
 ---
+
+- **Requalification partielle (2026-12-21) :** les causes historiques (1)(2)(3) documentées (2026-11-17) sont obsolètes sur l'arbre actuel — les 5 specs citées (analyze-workspace.spec.ts, machine-recommendation-new.spec.ts, machine-recommendation-v2.spec.ts, completeness.spec.ts, part-dossier.spec.ts) sont absentes du repo ; aucune occurrence analyze-workspace-button / "Analyser|Reconstruire CAO" dans les specs. État actuel : 46 specs e2e (28 pcb, 8 racine, 5 admin, 3 public, 2 user) ; infra Playwright présente (webServer build+start, timeout 1_200_000, storageState admin/user/viewer, global-setup migrate+seed sur localhost/partiva_test) ; .auth/*.json présents localement ; CI e2e reste workflow_dispatch (selon note dette). Aucun run complet récent documenté ; condition 530/530 verte + durée mesurée non prouvée. Aucune preuve de run n'est exigée dans cette étape. Si objectif fiabilité e2e ultérieur : ouvrir un prompt dédié (env DB test prêt, run complet, capturer durée+fail/pass, corriger spec par spec, réactiver e2e CI après arbitrage coordinateur).
 
 ### `D-V8-TAURI-SIDECAR-RELANCE` — Relance de la décision sidecar abandonnée (E9-R7)
 
