@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/auth-admin', () => ({
@@ -50,6 +50,11 @@ function mockUpdateResolved(kicadFilePath: string) {
 describe('PATCH /api/pcb/projects/[id]', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('PARTIVA_KICAD_ALLOWED_ROOTS', 'C:\\Users\\pc\\Documents\\PartIVA\\projets');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('1. retourne 401 si non authentifié', async () => {
@@ -96,6 +101,20 @@ describe('PATCH /api/pcb/projects/[id]', () => {
     expect(res.status).toBe(400);
     await expect(res.json()).resolves.toEqual({
       error: 'Le chemin du projet ne peut pas être dans un dossier temporaire.',
+    });
+    expect(prisma.pcbProject.update).not.toHaveBeenCalled();
+  });
+
+    it('5c. retourne 400 si le chemin est hors répertoire autorisé', async () => {
+    mockAdmin();
+    const res = await PATCH(
+      makeRequest({ kicadFilePath: 'C:\\Users\\pc\\Desktop\\board.kicad_pcb' }),
+      PARAMS,
+    );
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({
+      error:
+        'Le chemin doit être sous un répertoire autorisé (workRoot/pcb-work, data/pcb-boards, ou PARTIVA_KICAD_ALLOWED_ROOTS).',
     });
     expect(prisma.pcbProject.update).not.toHaveBeenCalled();
   });
