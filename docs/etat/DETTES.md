@@ -1660,10 +1660,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-UI-CAPTURE-NON-BROWSER` — Preuve UI sans capture PNG navigateur (Basse)
 
-- **Statut :** Active
+- **Statut :** Résolu (acceptation prototype — rendu HTML persisté, pas de capture PNG navigateur/Tauri — 2026-12-21)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15, LOT 6-a) :** preuve UI fournie par rendu HTML statique persisté + preuve runtime route-logic ; ni Tauri ni navigateur web lancé pour capture PNG. Fallback web non utilisé (non nécessaire pour rendu serveur).
 - **Condition de resolution :** fournir capture PNG navigateur (Tauri ou web) des 3 niveaux sur `/admin/pcb/cmxcgfelq00002ofc4sty18if/net-proposals`.
+- **Acceptation prototype (2026-12-21) :** preuves HTML statiques persistées acceptées comme preuve UI suffisante pour le prototype : `docs/sessions/preuves/2026-12-15/lot6a-net-decision-panel.html` (decision panel 3 niveaux + 4 propositions), `lot6b-net-diagnostics.html` (diagnostics NET : graphe/pins/compat/conflits/inférence/power/proposals/optimisation), `lot6c-net-optimization.html` (optimisation), `lot6a-runtime-proof.txt` (preuve runtime route-logic). Pour le projet ciblé `cmxcgfelq00002ofc4sty18if`, `data/pcb-flux/<id>/` ne contient que `placement-state.json` ; `net-proposals.json` et `placement-graph.json` absents → pages ciblées `notFound()` (404). Une capture PNG navigateur exigerait de régénérer des artefacts différents du snapshot historique (risque de non-équivalence de preuve) + auth admin + serveur web + DB locale. Aucun spec E2E Playwright net-proposals/diagnostics n'existe ; aucune config `screenshot`. Si objectif fabrication/UI réelle ultérieur : ouvrir un prompt dédié (régénérer artefacts, spec Playwright admin, capture PNG, persistance). Aucune capture PNG dans cette étape.
 
 ### Annotations LOT 5 (dettes existantes)
 - `D-NET-PIN-DATA-ABSENT` (Haute) — **reste active** (voltage_limits/current_limits null partout, confirmé LOT 6-b).
