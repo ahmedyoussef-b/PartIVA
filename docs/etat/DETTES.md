@@ -220,7 +220,7 @@
 
 ### `D-LLM-MODELES-OBSOLETES` — Modèles LLM configurés obsolètes ou inaccessibles
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (modèles GROQ_MODEL + GOOGLE_GENAI_MODEL déjà remplacés dans .env.local/.env — 2026-12-21 ; reste : 401/402 non investigués, providers morts .env, pas de preuve runtime) — reste Active
 - **Sévérité :** Moyenne
 - **Cause :** plusieurs modèles LLM configurés dans `.env.local` sont obsolètes ou inaccessibles (au 2026-12-03) : `GROQ_MODEL=llama-3.3-70b-versatile` → 404 (retiré le 16/08/2026), `GOOGLE_GENAI_MODEL=gemini-2.5-flash` → 404 (remplacé par `gemini-3.5-flash-lite`), et plusieurs providers retournent 401/402 (together, deepinfra, mistral, sambanova, openrouter). Le fallback multi-provider masque ces erreurs, mais chaque appel perd du temps à tester les providers indisponibles avant d'atteindre un provider fonctionnel (gemini).
 - **Périmètre :** `.env.local` (`GROQ_MODEL`, `GOOGLE_GENAI_MODEL`), liste des providers actifs (`src/lib/ai/providers.ts`), `src/lib/ai/groq-client.ts`.
@@ -229,6 +229,8 @@
 - **Condition de résolution :** (1) mettre à jour `GROQ_MODEL` vers `openai/gpt-oss-120b` (ou autre modèle actuel), (2) vérifier `GOOGLE_GENAI_MODEL=gemini-3.5-flash-lite` déjà en place, (3) investiguer les 401/402 (clés valides ? crédits ? comptes actifs ?), (4) retirer de la liste des providers actifs ceux qui ne sont pas viables.
 - **Preuve :** logs `npm run dev` du 2026-12-03 contenant `[LLM] groq failed (404)`, `[LLM] gemini failed (404)`, `[LLM] together failed (401)`, `[LLM] deepinfra failed (402)`, etc.
 - **Réf. :** Session 2026-12-03 (validation runtime coupe-circuit).
+
+- **Requalification partielle (2026-12-21) :** les 2 modèles explicitement cités obsolètes (2026-12-03) sont déjà remplacés dans `.env.local`/`.env` — `GROQ_MODEL=openai/gpt-oss-120b` (au lieu de `llama-3.3-70b-versatile`) et `GOOGLE_GENAI_MODEL=gemini-3.5-flash-lite` (au lieu de `gemini-2.5-flash`). Reste factuellement actif : points (3) 401/402 non investigués (together/deepinfra/mistral/sambanova clés dans `.env` — recoupe `D-MGF-ENV-MORTS-POOL`) et (4) retrait providers morts non fait. Aucune preuve runtime récente (404/401/402) dans le repo hors logs historiques. Si objectif investigation ultérieur : prompt dédié (nécessite clés/accès réseau + arbitrage comptes).
 
 ---
 
