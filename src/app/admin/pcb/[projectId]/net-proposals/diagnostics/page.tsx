@@ -8,8 +8,8 @@ import { checkPowerGround } from '@/lib/net/power';
 import { integrateProject } from '@/lib/net/integration';
 import { checkElectricalCompatibility } from '@/lib/net/compatibility';
 import { optimizeNetlist } from '@/lib/net/optimizer';
+import { readPlacementGraph } from '@/lib/net/graph-store';
 import type { Design1 } from '@/lib/pcb/design/types';
-import type { ElectricalGraph } from '@/lib/net/graph';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,9 +19,10 @@ async function readJson<T>(p: string): Promise<T> { return JSON.parse(await read
 export default async function NetDiagnosticsPage({ params }: Props) {
   const { projectId } = await params;
   const root = process.cwd();
-  let graph: ElectricalGraph; let design: Design1;
+  const graph = await readPlacementGraph(projectId);
+  if (!graph) notFound();
+  let design: Design1;
   try {
-    graph = await readJson<ElectricalGraph>(path.join(root, 'data', 'pcb-flux', projectId, 'placement-graph.json'));
     design = await readJson<Design1>(path.join(root, 'data', 'pcb-designs', `${projectId}.json`));
   } catch { notFound(); }
 

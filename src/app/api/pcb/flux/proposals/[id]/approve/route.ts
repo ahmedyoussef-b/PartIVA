@@ -1,11 +1,9 @@
 // LOT 4 / E.3-i — approuve une proposition et compile vers nets-*.json.
 import { NextResponse } from 'next/server';
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
 import { requireAdmin } from '@/lib/auth-admin';
 import { getProposalState, saveProposalState } from '@/lib/net/proposal-store';
 import { compileNetlist, persistCompiled } from '@/lib/net/compiler';
-import type { ElectricalGraph } from '@/lib/net/graph';
+import { readPlacementGraph } from '@/lib/net/graph-store';
 
 export const runtime = 'nodejs';
 
@@ -36,12 +34,13 @@ export async function POST(
     );
   }
 
-  const graph = JSON.parse(
-    await fs.readFile(
-      path.join(process.cwd(), 'data', 'pcb-flux', projectId, 'placement-graph.json'),
-      'utf8',
-    ),
-  ) as ElectricalGraph;
+  const graph = await readPlacementGraph(projectId);
+  if (!graph) {
+    return NextResponse.json(
+      { ok: false, error: 'placement-graph.json introuvable ou invalide' },
+      { status: 404 },
+    );
+  }
   const compiled = compileNetlist(projectId, proposal, graph, verification);
   if (!compiled.gate.ok) {
     return NextResponse.json({ ok: false, error: 'Gate R1 étendu en échec', gate: compiled.gate }, { status: 422 });
