@@ -7,6 +7,8 @@
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
+> **Note d'harmonisation (2026-12-21) :** l'état NET courant est dans `DETTES.md`. Les mentions historiques ci-dessous peuvent être antérieures aux résolutions/requalifications de 2026-12-20/21. Dettes NET réellement actives/partielles : `D-NET-PIN-VALIDATION-U1-LDO`, `D-NET-COMPAT-NEEDS-REVIEW`, `D-NET-INFERENCE-LLM-NON-PROUVE` (partiels), `D-NET-ACTEURS-CONFUS`.
+
 | Lot | Commit | Étapes | Dettes soldées |
 |---|---|---|---|
 | LOT 1 v2 | `e5da1bd` | E.3-a, E.3-k | `D-NET-DECOMPOSITION-DUP` |
