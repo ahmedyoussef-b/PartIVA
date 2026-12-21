@@ -407,16 +407,16 @@
 
 ### `D-CHAT-TESTABILITY` — Textarea chat non pilotable par fill/pressSequentially
 
-- **Statut :** Partiellement résolu (référence spec stale — e2e/workspace/assistant-chat.spec.ts absent — 2026-12-21) — reste Active
+- **Statut :** Résolu (obsolète — composant ChatInput.tsx + spec assistant-chat.spec.ts absents de l'arbre actuel — 2026-12-21)
 - **Cause :** Le textarea de `ChatInput` n'est pas pilotable par `fill`/`pressSequentially` (tracker React) → `onChange` non déclenché. Contournement : setter natif `HTMLTextAreaElement.prototype` + `input` event + `waitForChatHydrated` (`__reactProps`) dans `e2e/workspace/assistant-chat.spec.ts` l.13-24. Couplage aux internes React.
 - **Périmètre :** `src/components/workspace/ChatInput.tsx`, `e2e/workspace/assistant-chat.spec.ts`.
 - **Effort estimé :** Faible (ajout `data-testid` ou `type()` post-hydratation).
 - **Bloquant :** Non.
 - **Condition de résolution :** textarea pilotable par Playwright sans setter natif (data-testid + `type()`), spec simplifiée.
 - **Requalification partielle (2026-12-21) :** la spec `e2e/workspace/assistant-chat.spec.ts` référencée par cette dette est absente de l'arbre actuel (46 specs e2e, aucune correspondance assistant-chat ; `e2e/workspace/` vide ; Select-String assistant-chat|ChatInput => 0 occurrence). `ChatInput.tsx` référencé (`src/components/workspace/ChatInput.tsx`) non vérifié dans ce prompt. Aucune correction de spec (absente) ; aucune suppression (absente). Si objectif fiabilité e2e ultérieur : ouvrir un prompt dédié (confirmer suppression spec, vérifier ChatInput.tsx, ajuster la dette).
+- **Requalification obsolète (2026-12-21) :** les deux artefacts du périmètre déclaré sont absents de l'arbre actuel — `src/components/workspace/ChatInput.tsx` inexistant (aucune référence ChatInput dans `src/` ; dossier `src/components/workspace/` inexistant) et `e2e/workspace/assistant-chat.spec.ts` inexistant (`e2e/workspace/` vide ; aucune spec chat/assistant workspace historique). Aucune correction code/spec n'est actionnable. Les specs e2e « workspace » actuelles sont PCB (`e2e/pcb/project-workspace.spec.ts`, `e2e/pcb/export-ui.spec.ts`), hors sujet. Dettes voisines `D-V8-D-5-ASSISTANT-LLM-REAL` et `D-AI-MOCK-NON-CABLÉ` restent actives (backend `src/app/api/ai/chat/route.ts`, `src/lib/ai/providers.ts`, `src/lib/ai/groq-client.ts` présents). `D-V8-D-5-USE-AI-CHAT-UNIFY` stale sur son périmètre (`AssistantZone.tsx` + `use-ai-chat.ts` absents) — traité séparément si décidé.
 
 ---
-
 
 ### `D-V8-D-5-USE-AI-CHAT-UNIFY` — Double implémentation chat (fetch direct vs useAiChat)
 
