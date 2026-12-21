@@ -3,10 +3,10 @@
 **Type :** Point d'entrée de reprise (auto-suffisant)
 **Version :** 8.63
 **Date :** 2026-12-20
-**Commit HEAD :** `a065ac8` (Merge pull request #427 from ahmedyoussef-b/docs/requalifier-d-net-ui-capture-non-browser-et-head-47680dd)
+**Commit HEAD :** `d4450a4` (Merge pull request #428 from ahmedyoussef-b/docs/harmonisation-stale-net-et-head-a065ac8)
 **Branche :** master
 **Version en cours :** V7 close, V8 close, V8-D-14 close (Desktop Tauri), P6.3 → P10 closes, **Fast-Track P7 close** (Phases A-E, V1-V44), **post-Fast-Track commité** (SYNC-3), **fix chemin plateau KiCad (PR #143)**, **fix normalizeBoardPath platform-aware (PR #146)**, **bundle du plateau KiCad réel dans le build (PR #148)**, **clôture documentaire SYNC-1 → SYNC-4**, **instrumentation logs LLM (2.1)** + **validation runtime coupe-circuit 200k (2.2)** + **cartographie 4 chantiers + règles d'or + roadmap d'évolution** + **architecture Module 1 à 3 niveaux (Règles, Intelligent, Créatif) et 4 types de points** + **architecture RAG locale (BDD vectorielle locale, arborescence sémantique, 10 sources web, 3 sources prioritaires)** + **boucle de validation du Module 1 (Passe 1 → Édition → Passe 2 → Verdict VERT/ROUGE) et rédaction de CDC2** + **8 innovations pour la coordination Modules 1-2 (Contexte Partagé, Cache de Calcul, Négociation, Versionnage, RAG Partagé, Feedback Loop, Tableau de Bord, Mode Simulation)** + **pont d'approvisionnement (data pipeline, 5 couches, 5 scripts, 17 sources web, tables BDD, arborescence physique)** + **boucle de validation du Module 3 (Conception) : DESIGN1 éditable, verdict VERT/ROUGE, DesignValidation/DesignSelection** + **outils open source pour le Module 3 (Traceforge, kicad-tools, pyplacer, circuit-weaver)**.
-**Derniere etape close :** Session 2026-12-21 — harmonisation stale NET + alignement champ `Commit HEAD` (PR #427, HEAD `a065ac8`).
+**Derniere etape close :** Session 2026-12-21 - clôture chantier NET prototype (requalification 4 dettes) + alignement HEAD (PR #428, HEAD `d4450a4`).
 **Prochaine etape :** options v8.62 §4 conservées (1 UI Valider emplacement — bloqué projet éligible ; 2 E2E check-kct — bloqué env ; 3 RAG topo reporté ; 4 Neon P1001 hors portée).
 
 ## ⚠️ ORDRE STRICT POUR L'EXÉCUTANT — À EXÉCUTER DANS CET ORDRE, SANS EXCEPTION
@@ -52,7 +52,7 @@ Voir `PROCEDURE_INTERACTION.md` §2.1. Analyser, planifier, proposer, exiger pre
 | **HEAD** | `8e32187` (fix(pcb): empilement reoptimise - repli local, cascade dependants, arrondi 2 decimales) |
 | **Dernière étape close** | **Correctif empilement / ré-optimisation** (`8e32187`) — chaîne MGF A → B → C → axe 2 → D → fix canvas → Phase E roadmap → E.1 → fix UI compteur → fix empilement complète et validée (82 tests verts) |
 | **Prochaine étape** | validation runtime UI du correctif, puis Phase E.2 (règles d'assemblage), E.3 (qualité), axes 6-10 |
-| **Commit HEAD** | `a065ac8` (dernier commit) |
+| **Commit HEAD** | `d4450a4` (dernier commit) |
 ### Dettes haute / moyenne / basse actives
 
 | ID | Sévérité | Objet |
@@ -475,11 +475,7 @@ Structure à mettre à jour :
 - `adopted.json` : runId #6.
 
 ## Dettes NET restantes (2026-12-21)
-- `D-NET-PIN-VALIDATION-U1-LDO` (Moyenne, partiellement résolu — R5 + U1.4 RESET verified + U1.8 VCC ICC verified + LDO.3 VIN verified ; restent needs_review : U1.1/2/3/5/6/7, LDO.1/LDO.2 variante AMS1117 non résolue).
-- `D-NET-COMPAT-NEEDS-REVIEW` (Moyenne, partiellement résolu — RAG pins → graphe + netVoltage minimal + règle courant documentée + artifact régénéré ; restent bloqués : LDO.1/LDO.2 (variante AMS1117), U1.1/2/5/6/7 (seuils relatifs), U1.3 VOH/VOL conditionnels).
-- `D-NET-INFERENCE-LLM-NON-PROUVE` (Moyenne, partiellement résolu — observabilité + transport/parse prouvés ; Evidence llm absente).
-- `D-NET-ACTEURS-CONFUS` (Basse, active — process/admin).
-Voir `docs/etat/DETTES.md` pour le détail.
+Chantier NET clos en prototype (2026-12-21) — 0 dette NET active/partielle. Les 4 dettes restantes (D-NET-PIN-VALIDATION-U1-LDO, D-NET-COMPAT-NEEDS-REVIEW, D-NET-INFERENCE-LLM-NON-PROUVE, D-NET-ACTEURS-CONFUS) sont requalifiées résolues en acceptation prototype. Voir docs/etat/DETTES.md pour les limites factuelles conservées (variante AMS1117 non résolue, seuils relatifs U1, VOH/VOL conditionnels, Evidence llm absente).
 
 ### Dettes actives
 `D-MGF-CANVAS-MOVE-NO-UNIT-TEST`, `D-UI-P0-RUNTIME-NON-PROUVE`, `D-MGF-SHORT-FAUX-POSITIFS`, `D-UI-PLACEMENT-CARD-NONDETERMINISTE`, `D-MGF-MOVE-EMPREINTE-BBOX`, `D-UI-TEST-AUTOMATISE-BOUTON-ABSENT`.
