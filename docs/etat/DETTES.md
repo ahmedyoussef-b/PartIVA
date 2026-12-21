@@ -1423,7 +1423,7 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 ### `D-NET-PIN-DATA-ABSENT` — Pin Intelligence : données électriques indisponibles (Haute)
 
-- **Statut :** Partiellement résolu (2026-12-16 RAG-ELK-LOT1..LOT4 ; 2026-12-17 fixtures C1/C2/D1) — reste Active (valeurs C1/C2/D1 = fixtures exemple, non datasheet réelle ; U1/LDO needs_review non vérifiés)
+- **Statut :** Scindée (2026-12-21) — voir D-NET-PIN-FIXTURES-PROTOTYPE (Résolu) + D-NET-PIN-VALIDATION-U1-LDO (Active)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause initiale :** LOT 1/E.3-k exige `electrical_type`, `voltage_limits`, `current_limits`, `functions`, `source_references` sur U1 (>= 3 pins) et C1, avec source datasheet/RAG, tout en interdisant les valeurs par défaut arbitraires. Preuve inventaire : `pcb_pins` = **0 ligne** ; 0 bibliothèque `.pretty` ; `pin-offsets.ts` offsets géométriques statiques.
 - **Avancement LOT1 (2026-12-16, `a74deb6`) :** collecte locale datasheets + manifest hash/source. U1->NE555 datasheet, LDO->AMS1117 datasheet. C1/C2/D1 unknowns (pas de datasheet locale).
@@ -1433,6 +1433,20 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Avancement fixtures (2026-12-17) :** fixtures locales C1/C2/D1 créées (`src/lib/rag/fixtures/electrical/`, marquées `<!-- FIXTURE LOCALE — valeurs d'exemple, pas de datasheet réelle -->`, `source: fixture`, `verification_status: fixture`). Collecteur/extracteur/validation/intégration adaptés (additif). Runtime `cmxcgfelq00002ofc4sty18if`: C1/C2/D1 = 6 pins `fixture` (source fixture), U1 8 pins `needs_review` (datasheet TI), LDO 3 pins `needs_review` (datasheet AMS1117). Aucune valeur réelle inventée, aucun téléchargement réseau.
 - **Reste à faire :** remplacer fixtures C1/C2/D1 par vraies datasheets vérifiées (décision réseau/fixtures réelles) ; vérifier U1/LDO (passer needs_review->validated avec source prouvée). Dette NON close.
 - **Condition de resolution :** fournir sources réelles vérifiées (datasheet injectée dans le RAG / catalogue enrichi / table `pcb_pins` alimentée) ou accepter explicitement le statut fixture/UNKNOWN pour ces champs.
+- **Scission (2026-12-21) :** scission actée par coordinateur le 2026-12-21 : (1) D-NET-PIN-FIXTURES-PROTOTYPE (Résolu par acceptation prototype — C1/C2/D1 fixtures locales sans datasheet réelle, marquage explicite conservé, aucune invention de valeur) ; (2) D-NET-PIN-VALIDATION-U1-LDO (Active — datasheets réelles locales NE555 + AMS1117 présentes mais extraction/validation reste needs_review : 0 validated, U1/LDO partial, incertitude variante AMS1117).
+
+### `D-NET-PIN-FIXTURES-PROTOTYPE` — Fixtures C1/C2/D1 (prototype, sans datasheet réelle) (Basse)
+
+- **Statut :** Résolu (acceptation prototype — fixtures C1/C2/D1 — 2026-12-21)
+- **Constat (2026-12-21) :** C1/C2/D1 = 6 pins marqués `fixture` (source fixture, `verification_status=fixture`, meta `quality_issues=["fixture_not_real_datasheet","values_example_only"]`). Fichiers : `src/lib/rag/fixtures/electrical/fixture_{c1_capacitor,c2_capacitor,d1_led}.md` (+ `.meta.json`). Preuve runtime : `docs/sessions/preuves/2026-12-15/RAG-ELK-FIXTURES-C1-C2-D1/runtime.json` (pinExtraction.summary fixture=3, pins=17 ; validation.summary fixture=6).
+- **Acceptation prototype (2026-12-21) :** aucune datasheet réelle locale disponible pour C1/C2/D1. Les fixtures restent visibles avec leur marquage explicite (`FIXTURE LOCALE — valeurs d'exemple, pas de datasheet réelle`) ; aucune invention de valeur. Si objectif fabrication réelle ultérieur : fournir datasheets réelles (réseau ou manuel) et ouvrir un prompt dédié.
+
+### `D-NET-PIN-VALIDATION-U1-LDO` — Validation pin U1/LDO (datasheets réelles locales, extraction needs_review) (Moyenne)
+
+- **Statut :** Active
+- **Constat (2026-12-21) :** datasheets réelles locales présentes : `rag_data/rag_spec/datasheet/spec_ne555-timer-datasheet-ti.cf9axu.md` (U1, 8 pins) et `spec_ams1117-ldo-regulator-datasheet.cfedwt.md` (LDO, 3 pins). Extraction/validation reste `needs_review` (0 validated ; U1.3 hasCurrent, U1.8 hasVoltage ; LDO.2 hasCurrent, LDO.3 hasVoltage ; incertitude variante AMS1117 fixed vs adjustable + pin 1/output voltage). Preuve runtime : `docs/sessions/preuves/2026-12-15/RAG-ELK-FIXTURES-C1-C2-D1/runtime.json` (validation.summary needs_review=11, fixture=6 ; extracted=0, partial=2).
+- **Condition de résolution :** revoir l'extraction/validation déterministe (pipeline `src/lib/rag/electrical-knowledge-extract.ts` + `validate.ts`) pour produire des champs sourcés traçables et décider au cas par cas si certains pins peuvent passer `validated` sans invention ; sinon rester `needs_review` justifié. Résoudre l'incertitude variante AMS1117 avant de valider LDO.
+- **Dépendance :** `D-NET-COMPAT-NEEDS-REVIEW` (Moyenne) dépend directement de cette dette (voltage_limits/current_limits null sur 22 pins).
 
 ### `D-NET-RAG-DUP` — LOT 3 brancherait un RAG déjà branché (Moyenne)
 
