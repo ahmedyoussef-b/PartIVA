@@ -172,13 +172,14 @@
 
 ### `D-FT-P7-GND-NETS-NOT-SEEDED` — Aucun réseau généré : règle GND non évaluable
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (pins DB transmises à l'analyse — 2026-12-21) — reste Active
 - **Cause :** aucune `PcbNet` n'est créée à partir de l'analyse ou des composants placés. `page.tsx` transmet donc `nets: []` à `analyzeRealState` ; depuis C2 la règle `GROUND_PLANE` n'est plus un faux positif mais reste en état « pas encore analysé » (`pending: true`) — la connectivité GND réelle n'est jamais vérifiée.
 - **Périmètre :** `src/lib/pcb/simulation.ts`, `src/app/admin/pcb/[projectId]/page.tsx`, modèle `PcbNet` (`pins Json?`).
 - **Effort estimé :** Moyen (génération GND/VCC depuis le CDC validé + remplissage de `pins`).
 - **Bloquant :** Non.
 - **Condition de résolution :** des réseaux sont persistés avec leurs pins, le badge passe de « PAS ENCORE ANALYSÉ » à « CONFORME » / « N CRITIQUE(S) » sur la base de données réelles.
 - **Réf. :** C2 (2026-11-22).
+- **Résolution partielle (2026-12-21) :** `page.tsx` et `wizard-state.ts` passaient `pins: []` hardcodé à `analyzeRealState` (règle GROUND_PLANE). Helper `src/lib/pcb/net-pins-normalize.ts` (`normalizeNetPins`) mappe les pins DB (`PcbNet.pins` Json) vers `RealPin[]` avec normalisation défensive (retour `[]` si invalide). Les 2 appels utilisent désormais `normalizeNetPins(n.pins)`. Tests ajoutés `net-pins-normalize.test.ts` (5 cas) + cas end-to-end `simulation.test.ts`. Reste factuellement actif : la condition « réseaux persistés avec pins » dépend aussi du flux de génération/sourcing nets (dette voisine `D-NETS-FROM-BOARD`, pipeline nets non sourcé board).
 
 ---
 
