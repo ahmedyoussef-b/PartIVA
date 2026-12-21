@@ -232,6 +232,8 @@
 
 - **Requalification partielle (2026-12-21) :** les 2 modèles explicitement cités obsolètes (2026-12-03) sont déjà remplacés dans `.env.local`/`.env` — `GROQ_MODEL=openai/gpt-oss-120b` (au lieu de `llama-3.3-70b-versatile`) et `GOOGLE_GENAI_MODEL=gemini-3.5-flash-lite` (au lieu de `gemini-2.5-flash`). Reste factuellement actif : points (3) 401/402 non investigués (together/deepinfra/mistral/sambanova clés dans `.env` — recoupe `D-MGF-ENV-MORTS-POOL`) et (4) retrait providers morts non fait. Aucune preuve runtime récente (404/401/402) dans le repo hors logs historiques. Si objectif investigation ultérieur : prompt dédié (nécessite clés/accès réseau + arbitrage comptes).
 
+- **Note croisée (2026-12-21) :** `PARTIVA_MGF_PROVIDERS` implémenté (allowlist) — les providers morts de `.env` peuvent être exclus du pool MGF via cette variable (`D-MGF-ENV-MORTS-POOL` résolu).
+
 ---
 
 ## Basse
@@ -1194,9 +1196,11 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-MGF-ENV-MORTS-POOL` - Providers morts encore presents via `.env`
 
-- **Statut :** Active
+- **Statut :** Résolu (PARTIVA_MGF_PROVIDERS implémenté allowlist dans buildProviders + test unitaire — 2026-12-21)
 - **Cause (2026-12-13) :** `.env` definit encore `TOGETHER`/`DEEPINFRA`/`MISTRAL`/`SAMBANOVA` ; commenter dans `.env.local` ne les retire pas du pool (dotenv n'ecrase pas). Seul `PARTIVA_MGF_PROVIDERS` explicite les ecarte du MGF.
 - **Condition de resolution :** nettoyer `.env` (ou documenter la regle) et garder `PARTIVA_MGF_PROVIDERS` explicite.
+- **Résolution (2026-12-21) :** `PARTIVA_MGF_PROVIDERS` implémenté dans `src/lib/ai/groq-client.ts` (`buildProviders`) — allowlist des providers (liste séparée par virgules, normalisation trim/lowercase ; si absent/vide : comportement inchangé). Test unitaire `src/lib/ai/groq-client-providers.test.ts` (5 cas : sans var, allowlist groq+gemini, unknown ignoré, vide, normalisation). `.env`/`.env.local`/`.env.test` non modifiés (valeurs sensibles ; décision locale hors git). `D-LLM-MODELES-OBSOLETES` reste partiellement résolu (modèles remplacés PR #443, 401/402 non investigués).
+
 
 ### `D-MGF-RAG-ENRICHISSEMENT-VECTORIEL` - Enrichir la BDD vectorielle pour le placement
 

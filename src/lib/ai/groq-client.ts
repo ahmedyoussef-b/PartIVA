@@ -137,8 +137,17 @@ function cooldownMsFor(status: number, errorText: string): number {
   return 0;
 }
 
-function buildProviders(primaryApiKey?: string): LLMProvider[] {
+export function buildProviders(primaryApiKey?: string): LLMProvider[] {
   const list: LLMProvider[] = [];
+  const allowRaw = process.env.PARTIVA_MGF_PROVIDERS?.trim();
+  const allow = allowRaw
+    ? new Set(
+        allowRaw
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean),
+      )
+    : null;
 
   const groqKey = primaryApiKey?.trim() || process.env.GROQ_API_KEY?.trim() || '';
   if (groqKey) {
@@ -284,6 +293,9 @@ function buildProviders(primaryApiKey?: string): LLMProvider[] {
     });
   }
 
+  if (allow && allow.size > 0) {
+    return list.filter((p) => allow.has(p.name.toLowerCase()));
+  }
   return list;
 }
 
