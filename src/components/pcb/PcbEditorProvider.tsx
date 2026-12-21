@@ -8,7 +8,6 @@ export type CanvasNode = { id: string; symbolId: string; x: number; y: number };
 type PcbEditorContextValue = {
   nodes: CanvasNode[];
   addNode: (symbol: ResolvedComponent, x: number, y: number) => void;
-  addNodeAtCenter: (symbol: ResolvedComponent) => void;
   moveNode: (id: string, x: number, y: number) => void;
   canvasSize: { w: number; h: number };
   setCanvasSize: (w: number, h: number) => void;
@@ -43,16 +42,9 @@ export function PcbEditorProvider({ children }: { children: React.ReactNode }) {
     setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, x, y } : n)));
   }, []);
 
-  const addNodeAtCenter = React.useCallback(
-    (symbol: ResolvedComponent) => {
-      addNode(symbol, Math.round(canvasSize.w / 2), Math.round(canvasSize.h / 2));
-    },
-    [canvasSize, addNode],
-  );
-
   const value = React.useMemo(
-    () => ({ nodes, addNode, addNodeAtCenter, moveNode, canvasSize, setCanvasSize }),
-    [nodes, addNode, addNodeAtCenter, moveNode, canvasSize, setCanvasSize],
+    () => ({ nodes, addNode, moveNode, canvasSize, setCanvasSize }),
+    [nodes, addNode, moveNode, canvasSize, setCanvasSize],
   );
 
   return <PcbEditorContext.Provider value={value}>{children}</PcbEditorContext.Provider>;
