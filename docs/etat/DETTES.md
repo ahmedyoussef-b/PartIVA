@@ -1219,10 +1219,11 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-MGF-GITHUB-MODELS-FORMAT-NON-STANDARD` - GitHub Models non integre (reponse text/plain)
 
-- **Statut :** Active - non planifiee (decision : non integre)
+- **Statut :** Résolu (décision actée — GitHub Models non intégré, endpoint non conforme OpenAI ; décision de non-intégration conservée — 2026-12-21)
 - **Constat (2026-12-13) :** l'endpoint `https://models.github.ai/inference/chat/completions` renvoie `Content-Type: text/plain` et un corps texte (`OK`) au lieu du JSON standard OpenAI (`choices[0].message.content`), y compris sans header `Accept`. Incompatible avec `callGroq` sans exception de format dans le client LLM central.
 - **Decision :** non integre ; le pool MGF reste a 3 providers (groq, gemini, cloudflare). `GITHUB_TOKEN`/`GITHUB_MODELS_MODEL` commentes dans `.env`/`.env.local`.
 - **Condition de resolution :** endpoint conforme OpenAI, ou besoin metier explicite justifiant l'adaptation.
+- **Requalification (2026-12-21) :** décision de non-intégration actée et cohérente avec le pool MGF à 3 providers (`PARTIVA_MGF_PROVIDERS=groq,gemini,cloudflare` — allowlist implémentée PR #444). Endpoint GitHub Models non conforme OpenAI (Content-Type text/plain / corps "OK") — incompatible avec `callGroq` sans adaptation. Clés `GITHUB_TOKEN`/`GITHUB_MODELS_MODEL` commentées dans `.env`/`.env.local`. Aucune intégration dans cette étape ; aucune conformité OpenAI constatée ; aucun besoin métier explicite documenté. Condition de résolution (endpoint conforme OpenAI ou besoin métier explicite) non remplie.
 
 ---
 
