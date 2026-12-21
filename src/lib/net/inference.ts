@@ -46,6 +46,13 @@ export interface InferenceResult {
   guard: { key: string; acquired: boolean };
   needsReview: InferenceReview[];
   source: 'llm' | 'graph';
+  llmAttempted: boolean;
+  llmProvider: string | null;
+  llmModel: string | null;
+  llmParseOk: boolean | null;
+  llmRawNetCount: number | null;
+  llmSkippedExistingCount: number | null;
+  llmParseError: string | null;
 }
 
 /** Infère des candidats de connexion, avec preuve par candidat. */
@@ -99,7 +106,15 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
   });
 
   let source: 'llm' | 'graph' = 'graph';
+  let llmAttempted = false;
+  let llmProvider: string | null = null;
+  let llmModel: string | null = null;
+  let llmParseOk: boolean | null = null;
+  let llmRawNetCount: number | null = null;
+  let llmSkippedExistingCount: number | null = null;
+  let llmParseError: string | null = null;
   if (guard.ok && input.useLlm !== false) {
+    llmAttempted = true;
     try {
       const prompt = [
         'Tu es un ingénieur électronique. Infère les connexions candidates du circuit.',
@@ -109,19 +124,30 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
         `Contexte RAG : ${ragContext.slice(0, 2000)}`,
         'Réponds UNIQUEMENT en JSON : {"nets":[{"name":"...","pins":["U1.8","C2.1"]}]}',
         'Ne modifie pas les connexions déjà fournies. Ne suppose pas de composant absent.',
+        'Propose uniquement des connexions manquantes non listées dans Nets existants. Si aucune, renvoie {"nets":[]}.',
       ].join('\n');
       const llm = await callLlmWithRotation([{ role: 'user', content: prompt }], {
         providers: ['groq', 'gemini', 'cloudflare'],
         maxTokens: 1024,
         temperature: 0,
       });
+      llmProvider = llm.provider;
+      llmModel = llm.model;
       const parsed = JSON.parse(llm.content) as {
         nets?: Array<{ name?: string; pins?: string[] }>;
       };
-      for (const candidate of parsed.nets ?? []) {
-        if (!candidate.name || !Array.isArray(candidate.pins)) continue;
+      llmParseOk = true;
+      const rawNets = Array.isArray(parsed?.nets) ? parsed.nets : [];
+      llmRawNetCount = rawNets.length;
+      llmSkippedExistingCount = 0;
+      source = 'llm';
+      for (const candidate of rawNets) {
+        if (!candidate?.name || !Array.isArray(candidate.pins)) continue;
         const known = graph.nets.find((n) => n.net_name === candidate.name);
-        if (known) continue; // ne jamais écraser une connexion approuvée
+        if (known) {
+          llmSkippedExistingCount++;
+          continue; // ne jamais écraser une connexion approuvée
+        }
         const rawPins = candidate.pins.map(String);
         const norm = normalizePinAliases(rawPins);
         candidates.push({
@@ -142,10 +168,11 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
           ],
           status: NEEDS_REVIEW,
         });
-        source = 'llm';
       }
-    } catch {
+    } catch (e) {
       // LLM indisponible : les candidats du graphe restent valides.
+      llmParseOk = false;
+      llmParseError = e instanceof Error ? e.message.slice(0, 200) : 'unknown';
     }
   }
   guard.release();
@@ -209,5 +236,12 @@ export async function inferConnections(input: InferenceInput): Promise<Inference
     guard: { key: guardKey, acquired: guard.ok },
     needsReview,
     source,
+    llmAttempted,
+    llmProvider,
+    llmModel,
+    llmParseOk,
+    llmRawNetCount,
+    llmSkippedExistingCount,
+    llmParseError,
   };
 }

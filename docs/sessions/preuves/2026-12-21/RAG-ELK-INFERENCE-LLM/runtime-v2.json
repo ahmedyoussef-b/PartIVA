@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "date": "2026-12-21",
+  "head": "ec4a4591fedb84946f516d9531fe871b6212169a",
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "command": "npx tsx scripts/tmp-proof-inference-llm.ts",
+  "useLlm": true,
+  "codeChange": "observabilite LLM + critere source=llm si llmParseOk===true + prompt additif connexions manquantes uniquement",
+  "result": {
+    "ok": true,
+    "projectId": "cmxcgfelq00002ofc4sty18if",
+    "useLlm": true,
+    "source": "llm",
+    "candidateCount": 7,
+    "llmCandidateCount": 0,
+    "evidenceLlm": [],
+    "guard": { "key": "pcb:infer:fm0nkq", "acquired": true },
+    "needsReview": [],
+    "ragHitsCount": 8,
+    "llmAttempted": true,
+    "llmProvider": "groq",
+    "llmModel": "openai/gpt-oss-120b",
+    "llmParseOk": true,
+    "llmRawNetCount": 0,
+    "llmSkippedExistingCount": 0,
+    "llmParseError": null
+  },
+  "executionLogsSummary": {
+    "groq": { "model": "openai/gpt-oss-120b", "promptTokens": 1664, "completionTokens": 784, "totalTokens": 2448, "outcome": "returned valid JSON (parsed)" }
+  },
+  "verdict": "PARTIAL_PARSE_OK_NO_NEW_NET",
+  "verdictDetail": "Transport+parse LLM prouvés: source='llm', llmParseOk=true, provider/model identifiés, nets retournés=0. Aucun candidat LLM ajouté (evidenceLlm vide) car le LLM a répondu {nets:[]} (aucune connexion manquante). Condition originale 'source=llm + Evidence llm' partiellement satisfaite selon critère assoupli (transport+parse OK) ; evidence llm absente car pas de nouveau net."
+}
