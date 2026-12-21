@@ -396,12 +396,14 @@
 
 ### `D-V8-D-5-ASSISTANT-LLM-REAL` — Assistant IA en mode squelette (pas de LLM réel)
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (backend LLM réel présent — dette stale sur "pas de LLM réel" ; reste : aucun consommateur UI, aucun test, aucune preuve runtime, AI_MOCK non câblé — 2026-12-21) — reste Active
 - **Cause :** L'assistant IA (TÂCHE 2) est un squelette : `AI_MOCK` court-circuite le fournisseur réel (`route.ts` l.9-11), et le seul mock E2E est `page.route('**/api/ai/chat')` (`assistant-chat.spec.ts` l.4). Aucun appel LLM réel n'est effectué.
 - **Périmètre :** `src/app/api/ai/chat/route.ts`, `src/lib/ai/providers.ts`, `src/lib/ai/groq-client.ts`.
 - **Effort estimé :** Moyen (branchement provider réel + gestion erreurs + tests).
 - **Bloquant :** Non.
 - **Condition de résolution :** appel LLM réel fonctionnel (Groq ou autre), testé manuellement et en E2E avec un provider mocké.
+
+- **Requalification partielle (2026-12-21) :** la cause « aucun appel LLM réel » est stale — `src/app/api/ai/chat/route.ts` l.55 appelle `provider.chat()` → `GroqProvider` → `callGroq()` → fetch multi-provider (budget/cooldown/fallback) ; court-circuit `AI_MOCK` existe (`route.ts:34`, `groq-client.ts:312`) mais n'est câblé ni dans `.env*` ni dans `playwright.config.ts`. État réel : backend LLM réel implémenté, mais aucun consommateur UI (Select-String `/api/ai/chat` dans `src/` = 0 ; `AssistantZone.tsx`/`use-ai-chat.ts`/`ChatInput.tsx` absents), aucun test unitaire/e2e ciblant ai/chat/providers/groq-client, aucune preuve runtime. Si objectif preuve runtime ultérieur : prompt dédié (test route-level avec provider mocké ou `AI_MOCK` câblé en `.env.example` + `playwright.config.ts` ; UI éventuelle selon décision produit).
 
 ---
 
@@ -432,11 +434,13 @@
 ### `D-AI-MOCK-NON-CABLÉ` — Drapeau AI_MOCK non câblé en E2E ni en .env.example
 
 - **Statut :** Active
-- **Cause :** `AI_MOCK` n'apparaît **que** dans `route.ts:9` (seule occurrence du dépôt). Absent de `.env`, `.env.local`, `.env.test`, `.env.example`, et absent de `playwright.config.ts:102-109` (`webServer.env`). Le drapeau est **inactivable** en E2E comme en `.env.example` — seul `page.route('**/api/ai/chat')` mocke réellement en test.
+- **Cause :** occurrences réelles : `src/app/api/ai/chat/route.ts:34` et `src/lib/ai/groq-client.ts:312`. Absent de `.env`, `.env.local`, `.env.test`, `.env.example`, et absent de `playwright.config.ts` (`webServer.env`) — non câblé en environnement. Le seul mock E2E historique (`page.route('**/api/ai/chat')` dans `assistant-chat.spec.ts`) est obsolète (spec absente).
 - **Périmètre :** `src/app/api/ai/chat/route.ts`, `playwright.config.ts`, `.env.example`.
 - **Effort estimé :** Faible (documenter `AI_MOCK` dans `.env.example` ou retirer le drapeau).
 - **Bloquant :** Non.
 - **Condition de résolution :** `AI_MOCK` soit documenté dans `.env.example`, soit retiré de `route.ts` (remplacé par `page.route` seul).
+
+- **Correction cause (2026-12-21) :** occurrences réelles `AI_MOCK` = `route.ts:34` + `groq-client.ts:312` (la mention « seule occurrence route.ts:9 » était stale). Conclusion inchangée (non câblé env/playwright → Active).
 
 ---
 
