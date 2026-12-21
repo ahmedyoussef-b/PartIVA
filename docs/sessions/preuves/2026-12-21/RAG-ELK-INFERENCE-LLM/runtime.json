@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "date": "2026-12-21",
+  "head": "11ae17a24ac774828e43b7743db99694f32ffb6b",
+  "projectId": "cmxcgfelq00002ofc4sty18if",
+  "command": "npx tsx scripts/tmp-proof-inference-llm.ts",
+  "useLlm": true,
+  "budgetHealthBefore": {
+    "ok": true,
+    "providers": [
+      { "provider": "groq", "used": 0, "budget": 200000, "ok": true, "exhausted": false },
+      { "provider": "gemini", "used": 0, "budget": 1000000, "ok": true, "exhausted": false },
+      { "provider": "cloudflare", "used": 0, "budget": 200000, "ok": true, "exhausted": false }
+    ]
+  },
+  "executionLogsSummary": {
+    "groq": { "model": "openai/gpt-oss-120b", "promptTokens": 1638, "completionTokens": 1024, "totalTokens": 2662, "outcome": "invalid content, trying next provider" },
+    "gemini": { "model": "gemini-3.5-flash-lite", "promptTokens": 1762, "completionTokens": 364, "totalTokens": 2126, "outcome": "call succeeded (rotation returned)" },
+    "totalTokensObserved": 4788
+  },
+  "result": {
+    "ok": true,
+    "projectId": "cmxcgfelq00002ofc4sty18if",
+    "useLlm": true,
+    "source": "graph",
+    "candidateCount": 7,
+    "llmCandidateCount": 0,
+    "evidenceLlm": [],
+    "guard": { "key": "pcb:infer:fm0nkq", "acquired": true },
+    "needsReview": [],
+    "ragHitsCount": 8,
+    "provider": null,
+    "model": null
+  },
+  "verdict": "PARTIAL_NO_LLM_EVIDENCE",
+  "verdictDetail": "LLM providers were called (groq invalid content, gemini succeeded) but inferConnections returned source='graph' with 0 LLM candidates and no Evidence llm. No new net candidate was added by LLM path; condition 'source=llm + Evidence llm' not met."
+}
