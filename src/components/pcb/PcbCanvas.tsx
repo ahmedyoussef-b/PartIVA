@@ -4,6 +4,7 @@ import * as React from 'react';
 import { PcbWizard } from './PcbWizard';
 import { Pcb3DViewer } from './Pcb3DViewer';
 import { usePcbLiveState } from './PcbLiveStateProvider';
+import { buildMoveReportDetail, computeDraggedPosition, resolveMoveMode, shouldRollbackOnDecision } from '@/lib/pcb/canvas-move-helpers';
 
 type Pad = {
   number: string;
@@ -640,14 +641,15 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     const mm = screenToMm(e.clientX, e.clientY);
     if (mm) setCursorMm(mm);
     if (dragComp && mm) {
-      dragPosRef.current = { x: mm.x + dragComp.offsetX, y: mm.y + dragComp.offsetY };
+      const nextPos = computeDraggedPosition({ x: mm.x, y: mm.y }, { x: dragComp.offsetX, y: dragComp.offsetY });
+      dragPosRef.current = nextPos;
       setData((prev) =>
         prev
           ? {
               ...prev,
               components: prev.components.map((c) =>
                 c.reference === dragComp.ref
-                  ? { ...c, x: mm.x + dragComp.offsetX, y: mm.y + dragComp.offsetY }
+                  ? { ...c, x: nextPos.x, y: nextPos.y }
                   : c,
               ),
             }
@@ -696,21 +698,21 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         }
         if (!evalRes.ok) throw new Error(evaluation.error || `Évaluation impossible (${evalRes.status})`);
 
-        if (evaluation.decision !== 'validated') {
+        if (shouldRollbackOnDecision(evaluation.decision)) {
           await fetchBoard(); // rollback visuel a la position precedente
           window.dispatchEvent(
             new CustomEvent('pcb:move-report', {
-              detail: {
+              detail: buildMoveReportDetail({
                 ref,
                 from: origin,
                 to: { x: xMm, y: yMm },
-                score: evaluation.score,
+                score: evaluation.score ?? null,
                 criteria: evaluation.criteria ?? [],
                 decision: evaluation.decision,
                 suggestion: evaluation.suggestion,
                 ai: evaluation.ai ?? null,
-                mode: 'manual',
-              },
+                mode: resolveMoveMode(mode),
+              }),
             }),
           );
           return;
@@ -731,16 +733,16 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
         await fetchBoard();
         window.dispatchEvent(
           new CustomEvent('pcb:move-report', {
-            detail: {
+            detail: buildMoveReportDetail({
               ref,
               from: origin,
               to: { x: xMm, y: yMm },
-              score: evaluation.score,
+              score: evaluation.score ?? null,
               criteria: evaluation.criteria ?? [],
               decision: 'validated',
               ai: evaluation.ai ?? null,
-              mode: 'manual',
-            },
+              mode: resolveMoveMode(mode),
+            }),
           }),
         );
       } catch (err) {
