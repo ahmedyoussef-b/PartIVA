@@ -1528,7 +1528,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Condition de resolution :** extraire les plages de tension/courant depuis une datasheet sourcée (RAG ou `ComponentCatalog`) puis rejouer `checkElectricalCompatibility` avec des verdicts `valid`/`invalid`.
 - **Résolution partielle (2026-12-21) :** branchement RAG pins validés → `GraphPin` (`graph-input.ts` + `graph.ts`, mapping `{min_v,max_v}`/`{min_a,max_a}`) ; `netVoltage` minimal sourcé (`defaultNetVoltage`: ground=0V, power/signal=null sans invention) dans `compatibility.ts` + diagnostics ; règle courant documentée (absence de limite => needs_review ; limite présente acceptée sans comparaison charge/capacité, limite acceptée) ; artifact `data/rag-electrical/cmxcgfelq00002ofc4sty18if/pins-validated.json` régénéré (17 pins : 3 validated U1.4/U1.8/LDO.3, 8 needs_review, 6 fixture C1/C2/D1). Tests mis à jour (lot2 + graph-input-rag, 13/13 pass).
 - **Reste bloqué :** LDO.1/LDO.2 (variante AMS1117 non résolue + LDO absent du graphe `D-NET-LDO-ABSENT-GRAPH`) ; U1.1/2/5/6/7 (seuils relatifs/conditionnels ou pas de limite numérique) ; U1.3 (VOH/VOL conditionnels, non mappés) ; U1.4/LDO.3 partiels (courant null côté pin). Verdict compat reste `needs_review` pour ces pins ; U1.8 devient validable si `netVoltage` explicite fourni (testé), mais net power reste sans tension déclarée par défaut (pas d'invention).
-- **Note dépendance :** LDO.1/LDO.2 restent bloqués tant que LDO absent du graphe projet (`D-NET-LDO-ABSENT-GRAPH`).
+- **Note dépendance (2026-12-21) :** `D-NET-LDO-ABSENT-GRAPH` requalifiée résolue (acceptation prototype — LDO absent du projet test, cas simulé couvert par test). LDO.1/LDO.2 restent `needs_review` pour la seule raison de la variante AMS1117 non résolue (dette `D-NET-PIN-VALIDATION-U1-LDO`).
 
 ### `D-NET-PROJECTCONTEXT-ABSENT` — ProjectContext absent, fallback DESIGN1 (Moyenne)
 
@@ -1569,10 +1569,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-LDO-ABSENT-GRAPH` — LDO absent du graphe (Moyenne)
 
-- **Statut :** Active
+- **Statut :** Résolu (acceptation prototype — LDO absent du projet test, cas simulé couvert par test — 2026-12-21)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** le projet contient 8 composants (U1, R1-R3, C1-C2, D1, J1) et aucun LDO, alors que la description de test en mentionne un. `inferConnections()` trace `needs_review : composant absent du graphe` ; aucun net LDO inféré.
 - **Condition de resolution :** clarifier si le LDO doit être ajouté à DESIGN1/`placement-state.json` (alors régénérer le graphe) ou retiré de la description de test.
+- **Requalification (2026-12-21) :** le projet test cmxcgfelq00002ofc4sty18if (« Clignotant LED 5V ») ne contient réellement aucun LDO — DESIGN1 : 8 composants (U1, R1-R3, C1-C2, D1, J1), 7 nets (VCC_5V, GND, TRIG_THRESH, DISCH, OUT, LED_A, CTRL), specSummary.description 2125 chars sans mention LDO/AMS1117/régulateur. Le signal `inferConnections()` trace `ldo_absent` uniquement si la description mentionne LDO et que le graphe n'en contient pas ; le cas est couvert par le test `lot3.test.ts` l.92-99 (`projectDescription` simulée 'alimentation par LDO 3.3V'). Aucun ajout de LDO au projet test (changement de circuit, hors périmètre). LDO.1/LDO.2 restent `needs_review` pour la seule raison de la variante AMS1117 non résolue (dette `D-NET-PIN-VALIDATION-U1-LDO`).
 
 ### `D-NET-INFERENCE-NON-PROUVE` — Inférence prouvée (fallback graphe, rendu HTML diagnostics) (soldee)
 
