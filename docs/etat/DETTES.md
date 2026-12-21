@@ -1532,10 +1532,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-PROJECTCONTEXT-ABSENT` — ProjectContext absent, fallback DESIGN1 (Moyenne)
 
-- **Statut :** Active
+- **Statut :** Résolu (acceptation prototype — fallback DESIGN1 seul — 2026-12-21)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `cdc_documents = 0` pour le projet testé ; `CdcDocument.projectContextJson` absent. `integrateProject()` applique le fallback Source B (DESIGN1) seul, `source_requirements = []` sur tous les nets, et le trace dans `MissingInformationReport` + `unknowns` du graphe.
 - **Condition de resolution :** persister un `ProjectContext` réel (CDC2/SPEC1) via `/api/cdc/validation-state` et prouver que `integrateProject()` le consomme en priorité.
+- **Acceptation prototype (2026-12-21) :** le projet test cmxcgfelq00002ofc4sty18if a cdc_documents=0 en DB locale (prisma/dev.db) et aucun fichier project-context.json dans data/pcb-flux/<pid>/. loadGraphInput() charge projectContext via prisma.cDCDocument.findUnique({ where: { projectId } }).projectContextJson, retourne null en fallback explicite (catch silencieux -> null). buildElectricalGraph() ajoute unknown 'projectContext:absent (CdcDocument.projectContextJson)' et n'inclut pas projectContext dans source_requirements. integrateProject() marque source C indisponible + missing item ProjectContext (needs_review, reason 'CdcDocument.projectContextJson absent — fallback DESIGN1 seul'). inferConnections() ne consomme pas projectContext (aucune occurrence dans inference.ts) — aucun impact direct sur l'inférence actuelle. Fallback déjà couvert par tests : graph.test.ts:71, lot2.test.ts:71-76, lot3.test.ts:34, lot4.test.ts:36. Aucune injection artificielle de CDC (pas d'invention — L50/R9). Si objectif fabrication/CDC réel ultérieur : ouvrir un prompt dédié pour injecter ProjectContext sourcé via flux CDC (/api/cdc/validation-state / CdcDocument.projectContextJson) et prouver sourcesUsed inclut C.
 
 ### `D-NET-GRAPH-FILE-ONLY` — Graphe en JSON, pas en table Prisma (Basse)
 
