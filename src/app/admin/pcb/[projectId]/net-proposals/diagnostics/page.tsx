@@ -6,7 +6,7 @@ import { inferConnections } from '@/lib/net/inference';
 import { validateConstraints } from '@/lib/net/constraint-validator';
 import { checkPowerGround } from '@/lib/net/power';
 import { integrateProject } from '@/lib/net/integration';
-import { checkElectricalCompatibility } from '@/lib/net/compatibility';
+import { checkElectricalCompatibility, defaultNetVoltage } from '@/lib/net/compatibility';
 import { optimizeNetlist } from '@/lib/net/optimizer';
 import { readPlacementGraph } from '@/lib/net/graph-store';
 import type { Design1 } from '@/lib/pcb/design/types';
@@ -32,8 +32,8 @@ export default async function NetDiagnosticsPage({ params }: Props) {
   const power = checkPowerGround(graph, design);
   const pinsU1 = graph.pins.filter((p) => p.component_id === `cmp:${projectId}:U1`);
   const pinsC1 = graph.pins.filter((p) => p.component_id === `cmp:${projectId}:C1`);
-  const compatU1 = pinsU1.map((p) => { const pr = p as unknown as Record<string, unknown>; const net = graph.nets.find((n) => (((n as unknown as Record<string, unknown>).connected_pin_ids as string[] | undefined) ?? []).includes(String(pr.pin_id))); const nr = net as unknown as Record<string, unknown> | undefined; return { pin: pr.pin_id, net: nr?.net_name ?? nr?.name ?? null, ...checkElectricalCompatibility(p as never, (net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) as never) }; });
-  const compatC1 = pinsC1.map((p) => { const pr = p as unknown as Record<string, unknown>; const net = graph.nets.find((n) => (((n as unknown as Record<string, unknown>).connected_pin_ids as string[] | undefined) ?? []).includes(String(pr.pin_id))); const nr = net as unknown as Record<string, unknown> | undefined; return { pin: pr.pin_id, net: nr?.net_name ?? nr?.name ?? null, ...checkElectricalCompatibility(p as never, (net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) as never) }; });
+  const compatU1 = pinsU1.map((p) => { const pr = p as unknown as Record<string, unknown>; const net = graph.nets.find((n) => (((n as unknown as Record<string, unknown>).connected_pin_ids as string[] | undefined) ?? []).includes(String(pr.pin_id))); const nr = net as unknown as Record<string, unknown> | undefined; const netObj = (net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) as never; return { pin: pr.pin_id, net: nr?.net_name ?? nr?.name ?? null, ...checkElectricalCompatibility(p as never, netObj, { netVoltage: defaultNetVoltage(netObj) }) }; });
+  const compatC1 = pinsC1.map((p) => { const pr = p as unknown as Record<string, unknown>; const net = graph.nets.find((n) => (((n as unknown as Record<string, unknown>).connected_pin_ids as string[] | undefined) ?? []).includes(String(pr.pin_id))); const nr = net as unknown as Record<string, unknown> | undefined; const netObj = (net ?? { net_id: '?', net_name: '?', net_type: null, connected_pin_ids: [], electrical_domain: 'unknown', validation_status: 'needs_review', needs_review: [], source: 'graph' }) as never; return { pin: pr.pin_id, net: nr?.net_name ?? nr?.name ?? null, ...checkElectricalCompatibility(p as never, netObj, { netVoltage: defaultNetVoltage(netObj) }) }; });
   const state = await getProposalState(projectId);
   const optimization = optimizeNetlist([
     { name: 'GND', pins: ['U1.1', 'C1.2', 'U1.1'] },
