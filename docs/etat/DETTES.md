@@ -1612,10 +1612,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-INFERENCE-LLM-NON-PROUVE` — Inférence LLM non prouvée en runtime (Moyenne)
 
-- **Statut :** Active — **reste active** (non soldée par LOT 4)
+- **Statut :** Partiellement résolu (preuve runtime LLM tentée — provider appelé mais condition non satisfaite — 2026-12-21) — reste Active
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `INFER_SOURCE=graph` : aucun provider LLM disponible au run LOT 3/LOT 4, les candidats proviennent du graphe avec Evidence `graph` + `rag`. Le fallback est prouvé et conforme, mais l'appel LLM d'inférence n'a jamais abouti en runtime.
 - **Condition de resolution :** rejouer `inferConnections({useLlm:true})` avec un provider disponible et prouver `source=llm` + Evidence `llm` dans le rapport brut.
+- **Preuve runtime tentée (2026-12-21) :** script one-shot `scripts/tmp-proof-inference-llm.mjs`/`.ts` (supprimé après exécution) sur `cmxcgfelq00002ofc4sty18if` avec `useLlm:true`. Budget pré-check `getProvidersHealth` : groq/gemini/cloudflare disponibles (used=0, not exhausted). Exécution réelle : groq (`openai/gpt-oss-120b`, 2662 tokens total) => "invalid content, trying next provider" ; gemini (`gemini-3.5-flash-lite`, 2126 tokens total) => appel retourné. Résultat `inferConnections` : `source='graph'`, `candidateCount=7`, `llmCandidateCount=0`, `evidenceLlm=[]`, `guard.acquired=true`, `ragHitsCount=8`. Cause factuelle : LLM appelé mais aucun candidat LLM ajouté (aucune Evidence `llm` produite) ; condition `source=llm + Evidence llm` non satisfaite. Preuve persistée : `docs/sessions/preuves/2026-12-21/RAG-ELK-INFERENCE-LLM/runtime.json` + `RAPPORT.md`. Aucun changement du comportement par défaut de l'UI (`diagnostics` reste `useLlm:false`). Aucune clé API exposée ; pas de retry.
 
 ### `D-NET-OPTIM-NON-PROUVE` — Optimisation netlist prouvée (rendu HTML diagnostics) (soldee)
 
