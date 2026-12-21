@@ -18,6 +18,7 @@ import { ComponentSourcingPanel } from '@/components/pcb/ComponentSourcingPanel'
 import { CapitalizeButton } from '@/components/pcb/CapitalizeButton';
 import { computePriceTotal } from '@/lib/pcb/price-total';
 import { analyzeRealState } from '@/lib/pcb/simulation';
+import { normalizeNetPins } from '@/lib/pcb/net-pins-normalize';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
 import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
 import { getDesign } from '@/lib/pcb/design/design-store';
@@ -146,7 +147,7 @@ export default async function PcbProjectPage({
     })),
     project.nets.map((n) => ({
       name: n.name,
-      pins: [],
+      pins: normalizeNetPins(n.pins),
       vias: [],
     })),
   );

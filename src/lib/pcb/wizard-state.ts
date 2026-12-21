@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { parseKicadPcb } from './kicad-file-reader';
 import { normalizeBoardPath } from './kicad-path';
 import { analyzeRealState } from './simulation';
+import { normalizeNetPins } from './net-pins-normalize';
 import { evaluateCdcGate } from './cdc-gate';
 import { getDesign } from './design/design-store';
 
@@ -145,7 +146,7 @@ export async function computeWizardState(projectId: string): Promise<PcbWizardSt
       id: c.reference,
       footprint: c.footprint ?? undefined,
     })),
-    project.nets.map((n) => ({ name: n.name, pins: [], vias: [] })),
+    project.nets.map((n) => ({ name: n.name, pins: normalizeNetPins(n.pins), vias: [] })),
   );
 
   return {

@@ -41,4 +41,16 @@ describe('analyzeRealState — règle GROUND_PLANE (C2)', () => {
     expect(result.isCompliant).toBe(true);
     expect(result.violations).toEqual([]);
   });
+
+  it('end-to-end: pins DB string[] normalisés rendent GND évaluable', async () => {
+    const { normalizeNetPins } = await import('./net-pins-normalize');
+    const dbNets = [{ name: 'GND', pins: ['U1.1', 'C1.2'] as unknown }];
+    const result = analyzeRealState(
+      [],
+      dbNets.map((n) => ({ name: n.name, pins: normalizeNetPins(n.pins), vias: [] })),
+    );
+    expect(result.pending).toBe(false);
+    expect(result.isCompliant).toBe(true);
+    expect(result.violations).toEqual([]);
+  });
 });
