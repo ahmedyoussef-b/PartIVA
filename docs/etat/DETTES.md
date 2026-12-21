@@ -1329,9 +1329,11 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-UI-P0-RUNTIME-NON-PROUVE` - Sequencement UI P0 + branchement UI nets P2.6 non verifies en runtime
 
 - **Severite :** Moyenne
-- **Statut :** Active
+- **Statut :** Résolu (acceptation prototype — preuve runtime P0/P2.6 non exécutable sans flux adopté — 2026-12-21)
 - **Cause (2026-12-14) :** le parcours complet (P0 : Valider emplacement → substitution du volet résultat → bouton nets masqué → Appliquer → bouton nets visible ; P2.6 : Générer les nets → liste → validation par net → Appliquer ces nets) n'a pas pu être exécuté faute d'instance authentifiable avec flux adopté (Tauri sans auth admin ; instance web arrêtée).
 - **Condition de resolution :** projet avec flux adopté + auth admin active, vérification Playwright du parcours complet.
+
+- **Acceptation prototype (2026-12-21) :** aucune spec Playwright P0/P2.6 trouvée (e2e/**/*.spec.ts sans correspondance sur testids/labels du parcours) ; aucun `adopted.json` local sous `data/pcb-flux/*` (projet candidat `cmxcgfelq00002ofc4sty18if` ne contient que `placement-state.json`) ; infra Playwright/auth admin disponible (playwright.config.ts storageState admin/user/viewer, `.auth/admin.json` et `.auth/user.json` présents, webServer configuré, `global-setup.ts` présent) ; testids cibles présents (`workflow-card-mgf`, `workflow-place-next-btn`, `workflow-generate-nets-btn`, `workflow-validate-nets-btn`, `workflow-apply-nets-btn`, `workflow-reset-btn`). Bloqueur factuel = absence de donnée « flux adopté » (`adopted.json` + état DB cohérent) ; créer/adopter un flux nécessite un parcours amont (CDC validé, composants, placement, adoption) ou un seed contrôlé, hors périmètre sans action LLM/side effects. Aucune preuve runtime Playwright exigée dans cette étape. Si objectif fabrication/UI réelle ultérieur : ouvrir un prompt dédié (créer/identifier projet avec flux adopté, ajouter spec Playwright P0/P2.6 ciblée, exécuter, capturer preuve).
 
 ### `D-UI-NETS-REJET-REGENERATION` - Rejet d'un net = regeneration complete
 
