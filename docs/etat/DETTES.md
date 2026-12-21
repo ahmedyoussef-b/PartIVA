@@ -1492,6 +1492,8 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 
 Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests cumul verts, 13 dettes soldées). 12 dettes NET actives annotées "Chantier NET clos — dette active post-clôture" : 1 Haute (`D-NET-PIN-DATA-ABSENT`), 5 Moyenne (`D-NET-COMPAT-NEEDS-REVIEW`, `D-NET-LED-PIN-MAPPING`, `D-NET-LDO-ABSENT-GRAPH`, `D-NET-PROJECTCONTEXT-ABSENT`, `D-NET-INFERENCE-LLM-NON-PROUVE`), 6 Basse (`D-NET-UI-CAPTURE-NON-BROWSER`, `D-NET-GRAPH-FILE-ONLY`, `D-NET-ERC-TODO`, `D-NET-GATE-VS-STATUS`, `D-NET-COMPLETENESS-ISSUES`, `D-NET-CONFLICT-SCOPE`) + `D-NET-DECOUPLING-DISTANCE` (Moyenne, remontée MGF à tracer O4). Les dettes restent actives.
 
+> **Note d'harmonisation (2026-12-21) :** `D-NET-PIN-DATA-ABSENT` a été scindée le 2026-12-21 (PR #419) en `D-NET-PIN-FIXTURES-PROTOTYPE` (Résolu — acceptation prototype fixtures C1/C2/D1) + `D-NET-PIN-VALIDATION-U1-LDO` (Active — datasheets NE555/AMS1117 locales présentes, extraction/validation needs_review). Les mentions historiques "reste active/Haute" ci-dessous sont antérieures à cette scission et doivent être lues comme telles.
+
 ### `D-NET-GRAPH-NON-PROUVE` — Graphe pin-level prouvé (rendu HTML diagnostics) (soldee)
 
 - **Statut :** Soldee (2026-12-15, LOT 6-b)
@@ -2016,10 +2018,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-RAG-ELK-FIXTURES-NON-REEL` — C1/C2/D1 alimentés par fixtures locales (pas vraies datasheets) (Basse)
 
-- **Statut :** Active
+- **Statut :** Résolu (recoupe D-NET-PIN-FIXTURES-PROTOTYPE — acceptation prototype — 2026-12-21)
 - **Cause (2026-12-17) :** C1/C2/D1 n'ont pas de datasheet locale/réelle. Fixtures locales créées (`src/lib/rag/fixtures/electrical/`, `source: fixture`, `verification_status: fixture`) pour débloquer le pipeline sans téléchargement réseau et sans invention de valeurs réelles. Les valeurs sont des exemples explicitement marqués fixture.
 - **Preuves :** `src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md`, `fixture_c2_capacitor.md`, `fixture_d1_led.md` (+ .meta.json), `src/lib/rag/electrical-knowledge.ts`, `src/lib/rag/electrical-knowledge-extract.ts`, `src/lib/rag/electrical-knowledge-validate.ts`, `src/lib/rag/electrical-knowledge-integrate.ts`, `docs/sessions/preuves/2026-12-15/RAG-ELK-FIXTURES-C1-C2-D1/runtime.json`.
 - **Condition de résolution :** remplacer les fixtures par de vraies datasheets vérifiées (si téléchargement réseau autorisé ou sources fournies) puis repasser extraction/validation.
+- **Requalification (2026-12-21) :** recoupe D-NET-PIN-FIXTURES-PROTOTYPE (Résolu — acceptation prototype fixtures C1/C2/D1, PR #419). Les fixtures locales marquées "FIXTURE LOCALE — valeurs d'exemple, pas de datasheet réelle" restent visibles avec leur marquage explicite ; aucune invention de valeur. Si objectif fabrication réelle ultérieur : fournir datasheets réelles et ouvrir un prompt dédié.
 
 ### `D-CDC-9-NON-SPECIFIE` — CDC-9 (Specification Verification, E.1-CDC-h) non spécifié (Basse)
 
