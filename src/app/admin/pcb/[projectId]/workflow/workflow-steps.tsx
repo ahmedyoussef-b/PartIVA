@@ -6,6 +6,7 @@ import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
 import type { PlacementState } from '@/lib/pcb/placement-state';
 import { nextPendingRef, placementProgress } from '@/lib/pcb/placement-ui';
 import { emitConsoleEntry, loggedFetch } from './workflow-console';
+import { resetPcbClientState } from '@/lib/pcb/client-reset';
 
 const NEXT_LABELS: Record<string, { label: string; anchor: string }> = {
   components: { label: 'Générer les composants', anchor: 'card-sourcing' },
@@ -441,17 +442,13 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       }, { type: 'ACTION', summary: 'Reset board/projet', impact: 'Retour état post-CDC' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
-      window.localStorage.removeItem(`pcb-workflow-generated:${projectId}`);
-      window.localStorage.removeItem(`pcb-mgf-proposal:${projectId}`);
-      window.localStorage.removeItem(`pcb-mgf-applied:${projectId}`);
+      resetPcbClientState(projectId);
       setAppliedRunId(null);
       setPlaceProposal(null);
-      window.dispatchEvent(new Event('pcb:mgf-reset'));
       // Le compactage progressif retombe a zero apres reset.
       setNetsStarted(false);
       setNetsApplied(false);
       setGenerated(false);
-      window.dispatchEvent(new Event('pcb:board-refresh'));
       router.refresh();
     } catch (e) {
       setResetError(e instanceof Error ? e.message : 'Réinitialisation impossible');

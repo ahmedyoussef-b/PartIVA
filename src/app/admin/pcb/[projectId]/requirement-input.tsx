@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { resetPcbClientState } from '@/lib/pcb/client-reset';
 import { toast } from 'sonner';
 
 export function RequirementInput({
@@ -36,8 +37,11 @@ export function RequirementInput({
             }`,
         { duration: 8_000 },
       );
-      window.dispatchEvent(new Event('pcb:board-refresh'));
-      window.dispatchEvent(new Event('pcb:sourcing-reset'));
+      if (action === 'reset') {
+        resetPcbClientState(projectId);
+      } else {
+        window.dispatchEvent(new Event('pcb:board-refresh'));
+      }
       router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Erreur');
