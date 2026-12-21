@@ -21,7 +21,7 @@ export type PinConflict = {
 export type ConflictReport = {
   conflicts: PinConflict[];
   no_conflicts: boolean;
-  rules_applied: ['R1', 'R2', 'R3', 'R4'];
+  rules_applied: ['R1', 'R2', 'R3', 'R4', 'R5'];
 };
 
 export type ValidationResult = {
@@ -85,6 +85,12 @@ export function validatePinData(pin: PinData): { validation_status: ValidationSt
     status = 'needs_review';
   }
 
+  // R5 — Au moins un champ limite non-null + source pour valider (sinon needs_review justifié)
+  if (status === 'validated' && !hasNonNullLimit(pin)) {
+    notes.push('R5: aucun champ limite non-null — needs_review justifié (pin sans limite numérique sourcée)');
+    status = 'needs_review';
+  }
+
   // Unknown if no electrical info at all and already unknown
   if (pin.verification_status === 'unknown' && !hasNonNullLimit(pin) && pin.electrical_type === 'unknown') {
     notes.push('Pin sans données électriques (unknown)');
@@ -103,7 +109,7 @@ export function validatePinData(pin: PinData): { validation_status: ValidationSt
     status = 'needs_review';
   }
 
-  if (notes.length === 0) notes.push('R1-R3 OK');
+  if (notes.length === 0) notes.push('R1-R5 OK');
   return { validation_status: status, validation_notes: notes };
 }
 
@@ -135,7 +141,7 @@ export function detectConflicts(pins: PinData[]): ConflictReport {
     });
   }
 
-  return { conflicts, no_conflicts: conflicts.length === 0, rules_applied: ['R1', 'R2', 'R3', 'R4'] };
+  return { conflicts, no_conflicts: conflicts.length === 0, rules_applied: ['R1', 'R2', 'R3', 'R4', 'R5'] };
 }
 
 export function buildValidationResult(pins: PinData[], options: BuildOptions = {}): ValidationResult {

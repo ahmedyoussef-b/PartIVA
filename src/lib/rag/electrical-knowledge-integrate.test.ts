@@ -84,7 +84,7 @@ describe('electrical-knowledge-integrate', () => {
       voltage_limits: { min_v: null, max_v: 16, nominal_v: null },
       current_limits: { min_a: null, max_a: 0, nominal_a: null },
       source_references: [{ source: 'fixture', ref: 'src/lib/rag/fixtures/electrical/fixture_c1_capacitor.md', locator: 'fixture locale', confidence: 'low' }],
-      verification_status: 'fixture', notes: '[FIXTURE]', validation_status: 'fixture', validation_notes: ['R1-R3 OK', 'FIXTURE'],
+      verification_status: 'fixture', notes: '[FIXTURE]', validation_status: 'fixture', validation_notes: ['R1-R5 OK', 'FIXTURE'],
     };
     const res = enrichNetPins({ name: 'N1', pins: ['C1.1'] }, [C1_1]);
     expect(res.pinDetails[0].unknown).toBeNull();
