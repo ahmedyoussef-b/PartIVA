@@ -209,13 +209,14 @@
 
 ### `D-FT-P7-ORPHAN-PCB-COMPONENTS` — Composants PCB orphelins
 
-- **Statut :** Active
+- **Statut :** Résolu (obsolète — composants UI absents + API morte addNodeAtCenter retirée — 2026-12-21)
 - **Cause :** `PcbProjectWorkspace.tsx`, `PcbPriceCounter.tsx`, `PcbProposalDiff.tsx` et `PcbCanvas.addNodeAtCenter` ne sont pas montés.
 - **Périmètre :** `src/components/pcb/`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** composants soit montés, soit supprimés (décision documentée).
 - **Réf. :** Fast-Track P7 Phase E (2026-11-21).
+- **Requalification (2026-12-21) :** les 3 composants cités (`PcbProjectWorkspace.tsx`, `PcbPriceCounter.tsx`, `PcbProposalDiff.tsx`) sont absents de l'arbre actuel (Test-Path False, aucune référence `src/`). L'API `addNodeAtCenter` exposée par `PcbEditorProvider.tsx` (l.11,46,54,55) était morte (0 usage hors provider) → retirée (type + callback + value + deps). Aucun autre câblage prévu. Note de cadrage : la dette DETTES décrit des composants UI non montés, pas des orphelins DB après reset — le cadrage DB n'est pas soutenu par les preuves (reset supprime PcbNet/PcbComponent/PcbWizardValidation + PcbPin en cascade, test reset existant).
 
 ---
 
