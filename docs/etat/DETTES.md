@@ -267,13 +267,15 @@
 
 ### `D-GIT-BRANCH-HYGIENE` — Hygiène branches locales (résiduelles post-merge)
 
-- **Statut :** Partiellement résolu (2026-12-20) — reste Active
+- **Statut :** Partiellement résolu — reste Active
 - **Cause (historique) :** branches issues de phases closes (V3, V4-A, V4-B, V5, V6, V8) non supprimées après merge, plus 2 branches de backup (`backup-dfb2dcf`, `backup-pre-rebase-e16`) et une branche au nom non conventionnel (`bonsoir`). Branche `refactor/v7-clean-ui` incluse (obsolète, mergée dans `master` et `origin/master`, aucun commit en avance — vérifié en 0-C-bis).
 - **Constat (2026-12-20) :** 23 branches mergées locales supprimées (`git branch -d`, aucun `-D`, aucune action remote). 17 branches locales restantes : `master` + 13 non-mergées + 3 refusées `-d`. 297 refs `origin/*` non touchées.
 - **Décision (2026-12-20) :** Axe 1 = A (conserver les 13 non-mergées : 4 PR ouvertes #11/#9/#27/#14, 1 rescue WIP, 8 autres backups/historique non revus) ; Axe 2 = B (conserver les 3 refusées `-d` : `docs/audit-freerouting`, `feat/v6-c-photo-search`, `fix/desktop-dev-server-lock` — merged HEAD local, remote-tracking non mergé, `-D` non autorisé).
+- **Mise à jour (2026-12-21, HEAD dd5c1d2) :** 15 branches locales mergées supplémentaires supprimées = 12 via `git branch -d` + 3 via `git branch -D` (autorisation explicite coordinateur, motif : merged HEAD, refus `-d` dû au remote-tracking non mergé ; aucune action remote). Détail : `docs/cloture-session-2026-12-20-suite11-v859` (0daf55e), `docs/cloture-session-2026-12-20-suite12-v860` (be2f419), `docs/cloture-session-2026-12-20-suite13-v861` (f4141ac), `docs/cloture-session-2026-12-20-suite14-v862` (00b6b64), `docs/cloture-session-2026-12-20-suite15-v863` (651d751), `docs/dettes-git-branch-hygiene-decision-2026-12-20` (fee1589), `docs/dettes-git-branch-hygiene-maj-v3` (99169cf), `docs/fix-prompt-head-1426dad` (18bfa9e), `docs/fix-prompt-head-8019422` (7430708), `docs/fix-prompt-head-c24ceb6` (dfd351b), `docs/fix-prompt-head-ca174d7` (391b389), `docs/fix-prompt-head-f9f6230` (89009e8), `docs/audit-freerouting` (14731a3), `feat/v6-c-photo-search` (2886fd0), `fix/desktop-dev-server-lock` (45917fb). Branches locales restantes : `master` + 13 `--no-merged` (backup-dfb2dcf, backup-pre-rebase-e16, bonsoir, docs/p6.3-a-v8.7-etat-l122, docs/procedure-decoupage-r2, feat/v5-c-bis-step-parts, feat/v6-d-photo-badge, feat/v6-smart-search, feat/v7b-validation-v7, fix/admin-demandes-cards-clickable, fix/ci-prettier-debt, fix/llm-content-array, rescue/stash-wip-etape3). 0 branche mergée locale restante (hors master). Aucune action remote. 297 refs `origin/*` non touchées.
+- **PR ouvertes conservées :** #11/#9/#27/#14 (OPEN, mergeable UNKNOWN, MAJ 2026-11-08→2026-11-10). Aucune fermeture/fusion.
 - **Reste à faire :** revue humaine des 8 branches non-PR/non-rescue (décision ultérieure) ; arbitrage remote `origin/*` (297 refs, décision séparée) ; éventuelle clôture PR #11/#9/#27/#14 (décision produit).
 - **Bloquant :** Non.
-- **Référence :** vérification locale 2026-12-20 (23 suppressions, 17 restantes, décision Axe 1=A / Axe 2=B).
+- **Référence :** vérification locale 2026-12-20 (23 suppressions, 17 restantes, décision Axe 1=A / Axe 2=B) ; mise à jour 2026-12-21 (15 suppressions supplémentaires, 0 mergée locale restante hors master, 13 `--no-merged` conservées).
 
 ---
 
