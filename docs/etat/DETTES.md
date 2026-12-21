@@ -1518,10 +1518,18 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-NET-GRAPH-FILE-ONLY` — Graphe en JSON, pas en table Prisma (Basse)
 
-- **Statut :** Active
+- **Statut :** Résolu (acceptation JSON comme source de vérité — 2026-12-21)
 - **Annotation post-clôture (2026-12-15) :** Chantier NET clos — dette active post-clôture.
 - **Cause (2026-12-15) :** `pcb_pins = 0` ; le graphe vit dans `data/pcb-flux/<pid>/placement-graph.json` (16 863 octets), pas dans une table Prisma. LOT 2 consomme le fichier, sans migration.
 - **Condition de resolution :** décider d'une migration Prisma (table Pin/Component/Net) dans une étape dédiée ou acter formellement le fichier JSON comme source de vérité.
+- **Acceptation JSON (2026-12-21) :** acceptation JSON actée par coordinateur le 2026-12-21. Le pattern JSON fichier est déjà documenté dans `proposal-store.ts:1-2` ("pas de nouvelle table Prisma — A6 non validé") et `adopted-flux.ts:2` ("aucune migration Prisma"). Sources d'entrée réelles du graphe : `data/pcb-designs/<id>.json` (DESIGN1) + `data/pcb-flux/<id>/placement-state.json` + dernier `nets-*.json` + `CdcDocument.projectContextJson` (via `loadGraphInput`). Le type/source-of-truth logique est `buildElectricalGraph()` (`src/lib/net/graph.ts`), construit en mémoire. Migration Prisma non cadrée : à ouvrir uniquement si besoin prouvé (requêtes cross-projet, indexation, concurrence, UI/API nécessitant DB). Le trou réel (writer `placement-graph.json` absent) est tracé dans `D-NET-GRAPH-WRITER-ABSENT` (nouvelle dette).
+
+### `D-NET-GRAPH-WRITER-ABSENT` — Aucun writer codé pour placement-graph.json (Moyenne)
+
+- **Statut :** Active
+- **Constat (2026-12-21) :** 2 lecteurs runtime de `data/pcb-flux/<pid>/placement-graph.json` (`src/app/admin/pcb/[projectId]/net-proposals/diagnostics/page.tsx:24` ; `src/app/api/pcb/flux/proposals/[id]/approve/route.ts:41`), aucun writer dans `src/` ni `scripts/` (recherche "placement-graph" => 4 matches : 2 reads, 2 commentaires). Un seul exemplaire observé localement en archive (`data/pcb-flux/_reset-archive/.../placement-graph.json`, 16863 B, 2026-12-15).
+- **Cause :** le graphe est construit en mémoire via `buildElectricalGraph()` (`src/lib/net/graph.ts`) et attaché au résultat nets-generation (`nets-generation.ts:255`) mais n'est pas persisté en fichier ; approve/diagnostics attendent un artefact persistant.
+- **Condition de résolution :** ajouter un chemin de génération/persistance déterministe de `placement-graph.json` via `loadGraphInput()` + `buildElectricalGraph()` (ou faire dériver approve/diagnostics à la volée depuis les sources existantes) dans un prompt dédié. Ne pas introduire de migration Prisma sans décision préalable (cf. `D-NET-GRAPH-FILE-ONLY` résolu).
 
 ### `D-NET-VALID-NON-PROUVE` — Validation/inférence prouvée (rendu HTML diagnostics) (soldee)
 
