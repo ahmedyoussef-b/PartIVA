@@ -158,7 +158,7 @@
 
 ### `D-FT-P7-KICAD-PATH-UNRESTRICTED` — Chemin KiCad non restreint (écrasement fichier arbitraire)
 
-- **Statut :** Active
+- **Statut :** Résolu (ancrage répertoire autorisé + revalidation board + tests — 2026-12-21)
 - **Cause :** `PATCH /api/pcb/projects/[id]` (A2.5) accepte n'importe quel chemin se terminant par `.kicad_pcb` et l'écrit sur `PcbProject.kicadFilePath`. La validation se limite à l'extension (insensible à la casse) : un admin peut pointer vers — et faire écraser par les opérations de placement — n'importe quel fichier `.kicad_pcb` du serveur.
 - **Périmètre :** `src/app/api/pcb/projects/[id]/route.ts`, `src/app/admin/pcb/[projectId]/kicad-file-input.tsx`.
 - **Effort estimé :** Faible (ancrer les chemins sur un répertoire de base autorisé, refuser tout chemin hors racine).
@@ -166,6 +166,7 @@
 - **Condition de résolution :** validation du chemin contre un répertoire dédié (allowlist / ancrage répertoire) + test.
 - **Mitigation partielle (C1.2, 2026-11-22) :** `src/lib/pcb/kicad-path.ts` refuse désormais `%TEMP%`, `AppData\Local\Temp`, `/tmp/`, `C:\Temp\` ; la dette reste ouverte car tout chemin absolu hors temporaire est encore accepté (pas d'allowlist).
 - **Réf. :** A2.5 (2026-11-21) ; C1.2 (2026-11-22).
+- **Résolution (2026-12-21) :** `validateKicadFilePath` étendu (`src/lib/pcb/kicad-path.ts`) avec ancrage répertoire autorisé — racines par défaut `workRoot()/pcb-work` + `data/pcb-boards` (si existant) + `PARTIVA_KICAD_ALLOWED_ROOTS` (env, étend les racines pour compat Tauri desktop). Refus : vide, extension non `.kicad_pcb`, temp patterns (C1.2), traversal `..`, hors racine. `PATCH /api/pcb/projects/[id]` bénéficie automatiquement de la nouvelle validation (aucune modif route). `board/route.ts` revalide `project.kicadFilePath` avant `show`/`launch`/`sync` (refus 400 sans FS si invalide). Tests ajoutés (`kicad-path.test.ts` 5 cas, `route.test.ts` PATCH hors racine, `board/route.test.ts` show hors racine). `init/reset` inchangé (déjà borné à `workRoot()/pcb-work/<id>`).
 
 ---
 
