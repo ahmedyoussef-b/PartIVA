@@ -1369,9 +1369,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-UI-PLACEMENT-CARD-NONDETERMINISTE` - Carte Valider emplacement dependante d'un fetch
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Résolu (gating serveur déterministe — wizard state allComponentsValidated — 2026-12-21)
 - **Cause (2026-12-14) :** `allComponentsValidated` depend de l'evenement `pcb:components-status` emis par `WorkflowPreview`, lui-meme dependant du fetch `/api/pcb/design` ; si le fetch est lent ou absent (profil neuf), la carte est masquee. Les rapports sont rendus independamment de `generated` depuis le 2026-12-14, mais le gating de la carte reste lie a ce fetch.
 - **Condition de resolution :** utiliser `persistedComponents` du `PcbWizardState` (serveur) au lieu du fetch design pour le gating.
+- **Resolution (2026-12-21) :** Option B (sémantique conservée, « tous les composants du design validés »). `PcbWizardState` étendu (`designComponentsCount`, `validatedComponentsCount`, `allComponentsValidated`) ; `computeWizardState` calcule depuis DESIGN1 (`getDesign`, fallback 0 si absent/illisible) + `project.components` (status `validated`). `workflow-steps.tsx` lit `state.allComponentsValidated` via `usePcbLiveState()` (état local + écouteur `pcb:components-status` supprimés). Dispatch `pcb:components-status` conservé dans `workflow-preview.tsx` (pas de consommateur identifié). Tests `src/lib/pcb/wizard-state.test.ts` étendus (4 cas). Note: la condition initiale mentionnait `persistedComponents` (compte DB) — champ inadapté à la sémantique validation ; le gating serveur utilise les champs validés.
 
 ### `D-UI-TEST-AUTOMATISE-BOUTON-ABSENT` - Harnais de test sans verification du bouton
 

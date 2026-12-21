@@ -79,7 +79,6 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
     placementState.components.length > 0 &&
     (placementState.components.every((c) => c.status === 'pending') && (placementState.currentIndex ?? 0) === 0);
   const initialProposalActive = initialProposal && !initialProposalHandled;
-  const [allComponentsValidated, setAllComponentsValidated] = useState(false);
   // P2.6 - nets : generation, affichage, validation/rejet par net, application.
   const [netsBusy, setNetsBusy] = useState(false);
   const [netsStarted, setNetsStarted] = useState(false);
@@ -90,19 +89,6 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
   // Compactage progressif de la colonne droite : chaque etape declenchee compacte
   // une carte de plus depuis le haut (titre + texte masques, bouton d'etat garde).
   const compactionLevel = (netsStarted ? 1 : 0) + (netsApplied ? 1 : 0);
-
-  // La carte Valider emplacement n'apparait que si TOUTES les composantes du
-  // volet resultat ont ete validees par leur bouton Valider.
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const detail = (event as CustomEvent<{ total?: number; validated?: number }>).detail;
-      setAllComponentsValidated(
-        !!detail && (detail.total ?? 0) > 0 && (detail.validated ?? 0) >= (detail.total ?? 0),
-      );
-    };
-    window.addEventListener('pcb:components-status', handler);
-    return () => window.removeEventListener('pcb:components-status', handler);
-  }, []);
 
   const [generated, setGenerated] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -530,7 +516,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
         </div>
       )}
 
-      {cdcValidated && allComponentsValidated && (
+      {cdcValidated && (state.allComponentsValidated ?? false) && (
         <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-mgf">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">Valider emplacement</div>
           <div className="mb-2 text-[11px] text-muted-foreground">
