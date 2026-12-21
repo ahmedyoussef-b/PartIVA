@@ -420,15 +420,15 @@
 
 ### `D-V8-D-5-USE-AI-CHAT-UNIFY` — Double implémentation chat (fetch direct vs useAiChat)
 
-- **Statut :** Active
+- **Statut :** Résolu (obsolète — AssistantZone.tsx + use-ai-chat.ts absents de l'arbre actuel — 2026-12-21)
 - **Cause :** Deux chemins clients vers `/api/ai/chat` : `AssistantZone.tsx` l.60 (`handleSend`, fetch direct) et l.232 (`handleGenerateFiche`), **et** `src/lib/ai/use-ai-chat.ts` l.139 (hook non branché). Unification non faite (décision §4.b = garder fetch direct).
 - **Périmètre :** `src/components/workspace/AssistantZone.tsx`, `src/lib/ai/use-ai-chat.ts`.
 - **Effort estimé :** Moyen (migration vers `useAiChat` + suppression fetch direct + tests).
 - **Bloquant :** Non.
 - **Condition de résolution :** un seul chemin client vers `/api/ai/chat` (`useAiChat`), `AssistantZone` migré, tests E2E verts.
+- **Requalification obsolète (2026-12-21) :** les deux fichiers du périmètre déclaré sont absents de l'arbre actuel — `src/components/workspace/AssistantZone.tsx` inexistant et `src/lib/ai/use-ai-chat.ts` inexistant (dossier `src/components/workspace/` inexistant). La double implémentation chat (fetch direct vs useAiChat) n'est plus vérifiable / actionnable sur cet arbre. Backend AI présent (`src/app/api/ai/chat/route.ts`, `src/lib/ai/providers.ts`, `src/lib/ai/groq-client.ts`) — dettes `D-V8-D-5-ASSISTANT-LLM-REAL` et `D-AI-MOCK-NON-CABLÉ` restent actives.
 
 ---
-
 ### `D-AI-MOCK-NON-CABLÉ` — Drapeau AI_MOCK non câblé en E2E ni en .env.example
 
 - **Statut :** Active
