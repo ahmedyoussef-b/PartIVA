@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const findProject = vi.fn();
 const findValidations = vi.fn();
 const existsSync = vi.fn();
+const getDesign = vi.fn();
 
 vi.mock('@/lib/prisma', () => ({
   prisma: {
@@ -17,6 +18,9 @@ vi.mock('node:fs', () => ({
 vi.mock('./simulation', () => ({
   analyzeRealState: () => ({ isCompliant: true, violations: [] }),
 }));
+vi.mock('./design/design-store', () => ({
+  getDesign: (...a: unknown[]) => getDesign(...a),
+}));
 
 import { computeWizardState } from './wizard-state';
 
@@ -29,14 +33,15 @@ const baseProject = {
   sourcingCache: null,
 };
 
-describe('computeWizardState — gating CDC', () => {
+describe('computeWizardState - gating CDC', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     findValidations.mockResolvedValue([]);
     existsSync.mockReturnValue(false);
+    getDesign.mockResolvedValue(null);
   });
 
-  it('un seul bloc rempli ne vaut pas CDC validé', async () => {
+  it('un seul bloc rempli ne vaut pas CDC valide', async () => {
     findProject.mockResolvedValue({
       ...baseProject,
       requirements: [
@@ -48,7 +53,7 @@ describe('computeWizardState — gating CDC', () => {
     expect(state?.nextActionId).toBe('analyze');
   });
 
-  it('le statut requirements_validated avec exigences confirmées ouvre le layout', async () => {
+  it('le statut requirements_validated avec exigences confirmees ouvre le layout', async () => {
     const categories = [
       'usage',
       'function',
@@ -70,5 +75,78 @@ describe('computeWizardState — gating CDC', () => {
     const state = await computeWizardState('p1');
     expect(state?.cdcValidated).toBe(true);
     expect(state?.nextActionId).toBe('components');
+  });
+});
+
+describe('computeWizardState - gating placement deterministe', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    findValidations.mockResolvedValue([]);
+    existsSync.mockReturnValue(false);
+  });
+
+  it('design absent/illisible => designComponentsCount=0, allComponentsValidated=false', async () => {
+    findProject.mockResolvedValue({
+      ...baseProject,
+      components: [{ reference: 'U1', status: 'validated' }],
+      requirements: [],
+    });
+    getDesign.mockResolvedValue(null);
+
+    const state = await computeWizardState('p1');
+    expect(state?.designComponentsCount).toBe(0);
+    expect(state?.validatedComponentsCount).toBe(1);
+    expect(state?.allComponentsValidated).toBe(false);
+  });
+
+  it('design present + tous les composants valides => allComponentsValidated=true', async () => {
+    findProject.mockResolvedValue({
+      ...baseProject,
+      components: [
+        { reference: 'U1', status: 'validated' },
+        { reference: 'R1', status: 'validated' },
+      ],
+      requirements: [],
+    });
+    getDesign.mockResolvedValue({
+      netlist: { components: [{ ref: 'U1' }, { ref: 'R1' }] },
+    });
+
+    const state = await computeWizardState('p1');
+    expect(state?.designComponentsCount).toBe(2);
+    expect(state?.validatedComponentsCount).toBe(2);
+    expect(state?.allComponentsValidated).toBe(true);
+  });
+
+  it('design present + validation partielle => allComponentsValidated=false', async () => {
+    findProject.mockResolvedValue({
+      ...baseProject,
+      components: [
+        { reference: 'U1', status: 'validated' },
+        { reference: 'R1', status: 'proposed' },
+      ],
+      requirements: [],
+    });
+    getDesign.mockResolvedValue({
+      netlist: { components: [{ ref: 'U1' }, { ref: 'R1' }] },
+    });
+
+    const state = await computeWizardState('p1');
+    expect(state?.designComponentsCount).toBe(2);
+    expect(state?.validatedComponentsCount).toBe(1);
+    expect(state?.allComponentsValidated).toBe(false);
+  });
+
+  it('designComponentsCount=0 => allComponentsValidated=false (fallback explicite)', async () => {
+    findProject.mockResolvedValue({
+      ...baseProject,
+      components: [{ reference: 'U1', status: 'validated' }],
+      requirements: [],
+    });
+    getDesign.mockResolvedValue({ netlist: { components: [] } });
+
+    const state = await computeWizardState('p1');
+    expect(state?.designComponentsCount).toBe(0);
+    expect(state?.allComponentsValidated).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import { parseKicadPcb } from './kicad-file-reader';
 import { normalizeBoardPath } from './kicad-path';
 import { analyzeRealState } from './simulation';
 import { evaluateCdcGate } from './cdc-gate';
+import { getDesign } from './design/design-store';
 
 /**
  * État complet du parcours PCB, calculé côté serveur à partir de la BDD et du
@@ -34,6 +35,12 @@ export interface PcbWizardState {
   onDisk: boolean;
   needsRepair: boolean;
   suggestedPath: string | null;
+  /** Nombre de composants dans le DESIGN1 (source serveur). 0 si absent/illisible. */
+  designComponentsCount: number;
+  /** Nombre de composants persistés en DB avec status validated. */
+  validatedComponentsCount: number;
+  /** Gating déterministe: tous les composants du design sont validés. */
+  allComponentsValidated: boolean;
 }
 
 function standardBoardPath(projectId: string): string {
@@ -105,6 +112,21 @@ export async function computeWizardState(projectId: string): Promise<PcbWizardSt
   const proposedComponents =
     (project.sourcingCache as { components?: unknown[] } | null)?.components?.length ?? 0;
 
+  // DESIGN1 (source serveur) : pilote le gating déterministe "Valider emplacement".
+  // Fallback explicite: design absent/illisible => 0 => allComponentsValidated=false.
+  let designComponentsCount = 0;
+  try {
+    const design = await getDesign(projectId);
+    designComponentsCount = design?.netlist?.components?.length ?? 0;
+  } catch {
+    designComponentsCount = 0;
+  }
+  const validatedComponentsCount = project.components.filter(
+    (c) => c.status === 'validated',
+  ).length;
+  const allComponentsValidated =
+    designComponentsCount > 0 && validatedComponentsCount >= designComponentsCount;
+
   // Même calcul que le wizard : pilote le surlignage du bouton correspondant.
   const nextActionId = !cdcValidated
     ? 'analyze'
@@ -148,5 +170,8 @@ export async function computeWizardState(projectId: string): Promise<PcbWizardSt
     onDisk,
     needsRepair: !inDb && suggestedOnDisk,
     suggestedPath: suggestedOnDisk ? suggested : null,
+    designComponentsCount,
+    validatedComponentsCount,
+    allComponentsValidated,
   };
 }
