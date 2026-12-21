@@ -81,6 +81,7 @@ describe('POST /api/pcb/projects/[id]/board — reset', () => {
   afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('PARTIVA_KICAD_ALLOWED_ROOTS', 'C:/data');
     findWizardValidations.mockResolvedValue([]);
     vi.mocked(requireAdmin).mockResolvedValue({ role: 'ADMIN' } as never);
     findUnique.mockResolvedValue({
@@ -216,6 +217,21 @@ describe('POST /api/pcb/projects/[id]/board — reset', () => {
     const body = (await res.json()) as { kicadFilePath: string; renamed: boolean };
     expect(body.renamed).toBe(true);
     expect(body.kicadFilePath).toContain('Carte Test.kicad_pcb');
+  });
+
+  it('show refuse un chemin DB hors répertoire autorisé sans mutation FS', async () => {
+    findUnique.mockResolvedValue({
+      id: 'proj-1',
+      name: 'Carte Test',
+      kicadFilePath: 'C:/Windows/System32/secret.kicad_pcb',
+    });
+    const res = await post('show');
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { ok: boolean; error?: string };
+    expect(body.ok).toBe(false);
+    expect(body.error).toContain('répertoire autorisé');
+    expect(renameSync).not.toHaveBeenCalled();
+    expect(unlinkSync).not.toHaveBeenCalled();
   });
 
   it('(f) reset crée un snapshot auto-reset de l’état AVANT suppression', async () => {

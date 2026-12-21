@@ -14,6 +14,7 @@ import { requireAdmin } from '@/lib/auth-admin';
 import { isBoardOpenInKicad, openBoardInDesktop } from '@/lib/pcb/kicad-desktop';
 import { configureBoardLayers } from '@/lib/pcb/kicad-bridge';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
+import { validateKicadFilePath } from '@/lib/pcb/kicad-path';
 import { AUTO_RESET_PREFIX, createCheckpoint, purgeAutoCheckpoints } from '@/lib/pcb/checkpoint';
 
 export const runtime = 'nodejs';
@@ -167,6 +168,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (action === 'sync' || action === 'reload') {
     const boardPath = project.kicadFilePath?.trim();
     if (!boardPath) return NextResponse.json({ ok: false, reason: 'no-file' }, { status: 200 });
+    const validation = validateKicadFilePath(boardPath);
+    if (!validation.ok) {
+      return NextResponse.json({ ok: false, error: validation.error }, { status: 400 });
+    }
     const abs = path.isAbsolute(boardPath) ? boardPath : path.join(process.cwd(), boardPath);
     if (!existsSync(abs)) {
       return NextResponse.json({ error: `Fichier KiCad introuvable : ${abs}` }, { status: 400 });
@@ -196,6 +201,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (action === 'show') {
     const boardPath = project.kicadFilePath?.trim();
     if (!boardPath) return NextResponse.json({ ok: false, reason: 'no-file' }, { status: 200 });
+    const validation = validateKicadFilePath(boardPath);
+    if (!validation.ok) {
+      return NextResponse.json({ ok: false, error: validation.error }, { status: 400 });
+    }
     const abs = path.isAbsolute(boardPath) ? boardPath : path.join(process.cwd(), boardPath);
     if (!existsSync(abs)) {
       return NextResponse.json({ error: `Fichier KiCad introuvable : ${abs}` }, { status: 400 });
@@ -247,6 +256,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     const boardPath = project.kicadFilePath?.trim();
     if (!boardPath) return NextResponse.json({ ok: false, reason: 'no-file' }, { status: 200 });
+    const validation = validateKicadFilePath(boardPath);
+    if (!validation.ok) {
+      return NextResponse.json({ ok: false, error: validation.error }, { status: 400 });
+    }
     const abs = path.isAbsolute(boardPath) ? boardPath : path.join(process.cwd(), boardPath);
     const exists = existsSync(abs);
     if (!exists) {
