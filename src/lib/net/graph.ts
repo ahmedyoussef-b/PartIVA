@@ -80,6 +80,12 @@ export interface GraphNetInput {
   type?: string | null;
 }
 
+export interface ValidatedPinLimits {
+  voltage_limits: { min_v: number | null; max_v: number | null; nominal_v: number | null } | null;
+  current_limits: { min_a: number | null; max_a: number | null; nominal_a: number | null } | null;
+  validation_status: string;
+}
+
 export interface GraphInput {
   projectId: string;
   components: GraphComponentInput[];
@@ -88,6 +94,10 @@ export interface GraphInput {
   ragContext?: string;
   projectContext?: unknown;
   source?: string;
+  /** RAG pins validés (data/rag-electrical/<projectId>/pins-validated.json). Optionnel. */
+  validatedPins?: Map<string, ValidatedPinLimits>;
+  /** Signalement explicite si pins-validated.json absent/illisible. */
+  validatedPinsUnknowns?: string[];
 }
 
 function splitFootprint(footprint: string | null | undefined): { lib: string; name: string } {
@@ -105,6 +115,23 @@ function inferNetType(name: string, declared?: string | null): string {
   if (/vcc|vdd|5v|3v3|power/i.test(name)) return 'power';
   if (/gnd|ground|vss/i.test(name)) return 'ground';
   return 'signal';
+}
+
+function hasAnyLimit(v: { min_v: number | null; max_v: number | null; nominal_v: number | null } | null | undefined): boolean {
+  if (!v) return false;
+  return v.min_v !== null || v.max_v !== null || v.nominal_v !== null;
+}
+function hasAnyCurrent(c: { min_a: number | null; max_a: number | null; nominal_a: number | null } | null | undefined): boolean {
+  if (!c) return false;
+  return c.min_a !== null || c.max_a !== null || c.nominal_a !== null;
+}
+function toGraphVoltage(v: ValidatedPinLimits['voltage_limits'] | undefined): { min: number | null; max: number | null } | null {
+  if (!hasAnyLimit(v)) return null;
+  return { min: v?.min_v ?? null, max: v?.max_v ?? null };
+}
+function toGraphCurrent(c: ValidatedPinLimits['current_limits'] | undefined): { min: number | null; max: number | null } | null {
+  if (!hasAnyCurrent(c)) return null;
+  return { min: c?.min_a ?? null, max: c?.max_a ?? null };
 }
 
 /** Construit le graphe pin-level à partir des sources déjà chargées par l'appelant. */
@@ -151,6 +178,8 @@ export function buildElectricalGraph(input: GraphInput): ElectricalGraph {
     for (const num of numbers) {
       const netNames = observed.get(num) ?? [];
       const alphaName = /^[A-Za-z]+$/.test(num) ? num : null;
+      const key = `${c.ref.toUpperCase()}.${String(num).toUpperCase()}`;
+      const validated = input.validatedPins?.get(key);
       pins.push({
         pin_id: `pin:${projectId}:${c.ref}:${num}`,
         component_id: component.component_id,
@@ -158,10 +187,10 @@ export function buildElectricalGraph(input: GraphInput): ElectricalGraph {
         pin_name: alphaName,
         electrical_type: null,
         functions: netNames.length ? netNames : null,
-        voltage_limits: null,
-        current_limits: null,
-        source_references: input.ragContext ? ['rag_spec'] : [],
-        validation_status: NEEDS_REVIEW,
+        voltage_limits: toGraphVoltage(validated?.voltage_limits),
+        current_limits: toGraphCurrent(validated?.current_limits),
+        source_references: input.ragContext ? ['rag_spec'] : (validated ? ['pins-validated.json'] : []),
+        validation_status: validated?.validation_status ?? NEEDS_REVIEW,
       });
     }
   }
@@ -207,6 +236,7 @@ export function buildElectricalGraph(input: GraphInput): ElectricalGraph {
     unknowns.push('projectContext:absent (CdcDocument.projectContextJson)');
   }
   if (!input.ragContext) unknowns.push('ragContext:absent');
+  if (input.validatedPinsUnknowns?.length) unknowns.push(...input.validatedPinsUnknowns);
 
   return {
     projectId,

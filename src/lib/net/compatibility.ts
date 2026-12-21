@@ -29,6 +29,16 @@ const worst = (a: CompatibilityStatus, b: CompatibilityStatus): CompatibilitySta
   return 'valid';
 };
 
+/**
+ * Tension par défaut déduite du type de net (source: net_type uniquement).
+ * - ground -> 0V (convention physique).
+ * - power/signal/autre -> null (pas d'invention 3.3V/5V sans valeur explicite).
+ */
+export function defaultNetVoltage(net: GraphNet): { min: number; max: number } | null {
+  if (net.net_type === 'ground') return { min: 0, max: 0 };
+  return null;
+}
+
 /** Vérifie une broche sur un net, à partir des seules données connues. */
 export function checkElectricalCompatibility(
   pin: GraphPin,
@@ -40,16 +50,17 @@ export function checkElectricalCompatibility(
   let status: CompatibilityStatus = 'valid';
 
   rules.push('niveau logique : la plage de la broche doit contenir la tension du net');
+  const netVoltage = opts.netVoltage ?? defaultNetVoltage(net);
   if (pin.voltage_limits === null) {
     status = worst(status, NEEDS_REVIEW);
     reasons.push('tension absente (voltage_limits=null) — aucune valeur 3.3V/5V inventée (D-NET-PIN-DATA-ABSENT)');
-  } else if (opts.netVoltage) {
+  } else if (netVoltage) {
     const inside =
-      (pin.voltage_limits.min === null || opts.netVoltage.min >= pin.voltage_limits.min) &&
-      (pin.voltage_limits.max === null || opts.netVoltage.max <= pin.voltage_limits.max);
+      (pin.voltage_limits.min === null || netVoltage.min >= pin.voltage_limits.min) &&
+      (pin.voltage_limits.max === null || netVoltage.max <= pin.voltage_limits.max);
     if (!inside) {
       status = worst(status, 'invalid');
-      reasons.push(`tension du net [${opts.netVoltage.min}, ${opts.netVoltage.max}] hors plage de la broche`);
+      reasons.push(`tension du net [${netVoltage.min}, ${netVoltage.max}] hors plage de la broche`);
     } else {
       reasons.push('tension du net dans la plage de la broche');
     }
@@ -59,6 +70,7 @@ export function checkElectricalCompatibility(
   }
 
   rules.push('courant max : la broche doit supporter le courant du net');
+  // Limite acceptée: on ne compare pas charge/capacité (non modélisée). Seule l'absence de limite => needs_review.
   if (pin.current_limits === null) {
     status = worst(status, NEEDS_REVIEW);
     reasons.push('courant absent (current_limits=null) — needs_review');
@@ -114,7 +126,7 @@ export function buildCompatibilityReport(
         const net = graph.nets.find((n) => n.net_name === netName);
         if (!net) continue;
         const result = checkElectricalCompatibility(pin, net, {
-          netVoltage: netVoltages[netName] ?? null,
+          netVoltage: netVoltages[netName] ?? defaultNetVoltage(net),
         });
         rows.push({
           reference: ref,

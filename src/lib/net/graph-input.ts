@@ -5,7 +5,7 @@ import path from 'node:path';
 import { prisma } from '@/lib/prisma';
 import type { Design1 } from '@/lib/pcb/design/types';
 import type { PlacementState } from '@/lib/pcb/placement-state';
-import type { GraphInput, GraphNetInput } from './graph';
+import type { GraphInput, GraphNetInput, ValidatedPinLimits } from './graph';
 
 function fluxDir(projectId: string): string {
   return path.join(process.cwd(), 'data', 'pcb-flux', projectId);
@@ -29,6 +29,40 @@ async function latestNets(projectId: string): Promise<{ nets: GraphNetInput[]; f
     };
   } catch {
     return { nets: [], file: null };
+  }
+}
+
+function ragElectricalDir(projectId: string): string {
+  return path.join(process.cwd(), 'data', 'rag-electrical', projectId);
+}
+
+export async function loadValidatedPins(projectId: string): Promise<{ map: Map<string, ValidatedPinLimits>; unknowns: string[] }> {
+  const file = path.join(ragElectricalDir(projectId), 'pins-validated.json');
+  try {
+    const raw = await fs.readFile(file, 'utf8');
+    const parsed = JSON.parse(raw) as { pins?: Array<{ pin_id?: string; component_ref?: string; pin_number?: string; pin_name?: string; voltage_limits?: { min_v: number | null; max_v: number | null; nominal_v: number | null }; current_limits?: { min_a: number | null; max_a: number | null; nominal_a: number | null }; validation_status?: string }> };
+    const pins = Array.isArray(parsed?.pins) ? parsed.pins : [];
+    const map = new Map<string, ValidatedPinLimits>();
+    for (const p of pins) {
+      const ref = String(p.component_ref ?? '').trim().toUpperCase();
+      const num = String(p.pin_number ?? '').trim().toUpperCase();
+      const entry: ValidatedPinLimits = {
+        voltage_limits: p.voltage_limits ?? null,
+        current_limits: p.current_limits ?? null,
+        validation_status: String(p.validation_status ?? 'needs_review'),
+      };
+      if (ref && num) map.set(`${ref}.${num}`, entry);
+      const id = String(p.pin_id ?? '').trim().toUpperCase();
+      if (id) map.set(id, entry);
+      const name = String(p.pin_name ?? '').trim().toUpperCase();
+      if (ref && name) map.set(`${ref}.${name}`, entry);
+    }
+    const unknowns: string[] = [];
+    if (!Array.isArray(parsed?.pins)) unknowns.push(`pins-validated.json: champ pins absent ou invalide (${file})`);
+    return { map, unknowns };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { map: new Map(), unknowns: [`pins-validated.json absent ou illisible (${file}): ${msg}`] };
   }
 }
 
@@ -73,12 +107,16 @@ export async function loadGraphInput(projectId: string): Promise<GraphInput> {
     projectContext = null;
   }
 
+  const validated = await loadValidatedPins(projectId);
+
   return {
     projectId,
     components,
     nets,
     rules: design.placement?.rules ?? [],
     projectContext,
+    validatedPins: validated.map,
+    validatedPinsUnknowns: validated.unknowns,
     source: netsFile.file
       ? `placement-state+DESIGN1+${netsFile.file}`
       : 'placement-state+DESIGN1 (nets-*.json absent)',

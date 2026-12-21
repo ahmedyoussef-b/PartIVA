@@ -133,4 +133,24 @@ describe('LOT 2 / E.3-f — checkElectricalCompatibility', () => {
     expect(ldo?.status).toBe(NEEDS_REVIEW);
     expect(ldo?.reasons.join(' ')).toContain('composant absent du graphe');
   });
+
+  it('8. current_limits présent (max connu) sans comparaison charge => pas de needs_review pour motif courant', () => {
+    const pin = makePin({
+      voltage_limits: { min: 4.5, max: 16 },
+      current_limits: { min: null, max: 0.015 },
+    });
+    const r = checkElectricalCompatibility(pin, makeNet('VCC_5V', 'power'), { netVoltage: { min: 5, max: 5 } });
+    expect(r.status).toBe('valid');
+    expect(r.reasons.join(' ')).not.toContain('courant absent');
+  });
+
+  it('9. net ground => netVoltage par défaut 0V (pas d invention)', () => {
+    const pin = makePin({
+      voltage_limits: { min: 0, max: 0 },
+      current_limits: { min: null, max: 0.2 },
+    });
+    const r = checkElectricalCompatibility(pin, makeNet('GND', 'ground'));
+    expect(r.status).toBe('valid');
+    expect(r.reasons.join(' ')).toContain('tension du net dans la plage de la broche');
+  });
 });
