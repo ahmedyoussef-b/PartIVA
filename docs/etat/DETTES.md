@@ -1336,9 +1336,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-UI-NETS-REJET-REGENERATION` - Rejet d'un net = regeneration complete
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Résolu (apply partiel validated-only — API + UI + tests — 2026-12-21)
 - **Cause (2026-12-14) :** `apply-nets` applique le fichier entier ; un net rejete impose donc de regenerer toute la liste (gating decision `(dh)`).
 - **Condition de resolution :** apply partiel (patch) ou edition manuelle des nets avant application.
+- **Resolution (2026-12-21) :** API `src/app/api/pcb/flux/apply-nets/route.ts` accepte `mode: 'all' | 'validated-only'` (defaut `all`, retrocompat) ; mode `validated-only` applique seulement les nets `status==='validated'` (rejected/pending exclus), 400 si aucun valide. UI `workflow-preview.tsx` utilise le helper pur `src/lib/pcb/nets-apply-gating.ts` (`canApplyNets`) : ready si au moins un valide et aucun pending (validated+rejected accepté) ; `applyNets` envoie `mode:'validated-only'` ; libelle bouton `Appliquer ces nets (N validés)`. Tests: `src/lib/pcb/nets-apply-gating.test.ts` (5 cas) + `src/app/api/pcb/flux/apply-nets/route.test.ts` (4 cas). Aucun changement `generate-nets`/`nets-status`/`correct-net`/`adopted-flux.ts`.
 
 ---
 

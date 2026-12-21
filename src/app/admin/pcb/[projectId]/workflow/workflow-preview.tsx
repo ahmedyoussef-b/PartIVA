@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePcbLiveState } from '@/components/pcb/PcbLiveStateProvider';
+import { canApplyNets } from '@/lib/pcb/nets-apply-gating';
 
 /** Rapport de proposition MGF affiche a la place des cartes composantes. */
 interface PlacementReportView {
@@ -369,11 +370,11 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
       const res = await fetch('/api/pcb/flux/apply-nets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, netsRunId: netsReport.runId }),
+        body: JSON.stringify({ projectId, netsRunId: netsReport.runId, mode: 'validated-only' }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
-      setNetsApplyMsg(`Nets appliqués (${json.count ?? 0}) ✓`);
+      setNetsApplyMsg(`Nets appliqués (${json.count ?? 0})`);
       setNetsReport(null);
       window.dispatchEvent(new Event('pcb:nets-applied'));
       window.dispatchEvent(new Event('pcb:board-refresh'));
@@ -386,12 +387,13 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
 
   useEffect(() => {
     const onRequestApply = () => {
-      const ready =
-        !!netsReport?.runId &&
-        !!netsReport.validation?.ok &&
-        netsReport.nets.every((n) => n.status === 'validated');
-      if (ready) void applyNets();
-      else setNetsApplyMsg('Validez chaque net (✓) avant d’appliquer.');
+      if (!netsReport?.runId || !netsReport.validation?.ok) {
+        setNetsApplyMsg('Génération de nets invalide.');
+        return;
+      }
+      const gating = canApplyNets(netsReport.nets);
+      if (gating.ready) void applyNets();
+      else setNetsApplyMsg(gating.reason ?? "Validez ou rejetez chaque net avant d'appliquer.");
     };
     window.addEventListener('pcb:request-apply-nets', onRequestApply);
     return () => window.removeEventListener('pcb:request-apply-nets', onRequestApply);
@@ -675,12 +677,14 @@ export function WorkflowPreview({ projectId, cdcText = '' }: { projectId: string
               netsApplyBusy ||
               !netsReport.runId ||
               !netsReport.validation?.ok ||
-              !netsReport.nets.every((n) => n.status === 'validated')
+              !canApplyNets(netsReport.nets).ready
             }
             onClick={applyNets}
             className="mt-1 w-full rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50"
           >
-            {netsApplyBusy ? 'Application…' : 'Appliquer ces nets'}
+            {netsApplyBusy
+              ? 'Application...'
+              : `Appliquer ces nets (${canApplyNets(netsReport.nets).validatedCount} validés)`}
           </button>
           {netsApplyMsg && <div className="mt-1 text-muted-foreground">{netsApplyMsg}</div>}
         </div>
