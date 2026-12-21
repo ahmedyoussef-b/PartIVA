@@ -12,6 +12,7 @@ import {
 } from '@/lib/pcb/netlist-validation';
 import { getFootprintPadNumbers } from '@/lib/pcb/kicad-footprints';
 import { searchRag } from '@/lib/rag/store';
+import { persistPlacementGraph } from '@/lib/net/graph-store';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -162,6 +163,8 @@ export async function POST(req: Request) {
     ),
     'utf8',
   );
+
+  await persistPlacementGraph(projectId);
 
   console.info('[MGF][GENERATE-NETS]', { projectId, runId, count: generation.nets.length });
   return NextResponse.json({
