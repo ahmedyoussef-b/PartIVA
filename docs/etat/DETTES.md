@@ -1355,9 +1355,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-CANVAS-MOVE-NO-UNIT-TEST` - Canvas de deplacement non couvert par tests unitaires
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Partiellement résolu (helpers purs extraits + tests node — 2026-12-21) — reste Active
 - **Cause (2026-12-14) :** `PcbCanvas` (drag/drop, evenements `move-report`, `apply-move-suggestion`) n'est pas couvert par des tests unitaires (RTL absent du projet).
 - **Condition de resolution :** ajouter RTL ou des tests d'integration canvas.
+- **Resolution partielle (2026-12-21) :** helpers purs extraits dans `src/lib/pcb/canvas-move-helpers.ts` (`buildMoveReportDetail`, `resolveMoveMode`, `computeDraggedPosition`, `shouldRollbackOnDecision`) + tests node `src/lib/pcb/canvas-move-helpers.test.ts` (8 cas). `PcbCanvas.tsx` utilise ces helpers (payloads/décisions conservés ; mode événement normalisé via `resolveMoveMode`). **RTL/jsdom non ajoutés** (infra Vitest node-only conservée). Drag DOM/canvas réel non couvert par tests → dette reste Active (décision prototype/limitation documentée).
 
 ### `D-MGF-SHORT-FAUX-POSITIFS` - Detection de court-circuit approximative
 
