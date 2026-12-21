@@ -1389,9 +1389,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-UI-RESET-INCOMPLET` - Reset UI partiel (localStorage vs data/pcb-flux)
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Partiellement résolu (2026-12-21) — reste Active
 - **Cause (2026-12-14) :** « Réinitialiser » vide la BDD et les cles localStorage (`pcb-mgf-applied`, `pcb-mgf-proposal`, ...) mais **pas** `data/pcb-flux/<pid>/` (`adopted.json`, propositions, caches). L'UI redevient donc déverrouillée alors que la garde serveur (`evaluate-move` -> 409 `placement-locked`) reste active : manifesté par le drag de D1 autorisé puis refusé.
 - **Condition de resolution :** ajouter un reset serveur du repertoire `data/pcb-flux/<pid>` (ou aligner l'UI sur `adopted.json`) et rejouer le test.
+- **Résolution partielle (2026-12-21) :** cause stale corrigée (le serveur archive déjà `data/pcb-flux/<pid>/` depuis PR antérieure — la partie « pas data/pcb-flux » de la cause initiale est obsolète). Helper client factorisé `src/lib/pcb/client-reset.ts` (`resetPcbClientState` : nettoie `pcb-workflow-generated`, `pcb-mgf-proposal`, `pcb-mgf-applied`, `pcb-initial-proposal` + dispatch `pcb:mgf-reset`, `pcb:sourcing-reset`, `pcb:board-refresh` ; aucun appel réseau). Utilisé dans `requirement-input.tsx` et `workflow-steps.tsx` (`resetAll`). Tests ajoutés `src/lib/pcb/client-reset.test.ts` (4 cas). Résidu : `PcbCanvas.tsx` lit `pcb-mgf-applied/proposal` directement depuis localStorage sans écouteur `pcb:mgf-reset` (à traiter dans un prompt dédié si nécessaire).
 
 ### `D-MGF-PLACE-OPTIMIZE-NO-ROUTE-TEST` - Aucun test de route sur place-optimize
 
