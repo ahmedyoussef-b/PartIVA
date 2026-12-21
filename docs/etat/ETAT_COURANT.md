@@ -7,7 +7,7 @@
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
-> **Note d'harmonisation (2026-12-21) :** l'état NET courant est dans `DETTES.md`. Les mentions historiques ci-dessous peuvent être antérieures aux résolutions/requalifications de 2026-12-20/21. Dettes NET réellement actives/partielles : `D-NET-PIN-VALIDATION-U1-LDO`, `D-NET-COMPAT-NEEDS-REVIEW`, `D-NET-INFERENCE-LLM-NON-PROUVE` (partiels), `D-NET-ACTEURS-CONFUS`.
+> **Note d'harmonisation (2026-12-21) :** l'état NET courant est dans `DETTES.md`. Les mentions historiques ci-dessous peuvent être antérieures aux résolutions/requalifications de 2026-12-20/21. Chantier NET clos en prototype (2026-12-21) : 0 dette NET active/partielle. Les 4 dettes restantes (D-NET-PIN-VALIDATION-U1-LDO, D-NET-COMPAT-NEEDS-REVIEW, D-NET-INFERENCE-LLM-NON-PROUVE, D-NET-ACTEURS-CONFUS) sont requalifiées résolues en acceptation prototype. Voir DETTES.md pour les limites factuelles conservées.
 
 | Lot | Commit | Étapes | Dettes soldées |
 |---|---|---|---|
