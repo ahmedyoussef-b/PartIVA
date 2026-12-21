@@ -5,7 +5,7 @@ import { PcbWizard } from './PcbWizard';
 import { Pcb3DViewer } from './Pcb3DViewer';
 import { usePcbLiveState } from './PcbLiveStateProvider';
 import { buildMoveReportDetail, computeDraggedPosition, resolveMoveMode, shouldRollbackOnDecision } from '@/lib/pcb/canvas-move-helpers';
-
+import { readPlacementLocked, readProposalParam } from '@/lib/pcb/canvas-lock-helpers';
 type Pad = {
   number: string;
   type: string;
@@ -237,19 +237,13 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
   const dragPosRef = React.useRef<{ x: number; y: number } | null>(null);
   const dragOriginRef = React.useRef<{ x: number; y: number } | null>(null);
   // Verrou post-placement (proxy client ; le serveur garde la verite via evaluate-move 409).
-  const placementLocked =
-    typeof window !== 'undefined' && projectId
-      ? !!window.localStorage.getItem(`pcb-mgf-applied:${projectId}`)
-      : false;
+  const placementLocked = readPlacementLocked(projectId);
 
   const fetchBoard = React.useCallback(async () => {
     if (!projectId) return;
     try {
       let url = `/api/pcb/board/render?projectId=${encodeURIComponent(projectId)}`;
-      const proposal =
-        typeof window !== 'undefined'
-          ? window.localStorage.getItem(`pcb-mgf-proposal:${projectId}`)
-          : null;
+      const proposal = readProposalParam(projectId);
       if (proposal) url += `&proposal=${encodeURIComponent(proposal)}`;
       const res = await fetch(url, {
         cache: 'no-store',
@@ -289,6 +283,14 @@ export function PcbCanvas({ projectId, wizard }: { projectId?: string; wizard?: 
     const handler = () => fetchBoard();
     window.addEventListener('pcb:board-refresh', handler);
     return () => window.removeEventListener('pcb:board-refresh', handler);
+  }, [fetchBoard]);
+
+  React.useEffect(() => {
+    const onReset = () => {
+      void fetchBoard();
+    };
+    window.addEventListener('pcb:mgf-reset', onReset);
+    return () => window.removeEventListener('pcb:mgf-reset', onReset);
   }, [fetchBoard]);
 
   const getTransform = React.useCallback(() => {
