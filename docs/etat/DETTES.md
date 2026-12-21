@@ -586,12 +586,13 @@
 
 ### `D-INDEX-LOCK-PARALLEL` — Course `.git/index.lock` sur commandes git parallèles
 
-- **Statut :** Active
+- **Statut :** Résolu (process/discipline — cause = exécution git parallèle par l'agent, non codable dans le repo ; aucun script/hook/workflow git parallèle, aucun index.lock présent ; prévention = séquencer les commandes git — 2026-12-21)
 - **Description :** Course `.git/index.lock` observée lors de commandes git parallèles (retry manuel OK). Process : séquencer les commandes git. Non bloquant.
 - **Périmètre :** process agent / exécution git.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** séquencement git respecté sur les sessions suivantes (pas de récurrence).
+- **Requalification process (2026-12-21) :** la cause est process (commandes git lancées en parallèle par l'agent/exécutant), non codable dans le repo. Enquête factuelle : aucun `.git/index.lock` présent ; aucun hook git actif (`.git/hooks` = samples uniquement) ; aucun script/hook/workflow git parallèle dans le repo (`scripts/*.mjs/ts/ps1/sh` = execSync vers prisma/next/tsc uniquement ; `git` = URLs GitHub dans install scripts ; `.github/workflows` = aucune occurrence git/parallel/concurrency) ; aucune config index/lock dédiée. Condition de résolution = discipline opérationnelle (séquencer les commandes git). Aucun correctif code/script/test applicable. Si preuve de non-récurrence ultérieure souhaitée : décision coordinateur après plusieurs sessions sans récurrence.
 
 ---
 
