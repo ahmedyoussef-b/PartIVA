@@ -1392,9 +1392,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-SHORT-FAUX-POSITIFS` - Detection de court-circuit approximative
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Partiellement résolu (warning non bloquant — le gate n'est pas impacté ; précision limitée par pinout absent, faux positifs warnings documentés — 2026-12-21) — reste Active
 - **Cause (2026-12-14) :** `SHORT_SAME_COMPONENT` (warning) signale deux broches du meme composant dans un net ; des liaisons legitimes (NE555 astable : RESET sur VCC, TRIG/THRESH relies) declenchent le warning. Detection fine impossible sans pinout/datasheet.
 - **Condition de resolution :** integrer le pinout des composants (roles) pour distinguer court-circuit et liaison volontaire.
+- **Requalification (2026-12-21) :** la règle `SHORT_SAME_COMPONENT` (`netlist-validation.ts` l.171-189) émet un warning (pas une erreur) ; `ok = errors.length === 0` (l.216) → warnings non bloquants. `generate-nets` (l.132-145) et `correct-net` (l.213-226) ne bloquent que sur les erreurs ; warnings ignorés pour la gate. Faux positifs documentés dans le code (NE555 RESET/VCC, TRIG/THRESH — liaisons légitimes). Pinout/rôles par composant absent du repo (seule mention : commentaire l.173) — la condition de résolution (intégrer le pinout) ne peut pas être satisfaite sans données externes. Aucune correction code dans cette étape (risque de faux négatifs si whitelist trop large). Amélioration heuristique (passifs 2 broches) possible dans un prompt dédié séparé, mais ne résout pas la condition pinout.
 
 ### `D-UI-PLACEMENT-CARD-NONDETERMINISTE` - Carte Valider emplacement dependante d'un fetch
 
