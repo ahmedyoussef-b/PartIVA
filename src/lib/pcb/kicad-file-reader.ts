@@ -15,6 +15,7 @@ export interface ParsedPad {
   drill?: number;
   rotation: number;
   layers: string[];
+  net?: string;
 }
 
 export interface ParsedGraphic {
@@ -65,6 +66,11 @@ export interface ParsedFootprint {
   graphics?: ParsedGraphic[];
 }
 
+export interface ParsedKicadNet {
+  name: string;
+  pins: string[];
+}
+
 export interface ParsedKicadPcb {
   version: number | null;
   generator: string | null;
@@ -75,6 +81,7 @@ export interface ParsedKicadPcb {
   tracks?: ParsedTrack[];
   vias?: ParsedVia[];
   zones?: ParsedZone[];
+  nets: ParsedKicadNet[];
 }
 
 type Sexpr = string | Sexpr[];
@@ -271,7 +278,8 @@ function parsePad(node: Sexpr[]): ParsedPad | null {
         .map((l) => atom(l))
         .filter((l): l is string => !!l)
     : [];
-  return { number, type, shape, x: at.x, y: at.y, w, h, drill, rotation: at.rotation, layers };
+  const net = parseNetName(node);
+  return { number, type, shape, x: at.x, y: at.y, w, h, drill, rotation: at.rotation, layers, net };
 }
 
 function parseGraphic(node: Sexpr[], prefix: 'fp' | 'gr'): ParsedGraphic | null {
@@ -382,11 +390,20 @@ function collectBoardEdges(node: Sexpr | undefined): ParsedGraphic[] {
   return edges;
 }
 
-/** Nom du net : KiCad 10 écrit `(net "GND")`, les anciens formats `(net 1)`. */
+/** Nom du net : KiCad 10 écrit `(net "GND")`, les anciens formats `(net 1 "GND")` ou `(net 1)`. */
 function parseNetName(node: Sexpr | undefined): string | undefined {
   const netNode = firstChild(node, 'net');
   if (!netNode) return undefined;
-  return atom(netNode[1]) ?? undefined;
+  const a = atom(netNode[1]);
+  const b = atom(netNode[2]);
+  // Format (net 1 "GND") : id numérique puis nom.
+  if (a !== null && /^\d+$/.test(a)) {
+    if (b && b.trim()) return b;
+    return undefined;
+  }
+  // Format (net "GND") ou (net 1) sans nom.
+  if (a && a.trim()) return a;
+  return undefined;
 }
 
 function parseTrack(node: Sexpr[]): ParsedTrack | null {
@@ -483,6 +500,7 @@ export function parseKicadPcb(input: string | Buffer): ParsedKicadPcb {
       tracks: [],
       vias: [],
       zones: [],
+      nets: [],
     };
   }
 
@@ -526,5 +544,25 @@ export function parseKicadPcb(input: string | Buffer): ParsedKicadPcb {
     .map(parseZone)
     .filter((z): z is ParsedZone => z !== null);
 
-  return { version, generator, origin, dimensions, components, edges, tracks, vias, zones };
+  const netsByName = new Map<string, Set<string>>();
+  for (const component of components) {
+    const ref = component.reference?.trim();
+    if (!ref) continue;
+    for (const pad of component.pads ?? []) {
+      const netName = pad.net?.trim();
+      const padNumber = pad.number?.trim();
+      if (!netName || !padNumber) continue;
+      let pins = netsByName.get(netName);
+      if (!pins) {
+        pins = new Set<string>();
+        netsByName.set(netName, pins);
+      }
+      pins.add(`${ref}.${padNumber}`);
+    }
+  }
+  const nets: ParsedKicadNet[] = Array.from(netsByName.entries())
+    .map(([name, pins]) => ({ name, pins: Array.from(pins).sort() }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return { version, generator, origin, dimensions, components, edges, tracks, vias, zones, nets };
 }

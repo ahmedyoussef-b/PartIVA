@@ -806,13 +806,15 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 
 ### `D-NETS-FROM-BOARD` - Réseaux issus du board DESIGN1 non implémentés
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (nets dérivés du parser + fallback board/render — 2026-12-21) — reste Active
 - **Cause :** `GET /api/pcb/board/render` remonte les nets depuis la BDD (`PcbNet`) ; le parse KiCad (`parseKicadPcb`) ne produit pas de nets. Pour un projet dont le board vient du fallback DESIGN1, les composants sont chargés mais les nets restent vides (`nets: []`) tant que les `PcbNet` ne sont pas peuplés.
 - **Périmètre :** `src/lib/pcb/kicad-file-reader.ts`, `src/app/api/pcb/board/render/route.ts`, `src/lib/pcb/simulation.ts`.
 - **Impact :** la règle GND (`D-FT-P7-GND-NETS-NOT-SEEDED`) ne peut être évaluée sur un board DESIGN1 tant que les nets ne sont pas sourcés depuis le board.
 - **Effort estimé :** Moyen.
 - **Bloquant :** Non (contournement : `D-FT-P7-GND-NETS-NOT-SEEDED`).
 - **Condition de résolution :** alimenter les `PcbNet` (nom + pins) depuis le board DESIGN1 (fallback/génération), puis rebasculer la règle GND.
+- **Résolution partielle (2026-12-21) :** `parseKicadPcb` étendu — champ `nets: ParsedKicadNet[]` dérivé des pads (agrégation par nom de net, pins dédupliqués triés, format `REF.PAD`). `board/render` fait fallback : DB si `dbNets.length > 0`, sinon `parsed.nets` (lecture seule, pas d'écriture DB). Tests ajoutés `kicad-file-reader.test.ts` (fixture inline pads avec net → nets dérivés) + `board/render/route.test.ts` (fallback parser quand DB vide). Reste factuellement actif : persistance DB `PcbNet` depuis le board DESIGN1 (décision séparée) et rebascule complète de la règle GND (dette voisine `D-FT-P7-GND-NETS-NOT-SEEDED` partiellement résolue PR #455).
+
 
 ### `D-C9-SYNCED-NOT-PROVEN-E2E` — Chemin design1 synced non prouvé en E2E
 

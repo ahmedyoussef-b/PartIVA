@@ -133,4 +133,38 @@ describe('GET /api/pcb/board/render — fallback board DESIGN1', () => {
     expect(res.status).toBe(400);
     await expect(res.json()).resolves.toEqual({ error: 'Projet sans fichier KiCad' });
   });
+
+  it('4. fallback nets parser quand DB nets vide', async () => {
+    mockProject(null);
+    vi.mocked(prisma.pcbComponent.findMany).mockResolvedValue([
+      { reference: 'R1', footprint: 'lib:R_0603' },
+    ] as never);
+    vi.mocked(prisma.pcbNet.findMany).mockResolvedValue([] as never);
+    vi.mocked(existsSync).mockImplementation((p: string) => p.includes('pcb-boards'));
+    vi.mocked(readFileSync).mockReturnValue('(kicad_pcb)');
+    vi.mocked(parseKicadPcb).mockReturnValue({
+      version: 20241229,
+      generator: 'pcbnew',
+      origin: { x: 0, y: 0 },
+      dimensions: { width: 100, height: 50 },
+      components: [
+        {
+          library: 'lib',
+          name: 'R_0603',
+          reference: 'R1',
+          value: '10k',
+          x: 1,
+          y: 2,
+          rotation: 0,
+          layer: 'F.Cu',
+        },
+      ],
+      nets: [{ name: 'GND', pins: ['R1.1', 'R1.2'] }],
+    } as never);
+
+    const res = await GET(makeRequest());
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { ok: boolean; nets: Array<{ name: string; pins: string[] }> };
+    expect(body.nets).toEqual([{ name: 'GND', pins: ['R1.1', 'R1.2'] }]);
+  });
 });
