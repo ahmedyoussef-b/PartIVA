@@ -1376,9 +1376,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-MOVE-EMPREINTE-BBOX` - Precision du score de deplacement
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Résolu (résolveur unifié réel+fallback branché dans move-evaluation/assembly-rules/placement-verify/place-component + tests — 2026-12-21)
 - **Cause (2026-12-14) :** le score `evaluate-move` estime les tailles d'empreintes par bbox (`estimateFootprintSize`), ce qui limite la precision du chevauchement et de la clearance.
 - **Condition de resolution :** extraire les dimensions reelles des footprints KiCad pour un score exact.
+- **Résolution (2026-12-21) :** helper `src/lib/pcb/footprint-size-resolver.ts` (`resolveFootprintSize`) — tente réel `getFootprintSize` (parse `lib:name` depuis footprint string) puis fallback `estimateFootprintSize` (heuristique conservée). Branché dans `move-evaluation.ts`, `assembly-rules.ts`, `placement-verify.ts`, `place-component.ts` (les 4 appelants de l'heuristique). `estimateFootprintSize` conservé (export réexporté + fallback + tests existants). Tests ajoutés `footprint-size-resolver.test.ts` (5 cas) + `move-evaluation.test.ts` (2 cas). Fallback heuristique requis en environnement sans KiCad installé (`getFootprintSize` retourne null). `PLACEMENT_CLEARANCE_MM` inchangé.
 
 ### `D-MGF-CANVAS-MOVE-NO-UNIT-TEST` - Canvas de deplacement non couvert par tests unitaires
 

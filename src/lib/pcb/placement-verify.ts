@@ -27,30 +27,11 @@ export interface NetPinMapEntry {
   connections: Array<{ component: string; pin: string }>;
 }
 
-const DEFAULT_SIZE = { widthMm: 2, heightMm: 2 };
-export const PLACEMENT_CLEARANCE_MM = 0.25;
+import { estimateFootprintSize } from './footprint-size-resolver';
+import { resolveFootprintSize } from './footprint-size-resolver';
+export { estimateFootprintSize };
 
-/** Estime la taille (largeur x hauteur) d'un composant a partir de son footprint. */
-export function estimateFootprintSize(footprint?: string): { widthMm: number; heightMm: number } {
-  const fp = (footprint ?? '').trim().toLowerCase();
-  if (!fp) return DEFAULT_SIZE;
-  if (fp.includes('package_dip:dip-') || /\bdip-\d/.test(fp)) return { widthMm: 10, heightMm: 5 };
-  if (fp.includes('package_so:soic-') || fp.includes('soic-')) return { widthMm: 6, heightMm: 4 };
-  if (fp.includes('resistor_smd:r_0603') || fp.includes('r_0603')) return { widthMm: 1.6, heightMm: 0.8 };
-  if (fp.includes('capacitor_smd:c_0603') || fp.includes('c_0603')) return { widthMm: 1.6, heightMm: 0.8 };
-  // THT connus (projet) — dimensions derivees des noms KiCad/empreintes.
-  if (fp.includes('c_disc') || /disc.*d5\.0.*w2\.5.*p5/.test(fp) || /d5\.0mm_w2\.5mm_p5\.00mm/.test(fp)) {
-    return { widthMm: 5.2, heightMm: 5.2 }; // D5.0mm + marge
-  }
-  if (fp.includes('r_axial') || /din0207/.test(fp)) {
-    return { widthMm: 11.8, heightMm: 2.7 }; // L6.3mm body + leads/pads marge
-  }
-  if (fp.includes('pinheader_1x02') || /pin_header_1x02/.test(fp)) {
-    return { widthMm: 2.54, heightMm: 5.08 };
-  }
-  if (fp.startsWith('connector')) return { widthMm: 10, heightMm: 5 };
-  return DEFAULT_SIZE;
-}
+export const PLACEMENT_CLEARANCE_MM = 0.25;
 
 export function boxesOverlap(
   a: { xMm: number; yMm: number; widthMm: number; heightMm: number },
@@ -119,8 +100,8 @@ export function verifyPlacement(
       const a = proposed[i];
       const b = proposed[j];
       if (!a || !b) continue;
-      const sa = estimateFootprintSize(adoptedByRef.get(a.ref.toUpperCase())?.footprint);
-      const sb = estimateFootprintSize(adoptedByRef.get(b.ref.toUpperCase())?.footprint);
+      const sa = resolveFootprintSize(adoptedByRef.get(a.ref.toUpperCase())?.footprint);
+      const sb = resolveFootprintSize(adoptedByRef.get(b.ref.toUpperCase())?.footprint);
       if (
         boxesOverlap(
           { xMm: a.xMm, yMm: a.yMm, ...sa },
@@ -176,8 +157,8 @@ export function computeLocalScore(
   for (const other of placedSoFar) {
     if (other.ref.toUpperCase() === component.ref.toUpperCase()) continue;
     const ob = adopted.components.find((c) => c.ref.toUpperCase() === other.ref.toUpperCase());
-    const sa = estimateFootprintSize(base?.footprint);
-    const sb = estimateFootprintSize(ob?.footprint);
+    const sa = resolveFootprintSize(base?.footprint);
+    const sb = resolveFootprintSize(ob?.footprint);
     if (
       boxesOverlap(
         { xMm: component.xMm, yMm: component.yMm, ...sa },
