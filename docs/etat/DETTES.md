@@ -280,8 +280,7 @@
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** encodage UTF-8 sans BOM vérifié sur les fichiers concernés, mojibake corrigé ou documenté comme historique.
-
----
+- **Diagnostic (2026-12-22, HEAD a35c2b5, factual) :** scan `docs/etat/` (11 fichiers) — UTF-8 sans BOM confirmé pour tous sauf `ETAT_COURANT.new` (invalid UTF-8, 1800 bytes, 1 U+FFFD). Mojibake réel résiduel : `DETTES.md` = 12 U+FFFD (perte de données, irrécupérable sans source) + 26 U+01F8 `Ǹ` (mapping systématique probable vers `é`, ex. `rǸsolu`/ `sǸparǸment`/ `dǸfaut`, mais non prouvé sur 100% des cas) ; `DECISIONS.md` = 1 U+FFFD (L55, démonstration historique de corruption, non corrigé) ; `ETAT_COURANT.md` et autres = 0. Les entrées récentes ajoutées en 2026-12-22 sont en UTF-8 propre. Le "mojibake" observé en session via PowerShell `Select-String/Get-Content` était majoritairement un artefact d'affichage console (CP1252), pas une corruption fichier. Fix non trivial (remplacement bulk risqué sur registre gouvernance 277KB + U+FFFD irrécupérables). Statut inchangé — décision coordinateur requise (corriger mapping `Ǹ`->`é` de façon ciblée, ou documenter comme historique).
 
 ### `D-GIT-BRANCH-HYGIENE` — Hygiène branches locales (résiduelles post-merge)
 
