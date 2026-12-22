@@ -140,15 +140,14 @@
 - **Condition de résolution :** Ajout des entrées manquantes dans l'index.
 - **Indexation (2026-12-22, HEAD ba2412c) :** 2 entrées ajoutées dans `docs/sessions/INDEX.md` (P1-P3, P4) — source factuelle `PROMPT_DE_REPRISE.md` (table sessions). Vérification : V8-D-14 était déjà indexé (section 2) ; P5 déjà indexé ; P6.1a-ii / P6.3-b-2 / P6.3-c1 / P6.3-c2 déjà indexés. Aucune autre session P1-P6 non indexée et traçable identifiée. Réouvrir si une session P1-P6 supplémentaire est identifiée avec trace factuelle.
 
-### `D-PREUVES-NON-PERSISTEES` — Artefacts de preuve volatils
+### `D-PREUVES-NON-PERSISTEES` - Artefacts de preuve volatils
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — procédure manuelle documentée, pas de changement de code — 2026-12-22)
 - **Description :** Les captures d'écran et logs runtime (`partiva-desktop.log`) sont produits dans `%TEMP%` et ne sont pas persistés dans le dépôt. Aucune preuve rejouable pour les tests E2E visuels.
 - **Effort estimé :** Moyen.
 - **Bloquant :** Non.
 - **Condition de résolution :** Mécanisme de capture automatique dans `test-results/` ou persistance des logs dans le repo.
-
----
+- **Documentation (2026-12-22, HEAD cb489bc) :** procédure manuelle documentée dans `docs/sessions/preuves/README.md` (copie depuis `%TEMP%`/artefacts locaux vers `docs/sessions/preuves/YYYY-MM-DD/`, nommage explicite, pas de secrets, référence dans dette/session). `test-results/` et `playwright-report/` restent gitignorés (artefacts reproductibles). Limitation acceptée : pas de capture automatique (changement code/config hors périmètre doc-only). Réouvrir si un changement de code est décidé (logger/capture auto vers le repo) ou si la procédure change.
 
 ### `D-CLOUDINARY-KEY-LOGGED` — Fuite d'API Key dans les logs de build
 
