@@ -377,7 +377,7 @@
 
 ### `D-GIT-STASH-RESIDUELS` — Travail E9-R3.a en attente (2 stashes)
 
-- **Statut :** Active (travail en cours)
+- **Statut :** Partiellement résolu (documentation mise à jour — 3 stashes réels, indices décalés vs dette initiale ; décision drop/pop/conserver en attente arbitrage humain — 2026-12-21) — reste Active
 - **Cause :** 2 stashes contiennent du travail non commité de la session E9-R3.a (intégration desktop Tauri) :
   - stash@{0} : modification `src/components/layout/admin-sidebar.tsx` (mode Tauri, lien Téléchargements Desktop conditionnel).
   - stash@{1} : modifications desktop Tauri (`desktop/src-tauri/src/lib.rs` — commandes unifiées E9-R3.a, `package.json`, `package-lock.json` — dépendance @tauri-apps/cli).
@@ -385,6 +385,7 @@
 - **Effort estimé :** Moyen (finalisation ou archivage formel)
 - **Bloquant :** Non
 - **Condition de résolution :** Finaliser et commiter le travail E9-R3.a sur une branche dédiée, ou l'archiver, puis supprimer les stashes avec `git stash drop`.
+- **Mise à jour factuelle (2026-12-21) :** 3 stashes réels (la dette en mentionnait 2). Indices réels : `stash@{0}` = `wip-pcb-non-routing` (2026-12-07, 16 fichiers / 2114 insertions, non décrit par la dette initiale ; mixte : certains fichiers existent déjà sur master `log.ts`/`markdown.ts`/`netlist-repair.ts`, d'autres absents : atelier-assemblage, AssemblyWorkshop, bricks routes/tests, migration 0012, docs pilotage) ; `stash@{1}` = `temp stash before E9-R3.a` (2026-10-17, admin-sidebar delta Tauri + `data-client.ts` untracked ; correspond au « stash@{0} » décrit par la dette ; delta tracked NON intégré sur master) ; `stash@{2}` = `wip-e9-r3a-premature` (2026-10-16, `desktop/src-tauri/src/lib.rs` + `package.json`/lock + untracked logs/code ; correspond au « stash@{1} » décrit par la dette ; delta tracked NON prouvé intégré — `@tauri-apps/cli` absent de `package.json` master). Aucune action stash (drop/pop/apply/clear) effectuée dans cette étape. Décisions en attente : (a) arbitrage humain sur `stash@{0}` PCB WIP (drop/conserver/inspecter), (b) décision produit E9-R3.a pour `stash@{1}`/`stash@{2}` (reprendre ou abandonner).
 
 ---
 
