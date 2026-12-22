@@ -280,7 +280,7 @@
 
 ### `D-GIT-BRANCH-HYGIENE` — Hygiène branches locales (résiduelles post-merge)
 
-- **Statut :** Partiellement résolu (mise à jour état réel — 45 branches mergées locales réapparues/accumulées + 6 non-mergées inchangées + 371 refs origin/* — 2026-12-21) — reste Active
+- **Statut :** Partiellement résolu (54 branches locales mergées supprimées via `git branch -d`, reste master + 6 non-mergées + 371 refs origin/* — 2026-12-22) — reste Active
 - **Cause (historique) :** branches issues de phases closes (V3, V4-A, V4-B, V5, V6, V8) non supprimées après merge, plus 2 branches de backup (`backup-dfb2dcf`, `backup-pre-rebase-e16`) et une branche au nom non conventionnel (`bonsoir`). Branche `refactor/v7-clean-ui` incluse (obsolète, mergée dans `master` et `origin/master`, aucun commit en avance — vérifié en 0-C-bis).
 - **Constat (2026-12-20) :** 23 branches mergées locales supprimées (`git branch -d`, aucun `-D`, aucune action remote). 17 branches locales restantes : `master` + 13 non-mergées + 3 refusées `-d`. 297 refs `origin/*` non touchées.
 - **Décision (2026-12-20) :** Axe 1 = A (conserver les 13 non-mergées : 4 PR ouvertes #11/#9/#27/#14, 1 rescue WIP, 8 autres backups/historique non revus) ; Axe 2 = B (conserver les 3 refusées `-d` : `docs/audit-freerouting`, `feat/v6-c-photo-search`, `fix/desktop-dev-server-lock` — merged HEAD local, remote-tracking non mergé, `-D` non autorisé).
@@ -292,6 +292,7 @@
 - **Bloquant :** Non.
 - **Référence :** vérification locale 2026-12-20 (23 suppressions, 17 restantes, décision Axe 1=A / Axe 2=B) ; mise à jour 2026-12-21 (15 suppressions supplémentaires, 0 mergée locale restante hors master, 13 `--no-merged` conservées).
 - **Mise à jour état réel (2026-12-21) :** 52 branches locales = `master` + 45 mergées (branches de travail PRs récentes #398-#467, toutes avec tracking `origin/*`) + 6 non-mergées (`feat/v6-d-photo-badge` #11, `feat/v6-smart-search` #9, `feat/v7b-validation-v7` #27, `fix/admin-demandes-cards-clickable` #14, `fix/llm-content-array`, `rescue/stash-wip-etape3`). Drift vs dette : la dette indiquait « 0 branche mergée locale restante (hors master) » — réalité : 45 branches mergées locales présentes. PR ouvertes #11/#9/#27/#14 toujours OPEN (inchangé). Remote : 371 refs `origin/*` (la dette mentionnait 297). `rescue/stash-wip-etape3` : seul non-mergé sans remote (risque perte si supprimé). Aucune suppression de branche dans cette étape (exige prompt d'exécution séparé avec GO explicite + liste explicite + `git branch -d` uniquement ; pas de remote delete). Candidat : suppression locale des 45 branches mergées via `git branch -d` sur GO explicite.
+- **Mise à jour (2026-12-22, HEAD d1c2962) :** Suppression de 54 branches locales mergées via `git branch -d` (aucune force, aucune action remote) — compte réel 54 (et non 45 listé précédemment ; +9 branches mergées depuis la dernière mise à jour). Restent : master + 6 branches non-mergées (PR #11/#9/#27/#14 + `fix/llm-content-array` + `rescue/stash-wip-etape3`) + 371 refs `origin/*` non touchées.
 
 ---
 
