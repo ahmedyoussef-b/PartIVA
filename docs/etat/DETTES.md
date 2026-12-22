@@ -181,6 +181,7 @@
 - **Réf. :** C2 (2026-11-22).
 - **Résolution partielle (2026-12-21) :** `page.tsx` et `wizard-state.ts` passaient `pins: []` hardcodé à `analyzeRealState` (règle GROUND_PLANE). Helper `src/lib/pcb/net-pins-normalize.ts` (`normalizeNetPins`) mappe les pins DB (`PcbNet.pins` Json) vers `RealPin[]` avec normalisation défensive (retour `[]` si invalide). Les 2 appels utilisent désormais `normalizeNetPins(n.pins)`. Tests ajoutés `net-pins-normalize.test.ts` (5 cas) + cas end-to-end `simulation.test.ts`. Reste factuellement actif : la condition « réseaux persistés avec pins » dépend aussi du flux de génération/sourcing nets (dette voisine `D-NETS-FROM-BOARD`, pipeline nets non sourcé board).
 - **Note croisée (2026-12-21) :** fallback lecture seule `parsed.nets` → `analyzeRealState` ajouté (`D-NETS-FROM-BOARD`) — le GND peut être évalué pour un board DESIGN1 sans persistance DB ; le gap persistance DB reste ouvert.
+- **Cadrage (2026-12-22, HEAD 4fe399a) :** décision PROPOSÉE `(du)` dans `docs/etat/DECISIONS.md` (cadrage persistance DB `PcbNet` depuis board DESIGN1) — 3 questions à trancher (source de vérité, comportement conflit, test non-régression). Aucun prompt code avant décision humaine. Statut reste Partiellement résolu — reste Active.
 
 ---
 
@@ -833,6 +834,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Condition de résolution :** alimenter les `PcbNet` (nom + pins) depuis le board DESIGN1 (fallback/génération), puis rebasculer la règle GND.
 - **Résolution partielle (2026-12-21) :** `parseKicadPcb` étendu — champ `nets: ParsedKicadNet[]` dérivé des pads (agrégation par nom de net, pins dédupliqués triés, format `REF.PAD`). `board/render` fait fallback : DB si `dbNets.length > 0`, sinon `parsed.nets` (lecture seule, pas d'écriture DB). Tests ajoutés `kicad-file-reader.test.ts` (fixture inline pads avec net → nets dérivés) + `board/render/route.test.ts` (fallback parser quand DB vide). Reste factuellement actif : persistance DB `PcbNet` depuis le board DESIGN1 (décision séparée) et rebascule complète de la règle GND (dette voisine `D-FT-P7-GND-NETS-NOT-SEEDED` partiellement résolue PR #455).
 - **Complément (2026-12-21) :** fallback lecture seule `parsed.nets` → `analyzeRealState` ajouté (`wizard-state` + page admin) via helper `nets-source.ts` — le gap DB (persistance `PcbNet` depuis board) reste ouvert (décision séparée).
+- **Cadrage (2026-12-22, HEAD 4fe399a) :** décision PROPOSÉE `(du)` dans `docs/etat/DECISIONS.md` (cadrage persistance DB `PcbNet` depuis board DESIGN1) — 3 questions à trancher (source de vérité, comportement conflit, test non-régression). Aucun prompt code avant décision humaine. Statut reste Partiellement résolu — reste Active.
 
 ### `D-C9-SYNCED-NOT-PROVEN-E2E` — Chemin design1 synced non prouvé en E2E
 
