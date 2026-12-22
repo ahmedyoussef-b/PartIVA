@@ -224,14 +224,15 @@ describe('C.1-C.6 answers injection', () => {
     });
   }
 
-  it('test A: answers diff?rents => prompt contient la valeur et cl?s cache diff?rent', async () => {
+  it('test A: answers differents => prompt contient la valeur et cles cache different', async () => {
     const a100 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
     const a10 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }];
 
     const res1 = await POST(reqWithAnswers(a100));
     expect(res1.status).toBe(200);
     const prompt1 = String(callGroq.mock.calls[0]?.[0]?.[0]?.content ?? '');
-    expect(prompt1).toContain("VALEURS MODIFI"); expect(prompt1).toContain("prioritaires sur propositions LLM");
+    expect(prompt1).toContain("PAR L'UTILISATEUR");
+    expect(prompt1).toContain("prioritaires sur propositions LLM");
     expect(prompt1).toContain('[manufacturing/quantity] 100 (proposed)');
     const cacheKey1 = String(getCache.mock.calls[0]?.[0] ?? '');
 
@@ -257,7 +258,7 @@ describe('C.1-C.6 answers injection', () => {
     expect(cacheKey1).not.toBe(cacheKey2);
   });
 
-  it('test B: answers vide => cl? v7 stable', async () => {
+  it('test B: answers vide => cle v7 stable', async () => {
     const res1 = await POST(reqWithAnswers([]));
     expect(res1.status).toBe(200);
     const key1 = String(getCache.mock.calls[0]?.[0] ?? '');
