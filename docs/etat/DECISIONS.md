@@ -1129,7 +1129,8 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 ### `(du)` - Cadrage persistance DB PcbNet depuis board DESIGN1 (D-NETS-FROM-BOARD / D-FT-P7-GND-NETS-NOT-SEEDED)
 
 - **Date :** 2026-12-22
-- **Statut :** PROPOSÉ (décision humaine requise avant prompt code)
+- **Statut :** ACTÉ (2026-12-22, arbitrage coordinateur)
+- **Arbitrage (acté) :** Q1 = **Option B** (merge conservateur : board seed les nets absents, nets manuels préservés, pas d'écrasement silencieux). Q2 = **Option C** (signalement des conflits) + **fallback conservateur B** (net manuel gagne ; pas d'UI de résolution dans ce périmètre — conflit signalé dans le résultat/journalisé). Q3 = **unitaire + intégration**, 4 cas minimum (board seul ; manuel seul ; board+manuel disjoints ; board+manuel en conflit même pin => manuel conservé, conflit signalé, aucun écrasement).
 - **Contexte :** fallback lecture seule `parsed.nets -> analyzeRealState` (PR #470, `src/lib/pcb/nets-source.ts`) permet d'évaluer GND sans persistance DB. Gap restant : persistance DB `PcbNet` depuis board DESIGN1 (dette `D-NETS-FROM-BOARD` ; impact `D-FT-P7-GND-NETS-NOT-SEEDED`).
 - **Faits code (lecture seule) :** `PcbNet` (prisma/schema.prisma, model PcbNet: name/pins Json?/source/status). Écritures existantes : `nets-generation.ts` fait `prisma.pcbNet.deleteMany({where:{projectId}})` puis `createMany(...)` quand `persistPcbNet=true` (remplacement complet du périmètre projet) + écrit `pcbProject.sourcingCache.nets` ; `checkpoint.ts` fait deleteMany/create sur PcbNet lors du rollback (remplacement complet). `nets-source.ts` (PR #470) est lecture seule (DB si non vide, sinon `parseKicadPcb(raw).nets` normalisés). Aucun upsert/merge conservateur PcbNet trouvé.
 
