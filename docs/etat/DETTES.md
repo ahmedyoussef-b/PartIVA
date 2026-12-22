@@ -1931,10 +1931,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-MGF-C1-C2-MEME-POSITION` — Signal chevauchement C1/C2 (même coordonnée) (Basse)
 
-- **Statut :** Active (signal, non prouvé par bbox)
+- **Statut :** Partiellement résolu (chevauchement bbox estimé confirmé par code+test T3 ; libellé « même position » obsolète — état courant deltaX=1 mm ; reste preuve UI/canonique KiCad réelle) — reste Active
 - **Cause (2026-12-16, MGF-C3-DIMENSIONS-VERIF) :** dans `data/pcb-flux/cmxcgfelq00002ofc4sty18if/placement-state.json`, C1 et C2 sont à la même position (x=55.31, y=46.19, rotation=0). Sans bbox canonique, le chevauchement ne peut pas être confirmé arithmétiquement (C3 reste non prouvable).
 - **Preuves :** `docs/sessions/preuves/2026-12-15/MGF-C3-DIMENSIONS-VERIF/RAPPORT.md`, `data/pcb-flux/cmxcgfelq00002ofc4sty18if/placement-state.json` (lecture seule).
 - **Condition de résolution :** vérification UI manuelle/canvas OU calcul bbox canonique sourcé + preuve de non-chevauchement/chevauchement.
+- **Requalification (2026-12-21) :** la preuve historique 2026-12-16 (C1/C2 à même coordonnée exacte 55.31,46.19) est obsolète sur l'état local courant — C1 (55.31,46.19), C2 (56.31,46.19), deltaX=1.00 mm. Cependant, avec les footprints `C_Disc_D5.0mm_W2.5mm_P5.00mm` (estimés 5.2×5.2 par `estimateFootprintSize`) et clearance 0.25 mm, le chevauchement bbox reste vrai (`|1.0| < 5.45`). Ce cas est exactement couvert par le test existant `assembly-rules.test.ts` l.96-104 (T3). La détection existe (`DRC-001` coarse, `boxesOverlap` bbox+clearance, `checkCourtyard`, `verifyPlacement`, `move-evaluation`, `placement.ts`) — aucun bug de non-détection. Reste factuellement actif : preuve UI/canvas ou canonique KiCad réelle (limite liée à `D-MGF-MOVE-EMPREINTE-BBOX` : dimensions estimées, pas dimensions KiCad réelles).
 
 ### `D-MGF-ETAT-R3-NON-DOCUMENTE` — R3 fixed non documenté dans état v8.40 (Basse)
 
