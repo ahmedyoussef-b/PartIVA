@@ -304,10 +304,11 @@
 
 ### `D-PRISMA-FORMAT-DIFF` — Bruit diff `prisma format` sur `schema.prisma`
 
-- **Statut :** Active
+- **Statut :** Résolu (historique/accepté — aucun bruit diff actuel ; cause 7b2bcdc absorbée ; condition « diff normalisé ou accepté » satisfaite par acceptation — 2026-12-21)
 - **Cause :** `prisma format` a réécrit intégralement `prisma/schema.prisma` (bruit diff dans le commit V7-D `7b2bcdc`, +1309/-684).
 - **Action future :** commit séparé `chore(prisma): format` si le bruit devient gênant. **Non bloquant.**
 - **Condition de résolution :** diff normalisé ou accepté.
+- **Requalification (2026-12-21) :** aucun bruit diff Prisma actuel (`git status` vide) ; cause historique `7b2bcdc` (V7-D) absorbée par les commits suivants ; aucun `prisma format` en pipeline (script/CI/hook). Condition « diff normalisé ou accepté » satisfaite par acceptation (dette déjà non bloquante). Note : incohérence d'alignement mineure observée sur `prisma/schema.web.prisma` ligne 3 (`output = ...`) vs `schema.prisma`/`schema.desktop.prisma` (`output   = ...`) — un futur `prisma format` volontaire devra être un commit séparé `chore(prisma): format` + review diff + checks. Ne pas confondre avec dettes voisines `D-PRISMA-MIGRATION-DRIFT-HISTORIQUE` / `D-MIGRATION-CHECKSUM-MANUAL` (distinctes).
 
 ---
 
