@@ -18,7 +18,7 @@ import { ComponentSourcingPanel } from '@/components/pcb/ComponentSourcingPanel'
 import { CapitalizeButton } from '@/components/pcb/CapitalizeButton';
 import { computePriceTotal } from '@/lib/pcb/price-total';
 import { analyzeRealState } from '@/lib/pcb/simulation';
-import { normalizeNetPins } from '@/lib/pcb/net-pins-normalize';
+import { resolveNetsForAnalysis } from '@/lib/pcb/nets-source';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
 import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
 import { getDesign } from '@/lib/pcb/design/design-store';
@@ -140,16 +140,16 @@ export default async function PcbProjectPage({
     status: p.status,
   }));
 
+  const analysisNets = await resolveNetsForAnalysis({
+    nets: project.nets.map((n) => ({ name: n.name, pins: n.pins })),
+    kicadFilePath: project.kicadFilePath,
+  });
   const complianceResult = await analyzeRealState(
     project.components.map((c) => ({
       id: c.reference,
       footprint: c.footprint ?? undefined,
     })),
-    project.nets.map((n) => ({
-      name: n.name,
-      pins: normalizeNetPins(n.pins),
-      vias: [],
-    })),
+    analysisNets,
   );
 
   const criticalCount = complianceResult.violations.filter((v) => v.severity === 'CRITICAL').length;

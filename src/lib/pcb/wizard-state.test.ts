@@ -15,11 +15,16 @@ vi.mock('node:fs', () => ({
   existsSync: (...a: unknown[]) => existsSync(...a),
   readFileSync: vi.fn(),
 }));
+const analyzeRealState = vi.fn(() => ({ isCompliant: true, violations: [] }));
 vi.mock('./simulation', () => ({
-  analyzeRealState: () => ({ isCompliant: true, violations: [] }),
+  analyzeRealState: (...a: unknown[]) => analyzeRealState(...a),
 }));
 vi.mock('./design/design-store', () => ({
   getDesign: (...a: unknown[]) => getDesign(...a),
+}));
+const resolveNetsForAnalysis = vi.fn();
+vi.mock('./nets-source', () => ({
+  resolveNetsForAnalysis: (...a: unknown[]) => resolveNetsForAnalysis(...a),
 }));
 
 import { computeWizardState } from './wizard-state';
@@ -39,6 +44,8 @@ describe('computeWizardState - gating CDC', () => {
     findValidations.mockResolvedValue([]);
     existsSync.mockReturnValue(false);
     getDesign.mockResolvedValue(null);
+    resolveNetsForAnalysis.mockResolvedValue([]);
+    analyzeRealState.mockReturnValue({ isCompliant: true, violations: [] });
   });
 
   it('un seul bloc rempli ne vaut pas CDC valide', async () => {
@@ -83,6 +90,9 @@ describe('computeWizardState - gating placement deterministe', () => {
     vi.clearAllMocks();
     findValidations.mockResolvedValue([]);
     existsSync.mockReturnValue(false);
+    getDesign.mockResolvedValue(null);
+    resolveNetsForAnalysis.mockResolvedValue([]);
+    analyzeRealState.mockReturnValue({ isCompliant: true, violations: [] });
   });
 
   it('design absent/illisible => designComponentsCount=0, allComponentsValidated=false', async () => {
@@ -148,5 +158,67 @@ describe('computeWizardState - gating placement deterministe', () => {
     const state = await computeWizardState('p1');
     expect(state?.designComponentsCount).toBe(0);
     expect(state?.allComponentsValidated).toBe(false);
+  });
+});
+
+describe('computeWizardState - fallback nets parser (D-NETS-FROM-BOARD complément)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    findValidations.mockResolvedValue([]);
+    existsSync.mockReturnValue(false);
+    getDesign.mockResolvedValue(null);
+    analyzeRealState.mockReturnValue({ isCompliant: true, violations: [] });
+  });
+
+  it('DB vide + board présent => analyzeRealState reçoit les nets résolus (fallback parser)', async () => {
+    findProject.mockResolvedValue({
+      ...baseProject,
+      kicadFilePath: 'data/pcb-work/p1/carte-test.kicad_pcb',
+      components: [{ reference: 'U1', footprint: 'TO-220-3_Vertical', status: 'validated' }],
+      nets: [],
+      requirements: [],
+    });
+    resolveNetsForAnalysis.mockResolvedValue([
+      { name: 'GND', pins: [{ componentId: 'U1', pinName: '3' }], vias: [] },
+      { name: 'VCC', pins: [{ componentId: 'U1', pinName: '1' }], vias: [] },
+    ]);
+
+    const state = await computeWizardState('p1');
+
+    expect(resolveNetsForAnalysis).toHaveBeenCalledWith({
+      nets: [],
+      kicadFilePath: 'data/pcb-work/p1/carte-test.kicad_pcb',
+    });
+    expect(analyzeRealState).toHaveBeenCalledWith(
+      [{ id: 'U1', footprint: 'TO-220-3_Vertical' }],
+      [
+        { name: 'GND', pins: [{ componentId: 'U1', pinName: '3' }], vias: [] },
+        { name: 'VCC', pins: [{ componentId: 'U1', pinName: '1' }], vias: [] },
+      ],
+    );
+    // Les compteurs DB restent basés sur project.nets (DB), pas sur le fallback parser.
+    expect(state?.netsCount).toBe(0);
+    expect(state?.heuristicNets).toBe(0);
+  });
+
+  it('DB nets présents => resolveNetsForAnalysis reçoit les nets DB (priorité DB)', async () => {
+    findProject.mockResolvedValue({
+      ...baseProject,
+      kicadFilePath: 'data/pcb-work/p1/carte-test.kicad_pcb',
+      components: [{ reference: 'U1', footprint: 'TO-220-3_Vertical', status: 'validated' }],
+      nets: [{ name: 'GND', pins: [{ componentId: 'U1', pinName: '3' }], source: 'manual' }],
+      requirements: [],
+    });
+    resolveNetsForAnalysis.mockResolvedValue([
+      { name: 'GND', pins: [{ componentId: 'U1', pinName: '3' }], vias: [] },
+    ]);
+
+    const state = await computeWizardState('p1');
+
+    expect(resolveNetsForAnalysis).toHaveBeenCalledWith({
+      nets: [{ name: 'GND', pins: [{ componentId: 'U1', pinName: '3' }] }],
+      kicadFilePath: 'data/pcb-work/p1/carte-test.kicad_pcb',
+    });
+    expect(state?.netsCount).toBe(1);
   });
 });
