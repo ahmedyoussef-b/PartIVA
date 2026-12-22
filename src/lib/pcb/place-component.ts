@@ -3,7 +3,8 @@ import type { AdoptedFlux } from './adopted-flux';
 import type { Design1 } from './design/types';
 import type { PlacementState, PlacementStateComponent } from './placement-state';
 import { pinOffset, rotateOffset } from './pin-offsets';
-import { boxesOverlap, estimateFootprintSize, PLACEMENT_CLEARANCE_MM } from './placement-verify';
+import { boxesOverlap, PLACEMENT_CLEARANCE_MM } from './placement-verify';
+import { resolveFootprintSize } from './footprint-size-resolver';
 
 export interface ComponentPoint {
   ref: string;
@@ -147,7 +148,7 @@ export function fallbackPosition(
     opts.footprintsByRef?.[r] ??
     opts.footprintsByRef?.[r.trim().toUpperCase()] ??
     opts.footprintsByRef?.[r.trim().toLowerCase()];
-  const sizeOf = (r: string) => estimateFootprintSize(footprintOf(r));
+  const sizeOf = (r: string) => resolveFootprintSize(footprintOf(r));
   const refSize = sizeOf(ref);
 
   const collides = (xMm: number, yMm: number) =>

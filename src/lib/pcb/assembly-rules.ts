@@ -1,6 +1,7 @@
 import type { Design1 } from './design/types';
 import type { PlacementState } from './placement-state';
-import { boxesOverlap, estimateFootprintSize, PLACEMENT_CLEARANCE_MM } from './placement-verify';
+import { boxesOverlap, PLACEMENT_CLEARANCE_MM } from './placement-verify';
+import { resolveFootprintSize } from './footprint-size-resolver';
 
 export type AssemblySeverity = 'error' | 'warning' | 'info';
 
@@ -136,8 +137,8 @@ export function checkCourtyard(comps: Comp[]): AssemblyRuleResult {
   for (let i = 0; i < comps.length; i++) {
     for (let j = i + 1; j < comps.length; j++) {
       const a = comps[i]!, b = comps[j]!;
-      const sa = estimateFootprintSize(a.footprint);
-      const sb = estimateFootprintSize(b.footprint);
+      const sa = resolveFootprintSize(a.footprint);
+      const sb = resolveFootprintSize(b.footprint);
       const overlap = boxesOverlap(
         { xMm: a.xMm, yMm: a.yMm, ...sa },
         { xMm: b.xMm, yMm: b.yMm, ...sb },

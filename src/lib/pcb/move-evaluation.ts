@@ -1,7 +1,8 @@
 // Phase C - evaluation d'un deplacement de composant (score multi-criteres explicable).
 // Pur : aucun import Node, testable isolement.
 import type { AdoptedFlux } from './adopted-flux';
-import { estimateFootprintSize, estimateRoutability } from './placement-verify';
+import { estimateRoutability } from './placement-verify';
+import { resolveFootprintSize } from './footprint-size-resolver';
 
 export interface MoveCriterion {
   id: 'clearance' | 'overlap' | 'routability' | 'anchors' | 'criticalNets';
@@ -139,7 +140,7 @@ export function scoreMove(input: EvaluateMoveInput): Omit<MoveEvaluation, 'sugge
   const key = componentRef.toUpperCase();
   const current = components.find((c) => c.ref.toUpperCase() === key);
   const base = adopted.components.find((c) => c.ref.toUpperCase() === key);
-  const size = estimateFootprintSize(base?.footprint);
+  const size = resolveFootprintSize(base?.footprint);
   const halfW = size.widthMm / 2;
   const halfH = size.heightMm / 2;
 
@@ -162,7 +163,7 @@ export function scoreMove(input: EvaluateMoveInput): Omit<MoveEvaluation, 'sugge
   // 2. Chevauchement.
   const overlaps = others.filter((o) => {
     const otherBase = adopted.components.find((c) => c.ref.toUpperCase() === o.ref.toUpperCase());
-    const otherSize = estimateFootprintSize(otherBase?.footprint);
+    const otherSize = resolveFootprintSize(otherBase?.footprint);
     return (
       Math.abs(newPosition.x - o.xMm) < (size.widthMm + otherSize.widthMm) / 2 &&
       Math.abs(newPosition.y - o.yMm) < (size.heightMm + otherSize.heightMm) / 2
