@@ -599,16 +599,15 @@
 
 ---
 
-### `D-TEST-ENCODING-PS` — Encodage PowerShell here-string dans test C.1-C.6
+### `D-TEST-ENCODING-PS` - Encodage PowerShell here-string dans test C.1-C.6
 
-- **Statut :** Active
-- **Description :** Encodage PowerShell here-string dans test C.1-C.6 (correction mineure avant rerun) — à normaliser si régression. Non bloquant.
+- **Statut :** Résolu (limitation acceptée / prototype, 2026-12-22)
+- **Description :** Encodage PowerShell here-string dans test C.1-C.6 (correction mineure avant rerun) - normalisé.
 - **Périmètre :** `src/app/api/pcb/requirements/compile/route.test.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** test normalisé (encodage stable) sans dépendance au here-string PowerShell.
-
----
+- **Fix (2026-12-22, HEAD a0bad14) :** cause factuelle = le bloc C.1-C.6 (lignes test A/B) contenait des caractères mojibake (é -> `?`, troncature `MODIFI...`) issus d'une écriture via PowerShell here-string (mauvais encodage). Fix test-only : noms de tests normalisés en ASCII stable (`differents/cles/different`, `cle v7 stable`) et assertion cassée `"VALEURS MODIFI"` remplacée par `"PAR L'UTILISATEUR"` (ASCII stable, sémantiquement équivalent, présent dans la source). Aucune modification de code fonctionnel. Vérification : `npx vitest run src/app/api/pcb/requirements/compile/route.test.ts` = 15/15 pass ; `npm run typecheck` EXIT 0 ; `npm run lint` 0 erreurs (6 warnings préexistants hors fichier touché).
 
 ### `D-INDEX-LOCK-PARALLEL` — Course `.git/index.lock` sur commandes git parallèles
 
