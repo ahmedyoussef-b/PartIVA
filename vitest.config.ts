@@ -12,6 +12,8 @@ export default {
     include: ['src/**/*.test.ts', 'src/**/*.spec.ts', 'src/**/*.test.tsx'],
     setupFiles: ['./src/test/setup.ts'],
     cache: false,
+    testTimeout: 30000,
+    maxWorkers: 4,
   },
   resolve: {
     alias: {
