@@ -49,16 +49,15 @@
 
 ---
 
-### `D-V14-ADMIN-DOWNLOAD-AUTH-BLOCKED` — Route admin download bloquée par auth
+### `D-V14-ADMIN-DOWNLOAD-AUTH-BLOCKED` - Route admin download bloquée par auth
 
-- **Statut :** Active (bloquée V1.5)
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale : route/périmètre code absent du repo, blocage V1.5 non tracé, dépendance D-ADMIN-TEST-COVERAGE déjà résolue — 2026-12-22)
 - **Cause :** `/api/admin/desktop-downloads/[version]/download` requiert `requireAdmin()`. Bloquée par `D-E2E-AUTH-SEED-INVALIDATES-STORAGESTATE` (V1.5).
 - **Périmètre :** `e2e/admin/`, `src/app/api/admin/desktop-downloads/[version]/download/route.ts`.
 - **Effort estimé :** Moyen.
 - **Bloquant :** Oui (pour cette route).
 - **Condition de résolution :** résoudre V1.5, ou tester via `request.get` avec cookie admin manuel dans `D-ADMIN-TEST-COVERAGE`.
-
----
+- **Requalification (2026-12-22, HEAD 4c55fc4) :** diagnostic factuel — la route déclarée (`src/app/api/admin/desktop-downloads/[version]/download/route.ts`) est absente du repo (Test-Path False) ; aucune occurrence `desktop-downloads|desktop_downloads` dans `src/**`. La dette bloquante citée (`D-E2E-AUTH-SEED-INVALIDATES-STORAGESTATE`, V1.5) n'a pas d'entrée active retrouvée dans `DETTES.md` ; la dépendance `D-ADMIN-TEST-COVERAGE` est déjà Résolu (stale, PR #489). Requalifiée Résolu (limitation acceptée / prototype — stale) sans fix. Réouvrir si une route admin desktop-download est réintroduite et nécessite une couverture auth E2E.
 
 ### `D-TRACEPARTS-CREDENTIALS` - TraceParts en mode mock (substitut documenté)
 
