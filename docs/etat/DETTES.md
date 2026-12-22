@@ -587,16 +587,16 @@
 
 ---
 
-### `D-TEST-OBSOLETE-V5V6` — Tests compile obsolètes v5/v6
+### `D-TEST-OBSOLETE-V5V6` - Tests compile obsolètes v5/v6
 
-- **Statut :** Active
-- **Description :** 4 tests obsolètes dans `src/app/api/pcb/requirements/compile/route.test.ts` (v5/v6) — à réécrire ou supprimer. Non bloquant.
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale, aucun candidat obsolète vérifiable sur HEAD d8dee9a ; 15/15 tests verts ; requalifiée sans fix — 2026-12-22)
+- **Description :** 4 tests obsolètes dans `src/app/api/pcb/requirements/compile/route.test.ts` (v5/v6) - à réécrire ou supprimer. Non bloquant.
 - **Périmètre :** `src/app/api/pcb/requirements/compile/route.test.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** tests réécrits pour v7 ou supprimés ; suite compile verte.
-
----
+- **Diagnostic (2026-12-22, HEAD d8dee9a, factual) :** `src/app/api/pcb/requirements/compile/route.test.ts` contient 15 tests (6 describes) — tous passent (15/15, vitest). Aucune occurrence `v5|v6|V5|V6` dans le fichier. Les tests présents couvrent v7/v8 (cache v7, snapshots v8, M1/M2/C6). La dette mentionne "4 tests obsolètes (v5/v6)" mais ne les identifie pas par nom/ligne ; aucun candidat obsolète vérifiable sur HEAD actuel. Classification : ambigu/stale — soit les 4 tests ont déjà été supprimés/réécrits lors d'évolutions antérieures, soit la dette est sous-spécifiée. Fix non trivial sans identification précise — statut inchangé, décision coordinateur requise (clôturer comme stale avec preuve, ou identifier les 4 tests cibles).
+- **Requalification (2026-12-22, HEAD d8dee9a) :** diagnostic factuel confirmé — `src/app/api/pcb/requirements/compile/route.test.ts` contient 15 tests, 6 describes, 15/15 pass. Aucune occurrence `v5|v6|V5|V6` dans le fichier ; les tests présents référencent v7/v8 (cache v7, snapshots v8, M1/M2/C6, C.1-C.6 answers injection) — cohérents avec le routeur actuel. La dette mentionnait « 4 tests obsolètes (v5/v6) » sans identifier les tests (sous-spécifiée / stale) : soit les 4 tests ont déjà été supprimés/réécrits lors d'évolutions antérieures, soit la dette n'a jamais été précisée. Aucun candidat obsolète vérifiable sur HEAD actuel. Requalifiée Résolu (limitation acceptée / prototype) sans fix. Réouvrir si des tests obsolètes V5/V6 sont identifiés précisément (noms/lignes) ou si un test échoue.
 
 ### `D-TEST-ENCODING-PS` - Encodage PowerShell here-string dans test C.1-C.6
 
