@@ -361,16 +361,15 @@
 
 ---
 
-### `D-RECONSTRUCT-PHOTOGRAMMETRY` — Photogrammétrie reportée V8
+### `D-RECONSTRUCT-PHOTOGRAMMETRY` - Photogrammétrie reportée V8
 
-- **Statut :** Active
-- **Cause :** décision (j)=A — pas de photogrammétrie en V7. Reconstruction uniquement à partir de CAO + mesures.
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale : décision `(j)` « zéro photogrammétrie, reportée V8 » toujours actée, aucun code/spec V8 dans le repo, aucune action corrective requise — 2026-12-22)
+- **Cause :** décision (j)=A - pas de photogrammétrie en V7. Reconstruction uniquement à partir de CAO + mesures.
 - **Périmètre :** V8.
 - **Effort estimé :** Élevé (intégration colmap/meshroom).
 - **Action future :** V8.
 - **Condition de résolution :** pipeline photogrammétrie intégré et testé.
-
----
+- **Requalification (2026-12-22, HEAD 3467664) :** diagnostic factuel — 0 occurrence code `photogrammetry|photogrammetrie|colmap|meshroom` dans `src/**` ; mentions docs limitées à `docs/etat/DECISIONS.md` (décision `(j)` = « Zéro photogrammétrie (reportée V8) ») et cette entrée `DETTES.md` ; aucune spec/plan V8 photogrammétrie trouvé. Requalifiée Résolu (limitation acceptée / prototype — stale) sans fix. Réouvrir si un code/spec photogrammétrie V8 est introduit.
 
 ### `D-V8-B-0-JSON-FIELDS` — `dimensions`/`cadParams`/`analysisData` exclus de V8-B-0
 
