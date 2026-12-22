@@ -365,12 +365,13 @@
 
 ### `D-V8-B-0-JSON-FIELDS` — `dimensions`/`cadParams`/`analysisData` exclus de V8-B-0
 
-- **Statut :** Active
+- **Statut :** Résolu (obsolète — artefacts absents de l'arbre actuel : formulaires part-templates + CreatePartTemplateSchema + modèle PartTemplate + champs cadParams/analysisData absents — 2026-12-21)
 - **Cause :** décision D2b — les 3 champs du `CreatePartTemplateSchema` sont `z.record(z.string(), z.any())`. Une string brute échoue chez Zod. Exclus de V8-B-0.
 - **Périmètre :** `src/app/admin/part-templates/nouveau/part-template-form.tsx`, `src/app/admin/part-templates/[id]/editer/part-template-form.tsx`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** parseur JSON côté client + tests.
+- **Requalification obsolète (2026-12-21) :** périmètre déclaré absent — `src/app/admin/part-templates` (nouveau/editer) inexistant (Test-Path False) ; `CreatePartTemplateSchema` absent de `src/` et `prisma/` ; modèles Prisma `PartTemplate`/`Solution` absents des 2 schémas (seul un commentaire l.153 dans chaque schéma) ; champs `cadParams` et `analysisData` absents de `src/` et `prisma/` (`dimensions` existe mais uniquement PCB — autre domaine). Aucun test ciblé. Le contexte D2b/V8-B-0 n'est documenté que dans `DETTES.md` (l.366/369) + mention historique l.405 + marqueur session `PROCEDURE_INTERACTION.md` l.165. Aucune migration Prisma, aucun code modifié, aucun test ajouté. Si la feature PartTemplate réapparaît : réouvrir la dette.
 
 ---
 
