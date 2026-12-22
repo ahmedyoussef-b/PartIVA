@@ -2036,10 +2036,11 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-UI-BADGE-DEGRADE-ABSENT` — Badge mode dégradé absent (Basse)
 
-- **Statut :** Partiellement résolu (preuve chaîne code+API, capture UI manquante)
+- **Statut :** Résolu (limitation acceptée / prototype — preuve rendu composant jsdom, 2026-12-22)
 - **Cause (2026-12-16, MGF-AXES-6-8-9) :** badge conditionnel ajouté dans `workflow-steps.tsx` (state `lastPlacementFallback`, set L218 sur `placed[].source === 'fallback'`, rendu L531-538, data-testid `workflow-placement-degraded-badge`, texte "Mode dégradé: placement déterministe (fallback LLM).").
 - **Preuves :** `src/app/admin/pcb/[projectId]/workflow/workflow-steps.tsx` (L67/L218/L531-538), `docs/sessions/preuves/2026-12-15/UI-BADGE-PREUVE/RAPPORT.md` (preuve chaîne code), `docs/sessions/preuves/2026-12-15/MGF-FALLBACK-SOURCE-FIX/runtime-direct.json` (API place-component renvoie `source:"fallback"`). Aucun test UI; pas de capture navigateur/canvas.
 - **Condition de résolution :** preuve UI/runtime montrant le badge affiché lors d'un placement fallback (capture navigateur/Tauri ou test de rendu composant).
+- **Preuve (2026-12-22, HEAD 194753c) :** Preuve UI par test de rendu composant obtenue (voie C, sans SSR/DB). Outillage test UI ajouté (`jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/dom`, `vitest.config.ts` include `.tsx` + `environmentMatchGlobs` jsdom, `src/test/setup.ts`). Test `src/app/admin/pcb/[projectId]/workflow/workflow-steps.degraded-badge.test.tsx` : rendu de `WorkflowSteps` avec mocks (context/router/fetch/loggedFetch), flux POST `place-component` retournant `placed:[{source:'fallback'}]` => `getByTestId('workflow-placement-degraded-badge')` présent et texte « Mode dégradé » visible ; cas négatif `source:'llm'` => badge absent. Sortie vitest : 2 passed (2). Badge rendu conditionnellement confirmé sans SSR/DB. Réouvrir si le badge disparaît ou si la condition de déclenchement change.
 
 ### `D-UI-VALIDER-EMPLACEMENT-AMBIGU` — Axe 7 "Valider emplacement" ambigu (Basse)
 
