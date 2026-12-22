@@ -1155,3 +1155,14 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 
 - **Décision requise :** arbitrage humain sur les 3 questions ci-dessus. Aucun prompt code ne sera émis avant cette décision (charte §9 — pas de nouvelle étape code sans spec).
 - **Conséquences si non tranché :** `D-NETS-FROM-BOARD` et `D-FT-P7-GND-NETS-NOT-SEEDED` restent en fallback lecture seule (pas de persistance DB, pas de preuve "réseaux persistés avec leurs pins").
+
+### `(dv)` - Cadrage fix ciblé D-CAMPAGNE-ENCODING (mojibake `Ǹ`→`é`, U+FFFD irrécupérables)
+
+- **Date :** 2026-12-22
+- **Statut :** PROPOSÉ (décision humaine requise avant fix)
+- **Contexte :** diagnostic 2026-12-22 (HEAD a35c2b5) — `DETTES.md` contient 12 U+FFFD (irrécupérables) + 26 `Ǹ` (mapping probable `é` mais non prouvé sur tous les cas) ; `DECISIONS.md` 1 U+FFFD (exemple documentant la corruption) ; `ETAT_COURANT.new` invalid UTF-8 (statut historique/temp ambigu). Les entrées 2026-12-22 sont UTF-8 propres ; le mojibake observé en console PowerShell est un artefact d'affichage CP1252, pas une corruption de fichier.
+- **Questions à trancher :**
+  1. **Mapping `Ǹ`→`é`** : appliquer en bulk (26 occurrences) ou cas par cas avec revue humaine ? (Recommandation : cas par cas — 26 occurrences, risque éditorial faible mais non nul ; revue humaine avant commit.)
+  2. **U+FFFD irrécupérables** (12 dans `DETTES.md`, 1 dans `DECISIONS.md`) : laisser tel quel (documenté historique) ou remplacer par un marqueur explicite `[CARACTERE-CORROMPU]` ? (Recommandation : laisser tel quel — documenté historique, pas de réécriture silencieuse.)
+  3. **`ETAT_COURANT.new`** : fichier historique/temp — supprimer, réencoder, ou laisser tel quel ? (Recommandation : laisser tel quel — statut ambigu, hors périmètre campagne.)
+- **Décision requise :** arbitrage humain sur les 3 questions. Aucun fix bulk sans décision (charte §9).
