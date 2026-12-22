@@ -390,12 +390,13 @@
 
 ### `D-V8-B-0-FIX-1-HORS-PERIMETRE` — `test-files.txt` supprimé hors périmètre
 
-- **Statut :** Active
+- **Statut :** Résolu (tracé — clôture manuelle actée : test-files.txt supprimé #41/657bf74, aucune référence résiduelle — 2026-12-21)
 - **Cause :** suppression hors périmètre pendant V8-B-0-FIX-1 (F1). Tracée, non bloquante.
 - **Périmètre :** racine dépôt.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** clôture manuelle (tracé).
+- **Requalification (2026-12-21) :** clôture manuelle actée (condition de résolution « clôture manuelle (tracé) »). `test-files.txt` absent du working tree (Test-Path False) ; suppression tracée en historique : `657bf74` (#41, 2026-11-11, diff-filter=D) + `777c3f8` (message dette, 2026-11-11). Aucune référence résiduelle dans `src/`, `.github/`, `scripts/`, ni tests. Voisine `D-V8-B-1-C-NOUVEAU-DOUBLON` déjà résolue obsolète (même famille V8/périmètre disparu). Aucun code modifié, aucun test ajouté, aucune récréation de `test-files.txt`.
 
 ---
 
