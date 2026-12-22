@@ -8,8 +8,9 @@ export default {
   test: {
     globals: true,
     environment: 'node',
-    include: ['src/**/*.test.ts', 'src/**/*.spec.ts'],
-    setupFiles: [],
+    environmentMatchGlobs: [['src/**/*.test.tsx', 'jsdom']],
+    include: ['src/**/*.test.ts', 'src/**/*.spec.ts', 'src/**/*.test.tsx'],
+    setupFiles: ['./src/test/setup.ts'],
     cache: false,
   },
   resolve: {
