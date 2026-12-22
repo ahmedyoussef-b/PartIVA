@@ -198,13 +198,14 @@
 
 ### `D-FT-P7-KICAD-SYNC-POLLING` — Synchronisation inverse KiCad → app absente
 
-- **Statut :** Active
+- **Statut :** Partiellement résolu (sync manuelle existante + briques board/render ; sync inverse automatique absente : pas d'endpoint kicad/state, pas de polling fichier, pas de merge positions — 2026-12-21) — reste Active
 - **Cause :** l'app écrit dans KiCad mais ne relit pas le fichier : les déplacements effectués dans KiCad GUI ne sont pas répercutés dans le canvas PartIVA.
 - **Périmètre :** nouvelle route `GET /api/pcb/kicad/state`, `PcbCanvas.tsx`, `PcbEditorProvider.tsx`.
 - **Effort estimé :** Moyen (polling + merge des positions sans écraser les overrides locaux).
 - **Bloquant :** Non.
 - **Condition de résolution :** endpoint de lecture + polling client + merge vérifiés en E2E (déplacement KiCad visible dans le canvas).
 - **Réf. :** Session 2026-11-22 (Itération 3 à implémenter).
+- **Requalification partielle (2026-12-21) :** briques existantes — lecture board render (`/api/pcb/board/render`, `PcbCanvas`), sync manuelle serveur (`POST /api/pcb/projects/[id]/board` action `sync`), événement client `pcb:board-refresh`. Briques manquantes — endpoint dédié de lecture d'état (`/api/pcb/kicad/state` cité n'existe pas), polling client automatique vers fichier/état, merge des positions lues avec overrides locaux canvas sans écrasement. Écart de cadrage : la dette ne mentionne pas de « polling 1.5s » (les pollings 3000ms existants concernent wizard-state/coût/preview — autre finalité). Risque : un polling naïf peut écraser des déplacements locaux / sauts UI. Sync inverse automatique non corrigée dans cette étape (nécessite prompt code dédié : endpoint + polling + merge conservateur + preuve E2E).
 
 ---
 
