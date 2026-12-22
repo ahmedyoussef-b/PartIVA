@@ -172,7 +172,7 @@
 
 ### `D-FT-P7-GND-NETS-NOT-SEEDED` — Aucun réseau généré : règle GND non évaluable
 
-- **Statut :** Partiellement résolu (pins DB transmises à l'analyse — 2026-12-21) — reste Active
+- **Statut :** Résolu (limitation acceptée / prototype — merge conservateur `mergeNetsConservative` branché dans `nets-generation.ts`, deleteMany global remplacé, conflits `[NETS-MERGE]` journalisés, tests verts — 2026-12-22)
 - **Cause :** aucune `PcbNet` n'est créée à partir de l'analyse ou des composants placés. `page.tsx` transmet donc `nets: []` à `analyzeRealState` ; depuis C2 la règle `GROUND_PLANE` n'est plus un faux positif mais reste en état « pas encore analysé » (`pending: true`) — la connectivité GND réelle n'est jamais vérifiée.
 - **Périmètre :** `src/lib/pcb/simulation.ts`, `src/app/admin/pcb/[projectId]/page.tsx`, modèle `PcbNet` (`pins Json?`).
 - **Effort estimé :** Moyen (génération GND/VCC depuis le CDC validé + remplissage de `pins`).
@@ -183,6 +183,7 @@
 - **Note croisée (2026-12-21) :** fallback lecture seule `parsed.nets` → `analyzeRealState` ajouté (`D-NETS-FROM-BOARD`) — le GND peut être évalué pour un board DESIGN1 sans persistance DB ; le gap persistance DB reste ouvert.
 - **Cadrage (2026-12-22, HEAD 4fe399a) :** décision PROPOSÉE `(du)` dans `docs/etat/DECISIONS.md` (cadrage persistance DB `PcbNet` depuis board DESIGN1) — 3 questions à trancher (source de vérité, comportement conflit, test non-régression). Aucun prompt code avant décision humaine. Statut reste Partiellement résolu — reste Active.
 - **Mise à jour (2026-12-22, HEAD fbe9e09) :** Décision `(du)` ACTÉE (Option B merge conservateur, Option C signalement + fallback B, tests unitaire+intégration 4 cas). Module `src/lib/pcb/nets-persist.ts` créé (fonction pure `mergeNetsConservative`) + tests `nets-persist.test.ts` (4 cas verts, `npm run typecheck`/`npm run lint` EXIT 0). **Reste** : branchement de `mergeNetsConservative` dans le flux de persistance `PcbNet` (hors périmètre de ce prompt — prompt code dédié). Statut reste Partiellement résolu — reste Active.
+- **Résolution (2026-12-22, HEAD ecfa25e) :** Branchement `mergeNetsConservative` effectué dans `nets-generation.ts` (remplacement du `deleteMany` global par merge conservateur — nets manuels préservés, conflits journalisés `[NETS-MERGE]`, `sourcingCache.nets` = union). Tests d'intégration ajoutés (2 cas : disjoints + conflit). Statut : **Résolu** (limitation acceptée / prototype — merge conservateur acté `(du)`, tests verts, pas d'écrasement manuel). Réouvrir si un cas de conflit non couvert est découvert.
 
 ---
 
@@ -826,7 +827,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 
 ### `D-NETS-FROM-BOARD` - Réseaux issus du board DESIGN1 non implémentés
 
-- **Statut :** Partiellement résolu (nets dérivés du parser + fallback board/render — 2026-12-21) — reste Active
+- **Statut :** Résolu (limitation acceptée / prototype — merge conservateur `mergeNetsConservative` branché dans `nets-generation.ts`, deleteMany global remplacé, conflits `[NETS-MERGE]` journalisés, tests verts — 2026-12-22)
 - **Cause :** `GET /api/pcb/board/render` remonte les nets depuis la BDD (`PcbNet`) ; le parse KiCad (`parseKicadPcb`) ne produit pas de nets. Pour un projet dont le board vient du fallback DESIGN1, les composants sont chargés mais les nets restent vides (`nets: []`) tant que les `PcbNet` ne sont pas peuplés.
 - **Périmètre :** `src/lib/pcb/kicad-file-reader.ts`, `src/app/api/pcb/board/render/route.ts`, `src/lib/pcb/simulation.ts`.
 - **Impact :** la règle GND (`D-FT-P7-GND-NETS-NOT-SEEDED`) ne peut être évaluée sur un board DESIGN1 tant que les nets ne sont pas sourcés depuis le board.
@@ -837,6 +838,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Complément (2026-12-21) :** fallback lecture seule `parsed.nets` → `analyzeRealState` ajouté (`wizard-state` + page admin) via helper `nets-source.ts` — le gap DB (persistance `PcbNet` depuis board) reste ouvert (décision séparée).
 - **Cadrage (2026-12-22, HEAD 4fe399a) :** décision PROPOSÉE `(du)` dans `docs/etat/DECISIONS.md` (cadrage persistance DB `PcbNet` depuis board DESIGN1) — 3 questions à trancher (source de vérité, comportement conflit, test non-régression). Aucun prompt code avant décision humaine. Statut reste Partiellement résolu — reste Active.
 - **Mise à jour (2026-12-22, HEAD fbe9e09) :** Décision `(du)` ACTÉE (Option B merge conservateur, Option C signalement + fallback B, tests unitaire+intégration 4 cas). Module `src/lib/pcb/nets-persist.ts` créé (fonction pure `mergeNetsConservative`) + tests `nets-persist.test.ts` (4 cas verts, `npm run typecheck`/`npm run lint` EXIT 0). **Reste** : branchement de `mergeNetsConservative` dans le flux de persistance `PcbNet` (hors périmètre de ce prompt — prompt code dédié). Statut reste Partiellement résolu — reste Active.
+- **Résolution (2026-12-22, HEAD ecfa25e) :** Branchement `mergeNetsConservative` effectué dans `nets-generation.ts` (remplacement du `deleteMany` global par merge conservateur — nets manuels préservés, conflits journalisés `[NETS-MERGE]`, `sourcingCache.nets` = union). Tests d'intégration ajoutés (2 cas : disjoints + conflit). Statut : **Résolu** (limitation acceptée / prototype — merge conservateur acté `(du)`, tests verts, pas d'écrasement manuel). Réouvrir si un cas de conflit non couvert est découvert.
 
 ### `D-C9-SYNCED-NOT-PROVEN-E2E` — Chemin design1 synced non prouvé en E2E
 
