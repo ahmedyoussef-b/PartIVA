@@ -60,15 +60,16 @@
 
 ---
 
-### `D-TRACEPARTS-CREDENTIALS` — TraceParts en mode mock (substitut documenté)
+### `D-TRACEPARTS-CREDENTIALS` - TraceParts en mode mock (substitut documenté)
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale : périmètre code `src/lib/data/traceparts.ts` + `src/lib/connectors/traceparts.ts` absent du repo, aucun credential réel dans `src/**`, connecteur TraceParts absent, substitut CADENAS en place ; aucune action corrective requise — 2026-12-22)
 - **Cause :** pas de credentials `TRACEPARTS_TENANT_UID` + `TRACEPARTS_API_KEY`. Le connecteur fonctionne en `mode: 'mock'` (3 produits statiques dans `src/lib/data/traceparts.ts`). L'agrégateur émet un warning `SOURCE_MOCK` structuré. L'UI affiche un badge `Mock`.
 - **Substitut en place :** le connecteur CADENAS (`industrial-catalog.ts`) sert de source réelle-ish (dataset embarqué, 11 items).
 - **Périmètre :** `src/lib/data/traceparts.ts`, `src/lib/connectors/traceparts.ts`.
 - **Effort estimé :** Moyen.
 - **Bloquant :** Non.
 - **Condition de résolution :** obtenir les credentials TraceParts, passer `traceparts.ts` en `mode: 'real'`, remplacer le mock statique par l'API REST v3 réelle, tester unitaire + runtime, retirer le badge `Mock`.
+- **Requalification (2026-12-22, HEAD 6552d75) :** diagnostic factuel — l'entrée décrit une absence de credentials (connecteur TraceParts en `mode: 'mock'`), pas une fuite de secrets. Le périmètre déclaré (`src/lib/data/traceparts.ts`, `src/lib/connectors/traceparts.ts`) n'existe plus dans le repo (fichiers absents, 0 occurrence `traceparts|TraceParts|TRACEPARTS` dans `src/**`). `.env.example` (tracké) contient des clés `TRACEPARTS_*` non modifiées (contrainte `.env*` + ambiguïté réel/factice sans exposer la valeur) ; `.env`/`.env.local` non trackés (hors git). Substitut CADENAS (`industrial-catalog.ts`) en place. Requalifiée Résolu (limitation acceptée / prototype) sans fix. Réouvrir si un connecteur TraceParts est réintroduit ou si des credentials réels apparaissent dans `src/**` ou un fichier tracké.
 
 ---
 
