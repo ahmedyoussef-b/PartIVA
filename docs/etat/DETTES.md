@@ -1221,8 +1221,9 @@ CREATE TABLE "rules" ( ... );
 ### `D-MGF-UI-NON-PILOTEE` - Test manuel MGF via script, pas via UI
 
 - **Statut :** Active
-- **Cause (2026-12-13) :** le test runtime a appele `runMfgGenerate` directement ; la route `/api/pcb/flux/generate` et les boutons de la carte « Valider emplacement » n'ont pas ete cliques.
-- **Condition de resolution :** E2E UI (Playwright) sur la carte « Valider emplacement ».
+- **Cause (2026-12-13) :** le test runtime a appelé `runMfgGenerate` directement ; la route `/api/pcb/flux/generate` et les boutons de la carte « Valider emplacement » n'ont pas été cliqués.
+- **Condition de résolution :** E2E UI (Playwright) sur la carte « Valider emplacement ».
+- **Constat de blocage (2026-12-23, HEAD 2efe818) :** diagnostic factuel — dette toujours pertinente (pas stale) : le parcours MGF/carte « Valider emplacement » existe côté code, mais la preuve UI requiert un projet éligible (CDC+composants validés, bloc MGF rendu) + env Playwright exploitable. Constat lié à `D-UI-VALIDER-EMPLACEMENT-NON-PROUVE` (Active, bloquée env/état projet ; preuve HTTP endpoint OK, clic UI non capturé). Aucun test E2E ajouté/exécuté. **Statut inchangé (Active)** — bloquée env, pas stale. Réouvrir/traiter dès qu'un projet éligible + env Playwright sont disponibles.
 
 ### `D-MGF-ENV-MORTS-POOL` - Providers morts encore presents via `.env`
 
