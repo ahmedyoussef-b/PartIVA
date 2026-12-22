@@ -322,10 +322,11 @@
 
 ### `D-CADFILE-DELETE` — Suppression fichier CAO import admin absente
 
-- **Statut :** Active
+- **Statut :** Résolu (obsolète — artefacts absents de l'arbre actuel : page import-cad + Server Action deleteCadFile absentes — 2026-12-21)
 - **Cause :** pas de bouton « supprimer » un fichier CAO dans `/admin/demandes/[id]/import-cad`.
 - **Action future :** ajouter une Server Action `deleteCadFile` + bouton. **V7-E+.**
 - **Condition de résolution :** suppression disponible et vérifiée.
+- **Requalification obsolète (2026-12-21) :** page `src/app/admin/demandes/[id]/import-cad` absente (Test-Path False) ; aucune occurrence `deleteCadFile` dans `src/` ; aucun test couvrant la suppression CadFile. Les artefacts du périmètre déclaré sont absents de l'arbre actuel. Aucune recréation d'artefact. Si le flux import-cad réapparaît : réouvrir la dette.
 
 ---
 
@@ -341,12 +342,13 @@
 
 ### `D-RECONSTRUCT-UI` — Pas d'UI de reconstruction CAO
 
-- **Statut :** Active
+- **Statut :** Résolu (obsolète — artefacts absents de l'arbre actuel : page import-cad + fonction reconstructFromCad absentes — 2026-12-21)
 - **Cause :** V7-G a créé `reconstructFromCad` (backend-only), pas d'UI.
 - **Périmètre :** `src/app/admin/demandes/[id]/import-cad/` (ou page dédiée).
 - **Effort estimé :** Moyen.
 - **Action future :** ajouter un formulaire (dimensions + matériau) qui appelle `reconstructFromCad`. **V7-H/V8.**
 - **Condition de résolution :** UI disponible et testée.
+- **Requalification obsolète (2026-12-21) :** page `src/app/admin/demandes/[id]/import-cad` absente (Test-Path False) ; aucune occurrence `reconstructFromCad` dans `src/` ; aucun test couvrant la reconstruction UI CadFile. Les artefacts du périmètre déclaré sont absents de l'arbre actuel. Aucune recréation d'artefact. Si le flux import-cad réapparaît : réouvrir la dette.
 
 ---
 
