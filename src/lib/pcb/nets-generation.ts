@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma';
 import { acquireLlmGuard, hashKey } from '@/lib/utils/llm-guard';
 import { getLlmCacheAsync, setLlmCacheAsync } from '@/lib/utils/llm-cache';
 import { getFootprintPadNumbers } from '@/lib/pcb/kicad-footprints';
+import { mergeNetsConservative, type PcbNetInput } from './nets-persist';
 import { assignBoardNets } from '@/lib/pcb/kicad-bridge';
 import { normalizeBoardPath } from '@/lib/pcb/kicad-path';
 import { inferPlacementRole } from '@/lib/pcb/placement';
@@ -298,18 +299,42 @@ export async function generateNetsForComponents(
     const netlistReport: NetlistReport = { ...validated.report, toVerify: [...toVerify] };
     const needsRepair = fix.fixedRefs.length > 0 || netlistReport.repaired;
 
+    let mergedNets: ScoredNet[] = nets;
     if (options.persistPcbNet && projectId && needsRepair) {
-      await prisma.pcbNet.deleteMany({ where: { projectId } });
-      await prisma.pcbNet.createMany({
-        data: nets.map((n) => ({
+      const existingNets = await prisma.pcbNet.findMany({ where: { projectId } });
+      const manualNets: PcbNetInput[] = existingNets
+        .filter((n) => n.source === 'manual')
+        .map((n) => ({ name: n.name, pins: Array.isArray(n.pins) ? (n.pins as string[]) : [], source: n.source }));
+      const incomingNets: PcbNetInput[] = nets.map((n) => ({
+        name: n.name,
+        pins: n.pins,
+        source: n.source,
+      }));
+      const merge = mergeNetsConservative(incomingNets, manualNets);
+      if (merge.conflicts.length > 0) {
+        console.warn('[NETS-MERGE] Conflits detectes (net manuel gagne, board non persiste)', {
           projectId,
-          name: n.name,
-          pins: n.pins as object,
-          source: n.source,
-          status: n.status ?? 'proposed',
-        })),
-      });
-      await setLlmCacheAsync(cacheKey, { nets });
+          conflicts: merge.conflicts,
+        });
+      }
+      // Supprime uniquement les nets non-manuels (pas de deleteMany global).
+      await prisma.pcbNet.deleteMany({ where: { projectId, source: { not: 'manual' } } });
+      if (merge.toPersist.length > 0) {
+        await prisma.pcbNet.createMany({
+          data: merge.toPersist.map((n) => ({
+            projectId,
+            name: n.name,
+            pins: n.pins as object,
+            source: n.source ?? 'llm',
+            status: 'proposed',
+          })),
+        });
+      }
+      mergedNets = [
+        ...manualNets.map((n) => ({ name: n.name, pins: n.pins, source: n.source ?? 'manual' as const })),
+        ...merge.toPersist.map((n) => ({ name: n.name, pins: n.pins, source: n.source ?? 'llm' })),
+      ] as ScoredNet[];
+      await setLlmCacheAsync(cacheKey, { nets: mergedNets });
     }
     if (options.persistPcbNet && projectId) {
       try {
@@ -318,7 +343,7 @@ export async function generateNetsForComponents(
           data: {
             sourcingCache: {
               ...((options.sourcingCache ?? {}) as Record<string, unknown>),
-              nets,
+              nets: mergedNets,
               cacheVersion: 3,
               netlistReport,
             } as object,
@@ -333,7 +358,7 @@ export async function generateNetsForComponents(
       : { assigned: false };
     return withGraph(
       {
-        nets,
+        nets: mergedNets,
         netlistReport,
         cached: true,
         boardAssigned: board.assigned,
@@ -395,24 +420,48 @@ export async function generateNetsForComponents(
     }
     const netlistReport: NetlistReport = { ...validation.report, toVerify: [...toVerify] };
 
+    let mergedNets: ScoredNet[] = nets;
     if (options.persistPcbNet && projectId) {
-      await prisma.pcbNet.deleteMany({ where: { projectId } });
-      await prisma.pcbNet.createMany({
-        data: nets.map((n) => ({
+      const existingNets = await prisma.pcbNet.findMany({ where: { projectId } });
+      const manualNets: PcbNetInput[] = existingNets
+        .filter((n) => n.source === 'manual')
+        .map((n) => ({ name: n.name, pins: Array.isArray(n.pins) ? (n.pins as string[]) : [], source: n.source }));
+      const incomingNets: PcbNetInput[] = nets.map((n) => ({
+        name: n.name,
+        pins: n.pins,
+        source: n.source,
+      }));
+      const merge = mergeNetsConservative(incomingNets, manualNets);
+      if (merge.conflicts.length > 0) {
+        console.warn('[NETS-MERGE] Conflits detectes (net manuel gagne, board non persiste)', {
           projectId,
-          name: n.name,
-          pins: n.pins as object,
-          source: n.source,
-          status: n.status ?? 'proposed',
-        })),
-      });
+          conflicts: merge.conflicts,
+        });
+      }
+      // Supprime uniquement les nets non-manuels (pas de deleteMany global).
+      await prisma.pcbNet.deleteMany({ where: { projectId, source: { not: 'manual' } } });
+      if (merge.toPersist.length > 0) {
+        await prisma.pcbNet.createMany({
+          data: merge.toPersist.map((n) => ({
+            projectId,
+            name: n.name,
+            pins: n.pins as object,
+            source: n.source ?? 'llm',
+            status: 'proposed',
+          })),
+        });
+      }
+      mergedNets = [
+        ...manualNets.map((n) => ({ name: n.name, pins: n.pins, source: n.source ?? 'manual' as const })),
+        ...merge.toPersist.map((n) => ({ name: n.name, pins: n.pins, source: n.source ?? 'llm' })),
+      ] as ScoredNet[];
       const previousCache = options.sourcingCache as Record<string, unknown> | null;
       await prisma.pcbProject.update({
         where: { id: projectId },
         data: {
           sourcingCache: {
             ...(previousCache ?? {}),
-            nets,
+            nets: mergedNets,
             cacheVersion: 3,
             netlistReport,
           } as object,
@@ -423,11 +472,11 @@ export async function generateNetsForComponents(
     const board = options.assignBoard
       ? await assignNetsOnBoard(options.kicadFilePath, nets)
       : { assigned: false };
-    await setLlmCacheAsync(cacheKey, { nets });
+    await setLlmCacheAsync(cacheKey, { nets: mergedNets });
     console.info('[NETS-GEN] Nets generes', {
       projectId,
       source: options.source,
-      count: nets.length,
+      count: mergedNets.length,
       droppedPins,
       heuristic: heuristicNets.length,
       boardAssigned: board.assigned,
@@ -435,7 +484,7 @@ export async function generateNetsForComponents(
     });
     return withGraph(
       {
-        nets,
+        nets: mergedNets,
         netlistReport,
         cached: false,
         boardAssigned: board.assigned,
