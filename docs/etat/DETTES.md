@@ -331,10 +331,11 @@
 
 ### `D-CADFILE-XOR-GUARD` — Garde-fou XOR projectId/requestId absent
 
-- **Statut :** Active
+- **Statut :** Résolu (obsolète — modèle CadFile + actions importCad/addCadFile absents de l'arbre actuel ; garde XOR non applicable — 2026-12-21)
 - **Cause :** pas de garde-fou Zod si un futur code passe `projectId` ET `requestId` simultanément à `prisma.cadFile.create`.
 - **Action future :** ajouter `.refine()` dans le schéma Zod de `importCad` et `addCadFile`. **V7-E+.**
 - **Condition de résolution :** garde-fou en place et testé.
+- **Requalification obsolète (2026-12-21) :** modèle Prisma `CadFile` absent de `prisma/schema.prisma` et `prisma/schema.web.prisma` (0 occurrence) ; aucune occurrence `prisma.cadFile.create/update`, `importCad`, `addCadFile` dans `src/` ; aucun test couvrant la garde XOR. Les dettes voisines du même domaine (`D-CADFILE-DELETE`, `D-RECONSTRUCT-UI`) référencent aussi des artefacts absents (page `import-cad`, `deleteCadFile`, `reconstructFromCad`). La garde XOR ne peut pas être implémentée sur le codebase actuel car le modèle/flux ciblé est absent. Aucune migration Prisma, aucun code modifié, aucun test ajouté. Si le flux CadFile réapparaît : réouvrir la dette.
 
 ---
 
