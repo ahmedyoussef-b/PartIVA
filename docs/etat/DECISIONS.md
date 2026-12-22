@@ -1125,3 +1125,32 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Portée (si validée) :** mise à jour ultérieure de `PROCEDURE_INTERACTION.md` §5 (et éventuellement §7/§13 selon besoin) et/ou alignement de `PASSATION.md`, en diff minimal, **après validation coordinateur explicite**. Aucune modification de `PROCEDURE_INTERACTION.md` ni `PASSATION.md` dans cette étape.
 - **Conséquences si validé :** supprime la divergence procédure/pratique ; clarifie les prompts d'exécution lot/PR. Si rejeté : ajuster PASSATION/prompts pour revenir au mode sans commit/push.
 - **Preuves contexte :** `PROCEDURE_INTERACTION.md` L74-L100/L130-L140 ; `PASSATION.md` L1-L90 ; `DETTES.md` L2133-L2140.
+
+### `(du)` - Cadrage persistance DB PcbNet depuis board DESIGN1 (D-NETS-FROM-BOARD / D-FT-P7-GND-NETS-NOT-SEEDED)
+
+- **Date :** 2026-12-22
+- **Statut :** PROPOSÉ (décision humaine requise avant prompt code)
+- **Contexte :** fallback lecture seule `parsed.nets -> analyzeRealState` (PR #470, `src/lib/pcb/nets-source.ts`) permet d'évaluer GND sans persistance DB. Gap restant : persistance DB `PcbNet` depuis board DESIGN1 (dette `D-NETS-FROM-BOARD` ; impact `D-FT-P7-GND-NETS-NOT-SEEDED`).
+- **Faits code (lecture seule) :** `PcbNet` (prisma/schema.prisma, model PcbNet: name/pins Json?/source/status). Écritures existantes : `nets-generation.ts` fait `prisma.pcbNet.deleteMany({where:{projectId}})` puis `createMany(...)` quand `persistPcbNet=true` (remplacement complet du périmètre projet) + écrit `pcbProject.sourcingCache.nets` ; `checkpoint.ts` fait deleteMany/create sur PcbNet lors du rollback (remplacement complet). `nets-source.ts` (PR #470) est lecture seule (DB si non vide, sinon `parseKicadPcb(raw).nets` normalisés). Aucun upsert/merge conservateur PcbNet trouvé.
+
+**Questions à trancher (3) :**
+
+1. **Source de vérité** : le board DESIGN1 (fichier KiCad) est-il la source de vérité des nets, ou les nets manuels/flux priment-ils ?
+   - Option A : board = source de vérité, nets manuels écrasés à chaque sync (risque : perte de travail manuel).
+   - Option B : nets manuels = source de vérité, board ne seed que les nets absents (merge conservateur).
+   - Option C : merge avec détection de conflit (board vs manuel) et résolution explicite.
+   - **Recommandation factuelle :** Option B (merge conservateur) — préserve le travail manuel, seed les nets board absents, pas d'écrasement silencieux. Cohérent avec le risque identifié (l'écriture existante `nets-generation.ts` est déjà un remplacement complet ; étendre ce pattern au board aggraverait le risque).
+
+2. **Comportement en cas de conflit** (net board ≠ net manuel sur même pin / même nom de net avec pins divergents) :
+   - Option A : board gagne (écrasement).
+   - Option B : manuel gagne (board ignoré pour ce net).
+   - Option C : conflit signalé, résolution utilisateur requise.
+   - **Recommandation factuelle :** Option C (signalement) — cohérent avec le flux de validation existant (propositions/status `proposed`/validation), pas d'écrasement silencieux. À défaut de mécanisme UI de résolution, Option B (manuel gagne) est le fallback conservateur minimal.
+
+3. **Test de non-régression** : quel test garantit l'absence d'écrasement des nets manuels ?
+   - Test unitaire sur la fonction de merge (board + manuel → résultat attendu, conflit signalé).
+   - Test d'intégration sur un projet fixture avec nets manuels existants + board DESIGN1.
+   - **Recommandation factuelle :** les deux (unitaire + intégration) avant tout merge de code. Cas minimum : (a) DB vide + board a des nets → seed ; (b) DB a nets manuels + board a mêmes noms → pas d'écrasement ; (c) conflit pin → signalé/conservé selon décision ; (d) net board absent de DB mais présent board → ajouté sans toucher les autres.
+
+- **Décision requise :** arbitrage humain sur les 3 questions ci-dessus. Aucun prompt code ne sera émis avant cette décision (charte §9 — pas de nouvelle étape code sans spec).
+- **Conséquences si non tranché :** `D-NETS-FROM-BOARD` et `D-FT-P7-GND-NETS-NOT-SEEDED` restent en fallback lecture seule (pas de persistance DB, pas de preuve "réseaux persistés avec leurs pins").
