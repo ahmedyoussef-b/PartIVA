@@ -6,6 +6,8 @@ import { buildPlacementState } from './placement-state';
 import { evaluateCandidate } from './design-rules';
 import { buildPlacementVerdict } from './placement-judge';
 import { pinOffset, rotateOffset } from './pin-offsets';
+import { resolveFootprintSize } from './footprint-size-resolver';
+import { boxesOverlap, PLACEMENT_CLEARANCE_MM } from './placement-verify';
 import {
   fallbackPosition,
   getNextPending,
@@ -186,10 +188,14 @@ describe('V8-MGF-COLLISION-FIX', () => {
     expect(p).not.toBeNull();
     // ne doit pas retomber sur l'ancien point en collision
     expect(!(Math.abs(p!.xMm - 55.31) < 0.01 && Math.abs(p!.yMm - 46.19) < 0.01)).toBe(true);
-    const dx = Math.abs(p!.xMm - 56.31);
-    const dy = Math.abs(p!.yMm - 46.19);
-    // bbox C_Disc 5.2x5.2 + clearance 0.25 => overlap si dx < 5.45 et dy < 5.45
-    const overlap = dx < 5.45 && dy < 5.45;
+    // overlap réel basé sur les tailles de footprint résolues (C_Disc 5.0mm => 7.1x3.0mm réels)
+    const c1Size = resolveFootprintSize(footprintsByRef['C1']);
+    const c2Size = resolveFootprintSize(footprintsByRef['C2']);
+    const overlap = boxesOverlap(
+      { xMm: p!.xMm, yMm: p!.yMm, ...c1Size },
+      { xMm: 56.31, yMm: 46.19, ...c2Size },
+      PLACEMENT_CLEARANCE_MM,
+    );
     expect(overlap).toBe(false);
   });
 
