@@ -58,7 +58,7 @@ et en installé.
 - **Port 3100 occupé** : arrêter l'autre `next dev`
   (`Get-NetTCPConnection -LocalPort 3100 -State Listen`).
 - **Écran de configuration** : `%APPDATA%\PartIVA\db.toml` absent ou sans `DATABASE_URL`.
-- **Turbopack en échec** : relancer avec `PARTIVA_DEV_WEBPACK=1` (le script ajoute `--webpack`).
+- **Boucle HMR Turbopack (F:)** : `npm run dev` utilise désormais `--webpack` par défaut (2026-12-21). Pour tester Turbopack explicitement : `npm run dev:turbo`. Le script desktop (`dev-server.cjs`) accepte aussi `PARTIVA_DEV_WEBPACK=1`.
 - **Cache WebView2** : fermer l'app puis supprimer
   `%LOCALAPPDATA%\com.partiva.desktop\EBWebView`.
 - **KiCad** : le plateau est **toujours** persisté par `place_footprints.py` (écriture fichier avec

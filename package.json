@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "postinstall": "node scripts/generate-clients.mjs && node scripts/copy-wasm.mjs",
-    "dev": "next dev -p 3001",
+    "dev": "next dev --webpack -p 3001",
+    "dev:turbo": "next dev -p 3001",
     "build": "node scripts/generate-clients.mjs && next build",
     "db:generate": "node scripts/generate-clients.mjs",
     "db:push:local": "prisma db push --schema prisma/schema.prisma",
