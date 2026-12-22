@@ -1343,12 +1343,13 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Cause (2026-12-13) :** le score est global a la proposition ; aucun score local par composant n'identifie les fautifs.
 - **Preuve de resolution :** B.5 (`80db23b`) - `computeLocalScore`/`computeAllLocalScores` (`placement-verify.ts`), scores persistes dans la proposition et affiches dans la carte ; tests 18/18.
 
-### `D-UI-B4-NON-TESTE` - Parcours nominal UI non teste en navigateur
+### `D-UI-B4-NON-TESTE` - Parcours nominal UI non testé en navigateur
 
 - **Severite :** Basse
 - **Statut :** Active
-- **Cause (2026-12-13) :** B.4 a valide la mise en page (3 largeurs), le gating conditionnel et la reponse 409 ; le parcours nominal (proposition generee -> appliquee -> plateau mis a jour) n'a pas ete teste (instance web sans flux adopte, Tauri sans auth admin).
-- **Condition de resolution :** instance avec flux adopte + auth, test Playwright du parcours complet.
+- **Cause (2026-12-13) :** B.4 a validé la mise en page (3 largeurs), le gating conditionnel et la réponse 409 ; le parcours nominal (proposition générée -> appliquée -> plateau mis à jour) n'a pas été testé (instance web sans flux adopté, Tauri sans auth admin).
+- **Condition de résolution :** instance avec flux adopté + auth, test Playwright du parcours complet.
+- **Constat de blocage (2026-12-22, HEAD 0efbcaa) :** diagnostic factuel — le parcours MGF nominal (proposition générée -> appliquée -> plateau mis à jour) décrit par la dette n'a pas de spec E2E dédiée (recherche ciblée B4 nominal = 0). Le blocage est **environnemental** : l'instance web sans flux adopté et Tauri sans auth admin ne permettent pas d'exécuter le parcours complet. Condition de déblocage inchangée : instance avec flux adopté + auth admin + test Playwright du parcours complet. **Statut inchangé (Active)** — dette bloquée env, pas stale. Réouvrir/traiter dès que l'environnement requis est disponible.
 
 ### `D-MGF-CORRECTION-NON-CIBLEE` - Toute correction regenere tout le placement
 
