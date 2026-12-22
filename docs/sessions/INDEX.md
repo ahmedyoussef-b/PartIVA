@@ -84,6 +84,8 @@
 | V8-D-5 / T2 | 2026-11-15 | Assistant IA workspace (squelette chat, MessageList, E2E) | CRUD RE | ✅ (avec dettes) | PR #99 (merge `b4fcc5f`) |
 | V8-D-7 | 2026-11-16 | PCB Design Studio (a→g : modèle Prisma, formulaire, bibliothèque, AI Engine, checkpoints, UI) | PCB | ✅ | PRs #103 → #109 (merge `097d7e1`) |
 | FIX-DOC-REPRISE | 2026-11-17 | Mise à jour traçabilité post-`216ed3e` (ETAT_COURANT, DETTES, INDEX, PROMPT_DE_REPRISE v8.1) | Gouvernance | ✅ | Ce document (§2) |
+| P1-P3 | 2026-11-17 | Revert `playwright.config.ts` (300_000), dette `D-E2E-PREEXISTANT-FAILURES`, amendement + commit `e1f63db` du doc sidecar, requalification `D-V8-D-4` | Gouvernance, E2E | ✅ | `PROMPT_DE_REPRISE.md` (table sessions) |
+| P4 | 2026-11-17 | Leçons L62→L73 dans `DECISIONS.md` §7 + passage v8.3 + clause de clôture | Gouvernance | ✅ | `DECISIONS.md` §7 |
 | P5 | 2026-11-17 | Cartographie V8-D-8 → V8-D-13 + résorption traçabilité (14 entrées `DECISIONS.md` §14) | Gouvernance | ✅ | `DECISIONS.md` §14 |
 | T3.1 | 2026-11-17 | Spec V8-D-14 : pont PCB ↔ desktop Tauri (sidecar) | Gouvernance | ✅ | `docs/v8-d14-pcb-desktop-spec.md` |
 | T3.1-quater | 2026-11-17 | Décision (h) sidecar connecté + amendement spec V8-D-14 | Gouvernance | ✅ | `DECISIONS.md` §13 (ar) |

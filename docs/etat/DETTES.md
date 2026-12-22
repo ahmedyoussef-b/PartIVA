@@ -131,15 +131,14 @@
 
 ---
 
-### `D-SESSIONS-P1-P6-NON-INDEXEES` — Sessions historiques absentes de l'index
+### `D-SESSIONS-P1-P6-NON-INDEXEES` - Sessions historiques absentes de l'index
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — 2026-12-22)
 - **Description :** Les sessions P1 à P6 (incluant V8-D-14) ne sont pas tracées dans `docs/sessions/INDEX.md`, violant la charte §7.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** Ajout des entrées manquantes dans l'index.
-
----
+- **Indexation (2026-12-22, HEAD ba2412c) :** 2 entrées ajoutées dans `docs/sessions/INDEX.md` (P1-P3, P4) — source factuelle `PROMPT_DE_REPRISE.md` (table sessions). Vérification : V8-D-14 était déjà indexé (section 2) ; P5 déjà indexé ; P6.1a-ii / P6.3-b-2 / P6.3-c1 / P6.3-c2 déjà indexés. Aucune autre session P1-P6 non indexée et traçable identifiée. Réouvrir si une session P1-P6 supplémentaire est identifiée avec trace factuelle.
 
 ### `D-PREUVES-NON-PERSISTEES` — Artefacts de preuve volatils
 
