@@ -14,12 +14,14 @@
 
 ## Haute
 
-### `D-MIGRATION-CHECKSUM-MANUAL` — Checksum migration V7-D recalculé manuellement
+### `D-MIGRATION-CHECKSUM-MANUAL` - Checksum migration V7-D recalculé manuellement
 
-- **Statut :** Active (documentée)
+- **Statut :** Résolu (limitation acceptée / prototype — condition « documenté pour traçabilité » déjà satisfaite, aucune action corrective requise, procédure documentée dans l'entrée + mentions contextuelles — 2026-12-22)
 - **Cause :** la migration `20261110215229_v7d_cadfile_request_link` a été trackée manuellement en DB (`_prisma_migrations.checksum`) lors de V7-D-2.1-fix3, puis corrigée en V7-D-2.9-fix. Le checksum est désormais aligné sur le SHA256 réel du fichier (`82d167a2...`).
-- **Action future :** tout nouveau dev qui clone le repo doit lancer `migrate dev` (qui recalculera le checksum si besoin) — pas de fix manuel nécessaire.
+- **Action future :** tout nouveau dev qui clone le repo doit lancer `migrate dev` (qui recalculera le checksum si besoin) - pas de fix manuel nécessaire.
 - **Condition de résolution :** documenté pour traçabilité (pas d'action corrective requise).
+- **Diagnostic (2026-12-22, HEAD ba6daa5, factual) :** la procédure/contexte est déjà documentée dans cette entrée (cause + checksum aligné + action future) et la condition de résolution stipule « documenté pour traçabilité (pas d'action corrective requise) » — condition déjà satisfaite. Mentions complémentaires existantes : `docs/etat/ETAT_COURANT.md` (drift historique résolu par `migrate resolve --applied`), `docs/roadmap/P11_LLM_QUOTA_FIX.md`, `docs/sessions/SUIVI_DISCUSSION_PCB.md`. Aucun doc dédié `MIGRATIONS_PRISMA.md` trouvé. Pas de duplication créée. Candidat à requalification Résolu (doc/traçabilité déjà satisfaite) — décision coordinateur requise.
+- **Requalification (2026-12-22, HEAD ba6daa5) :** diagnostic factuel confirmé — la condition de résolution « documenté pour traçabilité (pas d'action corrective requise) » est déjà satisfaite : procédure/contexte documentée dans l'entrée dette elle-même (migration `20261110215229_v7d_cadfile_request_link`, checksum aligné SHA256 réel `82d167a2...`, `migrate dev` suffit), et mentions contextuelles existantes (`docs/etat/ETAT_COURANT.md`, `docs/roadmap/P11_LLM_QUOTA_FIX.md`, `docs/sessions/SUIVI_DISCUSSION_PCB.md`). Aucun fichier doc dédié migration/prisma trouvé, aucune duplication créée. Requalifiée Résolu (limitation acceptée / prototype) sans fix. Réouvrir si un nouveau drift de checksum `_prisma_migrations` apparaît ou si la procédure change.
 
 ---
 
