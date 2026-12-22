@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const findUnique = vi.fn();
 const findComponents = vi.fn();
+const findNets = vi.fn();
 const deleteNets = vi.fn();
 const createNets = vi.fn();
 const updateProject = vi.fn();
@@ -27,6 +28,7 @@ vi.mock('@/lib/prisma', () => ({
     },
     pcbComponent: { findMany: (...a: unknown[]) => findComponents(...a) },
     pcbNet: {
+      findMany: (...a: unknown[]) => findNets(...a),
       deleteMany: (...a: unknown[]) => deleteNets(...a),
       createMany: (...a: unknown[]) => createNets(...a),
     },
@@ -94,6 +96,7 @@ describe('POST /api/pcb/requirements/nets-only — affectation au layout', () =>
     writeFileSync.mockImplementation(() => {});
     unlinkSync.mockImplementation(() => {});
     assignBoardNets.mockResolvedValue({ ok: true, assignedPads: 2, missingPins: 0 });
+    findNets.mockResolvedValue([]);
     deleteNets.mockResolvedValue({ count: 0 });
     createNets.mockResolvedValue({ count: 1 });
     updateProject.mockResolvedValue({ id: 'proj-1' });
