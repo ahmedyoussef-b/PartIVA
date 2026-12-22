@@ -346,6 +346,14 @@ export async function GET(req: Request) {
     }
 
     const frame = chooseRenderFrame(proposalBoard, placementState?.board ?? null);
+    const effectiveNets =
+      dbNets.length > 0
+        ? dbNets.map((n) => ({
+            name: n.name,
+            pins: Array.isArray(n.pins) ? (n.pins as string[]) : [],
+          }))
+        : (parsed.nets ?? []);
+
     return NextResponse.json(
       {
         ok: true,
@@ -365,10 +373,7 @@ export async function GET(req: Request) {
           zones: frame ? frame.zones : (parsed.zones ?? []),
         },
         components: merged,
-        nets: dbNets.map((n) => ({
-          name: n.name,
-          pins: Array.isArray(n.pins) ? (n.pins as string[]) : [],
-        })),
+        nets: effectiveNets,
       },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } },
     );

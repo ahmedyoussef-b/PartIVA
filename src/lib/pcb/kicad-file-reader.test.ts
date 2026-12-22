@@ -109,4 +109,24 @@ describe('parseKicadPcb', () => {
     expect(demo.dimensions.width).toBeGreaterThan(0);
     expect(demo.dimensions.height).toBeGreaterThan(0);
   });
+
+  it('derive les nets depuis les pads (nom + pins dedupliques)', () => {
+    const boardWithNets = `(kicad_pcb (version 20241229) (generator "pcbnew")
+  (footprint "R_0603" (layer "F.Cu") (at 10 20)
+    (property "Reference" "R1") (property "Value" "10k")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "GND"))
+    (pad "2" smd rect (at 1 0) (size 1 1) (layers "F.Cu") (net 2 "VCC"))
+  )
+  (footprint "C_0603" (layer "F.Cu") (at 20 20)
+    (property "Reference" "C1") (property "Value" "100n")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 2 "VCC"))
+    (pad "2" smd rect (at 1 0) (size 1 1) (layers "F.Cu") (net 1 "GND"))
+  )
+)`;
+    const board = parseKicadPcb(boardWithNets);
+    expect(board.nets).toEqual([
+      { name: 'GND', pins: ['C1.2', 'R1.1'] },
+      { name: 'VCC', pins: ['C1.1', 'R1.2'] },
+    ]);
+  });
 });
