@@ -185,7 +185,7 @@
 
 ### `D-FT-P7-TURBOPACK-ON-F` — Boucle HMR Turbopack sur disque F:
 
-- **Statut :** Active (contournement en place)
+- **Statut :** Résolu (script dev par défaut webpack + option dev:turbo + doc mise à jour — 2026-12-21)
 - **Cause :** `next dev` avec Turbopack sur `F:` déclenche une boucle de rechargement HMR globale (système de fichiers lent).
 - **Contournement :** `npx next dev --webpack -p 3000`.
 - **Périmètre :** configuration de dev (`package.json` scripts).
@@ -193,6 +193,7 @@
 - **Bloquant :** Non.
 - **Condition de résolution :** script de dev documenté et utilisé par défaut, ou correction Turbopack amont.
 - **Réf. :** Session 2026-11-21 (diagnostic boucle de chargement).
+- **Résolution (2026-12-21) :** `package.json` script `dev` = `next dev --webpack -p 3001` (webpack par défaut) ; nouveau script `dev:turbo` = `next dev -p 3001` (Turbopack en opt-in). `build`/`start` inchangés. `desktop/scripts/dev-server.cjs` (`PARTIVA_DEV_WEBPACK=1`) et `build-server.cjs` (`--webpack` forcé) inchangés. `docs/desktop-dev-workflow.md` mis à jour (webpack par défaut, Turbopack via `dev:turbo`). Aucun test ajouté (configuration dev). Condition de résolution satisfaite : script de dev documenté et utilisé par défaut. Correction Turbopack amont non tentée (hors périmètre).
 
 ---
 
