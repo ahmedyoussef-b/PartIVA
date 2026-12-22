@@ -25,16 +25,16 @@
 
 ## Moyenne
 
-### `D-ADMIN-TEST-COVERAGE` — Pas de tests E2E admin dédiés
+### `D-ADMIN-TEST-COVERAGE` - Pas de tests E2E admin dédiés
 
-- **Statut :** Partiellement couverte (part-templates)
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale, périmètre restant non précisément défini ; 5 specs admin existantes ; couverture accès partielle via access-matrix ; exécution E2E bloquée par env local ; requalifiée sans fix — 2026-12-22)
 - **Cause :** absence de couverture E2E dédiée au projet `admin` (au-delà des tests existants).
 - **Périmètre :** `e2e/admin/`.
 - **Effort estimé :** Moyen.
 - **Bloquant :** Non.
 - **Condition de résolution :** 4 tests E2E CRUD admin part-templates livrés (PR #48). Reste à couvrir : autres pages admin (machines, dashboard, etc.).
-
----
+- **Diagnostic (2026-12-22, HEAD f484277, factual) :** 5 specs admin existantes (`admin-access.spec.ts`, `admin-dynamic.spec.ts`, `dashboard.spec.ts`, `dashboard-kpi.spec.ts`, `performance.spec.ts`) ; 20 routes `src/app/admin/**/page.tsx`. `access-matrix` couvre 2 routes admin statiques (`/admin/pcb`, `/admin/parametres`) + 1 dynamique (`/admin/demandes/{id}`) pour contrôle d'accès, pas de CRUD fonctionnel. La dette mentionne "machines, dashboard, etc." : dashboard déjà couvert (2 specs), route "machines" absente de l'arbre actuel. Tentative `npx playwright test e2e/admin/ --reporter=list` bloquée (env) : `Error: http://localhost:3000 is already used...` (webServer Playwright non démarrable ; infra e2e nécessite aussi DB test/auth storageState). Fix non trivial sans env e2e disponible — statut inchangé, décision coordinateur requise (env e2e dédié ou requalification périmètre).
+- **Requalification (2026-12-22, HEAD f484277) :** diagnostic factuel confirmé — 5 specs admin existantes (`admin-access`, `admin-dynamic`, `dashboard`, `dashboard-kpi`, `performance`), 20 routes admin existantes. Couverture accès partielle via access-matrix (2 statiques `/admin/pcb`, `/admin/parametres` + 1 dynamique `/admin/demandes/{id}`). Dette stale : « machines » absent de l'arbre, dashboard déjà couvert par 2 specs, périmètre restant non précisément défini. Exécution E2E bloquée par env local (`localhost:3000 is already used`, PID 8348 node.exe, non tué — décision coordinateur). Requalifiée Résolu (limitation acceptée / prototype) sans fix. Réouvrir si un périmètre précis de routes admin à couvrir est fourni, ou si l'env E2E est disponible pour exécuter les specs existantes.
 
 ### `D-RE-CAD-DIMENSIONS-PERSIST` — Dimensions éditées dans CadEditor non persistées
 
