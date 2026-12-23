@@ -620,14 +620,13 @@
 
 ### `D-SUSPECT-LINKS-MISS-NOFLAG` - Suspect Links (M1 Option A) : pas de badge au premier compile
 
-- **Statut :** Active
-- **Description :** Suspect Links (M1 Option A) : pas de badge "à revérifier" au premier compile (cache miss => `prevSnapshot=[]`). Comportement assumé Option A.
+- **Statut :** Résolu (limitation acceptée / prototype — Option A conservée par décision produit : pas de badge « à revérifier » au premier compile (cache miss, `prevSnapshot=[]`), comportement assumé documenté, pas de persistance snapshot (Option B non implémentée) — 2026-12-23)
+- **Description :** Suspect Links (M1 Option A) : pas de badge « à revérifier » au premier compile (cache miss => `prevSnapshot=[]`). Comportement assumé Option A.
 - **Périmètre :** `src/lib/pcb/suspect-links.ts`, `src/app/api/pcb/requirements/compile/route.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** persistance du snapshot (Option B) si UX insuffisante, ou décision produit de conserver.
-
----
+- **Requalification (2026-12-23, HEAD fe523ab) :** arbitrage coordinateur — **Option A conservée** (comportement actuel assumé : pas de badge « à revérifier » au premier compile, `prevSnapshot=[]` en cache miss). Option B (persistance du snapshot) non implémentée — coût disproportionné pour une dette Basse non bloquante, comportement Option A documenté. Aucun fix code (pas de modification de `suspect-links.ts` ni `compile/route.ts`). Requalifiée Résolu (limitation acceptée / prototype) sans fix. Réouvrir si l'UX est jugée insuffisante (passage Option B persistance snapshot) ou si un snapshot précédent devient disponible au premier compile.
 
 ### `D-NEUTRALIZE-GUARD-DISTANCE` - Garde anti-double neutralisation sensible à la distance
 
