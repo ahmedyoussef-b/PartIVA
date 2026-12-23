@@ -146,6 +146,27 @@ describe('M1.1 semantic shield (neutralize)', () => {
     const compiled = '[terme interdit : wifi] déjà présent';
     const out = neutralizeForbiddenTerms(compiled, ['wifi']);
     expect(out).toBe(compiled);
+    });
+
+  it('test 6: double neutralisation empêchée (appel répété)', () => {
+    const once = neutralizeForbiddenTerms('carte avec wifi actif', ['wifi']);
+    const twice = neutralizeForbiddenTerms(once, ['wifi']);
+    expect(twice).toBe(once);
+    expect(twice.match(/\[terme interdit : wifi\]/g)?.length).toBe(1);
+  });
+
+  it('test 7: contexte variable autour du marqueur (>40 chars) => pas de double neutralisation', () => {
+    const longPadding = 'A'.repeat(60);
+    const compiled = `${longPadding} [terme interdit : wifi] ${longPadding}`;
+    const out = neutralizeForbiddenTerms(compiled, ['wifi']);
+    expect(out).toBe(compiled);
+    expect(out.match(/\[terme interdit : wifi\]/g)?.length).toBe(1);
+  });
+
+  it('test 8: format de marqueur avec espaces variables => garde robuste reconnait le marqueur', () => {
+    const compiled = '[terme interdit   :   wifi] deja present';
+    const out = neutralizeForbiddenTerms(compiled, ['wifi']);
+    expect(out).toBe(compiled);
     expect(out).not.toContain('[[terme interdit');
   });
 });
