@@ -249,16 +249,15 @@
 
 ## Basse
 
-### `D-V2-CACHE-HIT-LATENCY-12S` — Mesure POST HIT à faire
+### `D-V2-CACHE-HIT-LATENCY-12S` - Mesure POST HIT à faire
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale : périmètre code absent du repo, mesure non actionnable — 2026-12-23)
 - **Cause :** latence `GET /api/search` 12,76 s. Cause réelle diagnostiquée en V4-B : `GET /api/search` n'appelle jamais `aggregateSearch`, le cache n'est jamais sollicité en GET. Le correctif V4-B (`D-V2-SEARCH-GET-NO-AGGREGATE`) a routé GET vers `aggregateSearch`, mais la mesure POST HIT reste à faire.
 - **Périmètre :** `src/app/api/search/route.ts`, `src/lib/connectors/aggregator.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** mesure POST HIT documentée (latence cache validée).
-
----
+- **Requalification (2026-12-23, HEAD f86e3e7) :** diagnostic factuel — périmètre déclaré absent du repo actuel (`src/app/api/search/route.ts` absent, `src/lib/connectors/aggregator.ts` absent, `src/app/api/search/` absent, 0 occurrence `aggregateSearch` dans `src/**`). Aucune mesure POST HIT documentée trouvée dans `docs/**` hors mentions historiques de passation. Dette stale (mécanisme/périmètre disparu) ; mesure non actionnable sans réintroduire le périmètre. Requalifiée Résolu (limitation acceptée / prototype — stale) sans fix. Réouvrir si un endpoint search/cache équivalent est réintroduit et nécessite une mesure HIT.
 
 ### `D-WS-HISTORY-UNAUTH-REDIRECT` — `[search/history]` redirige `/login`
 
