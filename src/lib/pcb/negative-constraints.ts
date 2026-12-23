@@ -203,6 +203,18 @@ function matchesConstraint(constraint: string, term: string): boolean {
   return [...keywordSet(term)].some((k) => ka.has(k));
 }
 
+const FORBIDDEN_TERM_MARKER_RE = /\[terme interdit\s*:[^\]]*\]/g;
+
+function isInsideForbiddenTermMarker(text: string, start: number, end: number): boolean {
+  for (const m of text.matchAll(FORBIDDEN_TERM_MARKER_RE)) {
+    const markerStart = m.index;
+    if (markerStart === undefined) continue;
+    const markerEnd = markerStart + m[0].length;
+    if (start >= markerStart && end <= markerEnd) return true;
+  }
+  return false;
+}
+
 /**
  * Neutralise les occurrences NON niées des termes interdits dans le texte compilé.
  * Remplace le terme par `[terme interdit : <constraint>]` sans toucher aux négations.
@@ -227,9 +239,7 @@ export function neutralizeForbiddenTerms(compiled: string, constraints: string[]
         const start = match.index + offset;
         const end = start + keyword.length;
         // avoid double-neutralizing if already inside a marker
-        const before = out.slice(Math.max(0, start - 40), start);
-        const after = out.slice(end, Math.min(out.length, end + 5));
-        if (before.includes('[terme interdit :') && after.includes(']')) continue;
+        if (isInsideForbiddenTermMarker(out, start, end)) continue;
         replacements.push({ start, end });
       }
     }

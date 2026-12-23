@@ -630,14 +630,13 @@
 
 ### `D-NEUTRALIZE-GUARD-DISTANCE` - Garde anti-double neutralisation sensible à la distance
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — garde robuste par parsing/reconnaissance du marqueur implémentée, distance fixe 40 supprimée, tests de non-régression verts — 2026-12-23)
 - **Description :** La garde anti-double de `neutralizeForbiddenTerms` (M1.1) repose sur une distance fixe (40 chars) autour du marqueur `[terme interdit : ...]` ; fragile si le format du marqueur change ou si le contexte autour varie.
 - **Périmètre :** `src/lib/pcb/negative-constraints.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** garde robuste (parsing/reconnaissance du marqueur, pas par distance fixe) si régression observée.
-
----
+- **Fix préventif (2026-12-23, HEAD 7fb01df) :** garde par distance fixe `40` remplacée par garde robuste par parsing/reconnaissance du marqueur `[terme interdit : ...]` dans `neutralizeForbiddenTerms` (`negative-constraints.ts`, helper `isInsideForbiddenTermMarker` par détection de span marqueur). Tests de non-régression ajoutés (3 cas : double neutralisation empêchée sur appel répété, contexte > 40 chars autour du marqueur, format marqueur avec espaces variables). Vérification : `npx vitest run src/lib/pcb/negative-constraints.test.ts` 19/19 PASS, typecheck/lint EXIT 0. Aucun changement de comportement fonctionnel hors garde. Réouvrir si une régression est observée ou si le format du marqueur change significativement.
 
 ### `D-DELTA-PARTIAL-ANSWERS` - M2.2 delta : réponses des blocs non impactés non rafraîchies
 
