@@ -769,6 +769,7 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 - **Effort estime :** Moyen (ajout extraction PDF -> texte/markdown, gestion taille/qualite, tests).
 - **Bloquant :** Non (contournement: copier/coller texte extrait ou fournir version Markdown/HTML).
 - **Condition de resolution :** le pipeline URL accepte un PDF et produit des chunks texte exploitables (avec smoke test OK sur au moins 1 datasheet PDF).
+- **Note (2026-12-24, diagnostic factuel) :** Extraction PDF déjà implémentée dans `src/lib/rag/ingest.ts` (`extractPdfText` + fallback `extractPdfTextInSubprocess`, imports dynamiques `pdfjs-dist/legacy/build/pdf.mjs` et `pdf-parse` ; `package.json` déclare `pdf-parse` ^2.4.5, `pdfjs-dist` non déclaré directement). Le message cité dans la dette ("extraction PDF automatique non activee") ne correspond plus au code actuel (le code tente l'extraction et renvoie des erreurs d'extraction vide/impossible en échec). La route `/api/rag/pipeline/url/route.ts` délègue à `fetchUrlAsText/ingestRagDocument`. Aucun smoke test runtime PDF réel exécuté dans cette session (DB/pipeline non exercés) => condition de résolution (PDF accepté + chunks texte exploitables, smoke test OK sur >=1 datasheet PDF) non prouvée. **Statut conservé Active.** Déblocage : exécuter un smoke test contrôlé (1 datasheet PDF) sur env avec DB+pipeline, puis requalifier ou corriger le reliquat réel.
 
 ### `D-FAB-ROUTING-ABSENT` - Routage automatique non exécuté (Étape 4 MVP)
 
