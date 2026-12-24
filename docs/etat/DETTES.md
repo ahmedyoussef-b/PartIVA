@@ -1126,6 +1126,7 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** faible-moyen. **Bloquant :** Non. **Priorité :** non planifiée.
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.271 ; `src/app/api/pcb/projects/[id]/health/route.ts` ; `src/components/pcb/BoardHealthBadges.tsx` ; `src/lib/pcb/dfm/jlcpcb-rules.ts`.
 - **Leçon :** « un chantier déjà largement implémenté n'est pas un chantier ex nihilo — c'est une consolidation. Cadrer ce qui manque, pas ce qui existe. »
+- **Note (2026-12-24, diagnostic factuel) :** Artefacts référencés présents (`src/app/api/pcb/projects/[id]/health/route.ts`, `src/components/pcb/BoardHealthBadges.tsx`, `src/lib/pcb/drc.ts`, `src/lib/pcb/board-design-diff.ts`, `src/lib/pcb/dfm/jlcpcb-rules.ts`). Dette de consolidation confirmée (DFM non intégré health/badges, pas de score/verdict global, emplacement non tranché). Pas de fix Cas D sans décisions produit. **Statut conservé Active — consolidation requise, non planifiée.**
 
 ### Note de suivi (2026-12-12) — réserve : diff brut de 0a à coller
 
