@@ -1337,6 +1337,7 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 - **Statut :** Active - reportee
 - **Cause (2026-12-13) :** pas de corpus de paires placement initial → optimisé pour enrichir `rag_spec`.
 - **Condition de resolution :** corpus constitue apres C.2, puis sous-etape C.1.
+- **Note (2026-12-24, diagnostic factuel) :** Aucune implémentation RAG topologique / corpus paires placement détectée dans `src/**/*.ts` (recherche topolog/placement-pair). Condition de résolution inchangée: corpus constitué après C.2, puis sous-étape C.1. Pas de fix Cas D (dépendance données/corpus + séquencement C.2). **Statut conservé Active — reportée.**
 
 ### `D-MGF-PLACEMENT-GLOBAL-NON-COMPOSANT` - Le LLM place tous les composants d'un coup
 
