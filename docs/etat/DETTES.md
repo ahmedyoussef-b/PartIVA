@@ -684,12 +684,13 @@
 
 ### `D-C6-TEST-CONFIRMED-OVERWRITE` - C6 : test sans écrasement `confirmed` utilisateur sur `questionId` canonique
 
-- **Statut :** Active
+- **Statut :** Résolu (prototype — cas confirmed utilisateur vs proposition LLM sur questionId canonique couvert par test — 2026-12-24)
 - **Description :** C6 : le test d'intégration `C6 global path reinjection` couvre (a) `proposed` modifié réinjecté, (b) `confirmed` utilisateur ajouté (via `fab_constraints`, non canonique → absent de `buildAnswers`), (c) `proposed` LLM non touché. Il ne couvre pas l'**écrasement d'une proposition LLM par un `confirmed` utilisateur sur un `questionId` canonique** (ex. `power`).
 - **Périmètre :** `src/app/api/pcb/requirements/compile/route.test.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** ajouter un cas `power: '5V' proposed` (LLM) vs `power: '3.3V' confirmed` (user) → `power` reste `3.3V confirmed`.
+- **Note (2026-12-24) :** « Fix/test (2026-12-24, HEAD 821f09b) : ajout du cas manquant dans `src/app/api/pcb/requirements/compile/route.test.ts` (`C6 global path reinjection`) — LLM propose `power=5V proposed`, utilisateur envoie `power=3.3V confirmed` => `power` reste `3.3V confirmed` (et autre proposition LLM non touchée reste proposed). Comportement déjà conforme ; dette de couverture test comblée. Vérification : 20/20 tests route compile verts, tsc/lint EXIT 0. Réouvrir si le comportement d'écrasement confirmed change. »
 
 ---
 
