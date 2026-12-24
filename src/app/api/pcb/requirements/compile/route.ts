@@ -462,7 +462,8 @@ export async function POST(req: Request) {
         const raw = blocks.get(n);
         if (!raw) continue;
         const bAnswers = userAnswers.filter((a) => a.blockId === COMPILED_BLOC_CATEGORY[n] || a.questionId === 'quantity');
-        await setLlmCacheAsync(blockCacheKey(projectName, description, n, bAnswers), { block: raw, answers: [], conflicts: [] });
+        const blockAnswersSnapshot = answers.filter((a) => a.blockId === COMPILED_BLOC_CATEGORY[n] || (n === 5 || n === 7 ? a.questionId === 'quantity' : false));
+        await setLlmCacheAsync(blockCacheKey(projectName, description, n, bAnswers), { block: raw, answers: blockAnswersSnapshot, conflicts: [] });
       }
       await setLlmCacheAsync(deltaGlobalKey, { answersSnapshot: userAnswers, compiled, answers } satisfies DeltaState);
       await setLlmCacheAsync(deltaInitKey, true);
@@ -476,7 +477,8 @@ export async function POST(req: Request) {
         const raw = blocks.get(n);
         if (!raw) continue;
         const bAnswers = userAnswers.filter((a) => a.blockId === COMPILED_BLOC_CATEGORY[n] || (n === 5 || n === 7 ? a.questionId === 'quantity' : false));
-        await setLlmCacheAsync(blockCacheKey(projectName, description, n, bAnswers), { block: raw, answers: [], conflicts: [] });
+        const blockAnswersSnapshot = answers.filter((a) => a.blockId === COMPILED_BLOC_CATEGORY[n] || (n === 5 || n === 7 ? a.questionId === 'quantity' : false));
+        await setLlmCacheAsync(blockCacheKey(projectName, description, n, bAnswers), { block: raw, answers: blockAnswersSnapshot, conflicts: [] });
       }
     }
 
