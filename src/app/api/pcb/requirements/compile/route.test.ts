@@ -572,6 +572,83 @@ describe('M2.2 cache-delta route integration', () => {
     expect(body1.deltaFallback).toBeUndefined();
   });
 
+  it('global compile ecrit snapshots v8 bloc 5/7 avec answers du bloc (pas vides)', async () => {
+    const store = new Map<string, unknown>();
+    getCache.mockImplementation(async (key: string) => store.get(key) ?? null);
+    setCache.mockImplementation(async (key: string, value: unknown) => { store.set(key, value); });
+
+    const globalCompiled = [
+      "### Bloc 1 - Contexte d'usage",
+      "**Extrait client :**",
+      "- Usage: clignotant",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 2 - Fonctionnel",
+      "**Extrait client :**",
+      "- Fonction: LED",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 3 - Electronique",
+      "**Extrait client :**",
+      "- 5V",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 4 - Mecanique",
+      "**Extrait client :**",
+      "- Non renseigne par le client",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 5 - Fabrication",
+      "**Extrait client :**",
+      "- Quantite: 100",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 6 - Qualite",
+      "**Extrait client :**",
+      "- Non renseigne par le client",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 7 - Cout",
+      "**Extrait client :**",
+      "- Budget: 100 DT",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+    ].join('\n');
+
+    callGroq.mockResolvedValueOnce({
+      content: JSON.stringify({
+        compiled: globalCompiled,
+        answers: [
+          { blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' },
+          { blockId: 'manufacturing', questionId: 'budget', answer: '100 DT', status: 'proposed' },
+        ],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+
+    const answers100 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
+    const res = await POST(reqWithAnswers(answers100));
+    expect(res.status).toBe(200);
+
+    const b5Key = [...store.keys()].find((k) => k.includes('pcb:compile:v8:block:5:'));
+    const b7Key = [...store.keys()].find((k) => k.includes('pcb:compile:v8:block:7:'));
+    expect(b5Key).toBeTruthy();
+    expect(b7Key).toBeTruthy();
+    const b5 = store.get(b5Key as string) as { answers?: Array<{ blockId?: string; questionId?: string }> };
+    const b7 = store.get(b7Key as string) as { answers?: Array<{ blockId?: string; questionId?: string }> };
+    expect((b5.answers ?? []).length).toBeGreaterThan(0);
+    expect((b7.answers ?? []).length).toBeGreaterThan(0);
+    expect((b5.answers ?? []).some((a) => a.blockId === 'manufacturing')).toBe(true);
+    expect((b7.answers ?? []).some((a) => a.blockId === 'manufacturing')).toBe(true);
+  });
+
   it('deltaFailed (bloc manquant/malformed) => deltaFallback:true et fallback global conserve le resultat', async () => {
     const store = new Map<string, unknown>();
     getCache.mockImplementation(async (key: string) => store.get(key) ?? null);
