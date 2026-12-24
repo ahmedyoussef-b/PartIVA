@@ -1448,9 +1448,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-UI-TEST-AUTOMATISE-BOUTON-ABSENT` - Harnais de test sans verification du bouton
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale : harnais de test ad hoc non localisé dans le repo, sélecteur référencé absent — 2026-12-24)
 - **Cause (2026-12-14) :** le script de test automatisé cliquait `workflow-generate-nets-btn` sans vérifier sa présence, ce qui a fait attribuer à tort l'échec au rapport nets (cas 2 : aucun bug applicatif).
 - **Condition de resolution :** verifier la presence du selecteur et capturer la requete reseau dans le harnais de test.
+- **Note (2026-12-24, diagnostic factuel) :** Recherche repo (`src/`, `scripts/`, `e2e/`) ne trouve pas le sélecteur `workflow-generate-nets-btn` ni un harnais de test automatisé correspondant. La dette décrit un script ad hoc externe (2026-12-14), non versionné/localisé ici. Condition de résolution vise ce harnais externe. Réouvrir si un harnais versionné reproduit le scénario.
 
 ### `D-UI-REJET-COMPOSANT-NON-TRAITE` - Rejet d'une composante non specifie
 
