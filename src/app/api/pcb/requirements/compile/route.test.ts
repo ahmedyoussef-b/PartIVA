@@ -858,4 +858,43 @@ describe('C6 global path reinjection', () => {
     expect(power?.answer).toBe('5V');
     expect(power?.status).toBe('proposed');
   });
+
+  it('confirmed utilisateur ecrase une proposition LLM sur questionId canonique (power 5V proposed vs 3.3V confirmed)', async () => {
+    callGroq.mockResolvedValueOnce({
+      content: JSON.stringify({
+        compiled: "### Bloc 1 - Contexte d'usage\n**Extrait client :**\n- test",
+        answers: [
+          { blockId: 'functions', questionId: 'power', answer: '5V', status: 'proposed' },
+          { blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' },
+        ],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+
+    const req = new Request('http://localhost/api/pcb/requirements/compile', {
+      method: 'POST',
+      body: JSON.stringify({
+        description: 'Carte capteur 3.3V',
+        projectName: 'Capteur',
+        answers: [
+          { blockId: 'functions', questionId: 'power', answer: '3.3V', status: 'confirmed' },
+        ],
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const body = await res.json() as { answers: Array<Record<string, unknown>>; [k: string]: unknown };
+
+    const power = body.answers.find((a) => a.questionId === 'power');
+    const qty = body.answers.find((a) => a.questionId === 'quantity');
+
+    // confirmed utilisateur prime sur proposition LLM (questionId canonique)
+    expect(power?.answer).toBe('3.3V');
+    expect(power?.status).toBe('confirmed');
+    // autre proposition LLM non touchee reste proposee
+    expect(qty?.answer).toBe('100');
+    expect(qty?.status).toBe('proposed');
+  });
 });
