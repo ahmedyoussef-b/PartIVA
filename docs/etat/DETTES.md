@@ -1769,6 +1769,7 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 - **Statut :** Active
 - **Cause (2026-12-15, CDC-2) :** searchRag prouvé en runtime direct (5 hits rag_cdc, 5 hits rag_spec) et branché en M1/M2. Pas de preuve end-to-end via route HTTP avec CDC1 réel (CDC1 absent DB locale). Tests compile existants nécessitent mock searchRag (adaptation mineure).
 - **Condition de resolution :** exécuter analyze/compile sur un CDC1 réel et capturer logs/RAG hits en réponse.
+- **Note (2026-12-24, diagnostic factuel) :** Code RAG toujours présent (`src/lib/rag/store.ts` exporte `searchRag`; `src/app/api/pcb/requirements/compile/route.ts` importe/utilise `searchRag`). Route `analyze` citée par la dette non trouvée sous `src/app/api/pcb/requirements/analyze/route.ts` (routes présentes: add/compile/confirm-all/nets/nets-only/parse/source-components/technical-field/validate) — périmètre de preuve à préciser. Preuve end-to-end HTTP sur CDC1 réel non exécutable en session (pas de CDC1 DB locale / env runtime+DB+LLM non exercé). **Statut conservé Active.** Déblocage : exécuter analyze/compile (route réelle concernée) sur CDC1 réel avec capture logs/RAG hits.
 
 ### `D-COMPILE-TEST-DESYNC` - Tests compile/route.test.ts désalignés du code (Basse)
 
