@@ -1065,6 +1065,7 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** moyen-élevé. **Bloquant :** Non. **Priorité :** optionnelle, non planifiée.
 - **Référence :** `src/lib/pcb/checkpoint.ts` L.26-31 et L.80-100 ; `schema.prisma` L.193, L.325-354 ; `kicad-pcb.ts` L.137-210.
 - **Leçon :** « une option technique sans besoin métier documenté n'est pas une dette à planifier — c'est une réserve à tracer. Rouvrir la dette quand le besoin apparaît, pas avant. »
+- **Note (2026-12-24, diagnostic factuel) :** `src/lib/pcb/checkpoint.ts` confirme snapshot/rollback DB-only (pas de capture/restauration `kicadFilePath`, pas de checksum). `src/lib/rag`/KiCad pipeline présents mais aucun besoin métier documenté pour B4.3 ; décisions de cadrage restent théoriques (stockage snapshot Json, checksum SHA-256, rollback DB+avertissement). Pas de fix Cas D sans besoin métier documenté + décision d'implémentation. **Statut conservé Active — optionnelle, non planifiée.**
 
 ### `D-E4.2-STOCK-PANEL` — **Active — reportée** (2026-12-11)
 
