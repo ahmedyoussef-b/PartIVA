@@ -1102,6 +1102,7 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** indéterminé (dépend du cadrage fonctionnel). **Bloquant :** Oui pour B6, non pour le reste. **Priorité :** non planifiée.
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.80 (M2.3), L.261 (B6) ; `jlcpcb-quote.ts` L.35 ; `sourcing.ts` L.147 ; `checkpoint.ts` (pour le pattern de cache transactionnel) ; `package.json` (aucune lib de charts).
 - **Leçon :** « un chantier ex nihilo sans définition fonctionnelle ni décision UI n'est pas cadrable — il faut d'abord produire le cadrage, pas coder le chantier. »
+- **Note (2026-12-24, diagnostic factuel) :** Aucun code what-if détecté (`src/**/*.ts(x)`), aucune lib chart (`recharts/chart.js/d3/visx`) dans `package.json`. Briques référencées présentes (`jlcpcb-quote.ts`, `sourcing.ts`, `price-total.ts`). Les 3 conditions de déclenchement restent non réunies (besoin métier documenté + décision architecture UI charts + cadrage fonctionnel détaillé). Pas de fix Cas D (chantier ex nihilo). **Statut conservé Active — cadrage approfondi requis, non planifié.**
 
 ### `D-C7-VERSIONING-SCOPE` — **Active — cadrage fonctionnel requis, non planifié** (2026-12-11)
 
