@@ -532,6 +532,7 @@
 - **Bloquant :** Non.
 - **Condition de résolution :** test exécuté et **passé** (pas skipped) dans un run `--project=pcb` vert.
 - **Réf. :** P6.1a-ii (2026-11-17).
+- **Note (2026-12-24, diagnostic factuel) :** `e2e/pcb/catalog.spec.ts` contient toujours le garde `if (count === 0) test.skip()` sur l'action « éditer prix ». `src/components/pcb/CatalogTable.tsx` expose un bouton « éditer prix » et `src/lib/pcb/catalog.ts` expose `updatePrice()`, mais la page `src/app/admin/pcb/bibliotheque/` est absente (seule mention route: `src/app/admin/layout.tsx` STATIC_PCB_SEGMENTS inclut `bibliotheque`). Le test ne peut pas être rendu non-skippé/passant sans page/fixture exploitable ; exécution E2E non lancée ici. **Statut conservé Active.**
 
 ---
 
