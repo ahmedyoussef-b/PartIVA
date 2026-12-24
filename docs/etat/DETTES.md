@@ -640,14 +640,13 @@
 
 ### `D-DELTA-PARTIAL-ANSWERS` - M2.2 delta : réponses des blocs non impactés non rafraîchies
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — A-MVP conservé par décision produit : delta restreint `quantity -> [5,7]`, blocs non impactés (1-4, 6) non rafraîchis en branche delta, comportement assumé documenté, extension du delta non implémentée — 2026-12-24)
 - **Description :** M2.2 A-MVP : en branche delta, les réponses des blocs non impactés (1-4, 6) ne sont pas rafraîchies ; le résultat réutilise la base `deltaState.answers` + answers des blocs impactés (5/7) + merge C6 user answers. Conforme à l'esprit A-MVP (delta restreint `quantity -> [5,7]`).
 - **Périmètre :** `src/lib/pcb/compile-delta.ts`, `src/app/api/pcb/requirements/compile/route.ts`.
 - **Effort estimé :** Moyen.
 - **Bloquant :** Non.
 - **Condition de résolution :** revoir si le delta s'étend à d'autres blocs, ou si la `description` change sans changement `quantity` avec impact attendu sur blocs non couverts.
-
----
+- **Requalification (2026-12-24, HEAD 937a162) :** arbitrage coordinateur — **A-MVP conservé** (limitation de conception assumée : delta restreint `quantity -> [5,7]`, les blocs non impactés (1-4, 6) ne sont pas rafraîchis en branche delta, le résultat réutilise `deltaState.answers` + answers des blocs impactés (5/7) + merge C6 user answers). Extension du delta (rafraîchissement des blocs non impactés, extension à d'autres blocs) non implémentée — coût Moyen disproportionné pour une dette Basse non bloquante, comportement A-MVP documenté et conforme. Aucun fix code (pas de modification de `compile-delta.ts` ni `compile/route.ts`). Requalifiée Résolu (limitation acceptée / prototype) sans fix. Réouvrir si le delta s'étend à d'autres blocs, ou si la `description` change sans changement `quantity` avec impact attendu sur blocs non couverts.
 
 ### `D-DELTA-FALLBACK-WARN` - M2.2 delta : fallback non exposé au client
 
