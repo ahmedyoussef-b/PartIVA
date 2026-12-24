@@ -1247,6 +1247,7 @@ CREATE TABLE "rules" ( ... );
 - **Cause (2026-12-13) :** le MGF reutilise le RAG local-hash existant (8 hits max) ; aucune strategie d'enrichissement du corpus vectoriel (regles de placement, retours de validation) n'est definie.
 - **Impact :** les regles d'optimisation restent statiques (`MGF_PLACEMENT_RULES`) et le RAG ne s'ameliore pas avec les placements valides.
 - **Condition de resolution :** spec d'enrichissement (indexation des placements valides/regles) + mesure de pertinence.
+- **Note (2026-12-24, diagnostic factuel) :** RAG actuel présent (`src/lib/rag/store.ts` : `searchRag` local hash/lexical + appoint vectoriel déterministe local via `embedText`/cosine, limite par défaut 5 ; la dette mentionne 8 hits max). Aucun mécanisme d'enrichissement du corpus vectoriel par placements validés/règles MGF détecté dans `src/**/*.ts` ; scripts génériques `src/scripts/indexer.ts`/`enricher.ts` existent mais ne couvrent pas ce besoin. Condition de résolution inchangée (spec d'enrichissement + mesure de pertinence) = décision/spec + implémentation non triviale, pas un fix Cas D. **Statut conservé Active.**
 
 ### `D-MGF-OPENROUTER-RATE-LIMIT` - OpenRouter retire du pool (429/quota inconnu)
 
