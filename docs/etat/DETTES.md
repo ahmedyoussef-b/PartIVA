@@ -1089,6 +1089,7 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** moyen-élevé (refonte multi-fichiers). **Bloquant :** Non (E2.1 est livré, le toggle fonctionne). **Priorité :** non planifiée.
 - **Référence :** `page.tsx` L.225-360 ; `PcbWorkflowBar.tsx` L.30-55 ; `wizard-state.ts` L.109-119.
 - **Leçon :** « un conditionnement de 10 cartes dans un server component n'est pas un ajout local — c'est une refonte de contexte. Le STOP évite de casser la page layout sans vérification runtime. »
+- **Note (2026-12-24, diagnostic factuel) :** Fichiers référencés présents (`src/app/admin/pcb/[projectId]/page.tsx`, `src/components/pcb/PcbWorkflowBar.tsx`, `src/lib/pcb/wizard-state.ts`). Refonte structurelle toujours requise (contexte client + mapping `nextActionId` -> cartes + décision cartes support/workflow) ; décisions préalables non tranchées. Pas de fix Cas D (multi-fichiers, risque régression UI/runtime). **Statut conservé Active — non planifiée.**
 
 ### `D-M2.3-WHATIF-SCOPE` — **Active — cadrage approfondi requis, non planifié** (cadrage tranché 2026-12-11)
 
