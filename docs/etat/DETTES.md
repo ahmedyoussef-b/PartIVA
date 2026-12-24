@@ -672,12 +672,13 @@
 
 ### `D-DELTA-SNAPSHOT-EMPTY-ANSWERS` - M2.2 delta : snapshots v8 globaux sans answers
 
-- **Statut :** Active
+- **Statut :** Résolu (prototype — snapshots v8 bloc alignés sur answers du bloc ; conflicts conservés [] en écriture globale/refresh car CompileConflict sans blockId (évite duplication), delta miss inchangé — 2026-12-24)
 - **Description :** M2.2 : les snapshots `v8` écrits en branche globale stockent `{ block, answers: [], conflicts: [] }` (pas les answers du bloc) ; asymétrie avec la branche delta qui stocke les answers/conflicts retournés par le LLM ciblé. Le delta hit peut donc réutiliser un block raw avec `answers/conflicts` vides, compensé partiellement par `base` (`deltaState.answers`).
 - **Périmètre :** `src/lib/pcb/compile-delta.ts`, `src/app/api/pcb/requirements/compile/route.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** aligner le contenu des snapshots v8 (answers/conflicts par bloc) si le cache bloc doit servir de source d'answers au prochain delta hit.
+- **Note (2026-12-24) :** « Fix (2026-12-24, HEAD f5a4de1) : `compile/route.ts` écrit désormais les snapshots v8 (global compile + refresh delta success) avec `answers` filtrées par bloc (`blockId` + quantity pour blocs 5/7) au lieu de `answers: []`. `conflicts` reste `[]` sur ces écritures (CompileConflict n'a pas de blockId ; éviter duplication sur hits multi-blocs) ; le chemin delta miss continue de stocker `answers/conflicts` du LLM ciblé. Test ajouté (global compile => snapshots v8 bloc 5/7 contiennent answers non vides du bloc). Vérification : 19/19 tests route compile verts, tsc/lint EXIT 0. Réouvrir si un consommateur exige des conflicts par bloc dans les snapshots v8. »
 
 ---
 
