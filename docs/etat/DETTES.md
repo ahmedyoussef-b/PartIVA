@@ -545,6 +545,7 @@
 - **Bloquant :** Non.
 - **Condition de résolution :** durée mesurée < 60 % du budget sur 3 runs consécutifs, ou décision documentée d'augmenter le budget (nouvelle entrée `DECISIONS.md`).
 - **Réf. :** P6.1a-ii (2026-11-17).
+- **Note (2026-12-24, diagnostic factuel) :** `playwright.config.ts` présent (`webServer.timeout: 1_200_000` ms actuellement ; la dette mentionne 600 s — écart factuel à noter). `e2e/pcb/` contient 28 specs `*.spec.ts`. Aucune mesure de durée `--project=pcb` (3 runs consécutifs) effectuée ici (surveillance/env). Condition de résolution inchangée (mesure < 60% budget sur 3 runs, ou décision DECISIONS.md). **Statut conservé Active (surveillance).**
 
 ---
 
