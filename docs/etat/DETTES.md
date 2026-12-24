@@ -1138,6 +1138,7 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** moyen. **Bloquant :** Non. **Priorité :** optionnelle, non planifiée.
 - **Référence :** `src/lib/rag/` (11 fichiers) ; `src/lib/pcb/drc.ts` L.77-87 ; `C:\Users\pc\AppData\Roaming\PartIVA\pcb-work\*\*.drc.json` (8 rapports).
 - **Leçon :** « un RAG sans corrections validées ne peut proposer que des diagnostics — ne pas promettre la correction automatique. »
+- **Note (2026-12-24, diagnostic factuel) :** Code RAG présent (`src/lib/rag/` = 30 fichiers). Aucune route `src/app/api/pcb/drc/diagnose` trouvée (dossier `src/app/api/pcb/drc` absent). Les 3 décisions préalables listées (client embedding, route API diagnose, UI) restent non tranchées ; aucun besoin métier documenté. Pas de fix Cas D sans décision produit. **Statut conservé Active — optionnelle, non planifiée.** Déblocage : documenter le besoin métier puis trancher les 3 décisions avant tout code.
 
 ---
 
