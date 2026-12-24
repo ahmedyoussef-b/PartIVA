@@ -477,13 +477,197 @@ describe('M2.2 cache-delta route integration', () => {
     const answers10 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }];
     const res2 = await POST(reqWithAnswers(answers10));
     expect(res2.status).toBe(200);
-    const body2 = await res2.json() as { suspectLinks: Array<Record<string, unknown>>; answers: Array<Record<string, unknown>>; [k: string]: unknown };
+    const body2 = await res2.json() as { suspectLinks: Array<Record<string, unknown>>; answers: Array<Record<string, unknown>>; deltaFallback?: boolean; [k: string]: unknown };
+    expect(body2.deltaFallback).toBeUndefined();
     expect(callGroq).toHaveBeenCalledTimes(2);
     expect(body2.compiled).toContain('Quantité: 10');
     expect(body2.compiled).toContain('Budget: 10 DT');
     expect(body2.compiled).toContain('### Bloc 1 - Contexte d\'usage');
     expect(body2.compiled).toContain('### Bloc 6 - Qualité');
   });
+
+  it('compile global normal (sans etat delta) => deltaFallback absent', async () => {
+    callGroq.mockResolvedValueOnce({
+      content: JSON.stringify({
+        compiled: '### Bloc 1 - Contexte d\'usage\n**Extrait client :**\n- test\n**Propositions ingenieur (a valider) :**\n- proposition',
+        answers: [],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+
+    const res = await POST(reqWithAnswers([]));
+    expect(res.status).toBe(200);
+    const body = await res.json() as { deltaFallback?: boolean; compiled: string };
+    expect(body.deltaFallback).toBeUndefined();
+    expect(body.compiled).toContain('Bloc 1');
+  });
+
+  it('delta reussi (pas de fallback) => deltaFallback absent', async () => {
+    // reuse the first test's pattern: first compile then delta success
+    const store = new Map<string, unknown>();
+    getCache.mockImplementation(async (key: string) => store.get(key) ?? null);
+    setCache.mockImplementation(async (key: string, value: unknown) => { store.set(key, value); });
+
+    const globalCompiled = [
+      "### Bloc 1 - Contexte d'usage",
+      "**Extrait client :**",
+      "- Usage: clignotant",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 2 - Fonctionnel",
+      "**Extrait client :**",
+      "- Fonction: LED",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 3 - Electronique",
+      "**Extrait client :**",
+      "- 5V",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 4 - Mecanique",
+      "**Extrait client :**",
+      "- Non renseigne par le client",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 5 - Fabrication",
+      "**Extrait client :**",
+      "- Quantite: 100",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 6 - Qualite",
+      "**Extrait client :**",
+      "- Non renseigne par le client",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 7 - Cout",
+      "**Extrait client :**",
+      "- Budget: 100 DT",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+    ].join('\n');
+
+    callGroq.mockResolvedValueOnce({
+      content: JSON.stringify({
+        compiled: globalCompiled,
+        answers: [
+          { blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' },
+          { blockId: 'manufacturing', questionId: 'budget', answer: '100 DT', status: 'proposed' },
+        ],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+
+    const answers100 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
+    const res1 = await POST(reqWithAnswers(answers100));
+    expect(res1.status).toBe(200);
+    const body1 = await res1.json() as { deltaFallback?: boolean };
+    expect(body1.deltaFallback).toBeUndefined();
+  });
+
+  it('deltaFailed (bloc manquant/malformed) => deltaFallback:true et fallback global conserve le resultat', async () => {
+    const store = new Map<string, unknown>();
+    getCache.mockImplementation(async (key: string) => store.get(key) ?? null);
+    setCache.mockImplementation(async (key: string, value: unknown) => { store.set(key, value); });
+
+    const globalCompiled = [
+      "### Bloc 1 - Contexte d'usage",
+      "**Extrait client :**",
+      "- Usage: clignotant",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 2 - Fonctionnel",
+      "**Extrait client :**",
+      "- Fonction: LED",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 3 - Electronique",
+      "**Extrait client :**",
+      "- 5V",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 4 - Mecanique",
+      "**Extrait client :**",
+      "- Non renseigne par le client",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 5 - Fabrication",
+      "**Extrait client :**",
+      "- Quantite: 100",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 6 - Qualite",
+      "**Extrait client :**",
+      "- Non renseigne par le client",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+      "",
+      "### Bloc 7 - Cout",
+      "**Extrait client :**",
+      "- Budget: 100 DT",
+      "**Propositions ingenieur (a valider) :**",
+      "- proposition",
+    ].join('\n');
+
+    callGroq.mockResolvedValueOnce({
+      content: JSON.stringify({
+        compiled: globalCompiled,
+        answers: [
+          { blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' },
+          { blockId: 'manufacturing', questionId: 'budget', answer: '100 DT', status: 'proposed' },
+        ],
+        conflicts: [],
+      }),
+      model: 'test-model',
+    });
+
+    const answers100 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '100', status: 'proposed' }];
+    const res1 = await POST(reqWithAnswers(answers100));
+    expect(res1.status).toBe(200);
+    const body1 = await res1.json() as { deltaFallback?: boolean; compiled: string };
+    expect(body1.deltaFallback).toBeUndefined();
+
+    // second compile: quantity changed => delta path, but block 5 returns malformed (no block) => deltaFailed
+    callGroq.mockReset();
+    callGroq
+      .mockResolvedValueOnce({
+        content: JSON.stringify({ answers: [], conflicts: [] }), // missing block => deltaFailed
+        model: 'test-model',
+      })
+      .mockResolvedValueOnce({
+        content: JSON.stringify({
+          compiled: globalCompiled.replace('Quantite: 100', 'Quantite: 10').replace('Budget: 100 DT', 'Budget: 10 DT'),
+          answers: [
+            { blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' },
+            { blockId: 'manufacturing', questionId: 'budget', answer: '10 DT', status: 'proposed' },
+          ],
+          conflicts: [],
+        }),
+        model: 'test-model',
+      });
+
+    const answers10 = [{ blockId: 'manufacturing', questionId: 'quantity', answer: '10', status: 'proposed' }];
+    const res2 = await POST(reqWithAnswers(answers10));
+    expect(res2.status).toBe(200);
+    const body2 = await res2.json() as { deltaFallback?: boolean; compiled: string };
+    expect(body2.deltaFallback).toBe(true);
+    expect(body2.compiled).toContain('Quantite: 10');
+    expect(body2.compiled).toContain('Budget: 10 DT');
+    expect(callGroq).toHaveBeenCalledTimes(2); // 1 failed block + 1 global fallback
+  });
+
 });
 
 describe('M2.4 cross-block contradictions integration', () => {

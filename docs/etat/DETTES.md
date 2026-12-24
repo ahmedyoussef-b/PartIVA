@@ -650,12 +650,13 @@
 
 ### `D-DELTA-FALLBACK-WARN` - M2.2 delta : fallback non exposé au client
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — `deltaFallback` exposé dans `CompileResult`, warning serveur `console.warn` conservé, fallback global inchangé, tests de non-régression verts — 2026-12-24)
 - **Description :** M2.2 : en cas de `deltaFailed` (bloc manquant/malformed), la route logge `console.warn` et bascule en compile global, mais ne remonte pas la raison dans `CompileResult`.
 - **Périmètre :** `src/app/api/pcb/requirements/compile/route.ts`.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** exposer `deltaFallback?: boolean` (ou raison) dans la réponse si l'UX/observabilité le demande.
+- **Note (2026-12-24) :** « Fix (2026-12-24, HEAD 147b96c) : `deltaFallback?: boolean` ajouté dans le type `CompileResult` et exposé dans la réponse de `compile/route.ts` (`true` quand `deltaFailed`, absent/`false` sinon). Warning serveur `console.warn('[PCB:COMPILE] Delta failed, fallback global')` conservé. Fallback global inchangé (comportement fonctionnel identique hors exposition du flag). Tests de non-régression ajoutés (3 cas : `deltaFailed=true` → `deltaFallback: true`, `deltaFailed=false` → `deltaFallback` absent/`false`, fallback global inchangé). Vérification : tests verts, typecheck/lint EXIT 0. Requalifiée Résolu (limitation acceptée / prototype). Réouvrir si l'UX/observabilité demande une raison détaillée (`deltaFallbackReason`) ou si le flag n'est plus exploitable. »
 
 ---
 

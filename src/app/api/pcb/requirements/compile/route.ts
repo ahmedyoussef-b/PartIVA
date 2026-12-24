@@ -31,6 +31,7 @@ interface CompileResult {
   needsReview: boolean;
   count: number;
   answersSnapshot?: RequirementAnswer[];
+  deltaFallback?: boolean;
 }
 
 type CompileResultWithSuspects = CompileResult & { suspectLinks: SuspectLink[] };
@@ -356,6 +357,7 @@ export async function POST(req: Request) {
     let answers: RequirementAnswer[] = [];
     let rawConflicts: unknown = [];
 
+    let deltaFallback = false;
     const canDelta = !!deltaInit && impactedBlocks.length > 0 && typeof deltaState?.compiled === 'string' && deltaState.compiled.trim();
     if (canDelta) {
       console.info('[PCB:COMPILE] Delta path blocks=', impactedBlocks.join(','));
@@ -403,6 +405,7 @@ export async function POST(req: Request) {
       if (deltaFailed) {
         // fallback to global
         console.warn('[PCB:COMPILE] Delta failed, fallback global');
+        deltaFallback = true;
         compiled = '';
       } else {
         // merge: base = previous delta/global answers, override with block answers
@@ -489,6 +492,7 @@ export async function POST(req: Request) {
       needsReview,
       count: finalAnswers.length,
       answersSnapshot: userAnswers,
+      ...(deltaFallback ? { deltaFallback: true } : {}),
     };
 
     // Une compilation à revoir n'est pas mise en cache : l'utilisateur va la
