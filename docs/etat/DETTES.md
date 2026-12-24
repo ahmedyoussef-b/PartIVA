@@ -858,8 +858,9 @@ Aucune dette critique active au 2026-11-22 : les deux dettes critiques du Fast-T
 ### `D-C9-AMBER-TOKEN` — Tokens amber introduits pour l'état warning
 
 - **Date :** 2026-12-10
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale : prémisse "amber isolé" obsolète, amber déjà utilisé dans plusieurs composants PCB ; formalisation charte couleur = décision produit hors périmètre — 2026-12-24)
 - **Description :** `BoardHealthBadges.tsx` introduit les tokens `text-amber-700` / `border-amber-500/30` / `bg-amber-500/15` pour l'état `warning`, alors qu'aucun composant PCB existant n'utilisait `amber` (`PcbPipelineStepper.tsx` : `emerald` + `red` uniquement). Décision de style assumée (aucun token existant ne couvre `warning`), à aligner si une charte couleur PCB est formalisée.
+- **Note (2026-12-24, diagnostic factuel) :** `BoardHealthBadges.tsx` utilise toujours `amber` (warning). Recherche `src/components/pcb/*.tsx` montre un usage amber répandu (BoardDesignComparisonPanel, CompliancePanel, ComponentSourcingPanel, NetlistEditorModal, Pcb3DViewer, PcbCanvas, PcbWizard, BoardHealthBadges) — la prémisse d'introduction isolée n'est plus vraie. Aucune charte couleur PCB formalisée trouvée, mais ce point est une décision produit/design, pas un écart code actionnable. Réouvrir si une charte impose un token sémantique warning dédié.
 
 ### `D-C9-MAPPING-FOOTPRINT` — Mapping footprint erroné dans `/health`
 
