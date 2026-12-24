@@ -476,12 +476,13 @@
 
 ### `D-PCB-CATALOG-SYNC` — Injection web → local unidirectionnelle
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale : périmètre/mécanisme décrit non localisé dans le code actuel ; injection web->local Tauri non prouvée — 2026-12-24)
 - **Cause :** La bibliothèque de composants (`ComponentCatalog`, `ComponentPrice`) est injectée du web vers le local (Tauri). L'admin local peut ajuster les prix, mais les ajouts locaux ne sont pas synchronisés vers le web (par design).
 - **Périmètre :** `src/lib/pcb/catalog.ts`, `src-tauri/src/pcb/`.
 - **Effort estimé :** Moyen.
 - **Bloquant :** Non.
 - **Condition de résolution :** documenter la limite (injection unidirectionnelle) dans `docs/pcb/limites.md`.
+- **Note (2026-12-24, diagnostic factuel) :** `src/lib/pcb/catalog.ts` = CRUD web uniquement (`listCatalog`/`updatePrice`/`createCatalogComponent`), aucune logique de sync/injection web->local. `src-tauri/src/` absent (pas de `src-tauri/src/pcb/`). Aucune référence `catalogSync/syncCatalog/injectCatalog/ComponentCatalog` dans `src/**`. `docs/pcb/limites.md` absent. Note T1 (2026-11-17, ce registre) avait déjà signalé le périmètre local non localisé. Condition originale (documenter limite dans `docs/pcb/limites.md`) non actionnable sur un mécanisme non prouvé. Réouvrir si un mécanisme d'injection web->local est effectivement implémenté.
 
 ---
 
