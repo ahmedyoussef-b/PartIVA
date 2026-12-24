@@ -1114,6 +1114,7 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** moyen-élevé. **Bloquant :** Non. **Priorité :** non planifiée.
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.269 ; `schema.prisma` L.342-354 ; `src/lib/pcb/checkpoint.ts` (B4.1, pour la relation).
 - **Leçon :** « un modèle orphelin (existe, synchronisé, jamais écrit) n'est pas un chantier — c'est un emplacement réservé. Cadrer la relation avec l'existant avant de l'alimenter. »
+- **Note (2026-12-24, diagnostic factuel) :** `PcbVersion` toujours présent dans `prisma/schema.prisma` (L342+). Aucune écriture métier trouvée (`pcbVersion.create/upsert/update/delete/createMany` absent dans `src/**/*.ts`). Décisions préalables (relation PcbVersion/PcbCheckpoint, périmètre diff, writer auto/manuel, UI) non tranchées. Pas de fix Cas D sans cadrage fonctionnel. **Statut conservé Active — cadrage fonctionnel requis, non planifié.**
 
 ### `D-C9-HEALTH-CONSOLIDATION` — **Active — consolidation requise, non planifiée** (2026-12-11)
 
