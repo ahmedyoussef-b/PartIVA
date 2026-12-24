@@ -1077,6 +1077,7 @@ CREATE TABLE "rules" ( ... );
 - **Effort :** moyen (1 fichier de plus, contrat modifié). **Bloquant :** Non. **Priorité :** reportée.
 - **Référence :** `src/components/pcb/ComponentSourcingPanel.tsx` L.20-28, L.232-236 ; `src/lib/pcb/sourcing-engine.ts` L.78 ; `src/app/api/pcb/requirements/source-components/route.ts`.
 - **Leçon :** « un badge qui dépend d'une donnée non transmise par le contrat API est un chantier de contrat, pas un chantier UI — le STOP avant écriture évite de coder à l'aveugle. »
+- **Note (2026-12-24, diagnostic factuel) :** Fichiers référencés présents (`ComponentSourcingPanel.tsx`, `source-components/route.ts`, `sourcing-engine.ts`). Contrat/choix produit toujours non tranché (enrichir `source-components` avec `stock` vs fetch dédié vs reporter à E5) ; aucune condition de déclenchement documentée (besoin badge stock / implémentation E5). Pas de fix Cas D sans décision de contrat. **Statut conservé Active — reportée.**
 
 ### `D-E2.2-CONTEXT-REFACTOR` — **Active — non planifiée** (2026-12-12)
 
