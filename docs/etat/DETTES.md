@@ -1456,9 +1456,10 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-UI-REJET-COMPOSANT-NON-TRAITE` - Rejet d'une composante non specifie
 
 - **Severite :** Basse
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — dette stale : bouton « Rejeter » de carte composant non trouvé dans le code actuel — 2026-12-24)
 - **Cause (2026-12-14) :** le bouton « Rejeter » d'une carte composant est actif mais son comportement n'est ni specifie ni couvert par la sequence de test (que devient DESIGN1 ? la composante est-elle retiree de la netlist ? le compteur `8 comp.` passe-t-il a 7 ? le flux MGF est-il bloque tant qu'une composante est rejetee ?).
 - **Condition de resolution :** specifier le comportement (chantier UI dedie ou Chantier 6 Phase D) puis tester.
+- **Note (2026-12-24, diagnostic factuel) :** Recherche `Rejeter/reject/rejet` dans `src/components/pcb/**/*.tsx` = aucun résultat ; dans `src/**/*.ts(x)` seules occurrences non liées = `src/i18n/fr.ts` (`rejected: 'Refusée'`) et `src/schemas/request.ts` (`'rejected'`, domaine demandes). Le bouton décrit (2026-12-14) n'est pas présent dans le code actuel. Réouvrir si un bouton de rejet composant est réintroduit et nécessite une spec comportementale.
 
 ### `D-UI-RESET-INCOMPLET` - Reset UI partiel (localStorage vs data/pcb-flux)
 
