@@ -109,15 +109,16 @@
 - **Observation (2026-12-22, HEAD 498f20a) :** 2 runs complets `npx vitest run` après ajout outillage test UI (jsdom + RTL + config vitest tsx, PR #483) — 133-136/138 files pass, 1065-1068/1071 tests pass. Échecs = `TestTimeoutError: Test timed out in 5000ms` sur tests route (`src/app/api/pcb/...route.test.ts`), ensemble différent à chaque run (flaky sous charge, 138 workers). Aucun échec lié à jsdom/RTL/setup (badge test isolé 2/2 vert). Flaky préexistant, non causé par la config outillage. À traiter dans un prompt code dédié (timeout config ou isolation) si décision coordinateur.
 - **Fix flaky timeout + régression mock + T1 overlap (2026-12-22, HEAD 796e236) :** `vitest.config.ts` — `testTimeout: 30000` + `maxWorkers: 4` (timeouts 5000ms flaky supprimés ; config outillage UI PR #483 conservée). Mock `src/app/api/pcb/requirements/nets-only/route.test.ts` complété (`pcbNet.findMany` ajouté) — régression liée à PR #482 (merge conservateur) corrigée (3/3 verts). T1 overlap `src/lib/pcb/place-component.test.ts` (cas E5) : assertion corrigée (test-only) — l’ancienne assertion hardcodait bbox 5.2x5.2 alors que le resolver réel retourne 7.1x3.0mm pour `C_Disc_D5.0mm_W2.5mm_P5.00mm` ; `boxesOverlap` réel confirme absence d’overlap pour la position retournée (52.31,42.19). Aucun code fonctionnel modifié. 2 runs complets `npx vitest run` après fix : run 1 = 139 passed (139 files) / 1073 passed (1073 tests), 0 échec (96.56s) ; run 2 = 139 passed / 1073 passed, 0 échec (77.92s). Statut : **Résolu (limitation acceptée / prototype)**.
 
-### `D-V8-TAURI-SIDECAR-RELANCE` — Relance de la décision sidecar abandonnée (E9-R7)
+### `D-V8-TAURI-SIDECAR-RELANCE` - Relance de la décision sidecar abandonnée (E9-R7)
 
-- **Statut :** Active
-- **Cause :** `docs/TAURI_SIDECAR_ARCHITECTURE.md` (proposition non actée, amendée en P2.1) consigne un audit @216ed3e et 5 bloquants B1→B5 pour l'architecture sidecar — architecture dont la décision `D-E9-R6-2` a été **close en E9-R7 par abandon** (`docs/archive/DEBT.md` l.111, `docs/archive/CONTEXT.md` l.16-17/45). Le doc ne rouvre pas la décision ; il la **relance** sans arbitrage.
-- **Périmètre :** `docs/TAURI_SIDECAR_ARCHITECTURE.md` + arbitrage coordinateur (rouvrir E9-R7 ou classer sans suite).
-- **Effort estimé :** Faible (arbitrage) à Moyen (si réouverture).
+- **Statut :** Résolu (supersédé par décision (ar)/(as) + V8-D-14)
+- **Cause :** `D-E9-R6-2` (sidecar non supporté, close en E9-R7 par abandon) a été **supersédée** par les décisions postérieures : `(ar)` 2026-11-17 (Desktop Tauri = sidecar connecté, option h), `(as)` (Desktop Tauri = sidecar connecté + auth réelle + KiCad IPC, V8-D-14 close), implémentation présente (`desktop/src-tauri/*`, `desktop/scripts/{dev,build}-server.cjs`, `devUrl localhost:3100`). L'audit B1-B5 du doc `TAURI_SIDECAR_ARCHITECTURE.md` reste conservé comme référence historique (spawn Rust / `externalBin` / port dynamique non retenus dans l'implémentation actuelle par scripts).
+- **Périmètre :** `docs/TAURI_SIDECAR_ARCHITECTURE.md` (conservé, bandeau statut ajouté) ; arbitrage acté par la présente requalification.
+- **Effort estimé :** nul (supersession documentée).
 - **Bloquant :** Non.
-- **Condition de résolution :** arbitrage coordinateur explicite — soit réouverture documentée de `D-E9-R6-2` (nouvelle décision dans `DECISIONS.md`), soit classement sans suite et archivage du doc. Aucune résolution silencieuse.
-- **Réf. :** P2-ETAT-LIEUX-TAURI-SIDECAR (2026-11-17) ; P2.1 (amendement doc).
+- **Condition de résolution :** satisfaite par supersession documentée ((ar)/(as) + V8-D-14) — arbitrage coordinateur acté 2026-12-25 (Option A, exécution directe).
+- **Requalifiée :** 2026-12-25 — Résolu (supersédé).
+- **Réf. :** P2-ETAT-LIEUX-TAURI-SIDECAR (2026-11-17) ; P2.1 (amendement doc) ; (ar) 2026-11-17 ; (as) ; V8-D-14 close.
 
 ---
 
