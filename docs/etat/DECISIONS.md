@@ -1166,3 +1166,19 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
   2. **U+FFFD irrécupérables** (12 dans `DETTES.md`, 1 dans `DECISIONS.md`) : **laissés tel quel** (documenté historique, pas de réécriture silencieuse).
   3. **`ETAT_COURANT.new`** : **laissé tel quel** (statut historique/temp ambigu, hors périmètre).
 - **Impact :** fix ciblé autorisé sur `DETTES.md` (cas par cas) ; U+FFFD et `ETAT_COURANT.new` inchangés.
+
+
+### `(dw)` - Gel layout historique PCB + gate de complétion workflow Layout PCB 1 (2026-12-25)
+
+- **Date :** 2026-12-25
+- **Statut :** ACTÉ (instruction coordinateur)
+- **Contexte :** la page `/admin/pcb/[projectId]` (layout historique) et `/admin/pcb/[projectId]/workflow` (Layout PCB 1, Bloc E) coexistent. Le gel historique est tracé dans le code (`page.tsx` L34-35, 2026-12-12) mais pas formalisé en gouvernance. Axe 2 (cadrage lecture seule, 2026-12-25) a établi que la suppression de l'historique implique une perte fonctionnelle si les surfaces critiques ne sont pas migrées.
+- **Décision :**
+  1. La page layout historique `/admin/pcb/[projectId]` est la **référence gelée** (conservée fonctionnelle, sans suppression). Les évolutions se font dans `/admin/pcb/[projectId]/workflow` (Layout PCB 1, Bloc E).
+  2. **Suppression totale de l'historique** actée uniquement quand le **gate de complétion** est atteint :
+     - (1) smoke E2E `/workflow` vert ;
+     - (2) flux principal `/workflow` vert E2E (CDC → composants → placement MGF → nets → board) ;
+     - (3) **fonctions critiques migrées** (export, compliance, design review/board comparison, sourcing/validation composants dont NetlistEditorModal, proposals) — *liste exacte à trancher par coordinateur* ;
+     - (4) navigation claire sans dépendance implicite à l'historique ;
+     - (5) suppression + mise à jour tests/liens en dernier PR.
+- **Preuve / référence :** Axe 2 cadrage 2026-12-25 ; smoke E2E workflow livré PR #534 (`55dd710`) ; dette traçante `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION`.

@@ -135,6 +135,18 @@
 
 ---
 
+### `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION` - Workflow Layout PCB 1 : gate de complétion et suppression de l'historique
+
+- **Statut :** Active
+- **Cause :** le workflow `/admin/pcb/[projectId]/workflow` (Layout PCB 1, Bloc E) n'a pas atteint le gate de complétion `(dw)` (cf. `DECISIONS.md`). Coexistence de 2 layouts (historique gelé + workflow nouveau). Plusieurs fonctions critiques présentes uniquement dans l'historique (export, compliance, design review/board comparison, sourcing/validation composants dont NetlistEditorModal, proposals) — liste exacte à trancher par coordinateur.
+- **Périmètre :** `src/app/admin/pcb/[projectId]/page.tsx` (historique, à supprimer à terme), `src/app/admin/pcb/[projectId]/workflow/` (cible), specs E2E associées (`e2e/pcb/*`).
+- **Effort estimé :** Moyen-élevé (migration des fonctions critiques + E2E non-régression + suppression + mise à jour liens/tests).
+- **Bloquant :** Non (l'historique reste accessible comme référence).
+- **Condition de résolution :** gate de complétion `(dw)` atteint (5 items), puis suppression historique + mise à jour tests/liens en dernier PR. Smoke E2E `/workflow` déjà livré (PR #534).
+- **Réf. :** `(dw)` ; Axe 2 cadrage 2026-12-25 (lecture ciblée) ; PR #534 (`55dd710`, smoke workflow).
+
+---
+
 ### `D-SESSIONS-P1-P6-NON-INDEXEES` - Sessions historiques absentes de l'index
 
 - **Statut :** Résolu (limitation acceptée / prototype — 2026-12-22)
