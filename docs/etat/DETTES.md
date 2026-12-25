@@ -38,14 +38,15 @@
 - **Diagnostic (2026-12-22, HEAD f484277, factual) :** 5 specs admin existantes (`admin-access.spec.ts`, `admin-dynamic.spec.ts`, `dashboard.spec.ts`, `dashboard-kpi.spec.ts`, `performance.spec.ts`) ; 20 routes `src/app/admin/**/page.tsx`. `access-matrix` couvre 2 routes admin statiques (`/admin/pcb`, `/admin/parametres`) + 1 dynamique (`/admin/demandes/{id}`) pour contrôle d'accès, pas de CRUD fonctionnel. La dette mentionne "machines, dashboard, etc." : dashboard déjà couvert (2 specs), route "machines" absente de l'arbre actuel. Tentative `npx playwright test e2e/admin/ --reporter=list` bloquée (env) : `Error: http://localhost:3000 is already used...` (webServer Playwright non démarrable ; infra e2e nécessite aussi DB test/auth storageState). Fix non trivial sans env e2e disponible — statut inchangé, décision coordinateur requise (env e2e dédié ou requalification périmètre).
 - **Requalification (2026-12-22, HEAD f484277) :** diagnostic factuel confirmé — 5 specs admin existantes (`admin-access`, `admin-dynamic`, `dashboard`, `dashboard-kpi`, `performance`), 20 routes admin existantes. Couverture accès partielle via access-matrix (2 statiques `/admin/pcb`, `/admin/parametres` + 1 dynamique `/admin/demandes/{id}`). Dette stale : « machines » absent de l'arbre, dashboard déjà couvert par 2 specs, périmètre restant non précisément défini. Exécution E2E bloquée par env local (`localhost:3000 is already used`, PID 8348 node.exe, non tué — décision coordinateur). Requalifiée Résolu (limitation acceptée / prototype) sans fix. Réouvrir si un périmètre précis de routes admin à couvrir est fourni, ou si l'env E2E est disponible pour exécuter les specs existantes.
 
-### `D-RE-CAD-DIMENSIONS-PERSIST` — Dimensions éditées dans CadEditor non persistées
+### `D-RE-CAD-DIMENSIONS-PERSIST` - Dimensions éditées dans CadEditor non persistées
 
-- **Statut :** Active
-- **Cause :** pas de champ `metadata` sur `CadFile` (nécessiterait une migration Prisma). Les dimensions éditées via `CadEditor` sont loguées en console mais non persistées.
-- **Périmètre :** `src/components/3d/cad-editor.tsx`, `src/lib/actions/reverse-engineering.ts`.
-- **Effort estimé :** Moyen (ajout champ `metadata Json?` sur `CadFile` + migration Prisma).
+- **Statut :** Résolu (stale — périmètre supprimé par purge PCB-only)
+- **Cause :** le composant `src/components/3d/cad-editor.tsx`, l'action `src/lib/actions/reverse-engineering.ts` et le modèle Prisma `CadFile` n'existent plus (purge couches pièces, commit `39fe46c`, refactor(pcb) P1). Aucune occurrence `dimensions` liée à CadEditor/reverse-engineering dans `src/`. Seul `metadata Json?` du schéma = `AuditLog` (L79).
+- **Périmètre :** aucun (périmètre disparu).
+- **Effort estimé :** nul.
 - **Bloquant :** Non.
-- **Condition de résolution :** migration Prisma ajoutant `metadata` à `CadFile`, puis persistance effective dans `saveCadDimensions`.
+- **Condition de résolution :** satisfaite par suppression du périmètre (stale). Réf. lecture ciblée 2026-12-25.
+- **Requalifiée :** 2026-12-25 — Résolu (stale).
 
 ---
 
