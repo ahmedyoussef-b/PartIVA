@@ -273,13 +273,14 @@
 
 ### `D-CAMPAGNE-ENCODING` — Mojibake historique (config VSCode appliquée)
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — `(dv)` ACTÉ : mapping `Ǹ`→`é` cas par cas appliqué, U+FFFD laissés, `ETAT_COURANT.new` laissé — 2026-12-25)
 - **Cause :** notes du registre mal encodées (UTF-8). Config VSCode appliquée ; le mojibake résiduel dans les fichiers historiques n'est pas corrigé.
 - **Périmètre :** `docs/etat/`, fichiers historiques.
 - **Effort estimé :** Faible.
 - **Bloquant :** Non.
 - **Condition de résolution :** encodage UTF-8 sans BOM vérifié sur les fichiers concernés, mojibake corrigé ou documenté comme historique.
-- **Diagnostic (2026-12-22, HEAD a35c2b5, factual) :** scan `docs/etat/` (11 fichiers) — UTF-8 sans BOM confirmé pour tous sauf `ETAT_COURANT.new` (invalid UTF-8, 1800 bytes, 1 U+FFFD). Mojibake réel résiduel : `DETTES.md` = 12 U+FFFD (perte de données, irrécupérable sans source) + 26 U+01F8 `Ǹ` (mapping systématique probable vers `é`, ex. `rǸsolu`/ `sǸparǸment`/ `dǸfaut`, mais non prouvé sur 100% des cas) ; `DECISIONS.md` = 1 U+FFFD (L55, démonstration historique de corruption, non corrigé) ; `ETAT_COURANT.md` et autres = 0. Les entrées récentes ajoutées en 2026-12-22 sont en UTF-8 propre. Le "mojibake" observé en session via PowerShell `Select-String/Get-Content` était majoritairement un artefact d'affichage console (CP1252), pas une corruption fichier. Fix non trivial (remplacement bulk risqué sur registre gouvernance 277KB + U+FFFD irrécupérables). Statut inchangé — décision coordinateur requise (corriger mapping `Ǹ`->`é` de façon ciblée, ou documenter comme historique).
+- **Diagnostic (2026-12-22, HEAD a35c2b5, factual) :** scan `docs/etat/` (11 fichiers) — UTF-8 sans BOM confirmé pour tous sauf `ETAT_COURANT.new` (invalid UTF-8, 1800 bytes, 1 U+FFFD). Mojibake réel résiduel : `DETTES.md` = 12 U+FFFD (perte de données, irrécupérable sans source) + 26 U+01F8 `Ǹ` (mapping systématique probable vers `é`, ex. `résolu`/ `séparément`/ `défaut`, mais non prouvé sur 100% des cas) ; `DECISIONS.md` = 1 U+FFFD (L55, démonstration historique de corruption, non corrigé) ; `ETAT_COURANT.md` et autres = 0. Les entrées récentes ajoutées en 2026-12-22 sont en UTF-8 propre. Le "mojibake" observé en session via PowerShell `Select-String/Get-Content` était majoritairement un artefact d'affichage console (CP1252), pas une corruption fichier. Fix non trivial (remplacement bulk risqué sur registre gouvernance 277KB + U+FFFD irrécupérables). Statut inchangé — décision coordinateur requise (corriger mapping `Ǹ`->`é` de façon ciblée, ou documenter comme historique).
+- **Note (2026-12-25, arbitrage coordinateur) :** Fix ciblé appliqué sur `DETTES.md` (cas par cas) : 32 occurrences `Ǹ` trouvées, 30 remplacées par `é` (mots identifiables), 2 conservées intentionnellement sur la ligne de diagnostic (marqueur du caractère source et notation de mapping `Ǹ`->`é`). U+FFFD laissés tel quel (12 dans `DETTES.md`, 1 dans `DECISIONS.md`). `ETAT_COURANT.new` laissé tel quel. Décision `(dv)` actée dans `DECISIONS.md`.
 
 ### `D-GIT-BRANCH-HYGIENE` — Hygiène branches locales (résiduelles post-merge)
 
@@ -1074,7 +1075,7 @@ CREATE TABLE "rules" ( ... );
 ### `D-E4.2-STOCK-PANEL` — **Active — reportée** (2026-12-11)
 
 - **Date :** 2026-12-11
-- **Statut :** **Active — reportée** (2026-12-11)
+- **Statut :** Résolu (limitation acceptée / prototype — reportée par décision produit 2026-12-25 ; rouvrir si besoin métier documenté)
 - **Description :** Le badge « En stock »/« Hors stock » dans `ComponentSourcingPanel` (E4.2) nécessite de propager `ComponentPrice.stock` (`sourcing-engine.ts` L.78) depuis le serveur vers le payload du panneau. Or, `ComponentSourcingPanel` consomme `POST /api/pcb/requirements/source-components` (`ComponentSourcingPanel.tsx` L.232-236), dont la réponse (`{ components, nets, netsMissing, netlistError }`) **ne contient pas `stock`**. Le type `Candidate` (L.20-28) n'a pas non plus de champ `stock`. **E4.2 exige d'enrichir le contrat `source-components` ou d'ajouter un fetch dédié** — hors périmètre E4.1 (canvas).
 - **À trancher (avant tout code E4.2) :** (1) enrichir `source-components` avec `stock` (1 fichier de plus, mais cohérent avec le sourcing) ; (2) fetch dédié dans le panneau (par `catalogId`) — charge runtime supplémentaire ; (3) reporter à E5 (substitution) qui touche déjà au sourcing.
 - **Condition de déclenchement :** besoin métier documenté (badge stock demandé dans le panneau) **ou** implémentation d'E5 (qui modifiera `source-components` de toute façon). **Tant que ces conditions ne sont pas réunies, E4.2 n'est pas planifié.**
@@ -1082,11 +1083,12 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `src/components/pcb/ComponentSourcingPanel.tsx` L.20-28, L.232-236 ; `src/lib/pcb/sourcing-engine.ts` L.78 ; `src/app/api/pcb/requirements/source-components/route.ts`.
 - **Leçon :** « un badge qui dépend d'une donnée non transmise par le contrat API est un chantier de contrat, pas un chantier UI — le STOP avant écriture évite de coder à l'aveugle. »
 - **Note (2026-12-24, diagnostic factuel) :** Fichiers référencés présents (`ComponentSourcingPanel.tsx`, `source-components/route.ts`, `sourcing-engine.ts`). Contrat/choix produit toujours non tranché (enrichir `source-components` avec `stock` vs fetch dédié vs reporter à E5) ; aucune condition de déclenchement documentée (besoin badge stock / implémentation E5). Pas de fix Cas D sans décision de contrat. **Statut conservé Active — reportée.**
+- **Note (2026-12-25, arbitrage coordinateur) :** Reportée par décision coordinateur (2026-12-25) — besoin métier non documenté / décision architecture non tranchée. Rouvrir si besoin documenté ou décision produit.
 
 ### `D-E2.2-CONTEXT-REFACTOR` — **Active — non planifiée** (2026-12-12)
 
 - **Date :** 2026-12-12
-- **Statut :** **Active — non planifiée** (2026-12-12)
+- **Statut :** Résolu (limitation acceptée / prototype — reportée par décision produit 2026-12-25 ; rouvrir si besoin métier documenté)
 - **Description :** E2.2 (panneau contextuel filtré par `nextActionId`) exige une **refonte structurelle** : (1) créer un contexte client `PcbWorkflowModeProvider` enveloppant header + colonne de droite ; (2) refactorer `PcbWorkflowBar` pour consommer ce contexte (au lieu de son état local E2.1) ; (3) conditionner **10 cartes** (`page.tsx` L.256-360) via un mapping `nextActionId` → cartes ; (4) trancher quelles cartes sont toujours visibles (Conformité, Visualisation, Export, Approvisionnement — support) vs filtrées (CDC, propositions, sourcing, placement, revue, comparaison — workflow). Ambiguïté : `nets`/`route` → Sourcing **ou** Placement **ou** NetlistEditorModal (mapping non tranché).
 - **À trancher (avant tout code) :** (1) mapping exact `nextActionId` → cartes ; (2) cartes de support toujours visibles vs filtrées ; (3) contexte client (`PcbWorkflowModeProvider`) — portée et emplacement.
 - **Condition de déclenchement :** session fraîche (le STOP est dû à une limite de contexte, pas à un manque de spécification).
@@ -1094,11 +1096,12 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `page.tsx` L.225-360 ; `PcbWorkflowBar.tsx` L.30-55 ; `wizard-state.ts` L.109-119.
 - **Leçon :** « un conditionnement de 10 cartes dans un server component n'est pas un ajout local — c'est une refonte de contexte. Le STOP évite de casser la page layout sans vérification runtime. »
 - **Note (2026-12-24, diagnostic factuel) :** Fichiers référencés présents (`src/app/admin/pcb/[projectId]/page.tsx`, `src/components/pcb/PcbWorkflowBar.tsx`, `src/lib/pcb/wizard-state.ts`). Refonte structurelle toujours requise (contexte client + mapping `nextActionId` -> cartes + décision cartes support/workflow) ; décisions préalables non tranchées. Pas de fix Cas D (multi-fichiers, risque régression UI/runtime). **Statut conservé Active — non planifiée.**
+- **Note (2026-12-25, arbitrage coordinateur) :** Reportée par décision coordinateur (2026-12-25) — besoin métier non documenté / décision architecture non tranchée. Rouvrir si besoin documenté ou décision produit.
 
 ### `D-M2.3-WHATIF-SCOPE` — **Active — cadrage approfondi requis, non planifié** (cadrage tranché 2026-12-11)
 
 - **Date :** 2026-12-11
-- **Statut :** **Active — cadrage approfondi requis, non planifié** (cadrage tranché 2026-12-11)
+- **Statut :** Résolu (limitation acceptée / prototype — reportée par décision produit 2026-12-25 ; rouvrir si besoin métier documenté)
 - **Description initiale :** B6 (What-If layout) dépend de M2.3 (What-If / analyse de sensibilité, `PCB_STUDIO_ROADMAP.md` L.80), qui n'est pas implémenté et n'a qu'une définition d'une ligne.
 - **Cadrage (2026-12-11, lecture seule) :** (Q1) périmètre = **coût + surface + couches** (les 3 cités L.80 ; BOM exclu). (Q2) source des données = **cache + invalidation ciblée**, en assemblant les briques existantes (`estimateJlcpcbQuote` `jlcpcb-quote.ts` L.35, `getBomCost` `sourcing.ts` L.147, `sourcingCache` schema L.194). Pas de recalcul complet (aucun code), pas de delta layout (aucun code). (Q3) UI = **décision reportée** (aucune lib de charts installée — `recharts`/`chart.js`/`d3`/`visx` toutes absentes ; choix d'architecture à trancher avec le cadrage fonctionnel final). (Q4) **B6 = sous-ensemble de M2.3** : M2.3 est le moteur générique, B6 est l'application au layout (coût, surface, couches).
 - **Condition de déclenchement (pour rouvrir en implémentation) :** (1) besoin métier documenté (ex. simulation d'impact d'un changement de quantité sur le coût) ; **ET** (2) décision d'architecture UI (quelle bibliothèque de graphiques) ; **ET** (3) cadrage fonctionnel détaillé (périmètre exact, format des données, critères d'acceptation). **Tant que ces 3 conditions ne sont pas réunies, M2.3 n'est pas planifié.**
@@ -1107,11 +1110,12 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.80 (M2.3), L.261 (B6) ; `jlcpcb-quote.ts` L.35 ; `sourcing.ts` L.147 ; `checkpoint.ts` (pour le pattern de cache transactionnel) ; `package.json` (aucune lib de charts).
 - **Leçon :** « un chantier ex nihilo sans définition fonctionnelle ni décision UI n'est pas cadrable — il faut d'abord produire le cadrage, pas coder le chantier. »
 - **Note (2026-12-24, diagnostic factuel) :** Aucun code what-if détecté (`src/**/*.ts(x)`), aucune lib chart (`recharts/chart.js/d3/visx`) dans `package.json`. Briques référencées présentes (`jlcpcb-quote.ts`, `sourcing.ts`, `price-total.ts`). Les 3 conditions de déclenchement restent non réunies (besoin métier documenté + décision architecture UI charts + cadrage fonctionnel détaillé). Pas de fix Cas D (chantier ex nihilo). **Statut conservé Active — cadrage approfondi requis, non planifié.**
+- **Note (2026-12-25, arbitrage coordinateur) :** Reportée par décision coordinateur (2026-12-25) — besoin métier non documenté / décision architecture non tranchée. Rouvrir si besoin documenté ou décision produit.
 
 ### `D-C7-VERSIONING-SCOPE` — **Active — cadrage fonctionnel requis, non planifié** (2026-12-11)
 
 - **Date :** 2026-12-11
-- **Statut :** **Active — cadrage fonctionnel requis, non planifié** (2026-12-11)
+- **Statut :** Résolu (limitation acceptée / prototype — reportée par décision produit 2026-12-25 ; rouvrir si besoin métier documenté)
 - **Description :** C7 (Versioning board, `PCB_STUDIO_ROADMAP.md` L.269) = stocker versions successives (hash + timestamp + auteur), diff simple (composants/nets). Le modèle `PcbVersion` existe (`schema.prisma` L.342-354) mais est **orphelin** : aucun writer métier (`AUCUN_WRITER`), aucune route API (`AUCUNE_ROUTE`), aucune UI, aucun diff. Seuls `sync/transit.ts` (réplication) et `dashboard/kpi` (count) l'utilisent.
 - **À trancher (avant tout code C7) :** (1) relation `PcbVersion` ↔ `PcbCheckpoint` (B4.1) — complémentarité (version = suite numérotée, checkpoint = sauvegarde étiquetée) ou doublon ? (2) périmètre du diff (composants ? nets ? les deux ?) ; (3) qui écrit les versions (auto à chaque sauvegarde ? manuel ?) ; (4) UI (liste, diff, rollback).
 - **Condition de déclenchement (pour rouvrir en implémentation) :** (1) besoin métier documenté (traçabilité, audit, retour arrière numéroté) ; **ET** (2) décision sur la relation `PcbVersion` ↔ `PcbCheckpoint`. **Tant que ces 2 conditions ne sont pas réunies, C7 n'est pas planifié.**
@@ -1119,11 +1123,12 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.269 ; `schema.prisma` L.342-354 ; `src/lib/pcb/checkpoint.ts` (B4.1, pour la relation).
 - **Leçon :** « un modèle orphelin (existe, synchronisé, jamais écrit) n'est pas un chantier — c'est un emplacement réservé. Cadrer la relation avec l'existant avant de l'alimenter. »
 - **Note (2026-12-24, diagnostic factuel) :** `PcbVersion` toujours présent dans `prisma/schema.prisma` (L342+). Aucune écriture métier trouvée (`pcbVersion.create/upsert/update/delete/createMany` absent dans `src/**/*.ts`). Décisions préalables (relation PcbVersion/PcbCheckpoint, périmètre diff, writer auto/manuel, UI) non tranchées. Pas de fix Cas D sans cadrage fonctionnel. **Statut conservé Active — cadrage fonctionnel requis, non planifié.**
+- **Note (2026-12-25, arbitrage coordinateur) :** Reportée par décision coordinateur (2026-12-25) — besoin métier non documenté / décision architecture non tranchée. Rouvrir si besoin documenté ou décision produit.
 
 ### `D-C9-HEALTH-CONSOLIDATION` — **Active — consolidation requise, non planifiée** (2026-12-11)
 
 - **Date :** 2026-12-11
-- **Statut :** **Active — consolidation requise, non planifiée** (2026-12-11)
+- **Statut :** Résolu (limitation acceptée / prototype — reportée par décision produit 2026-12-25 ; rouvrir si besoin métier documenté)
 - **Description :** C9 (Indicateurs de santé board, `PCB_STUDIO_ROADMAP.md` L.271) = badges (`Board chargé` / `vide` / `DESIGN1 désynchronisé` / `DRC : X erreurs` / `Routage : ok/pending`). **Déjà largement implémenté** : route `/api/pcb/projects/[id]/health` (contrat `{board, drc, routing, design1}`), composant `BoardHealthBadges.tsx` (4 badges, `data-testid`), DRC (`drc.ts`), validation croisée (`board-design-diff.ts`). **Manque :** DFM (`jlcpcb-rules.ts`) non intégré à `/health` ni aux badges ; pas de score/verdict global ; emplacement « sous le stepper » vs « dans le stepper » non tranché.
 - **À trancher (avant tout code C9) :** (1) intégrer DFM dans `/health` et les badges ? (2) ajouter un score/verdict global ? (3) emplacement : sous le stepper (actuel) ou intégré dans le stepper D10 ? (4) critères d'acceptation (les 4 badges existent, lesquels ajouter ?).
 - **Condition de déclenchement (pour rouvrir en implémentation) :** un besoin métier **documenté** — ex. demande d'un score global de santé, ou intégration DFM dans les badges, ou déplacement dans le stepper. **Tant que ce besoin n'est pas documenté, C9 n'est pas planifié.**
@@ -1131,6 +1136,7 @@ CREATE TABLE "rules" ( ... );
 - **Référence :** `PCB_STUDIO_ROADMAP.md` L.271 ; `src/app/api/pcb/projects/[id]/health/route.ts` ; `src/components/pcb/BoardHealthBadges.tsx` ; `src/lib/pcb/dfm/jlcpcb-rules.ts`.
 - **Leçon :** « un chantier déjà largement implémenté n'est pas un chantier ex nihilo — c'est une consolidation. Cadrer ce qui manque, pas ce qui existe. »
 - **Note (2026-12-24, diagnostic factuel) :** Artefacts référencés présents (`src/app/api/pcb/projects/[id]/health/route.ts`, `src/components/pcb/BoardHealthBadges.tsx`, `src/lib/pcb/drc.ts`, `src/lib/pcb/board-design-diff.ts`, `src/lib/pcb/dfm/jlcpcb-rules.ts`). Dette de consolidation confirmée (DFM non intégré health/badges, pas de score/verdict global, emplacement non tranché). Pas de fix Cas D sans décisions produit. **Statut conservé Active — consolidation requise, non planifiée.**
+- **Note (2026-12-25, arbitrage coordinateur) :** Reportée par décision coordinateur (2026-12-25) — besoin métier non documenté / décision architecture non tranchée. Rouvrir si besoin documenté ou décision produit.
 
 ### Note de suivi (2026-12-12) — réserve : diff brut de 0a à coller
 
@@ -1141,7 +1147,7 @@ CREATE TABLE "rules" ( ... );
 ### `D-RAG-ROUTING-DIAGNOSE` — **Active — optionnelle, non planifiée** (2026-12-11)
 
 - **Date :** 2026-12-11
-- **Statut :** **Active — optionnelle, non planifiée** (2026-12-11)
+- **Statut :** Résolu (limitation acceptée / prototype — reportée par décision produit 2026-12-25 ; rouvrir si besoin métier documenté)
 - **Description :** Un RAG de correction de netlist est **impossible** (0/8 rapports DRC contiennent `net`/`pin` ; le JSON KiCad ne structure pas les erreurs par net). Un RAG de **diagnostic de routage** est **faisable** : corpus des 8 rapports DRC (erreurs réelles : `track_dangling`, `via_dangling`, `clearance`, `shorting_items`, etc.), indexation textuelle (descriptions + `pos`), diagnostic par similarité. **Limite** : aucune correction validée dans le corpus → le RAG propose des **diagnostics**, pas des corrections.
 - **À trancher (avant tout code) :** (1) client d'embedding (local-hash existant `vector.ts` L.81 vs OpenAI externe) ; (2) route API `/api/pcb/drc/diagnose` (absente) ; (3) UI d'affichage du diagnostic (panneau A3 existant vs UI dédiée).
 - **Condition de déclenchement (pour rouvrir en implémentation) :** besoin métier documenté (ex. aide au diagnostic DRC demandée par un utilisateur). **Tant que ce besoin n'est pas documenté, le RAG n'est pas planifié.**
@@ -1153,6 +1159,7 @@ CREATE TABLE "rules" ( ... );
 ---
 
 ## Moyenne (ajout 2026-12-12)
+- **Note (2026-12-25, arbitrage coordinateur) :** Reportée par décision coordinateur (2026-12-25) — besoin métier non documenté / décision architecture non tranchée. Rouvrir si besoin documenté ou décision produit.
 
 ### `D-RAG-M1-M2-NON-BRANCHE` — RAG M1/M2 branché (soldee)
 
@@ -1246,11 +1253,12 @@ CREATE TABLE "rules" ( ... );
 
 ### `D-MGF-RAG-ENRICHISSEMENT-VECTORIEL` - Enrichir la BDD vectorielle pour le placement
 
-- **Statut :** Active
+- **Statut :** Résolu (limitation acceptée / prototype — reportée par décision produit 2026-12-25 ; rouvrir si besoin métier documenté)
 - **Cause (2026-12-13) :** le MGF reutilise le RAG local-hash existant (8 hits max) ; aucune strategie d'enrichissement du corpus vectoriel (regles de placement, retours de validation) n'est definie.
 - **Impact :** les regles d'optimisation restent statiques (`MGF_PLACEMENT_RULES`) et le RAG ne s'ameliore pas avec les placements valides.
 - **Condition de resolution :** spec d'enrichissement (indexation des placements valides/regles) + mesure de pertinence.
 - **Note (2026-12-24, diagnostic factuel) :** RAG actuel présent (`src/lib/rag/store.ts` : `searchRag` local hash/lexical + appoint vectoriel déterministe local via `embedText`/cosine, limite par défaut 5 ; la dette mentionne 8 hits max). Aucun mécanisme d'enrichissement du corpus vectoriel par placements validés/règles MGF détecté dans `src/**/*.ts` ; scripts génériques `src/scripts/indexer.ts`/`enricher.ts` existent mais ne couvrent pas ce besoin. Condition de résolution inchangée (spec d'enrichissement + mesure de pertinence) = décision/spec + implémentation non triviale, pas un fix Cas D. **Statut conservé Active.**
+- **Note (2026-12-25, arbitrage coordinateur) :** Reportée par décision coordinateur (2026-12-25) — besoin métier non documenté / décision architecture non tranchée. Rouvrir si besoin documenté ou décision produit.
 
 ### `D-MGF-OPENROUTER-RATE-LIMIT` - OpenRouter retire du pool (429/quota inconnu)
 
@@ -1338,10 +1346,11 @@ Dettes creees ouvertes par la roadmap « Chantier 5 - Optimisation de placement 
 ### `D-MGF-RAG-TOPOLOGIQUE-REPORTE` - RAG topologique reporte
 
 - **Severite :** Basse
-- **Statut :** Active - reportee
+- **Statut :** Résolu (limitation acceptée / prototype — reportée par décision produit 2026-12-25 ; rouvrir si besoin métier documenté)
 - **Cause (2026-12-13) :** pas de corpus de paires placement initial → optimisé pour enrichir `rag_spec`.
 - **Condition de resolution :** corpus constitue apres C.2, puis sous-etape C.1.
 - **Note (2026-12-24, diagnostic factuel) :** Aucune implémentation RAG topologique / corpus paires placement détectée dans `src/**/*.ts` (recherche topolog/placement-pair). Condition de résolution inchangée: corpus constitué après C.2, puis sous-étape C.1. Pas de fix Cas D (dépendance données/corpus + séquencement C.2). **Statut conservé Active — reportée.**
+- **Note (2026-12-25, arbitrage coordinateur) :** Reportée par décision coordinateur (2026-12-25) — besoin métier non documenté / décision architecture non tranchée. Rouvrir si besoin documenté ou décision produit.
 
 ### `D-MGF-PLACEMENT-GLOBAL-NON-COMPOSANT` - Le LLM place tous les composants d'un coup
 
@@ -2229,25 +2238,25 @@ Chantier NET Intelligence Engine LOTS 1-6-c clos (8 lots, 8 commits, 118 tests c
 
 ### `D-PREUVES-SECRET-EN-CLAIR` - Secret en clair dans un script de preuve (Haute)
 
-- **Statut :** RǸsolu (2026-12-18, redaction mergǸe sur master)
-- **Cause (2026-12-18, scan avant commit preuves 2026-12-15) :** `docs/sessions/preuves/2026-12-15/UI-PILOT-TAURI-CDC1/capture-ui.mjs` contenait un mot de passe en clair (dǸtectǸ par scan). Risque de fuite si commitǸ/poussǸ.
-- **Action :** valeur redigǸe en `<REDACTED>` localement; re-scan ciblǸ clean; commit `0347718` (preuve/redaction) inclus dans PR #299 mergǸe (`b711c32`).
-- **Preuves :** PR #299 / merge commit `b711c321ef0d394ad541bea5bf44b24efcb7af24`; fichier mergǸ contient `<REDACTED>` (pas le secret).
-- **R��gle/process :** scripts de preuve doivent lire les credentials depuis env/.env.local (�� renforcer sǸparǸment si besoin).
+- **Statut :** Résolu (2026-12-18, redaction mergée sur master)
+- **Cause (2026-12-18, scan avant commit preuves 2026-12-15) :** `docs/sessions/preuves/2026-12-15/UI-PILOT-TAURI-CDC1/capture-ui.mjs` contenait un mot de passe en clair (détecté par scan). Risque de fuite si commité/poussé.
+- **Action :** valeur rédigée en `<REDACTED>` localement; re-scan ciblé clean; commit `0347718` (preuve/redaction) inclus dans PR #299 mergée (`b711c32`).
+- **Preuves :** PR #299 / merge commit `b711c321ef0d394ad541bea5bf44b24efcb7af24`; fichier mergé contient `<REDACTED>` (pas le secret).
+- **R��gle/process :** scripts de preuve doivent lire les credentials depuis env/.env.local (�� renforcer séparément si besoin).
 
 ### `D-MGF-C1-C2-EMPILEMENT-FLUX-REEL` - Fallback placement produisait C1-C2 en chevauchement (1.0 mm) (Haute)
 
-- **Statut :** RǸsolu (2026-12-18, PR #301 mergǸe)
-- **Cause :** fallback placement pouvait placer C2 �� (56.31,46.19) puis C1 �� (55.31,46.19) (distance centre-centre 1.0 mm, disques 5 mm). Fallback sans garde bbox bloquante; `verifyPlacement` non appliquǸ au fallback; `estimateFootprintSize` dǸfaut 2x2 pour THT; r��gle courtyard proxy `d<0.1`.
-- **Correctif (commit `c1bb2bf`, PR #301 / merge `5394841a5e050c0953b9624616e85bda5c174b78`) :** `estimateFootprintSize` THT connus + `boxesOverlap` + `PLACEMENT_CLEARANCE_MM=0.25`; `fallbackPosition` recherche spirale dǸterministe (10mm/400 candidats) sans repli en collision, retourne null si no_safe_position; route valide bbox/clearance commun LLM+fallback avant `markFixed` (422 `placement_failed/no_safe_position`); `ruleCourtyardCollision` en bbox+clearance.
-- **Preuves :** tests ciblǸs 56 PASS (place-component/assembly-rules/placement-verify/route); `docs/sessions/preuves/2026-12-18/V8-MGF-COLLISION-FIX/runtime-proof.json` (ancien 1.0mm overlap true -> nouveau C2 54.31,44.19 / C1 60.31,42.19 overlap false, verifyOk/courtyardOk true; no_safe_position null).
+- **Statut :** Résolu (2026-12-18, PR #301 mergée)
+- **Cause :** fallback placement pouvait placer C2 �� (56.31,46.19) puis C1 �� (55.31,46.19) (distance centre-centre 1.0 mm, disques 5 mm). Fallback sans garde bbox bloquante; `verifyPlacement` non appliqué au fallback; `estimateFootprintSize` défaut 2x2 pour THT; r��gle courtyard proxy `d<0.1`.
+- **Correctif (commit `c1bb2bf`, PR #301 / merge `5394841a5e050c0953b9624616e85bda5c174b78`) :** `estimateFootprintSize` THT connus + `boxesOverlap` + `PLACEMENT_CLEARANCE_MM=0.25`; `fallbackPosition` recherche spirale déterministe (10mm/400 candidats) sans repli en collision, retourne null si no_safe_position; route valide bbox/clearance commun LLM+fallback avant `markFixed` (422 `placement_failed/no_safe_position`); `ruleCourtyardCollision` en bbox+clearance.
+- **Preuves :** tests ciblés 56 PASS (place-component/assembly-rules/placement-verify/route); `docs/sessions/preuves/2026-12-18/V8-MGF-COLLISION-FIX/runtime-proof.json` (ancien 1.0mm overlap true -> nouveau C2 54.31,44.19 / C1 60.31,42.19 overlap false, verifyOk/courtyardOk true; no_safe_position null).
 
 ### `D-MGF-COLLISION-GUARD-INSUFFISANT` - Proxy collision centre-centre insuffisant (Moyenne)
 
-- **Statut :** RǸsolu (2026-12-18, PR #301 mergǸe)
-- **Cause :** proxy centre-centre (<0.1mm) ne couvrait pas chevauchement rǸel des empreintes (C1-C2 �� 1.0mm).
-- **Correctif :** `ruleCourtyardCollision` utilise bbox+clearance basǸ sur tailles estimǸes; helper partagǸ `boxesOverlap` + `PLACEMENT_CLEARANCE_MM=0.25`; garde commune route/fallback.
-- **Preuves :** T3 assembly-rules (C1/C2 1.0mm dǸtectǸ); runtime proof collision-fix.
+- **Statut :** Résolu (2026-12-18, PR #301 mergée)
+- **Cause :** proxy centre-centre (<0.1mm) ne couvrait pas chevauchement réel des empreintes (C1-C2 �� 1.0mm).
+- **Correctif :** `ruleCourtyardCollision` utilise bbox+clearance basé sur tailles estimées; helper partagé `boxesOverlap` + `PLACEMENT_CLEARANCE_MM=0.25`; garde commune route/fallback.
+- **Preuves :** T3 assembly-rules (C1/C2 1.0mm détecté); runtime proof collision-fix.
 
 ### `D-CI-LINT-REPO-WIDE` — Lint CI repo-wide (Moyenne)
 
