@@ -105,7 +105,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run start',
     url: 'http://localhost:3000',
-    reuseExistingServer: false,
+    reuseExistingServer: process.env.PW_REUSE_SERVER === '1',
     stdout: 'pipe',
     stderr: 'pipe',
     // 1_200_000 : ce disque dépasse systématiquement 10 min de build (mesuré 2 fois
