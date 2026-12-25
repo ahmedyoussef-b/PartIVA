@@ -1182,3 +1182,5 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
      - (4) navigation claire sans dépendance implicite à l'historique ;
      - (5) suppression + mise à jour tests/liens en dernier PR.
 - **Preuve / référence :** Axe 2 cadrage 2026-12-25 ; smoke E2E workflow livré PR #534 (`55dd710`) ; dette traçante `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION`.
+
+- **Arbitrage 2026-12-25 (reporté) :** (dw) formalisé (PR #535) ; application au main flow et aux migrations critiques reste en attente d'arbitrage coordinateur (liste exacte des fonctions critiques à migrer avant suppression historique non tranchée). Aucun déblocage code dans cette session.

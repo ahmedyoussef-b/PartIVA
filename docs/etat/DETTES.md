@@ -130,6 +130,7 @@
 - **Effort estimé :** Moyen (fiabiliser `.auth/*.json` + rejeu complet + mesure durée).
 - **Bloquant :** Non pour la gate CI (`e2e` = `workflow_dispatch`) ; Oui pour toute preuve de non-régression PCB.
 - **Condition de résolution :** run complet vert (530/530, durée mesurée) avec artefacts `test-results/` vides ou absents pour chaque spec `e2e/pcb/`. Recoupe `D-E2E-PREEXISTANT-FAILURES` (même famille de cause : harness/auth), sans fusion (périmètres distincts : `e2e/pcb/` vs `e2e/`).
+- **Arbitrage doc (2026-12-25) :** requalification documentaire (pas résolution). Périmètre explicite = full PCB E2E (`e2e/pcb/**`, 28 specs / 67 tests au comptage 2026-12-25) ; `workflow-smoke.spec.ts` vert (10/10, PR #536) mais ne clôt pas le full PCB. Déblocage = session dédiée E2E full PCB avec Docker/DB disponible + arbitrage coordinateur sur specs à réécrire/stabiliser (cf. `D-E2E-PREEXISTANT-FAILURES`, `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED`).
 - **Fait nouveau (alignement doc 2026-12-25, lecture ciblée) :** périmètre factuel actuel : `e2e/pcb/` contient **28 specs** (la dette mentionnait 27), **67 tests** au total (comptage `^\s*test(`), **1 skip/fixme** (`catalog.spec.ts`). Projet Playwright `pcb` configuré (`playwright.config.ts` : `testDir ./e2e/pcb`, `storageState .auth/admin.json`, `dependencies: ['setup']`, `retries: 1`, `webServer.timeout: 1_200_000`). `.auth/` local contient `admin.json`, `user.json`, `viewer.json`, `ids.json` (horodatés 2026-12-11 / 2026-12-02) — présence ≠ validité/session exploitable. Specs modifiées depuis 2026-11-17 (ex. `editor-smoke.spec.ts`, `d40a1d1` « réécrit les 18 tests PCB obsolètes », `17cc42c` « C8 tests E2E éditeur smoke + timeout webServer 20 min »). **Statut Active conservé :** aucune preuve de run vert complet n'est fournie ; la condition de résolution écrite (« run complet vert 530/530, durée mesurée ») reste plus large que `--project=pcb` ; la vérification exige un run E2E réel + DB test (Docker/Postgres) + build, **non vérifiable localement**. Aucun bug code identifié par la lecture ; le blocage reste **preuve runtime + env/harness**. Toute reformulation de la condition de clôture (p. ex. cibler `--project=pcb` vert) nécessiterait un arbitrage coordinateur explicite, non acté à date.
 - **Réf. :** P5-ETAT-LIEUX-CARTOGRAPHIE (2026-11-17) ; P5.1a (`DECISIONS.md` §14).
 
@@ -160,6 +161,18 @@
 - **Condition de résolution :** patch spec aligné sur gates réels (status DB forcé + composant DB minimal) + rerun ciblé vert (10/10). Pas de modification code applicatif.
 - **Résolution (2026-12-25) :** PR #536 mergée (merge commit `395d217`, HEAD master). Setup spec aligné sur gates réels : `createValidatedProject` force `pcbProject.status=requirements_validated` en DB (cdc-gate) ; `createProjectWithBoard` crée 1 `PcbComponent` DB minimal (projectId/reference/name/footprint) pour `componentsCount > 0`. Rerun ciblé vert : 10/10 passed (54.8s), E2E_EXIT_CODE=0, LAST_RUN_JSON passed/failedTests=[] (2026-12-25 15:36:10, HEAD `8446749`). Commentaire preuve PR #536 #issuecomment-8068890863.
 - **Réf. :** run échec 2026-12-25 08:37:19 (8p/2f, 94.25s, log `partiva-next-start-20261225-083719.log`) ; PR #536 `395d217`.
+
+
+### `D-E2E-LOTB-TRACES-FRAICHES` — Lot B E2E : preuves runtime fraîches manquantes
+
+- **Statut :** Active (reportée — environnement + arbitrage périmètre)
+- **Sévérité :** Moyenne
+- **Cause :** lot B E2E (fresh traces/repro) non exécuté : `design-review-ui` (2), `export-ui` (2), `form-submit` (1), `similar-projects` (1), `visual-comparison` (4), `requirements` (1, même famille possible que `form-submit`). Aucun run/trace fraîche fourni dans cette session.
+- **Périmètre :** specs `e2e/pcb/` concernées (liste ci-dessus) ; dépend de DB/Docker test + serveur E2E.
+- **Effort estimé :** Moyen.
+- **Bloquant :** Non (workflow-smoke vert ; full PCB non vert).
+- **Condition de résolution :** rejets ciblés avec preuves brutes (traces/logs) par spec, puis fix ou requalification par spec selon preuve. Arbitrage coordinateur requis sur périmètre/priorité.
+- **Réf. :** arbitrage doc 2026-12-25 (session E2E-WORKFLOW-SMOKE-FIX close).
 
 ---
 
@@ -567,6 +580,7 @@
 - **Réf. :** P6.1a-ii (2026-11-17).
 - **Note (2026-12-24, diagnostic factuel) :** `e2e/pcb/catalog.spec.ts` contient toujours le garde `if (count === 0) test.skip()` sur l'action « éditer prix ». `src/components/pcb/CatalogTable.tsx` expose un bouton « éditer prix » et `src/lib/pcb/catalog.ts` expose `updatePrice()`, mais la page `src/app/admin/pcb/bibliotheque/` est absente (seule mention route: `src/app/admin/layout.tsx` STATIC_PCB_SEGMENTS inclut `bibliotheque`). Le test ne peut pas être rendu non-skippé/passant sans page/fixture exploitable ; exécution E2E non lancée ici. **Statut conservé Active.**
 
+- **Arbitrage 2026-12-25 (D3 reporté) :** arbitrage coordinateur requis (skip justifié / suppression / adaptation de `e2e/pcb/catalog.spec.ts`). Pas de décision produit IA externe. Dette existante conservée (pas de doublon).
 ---
 
 ### `D-PCB-E2E-DURATION-WATCH` — Durée E2E pcb proche du budget
