@@ -12,7 +12,7 @@ export default async function globalSetup() {
   process.env.DIRECT_URL = process.env.DATABASE_URL;
   delete process.env.SHADOW_DATABASE_URL;
   console.log('[E101] Application des migrations sur la DB de test...');
-  execSync('npx prisma migrate deploy', { stdio: 'inherit', env: process.env });
+  execSync('npx prisma migrate deploy --schema prisma/schema.web.prisma', { stdio: 'inherit', env: process.env });
   console.log('[E101] Seed de la DB de test...');
   execSync('npm run db:seed', { stdio: 'inherit', env: process.env });
   console.log('[E101] DB de test prête.');
