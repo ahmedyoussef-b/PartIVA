@@ -149,7 +149,7 @@
 
 ### `D-E2E-WORKFLOW-SMOKE-2-FAILED` - workflow-smoke.spec.ts : 2 tests échouent (setup non aligné gates réels)
 
-- **Statut :** Active
+- **Statut :** Résolue
 - **Sévérité :** Basse
 - **Cause :** premier run E2E ciblé de `e2e/pcb/workflow-smoke.spec.ts` (2026-12-25 08:37:19, HEAD `db62b5a`, PR #534 mergée) : 8 passed / 2 failed.
   - Test 2 (`workflow-card-components` absent) : setup ne garantissait pas `cdcValidated=true` au sens de `computeWizardState` (cdc-gate exige `status=requirements_validated` ; le parse seul ne suffisait pas).
@@ -158,7 +158,8 @@
 - **Effort estimé :** Faible.
 - **Bloquant :** Non (smoke workflow non encore socle vert ; historique gelé reste référence).
 - **Condition de résolution :** patch spec aligné sur gates réels (status DB forcé + composant DB minimal) + rerun ciblé vert (10/10). Pas de modification code applicatif.
-- **Réf. :** run 2026-12-25 08:37:19 (8p/2f, E2E_DURATION_SECONDS=94.25, log `partiva-next-start-20261225-083719.log`) ; PR fix spec en cours.
+- **Résolution (2026-12-25) :** PR #536 mergée (merge commit `395d217`, HEAD master). Setup spec aligné sur gates réels : `createValidatedProject` force `pcbProject.status=requirements_validated` en DB (cdc-gate) ; `createProjectWithBoard` crée 1 `PcbComponent` DB minimal (projectId/reference/name/footprint) pour `componentsCount > 0`. Rerun ciblé vert : 10/10 passed (54.8s), E2E_EXIT_CODE=0, LAST_RUN_JSON passed/failedTests=[] (2026-12-25 15:36:10, HEAD `8446749`). Commentaire preuve PR #536 #issuecomment-8068890863.
+- **Réf. :** run échec 2026-12-25 08:37:19 (8p/2f, 94.25s, log `partiva-next-start-20261225-083719.log`) ; PR #536 `395d217`.
 
 ---
 

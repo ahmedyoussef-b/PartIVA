@@ -1,6 +1,6 @@
 # INDEX DES SESSIONS — PartIVA
 
-**Dernière mise à jour :** 2026-11-19
+**Dernière mise à jour :** 2026-12-25
 **Source :** Création E4-S1 ; synchronisation 2026-11-10 (session DOC-SYNC) ; ouverture V7 (session V7-OUVERTURE) ; clôture V7-B (session V7B) ; clôture V7-C → V7-H (session V7H) ; indexation P6.1a-ii → P6.3-c2 (2026-11-19).
 **Statut :** Index des sessions.
 
@@ -10,6 +10,7 @@
 
 | ID | Date | Objet | Statut | Référence |
 |---|---|---|---|---|
+| 2026-12-25-e2e-workflow-smoke-fix | 2026-12-25 | Fix workflow-smoke.spec.ts (setup aligné gates réels cdcValidated/componentsCount) + rerun ciblé 10/10 vert + dette D-E2E-WORKFLOW-SMOKE-2-FAILED résolue | ✅ CLOS | PR #536 (merge 395d217), commentaire preuve #8068890863 |
 | 2026-12-20-suite15 | 2026-12-20 | Correction champ `Commit HEAD` du prompt de reprise (alignement doc) | CLOS — HEAD `5328e39` | PR #404 |
 | 2026-12-20-suite14 | 2026-12-20 | Correction champ `Commit HEAD` du prompt de reprise (alignement doc) | CLOS — HEAD `da300b8` | PR #402 |
 | 2026-12-20-suite13 | 2026-12-20 | Correction champ `Commit HEAD` du prompt de reprise (alignement doc) | CLOS — HEAD `92c0b68` | PR #400 |
