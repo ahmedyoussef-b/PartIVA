@@ -26,7 +26,9 @@ test.describe('PCB Compliance Panel', () => {
     // Visiter la page projet (le projet créé a un ID généré)
     // On visite la page /admin/pcb qui liste les projets
     await page.goto('/admin/pcb');
-    await expect(page.getByRole('heading', { name: /PCB Design Studio/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Choisissez votre point de départ/i }),
+    ).toBeVisible();
   });
 
   test('should show violations after analysis', async ({ page }) => {
@@ -50,6 +52,8 @@ test.describe('PCB Compliance Panel', () => {
     });
 
     await page.goto('/admin/pcb');
-    await expect(page.getByRole('heading', { name: /PCB Design Studio/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Choisissez votre point de départ/i }),
+    ).toBeVisible();
   });
 });
