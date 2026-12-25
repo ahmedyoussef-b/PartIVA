@@ -12,6 +12,8 @@ test.describe('PCB Integrated Workflow (Sourcing + Compliance)', () => {
     });
 
     await page.goto('/admin/pcb');
-    await expect(page.getByRole('heading', { name: /PCB Design Studio/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Choisissez votre point de départ/i }),
+    ).toBeVisible();
   });
 });
