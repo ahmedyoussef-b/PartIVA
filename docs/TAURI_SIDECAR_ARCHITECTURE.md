@@ -1,3 +1,6 @@
+> **⚠️ STATUT (mise à jour 2026-12-25) — DOCUMENT HISTORIQUE.**
+> La décision `D-E9-R6-2` (sidecar non supporté, close en E9-R7 par abandon) a été **supersédée** par les décisions postérieures `(ar)` 2026-11-17 et `(as)` + V8-D-14 close (Desktop Tauri = sidecar connecté + auth réelle + KiCad IPC). Ce document (audit B1-B5, proposition non actée) est **conservé comme référence historique**. Il n'ouvre plus de décision. Voir `docs/etat/DECISIONS.md` (ar)/(as) et `docs/etat/DETTES.md` `D-V8-TAURI-SIDECAR-RELANCE` (Résolu — supersédé).
+
 # Architecture PartIVA Desktop — Transition Statique vers Sidecar
 
 > ⚠️ **CONTRAT TECHNIQUE V8-TAURI-1-a** : Ce document acte la migration de l'architecture statique actuelle vers une architecture sidecar Node pour supporter le PCB Studio Web (SSR + API).
