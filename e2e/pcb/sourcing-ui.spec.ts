@@ -23,7 +23,9 @@ test.describe('PCB Sourcing UI', () => {
     await page.goto('/admin/pcb');
     // Le tableau est rendu via SourcingTable (composant client)
     // Vérifier que le composant peut être importé et rendu
-    await expect(page.getByRole('heading', { name: /PCB Design Studio/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Choisissez votre point de départ/i }),
+    ).toBeVisible();
   });
 
   test('should show alternatives toggle when available', async ({ page }) => {
@@ -46,6 +48,8 @@ test.describe('PCB Sourcing UI', () => {
     });
 
     await page.goto('/admin/pcb');
-    await expect(page.getByRole('heading', { name: /PCB Design Studio/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Choisissez votre point de départ/i }),
+    ).toBeVisible();
   });
 });
