@@ -1,0 +1,78 @@
+import { test, expect, type APIRequestContext } from '@playwright/test';
+import { prisma } from '@/lib/prisma';
+
+/**
+ * Smoke test de la page /admin/pcb/[projectId]/workflow (Layout PCB 1, Bloc E).
+ * La page historique /admin/pcb/[projectId] reste référence gelée jusqu'à complétion
+ * du workflow (voir DECISIONS.md (dw) à formaliser). Ce smoke ferme le trou de couverture.
+ */
+
+async function createValidatedProject(request: APIRequestContext) {
+  const parseRes = await request.post('/api/pcb/requirements/parse', {
+    data: {
+      answers: [],
+      description: 'Circuit LED clignotante 555 astable — projet E2E workflow smoke',
+      projectName: 'E2E workflow smoke',
+      status: 'requirements_validated',
+    },
+  });
+  expect(parseRes.status()).toBe(200);
+  return (await parseRes.json()).projectId as string;
+}
+
+async function createProjectWithBoard(request: APIRequestContext) {
+  const projectId = await createValidatedProject(request);
+  const designRes = await request.post('/api/pcb/design', {
+    data: { projectId },
+  });
+  expect(designRes.status()).toBe(200);
+  await prisma.pcbProject.update({ where: { id: projectId }, data: { status: 'requirements_validated' } });
+  return projectId;
+}
+
+test.describe('PCB Workflow Smoke (Layout PCB 1)', () => {
+  test('1. charge la page workflow : heading + structure', async ({ page, request }) => {
+    const projectId = await createValidatedProject(request);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
+    await expect(
+      page.getByRole('heading', { name: /Layout PCB 1 \(nouveau workflow\)/i }),
+    ).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('workflow-steps')).toBeVisible();
+    await expect(page.getByTestId('workflow-preview')).toBeVisible();
+    await expect(page.getByTestId('workflow-right-pane')).toBeVisible();
+  });
+
+  test('2. affiche les cartes du flux principal (CDC)', async ({ page, request }) => {
+    const projectId = await createValidatedProject(request);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
+    await expect(page.getByTestId('workflow-steps')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('workflow-card-cdc')).toBeVisible();
+    await expect(page.getByTestId('workflow-card-components')).toBeVisible();
+  });
+
+  test('3. lien retour layout historique', async ({ page, request }) => {
+    const projectId = await createValidatedProject(request);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
+    const link = page.getByRole('link', { name: /Ouvrir le layout historique/i });
+    await expect(link).toBeVisible({ timeout: 20000 });
+    await expect(link).toHaveAttribute('href', `/admin/pcb/${projectId}`);
+  });
+
+  test('4. état canvas vide sans composants', async ({ page, request }) => {
+    const projectId = await createValidatedProject(request);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
+    await expect(page.getByTestId('workflow-canvas-empty')).toBeVisible({ timeout: 20000 });
+  });
+
+  test('5. projet introuvable affiche message', async ({ page }) => {
+    await page.goto('/admin/pcb/projet-inexistant-workflow-e2e/workflow');
+    await expect(page.getByText(/Projet introuvable/i)).toBeVisible({ timeout: 20000 });
+  });
+
+  test('6. avec board généré, canvas rendu (plus de placeholder vide)', async ({ page, request }) => {
+    const projectId = await createProjectWithBoard(request);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
+    await expect(page.getByTestId('workflow-steps')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('workflow-canvas-empty')).not.toBeVisible();
+  });
+});
