@@ -6,13 +6,13 @@ async function setProjectStatus(projectId: string, status: string) {
 }
 
 test.describe('PCB Editor Smoke (C8)', () => {
-  // Créer un projet avec CDC validé + board généré (pattern export-ui.spec.ts)
+  // Créer un projet avec CDC validé + board généré via fallback déterministe LED/555 (contrat design-engine).
   async function createProjectWithBoard(request: import('@playwright/test').APIRequestContext) {
-    // 1. Créer le projet avec CDC validé
+    // 1. Créer le projet avec CDC validé (texte LED/555 astable => fallback déterministe)
     const parseRes = await request.post('/api/pcb/requirements/parse', {
       data: {
         answers: [],
-        description: 'Projet E2E editor smoke C8',
+        description: 'Circuit LED clignotante 555 astable — projet E2E editor smoke C8',
         projectName: 'E2E editor smoke',
         status: 'requirements_validated',
       },
@@ -20,20 +20,8 @@ test.describe('PCB Editor Smoke (C8)', () => {
     expect(parseRes.status()).toBe(200);
     const projectId = (await parseRes.json()).projectId as string;
 
-    // 2. Ajouter des composants (pour que le board ne soit pas vide)
-    const compRes = await request.post('/api/pcb/components', {
-      data: {
-        projectId,
-        components: [
-          { reference: 'R1', name: 'Resistor 10k', footprint: '0805' },
-          { reference: 'R2', name: 'Resistor 10k', footprint: '0805' },
-          { reference: 'C1', name: 'Capacitor 100nF', footprint: '0603' },
-        ],
-      },
-    });
-    expect(compRes.status()).toBe(200);
-
-    // 3. Générer le board DESIGN1 (POST /api/pcb/design)
+    // 2. Générer le board DESIGN1 (POST /api/pcb/design)
+    // Pas de pré-création de composants : buildFallbackNetlist n'enrichit que si components.length === 0.
     const designRes = await request.post('/api/pcb/design', {
       data: { projectId },
     });
