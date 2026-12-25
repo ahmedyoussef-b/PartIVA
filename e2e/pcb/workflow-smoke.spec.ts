@@ -17,7 +17,14 @@ async function createValidatedProject(request: APIRequestContext) {
     },
   });
   expect(parseRes.status()).toBe(200);
-  return (await parseRes.json()).projectId as string;
+  const projectId = (await parseRes.json()).projectId as string;
+  // computeWizardState (cdc-gate) exige status=requirements_validated ; on force en DB
+  // pour rendre le setup déterministe (même pattern que editor-smoke.spec.ts).
+  await prisma.pcbProject.update({
+    where: { id: projectId },
+    data: { status: 'requirements_validated' },
+  });
+  return projectId;
 }
 
 async function createProjectWithBoard(request: APIRequestContext) {
@@ -26,7 +33,17 @@ async function createProjectWithBoard(request: APIRequestContext) {
     data: { projectId },
   });
   expect(designRes.status()).toBe(200);
-  await prisma.pcbProject.update({ where: { id: projectId }, data: { status: 'requirements_validated' } });
+  // Le rendu canvas de /workflow est conditionné par wizardState.componentsCount > 0
+  // (computeWizardState: project.components.length). On crée un composant DB minimal
+  // pour satisfaire ce gate réel (pas d'assertion affaiblie).
+  await prisma.pcbComponent.create({
+    data: {
+      projectId,
+      reference: 'U1',
+      name: 'NE555P',
+      footprint: 'Package_DIP:DIP-8_W7.62mm',
+    },
+  });
   return projectId;
 }
 
@@ -69,7 +86,10 @@ test.describe('PCB Workflow Smoke (Layout PCB 1)', () => {
     await expect(page.getByText(/Projet introuvable/i)).toBeVisible({ timeout: 20000 });
   });
 
-  test('6. avec board généré, canvas rendu (plus de placeholder vide)', async ({ page, request }) => {
+  test('6. avec board généré, canvas rendu (plus de placeholder vide)', async ({
+    page,
+    request,
+  }) => {
     const projectId = await createProjectWithBoard(request);
     await page.goto(`/admin/pcb/${projectId}/workflow`);
     await expect(page.getByTestId('workflow-steps')).toBeVisible({ timeout: 20000 });

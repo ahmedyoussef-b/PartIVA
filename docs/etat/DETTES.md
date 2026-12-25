@@ -147,6 +147,21 @@
 
 ---
 
+### `D-E2E-WORKFLOW-SMOKE-2-FAILED` - workflow-smoke.spec.ts : 2 tests échouent (setup non aligné gates réels)
+
+- **Statut :** Active
+- **Sévérité :** Basse
+- **Cause :** premier run E2E ciblé de `e2e/pcb/workflow-smoke.spec.ts` (2026-12-25 08:37:19, HEAD `db62b5a`, PR #534 mergée) : 8 passed / 2 failed.
+  - Test 2 (`workflow-card-components` absent) : setup ne garantissait pas `cdcValidated=true` au sens de `computeWizardState` (cdc-gate exige `status=requirements_validated` ; le parse seul ne suffisait pas).
+  - Test 6 (`workflow-canvas-empty` restait visible) : setup ne créait pas de `PcbComponent` DB row ; la page workflow gate le canvas sur `wizardState.componentsCount > 0` (`project.components.length`).
+- **Périmètre :** `e2e/pcb/workflow-smoke.spec.ts` (spec uniquement).
+- **Effort estimé :** Faible.
+- **Bloquant :** Non (smoke workflow non encore socle vert ; historique gelé reste référence).
+- **Condition de résolution :** patch spec aligné sur gates réels (status DB forcé + composant DB minimal) + rerun ciblé vert (10/10). Pas de modification code applicatif.
+- **Réf. :** run 2026-12-25 08:37:19 (8p/2f, E2E_DURATION_SECONDS=94.25, log `partiva-next-start-20261225-083719.log`) ; PR fix spec en cours.
+
+---
+
 ### `D-SESSIONS-P1-P6-NON-INDEXEES` - Sessions historiques absentes de l'index
 
 - **Statut :** Résolu (limitation acceptée / prototype — 2026-12-22)
