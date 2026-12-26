@@ -16,6 +16,10 @@ test.describe('Visual Comparison Overlay', () => {
   }
 
   test('should display all 4 comparison modes', async ({ page, request }) => {
+    const isTauri = await page.evaluate(
+      () => '__TAURI_INTERNALS__' in window || '__TAURI__' in window,
+    );
+    test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
     await page.goto(`/admin/pcb/${projectId}`);
 
@@ -26,6 +30,10 @@ test.describe('Visual Comparison Overlay', () => {
   });
 
   test('should toggle modes and update active count', async ({ page, request }) => {
+    const isTauri = await page.evaluate(
+      () => '__TAURI_INTERNALS__' in window || '__TAURI__' in window,
+    );
+    test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
     await page.goto(`/admin/pcb/${projectId}`);
 
@@ -39,6 +47,10 @@ test.describe('Visual Comparison Overlay', () => {
   });
 
   test('should adjust opacity slider correctly', async ({ page, request }) => {
+    const isTauri = await page.evaluate(
+      () => '__TAURI_INTERNALS__' in window || '__TAURI__' in window,
+    );
+    test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
     await page.goto(`/admin/pcb/${projectId}`);
 
@@ -48,6 +60,10 @@ test.describe('Visual Comparison Overlay', () => {
   });
 
   test('should render geometric overlay canvas with 4-color layers', async ({ page, request }) => {
+    const isTauri = await page.evaluate(
+      () => '__TAURI_INTERNALS__' in window || '__TAURI__' in window,
+    );
+    test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
     await page.goto(`/admin/pcb/${projectId}`);
 
