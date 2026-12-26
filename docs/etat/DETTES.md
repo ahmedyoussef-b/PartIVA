@@ -140,7 +140,15 @@
   - Formulaire/Requirements : `e2e/pcb/form-submit.spec.ts:4` (1), `e2e/pcb/requirements.spec.ts:4` (1) — recoupe `D-E2E-LOTB-TRACES-FRAICHES`.
   - Projets similaires : `e2e/pcb/similar-projects.spec.ts:29` (1, scénario "mode Tauri, BDD locale" déclaré par le test) — recoupe `D-E2E-LOTB-TRACES-FRAICHES`.
   - Visual Comparison : `e2e/pcb/visual-comparison.spec.ts:18,28,41,50` (4) — recoupe `D-E2E-LOTB-TRACES-FRAICHES`.
-  - Classification cause racine : **non établie** (logs détaillés/traces non analysés ici). Arbitrage coordinateur requis par lot (bug applicatif / spec à réaligner / skip justifié).
+  - Classification cause racine : **non établie** (logs détaillés/traces non analysés ici). Arbitrage coordinateur requis par lot.
+- **Investigation lots L1-L6 (2026-12-26, HEAD 390993e, traces ciblées, lecture seule)** :
+  - L1 catalog (1 failed / 1 skipped / 4 passed) : `/admin/pcb/bibliotheque` rend "Projet introuvable : bibliotheque" ; route page absente (`src/app/admin/pcb/bibliotheque/` absent), `admin/layout.tsx` conserve `bibliotheque` dans `STATIC_PCB_SEGMENTS` (stale). Cause: spec/route désalignée (D3 / `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED`). Arbitrage requis.
+  - L2 design-review-ui (2 failed / 4 passed) : bouton "Lancer la revue" absent du DOM rendu sur `/admin/pcb/{id}` (CDC visible, pas de "Lancer la revue" dans snapshot) ; console 404 RSC `atelier-assemblage` seulement. `DesignReviewPanel` existe en source/référencé page historique. Cause exacte non prouvée (gating/état rendu). Debug/arbitrage requis.
+  - L3 export-ui (2 failed / 4 passed) : bannière web explicite "Le mode web est limité aux étapes 1-2..." ; UI Exports/BOM absente. Cause: gating web/desktop intentionnel vs spec web. Arbitrage requis.
+  - L4 form-submit+requirements (2 failed / 5 passed ; test incohérence bloc 2 passe) : flux bloqué "Bloc 2 / 7" malgré "Suivant" ; "Récapitulatif"/"Valider le cahier des charges" inatteignables. Cause: drift flux formulaire/spec. Réalignement après confirmation flux.
+  - L5 similar-projects (**corrigé/mergé PR #541, 390993e**) : mock Tauri désaligné (`find_similar_projects` -> réel `find_reusable_bricks`) ; `null.filter(...)` crash prouvé par trace.
+  - L6 visual-comparison (4 failed / 4 passed) : même bannière web étapes 1-2 only ; canvas/modes absents. Cause: gating web/desktop (idem L3). Arbitrage requis.
+  - Conclusion: 3 familles (gating web/desktop L3/L6, route/render drift L1/L2, drift flux L4) + L5 clos. Aucun fix appliqué sans arbitrage (hors L5).
 - **Réf. :** P5-ETAT-LIEUX-CARTOGRAPHIE (2026-11-17) ; P5.1a (`DECISIONS.md` §14).
 
 ---
