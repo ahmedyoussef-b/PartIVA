@@ -598,6 +598,8 @@
 - **Note (2026-12-24, diagnostic factuel) :** `e2e/pcb/catalog.spec.ts` contient toujours le garde `if (count === 0) test.skip()` sur l'action « éditer prix ». `src/components/pcb/CatalogTable.tsx` expose un bouton « éditer prix » et `src/lib/pcb/catalog.ts` expose `updatePrice()`, mais la page `src/app/admin/pcb/bibliotheque/` est absente (seule mention route: `src/app/admin/layout.tsx` STATIC_PCB_SEGMENTS inclut `bibliotheque`). Le test ne peut pas être rendu non-skippé/passant sans page/fixture exploitable ; exécution E2E non lancée ici. **Statut conservé Active.**
 
 - **Arbitrage 2026-12-25 (D3 reporté) :** arbitrage coordinateur requis (skip justifié / suppression / adaptation de `e2e/pcb/catalog.spec.ts`). Pas de décision produit IA externe. Dette existante conservée (pas de doublon).
+
+- **Preuve 2026-12-26 (L1 option A, PR en cours) :** route `src/app/admin/pcb/bibliotheque/page.tsx` créée (heading "Bibliothèque de composants" + `CatalogTable` + `listCatalog()`). Run E2E ciblé `e2e/pcb/catalog.spec.ts --project=pcb` (build prod, DB test, trace on) : test 1 "affiche la bibliothèque" **PASS** ; test 2 "édite un prix" **FAIL** (exposé, n'était plus skip car catalogue contient des lignes) sur `expect(getByText('1.50')).toBeVisible()` après Enregistrer — flux prix/catalogue préexistant non vérifié (pas causé par la page). D3 partiellement traité (route restaurée) ; édition prix reste non vérifiée.
 ---
 
 ### `D-PCB-E2E-DURATION-WATCH` — Durée E2E pcb proche du budget
