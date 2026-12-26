@@ -33,6 +33,10 @@ test.describe('PCB Export UI', () => {
   }
 
   test('should trigger BOM download on click', async ({ page, request }) => {
+    const isTauri = await page.evaluate(
+      () => '__TAURI_INTERNALS__' in window || '__TAURI__' in window,
+    );
+    test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
 
     await page.route('**/api/pcb/export/bom', (route) =>
@@ -58,6 +62,10 @@ test.describe('PCB Export UI', () => {
   });
 
   test('should disable buttons during export', async ({ page, request }) => {
+    const isTauri = await page.evaluate(
+      () => '__TAURI_INTERNALS__' in window || '__TAURI__' in window,
+    );
+    test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
 
     await page.route('**/api/pcb/export/bom', async (route) => {
