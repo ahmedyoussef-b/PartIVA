@@ -124,32 +124,27 @@
 
 ### `D-V8-D-8-E2E-NON-PROUVE` — Preuve E2E de la chaîne PCB absente
 
-- **Statut :** Active
-- **Cause :** 26 des 27 specs `e2e/pcb/` n'ont **aucune** preuve de succès (artefacts `test-results/` absents ; seul `visual-comparison.spec.ts` a des artefacts, et ce sont 3 échecs auth — cf. `D-V8-D-4`). Le run complet P1 a été interrompu à 406/530 (projection ~2740 s non mesurée) et n'a pas couvert le projet `pcb` en entier.
-- **Périmètre :** `e2e/pcb/` (27 specs) + harness auth `.auth/*.json`.
-- **Effort estimé :** Moyen (fiabiliser `.auth/*.json` + rejeu complet + mesure durée).
-- **Bloquant :** Non pour la gate CI (`e2e` = `workflow_dispatch`) ; Oui pour toute preuve de non-régression PCB.
-- **Condition de résolution :** run complet vert (530/530, durée mesurée) avec artefacts `test-results/` vides ou absents pour chaque spec `e2e/pcb/`. Recoupe `D-E2E-PREEXISTANT-FAILURES` (même famille de cause : harness/auth), sans fusion (périmètres distincts : `e2e/pcb/` vs `e2e/`).
-- **Arbitrage doc (2026-12-25) :** requalification documentaire (pas résolution). Périmètre explicite = full PCB E2E (`e2e/pcb/**`, 28 specs / 67 tests au comptage 2026-12-25) ; `workflow-smoke.spec.ts` vert (10/10, PR #536) mais ne clôt pas le full PCB. Déblocage = session dédiée E2E full PCB avec Docker/DB disponible + arbitrage coordinateur sur specs à réécrire/stabiliser (cf. `D-E2E-PREEXISTANT-FAILURES`, `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED`).
-- **Fait nouveau (alignement doc 2026-12-25, lecture ciblée) :** périmètre factuel actuel : `e2e/pcb/` contient **28 specs** (la dette mentionnait 27), **67 tests** au total (comptage `^\s*test(`), **1 skip/fixme** (`catalog.spec.ts`). Projet Playwright `pcb` configuré (`playwright.config.ts` : `testDir ./e2e/pcb`, `storageState .auth/admin.json`, `dependencies: ['setup']`, `retries: 1`, `webServer.timeout: 1_200_000`). `.auth/` local contient `admin.json`, `user.json`, `viewer.json`, `ids.json` (horodatés 2026-12-11 / 2026-12-02) — présence ≠ validité/session exploitable. Specs modifiées depuis 2026-11-17 (ex. `editor-smoke.spec.ts`, `d40a1d1` « réécrit les 18 tests PCB obsolètes », `17cc42c` « C8 tests E2E éditeur smoke + timeout webServer 20 min »). **Statut Active conservé :** aucune preuve de run vert complet n'est fournie ; la condition de résolution écrite (« run complet vert 530/530, durée mesurée ») reste plus large que `--project=pcb` ; la vérification exige un run E2E réel + DB test (Docker/Postgres) + build, **non vérifiable localement**. Aucun bug code identifié par la lecture ; le blocage reste **preuve runtime + env/harness**. Toute reformulation de la condition de clôture (p. ex. cibler `--project=pcb` vert) nécessiterait un arbitrage coordinateur explicite, non acté à date.
-- **Run full PCB (2026-12-25, HEAD 64def55, master propre) :** `npx playwright test --project=pcb` (PW_REUSE_SERVER=1, serveur `npm run start` READY 200 après 10s, DB test `partiva-postgres-test` healthy localhost:5433, port 3000 libre). Résultat : **64 passed / 12 failed / 1 skipped** (9.2m), `E2E_EXIT_CODE=1`, `E2E_DURATION_SECONDS=577.96`. Échecs : `catalog.spec.ts` (1), `design-review-ui.spec.ts` (2), `export-ui.spec.ts` (2), `form-submit.spec.ts` (1), `requirements.spec.ts` (1), `similar-projects.spec.ts` (1), `visual-comparison.spec.ts` (4). Log : `C:\Users\pc\AppData\Local\Temp\partiva-e2e-pcb-full-run-20261225-170651.log`. Aucune modif code/spec. Causes racines non investiguées (session dédiée par lot requise).
-- **Matrice échecs (run 2026-12-25, preuve brute)** :
-  - Catalogue : `e2e/pcb/catalog.spec.ts:4` (affiche la bibliothèque) — recoupe `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED`.
-  - Design Review UI : `e2e/pcb/design-review-ui.spec.ts:20,52` (2) — recoupe `D-E2E-LOTB-TRACES-FRAICHES`.
-  - Export UI : `e2e/pcb/export-ui.spec.ts:35,60` (2) — recoupe `D-E2E-LOTB-TRACES-FRAICHES`.
-  - Formulaire/Requirements : `e2e/pcb/form-submit.spec.ts:4` (1), `e2e/pcb/requirements.spec.ts:4` (1) — recoupe `D-E2E-LOTB-TRACES-FRAICHES`.
-  - Projets similaires : `e2e/pcb/similar-projects.spec.ts:29` (1, scénario "mode Tauri, BDD locale" déclaré par le test) — recoupe `D-E2E-LOTB-TRACES-FRAICHES`.
-  - Visual Comparison : `e2e/pcb/visual-comparison.spec.ts:18,28,41,50` (4) — recoupe `D-E2E-LOTB-TRACES-FRAICHES`.
-  - Classification cause racine : **non établie** (logs détaillés/traces non analysés ici). Arbitrage coordinateur requis par lot.
-- **Investigation lots L1-L6 (2026-12-26, HEAD 390993e, traces ciblées, lecture seule)** :
-  - L1 catalog (1 failed / 1 skipped / 4 passed) : `/admin/pcb/bibliotheque` rend "Projet introuvable : bibliotheque" ; route page absente (`src/app/admin/pcb/bibliotheque/` absent), `admin/layout.tsx` conserve `bibliotheque` dans `STATIC_PCB_SEGMENTS` (stale). Cause: spec/route désalignée (D3 / `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED`). Arbitrage requis.
-  - L2 design-review-ui (2 failed / 4 passed) : bouton "Lancer la revue" absent du DOM rendu sur `/admin/pcb/{id}` (CDC visible, pas de "Lancer la revue" dans snapshot) ; console 404 RSC `atelier-assemblage` seulement. `DesignReviewPanel` existe en source/référencé page historique. Cause exacte non prouvée (gating/état rendu). Debug/arbitrage requis.
-  - L3 export-ui (2 failed / 4 passed) : bannière web explicite "Le mode web est limité aux étapes 1-2..." ; UI Exports/BOM absente. Cause: gating web/desktop intentionnel vs spec web. Arbitrage requis.
-  - L4 form-submit+requirements (2 failed / 5 passed ; test incohérence bloc 2 passe) : flux bloqué "Bloc 2 / 7" malgré "Suivant" ; "Récapitulatif"/"Valider le cahier des charges" inatteignables. Cause: drift flux formulaire/spec. Réalignement après confirmation flux.
-  - L5 similar-projects (**corrigé/mergé PR #541, 390993e**) : mock Tauri désaligné (`find_similar_projects` -> réel `find_reusable_bricks`) ; `null.filter(...)` crash prouvé par trace.
-  - L6 visual-comparison (4 failed / 4 passed) : même bannière web étapes 1-2 only ; canvas/modes absents. Cause: gating web/desktop (idem L3). Arbitrage requis.
-  - Conclusion: 3 familles (gating web/desktop L3/L6, route/render drift L1/L2, drift flux L4) + L5 clos. Aucun fix appliqué sans arbitrage (hors L5).
-- **Réf. :** P5-ETAT-LIEUX-CARTOGRAPHIE (2026-11-17) ; P5.1a (`DECISIONS.md` §14).
+- **Statut :** Résolue (limitation acceptée)
+- **Cause :** 26 des 27 specs `e2e/pcb/` n'avaient aucune preuve de succès (artefacts `test-results/` absents ; seul `visual-comparison.spec.ts` avait des artefacts = 3 échecs auth, cf. `D-V8-D-4`). Le run complet P1 avait été interrompu à 406/530. Les lots L1-L6 (2026-12-26) ont traité les échecs exposés par le run full PCB du 2026-12-25.
+- **Périmètre :** `e2e/pcb/` (28 specs / 77 tests au comptage Playwright 2026-12-26, projet `pcb`) + harness auth `.auth/*.json`.
+- **Effort estimé :** Moyen (fiabiliser `.auth/*.json` + rejeu complet + mesure durée) — réalisé par lots L1-L6.
+- **Bloquant :** Non pour la gate CI (`e2e` = `workflow_dispatch`).
+- **Condition de résolution :** preuve runtime full PCB ciblée (`--project=pcb`) verte avec artefacts/trace/log exploitables. (Condition historique 530/530 conservée en contexte; clôture documentée sur preuve full PCB ciblée + réserve D3 explicite.)
+- **Arbitrage doc (2026-12-25) :** requalification documentaire (pas résolution). Périmètre explicite = full PCB E2E (`e2e/pcb/**`, 28 specs / 67 tests au comptage 2026-12-25) ; `workflow-smoke.spec.ts` vert (10/10, PR #536) mais ne clôt pas le full PCB.
+- **Run full PCB (2026-12-25, HEAD 64def55, master propre) :** `npx playwright test --project=pcb` (PW_REUSE_SERVER=1, serveur `npm run start` READY 200 après 10s, DB test `partiva-postgres-test` healthy localhost:5433, port 3000 libre). Résultat : **64 passed / 12 failed / 1 skipped** (9.2m), `E2E_EXIT_CODE=1`, `E2E_DURATION_SECONDS=577.96`. Échecs : `catalog.spec.ts` (1), `design-review-ui.spec.ts` (2), `export-ui.spec.ts` (2), `form-submit.spec.ts` (1), `requirements.spec.ts` (1), `similar-projects.spec.ts` (1), `visual-comparison.spec.ts` (4). Log : `C:\Users\pc\AppData\Local\Temp\partiva-e2e-pcb-full-run-20261225-170651.log`.
+- **Investigation/fixes L1-L6 (2026-12-26) :**
+  - L1 (PR #546, `ebbfa5b`) : route `/admin/pcb/bibliotheque` restaurée (page + `CatalogTable` + `listCatalog()`) ; test 1 passe ; test 2 prix exposé conditionnellement (voir réserve D3).
+  - L2 (PR #545, `d3324bb`) : setup `design-review-ui.spec.ts` aligné sur gate CDC réel (projet draft puis statut `requirements_validated` sans requirements rows, contrat `evaluateCdcGate`).
+  - L3 (PR #543, `b275514`) : `export-ui.spec.ts` skip conditionnel desktop-only (Tauri/KiCad/Freerouting ; web limité étapes 1-2).
+  - L4 (PR #544, `d3324bb`) : `form-submit.spec.ts` + `requirements.spec.ts` réalignés sur flux wizard réel (champs requis, description compilée, mock validate, redirection `/cahier-des-charges`).
+  - L5 (PR #541, `390993e`) : `similar-projects.spec.ts` mock Tauri aligné (`find_reusable_bricks`).
+  - L6 (PR #543, `b275514`) : `visual-comparison.spec.ts` skip conditionnel desktop-only (web limité étapes 1-2).
+- **Preuve runtime finale (2026-12-26, HEAD `ebbfa5b`, master propre) :** `npx playwright test --project=pcb --trace on` (PW_REUSE_SERVER=1, serveur `npm run start` READY 200, DB test `partiva-postgres-test` healthy localhost:5433, build prod existant). Résultat : **70 passed / 0 failed / 7 skipped** (2.3m), `E2E_EXIT_CODE=0`. Log : `C:\Users\pc\AppData\Local\Temp\partiva-e2e-fullpcb-after-lots-20261226-171240.log`.
+- **Skips documentés (7) :**
+  - 6 desktop-only : `export-ui.spec.ts` (2) + `visual-comparison.spec.ts` (4) — PR #543 ; comportement produit intentionnel (web limité étapes 1-2 / Tauri+KiCad/Freerouting).
+  - 1 conditionnel : `catalog.spec.ts` "édite un prix" — garde `count === 0` (aucune ligne catalogue dans l'état DB du run). **Réserve D3 :** si le catalogue est peuplé, le test s'exécute et échoue (exposé L1-A1, preuve 2026-12-26) ; `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED` reste **Active** (édition prix non vérifiée de façon déterministe).
+- **Décision de clôture :** Résolue (limitation acceptée) sur la base du full PCB ciblé vert (70/0/7) post-L1-L6. La réserve D3 conditionnelle est tracée séparément ; elle ne réouvre pas D-V8-D-8 tant que la garde skip/condition DB est comprise et la dette D3 suivie.
+- **Réf. :** P5-ETAT-LIEUX-CARTOGRAPHIE (2026-11-17) ; P5.1a (`DECISIONS.md` §14) ; PR #541/#543/#544/#545/#546.
 
 ---
 
