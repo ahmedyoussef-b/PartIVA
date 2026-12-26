@@ -30,13 +30,15 @@ test.describe('PCB — Projets similaires après compilation CDC', () => {
     await page.addInitScript(() => {
       const tauri = {
         invoke: async (cmd: string) => {
-          if (cmd === 'find_similar_projects') {
+          if (cmd === 'find_reusable_bricks') {
             return [
               {
                 id: 'p1',
                 name: 'Commande moteur existante',
                 description: 'Variateur 24V pour convoyeur',
                 score: 1.23,
+                match_type: 'similar_global',
+                matched_signals: [],
               },
             ];
           }
