@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { computePriceTotal } from '@/lib/pcb/price-total';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
 import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
+import { analyzeRealState } from '@/lib/pcb/simulation';
+import { resolveNetsForAnalysis } from '@/lib/pcb/nets-source';
 import { prisma } from '@/lib/prisma';
 import { Button } from '@/components/ui/button';
 import { BoardHealthBadges } from '@/components/pcb/BoardHealthBadges';
@@ -14,6 +16,10 @@ import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
 import { PcbCanvas } from '@/components/pcb/PcbCanvas';
 import { WorkflowCostCounter } from '@/components/pcb/WorkflowCostCounter';
+import BoardDesignComparisonPanel from '@/components/pcb/BoardDesignComparisonPanel';
+import CompliancePanel from '@/components/pcb/CompliancePanel';
+import DesignReviewPanel from '@/components/pcb/DesignReviewPanel';
+import VisualComparisonOverlay from '@/components/pcb/VisualComparisonOverlay';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
 import { WorkflowPreview } from './workflow-preview';
@@ -96,6 +102,31 @@ export default async function PcbWorkflowPage({
     catalogPrices,
   );
 
+  // Données serveur Lot 4 : conformité + comparaison visuelle.
+  const analysisNets = await resolveNetsForAnalysis({
+    nets: project.nets.map((n) => ({ name: n.name, pins: n.pins })),
+    kicadFilePath: project.kicadFilePath,
+  });
+  const complianceResult = await analyzeRealState(
+    project.components.map((c) => ({
+      id: c.reference,
+      footprint: c.footprint ?? undefined,
+    })),
+    analysisNets,
+  );
+
+  const cadFileUrl = project.cadFileUrl ?? undefined;
+  const comparisonLayers = cadFileUrl
+    ? [
+        {
+          url: cadFileUrl,
+          name: project.cadFileName ?? undefined,
+          mode: 'original' as const,
+          color: '#3B82F6',
+        },
+      ]
+    : undefined;
+
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
@@ -175,6 +206,37 @@ export default async function PcbWorkflowPage({
                           Ouvrir l&apos;audit complet du magasin
                         </Button>
                       </Link>
+                    </div>
+                  </div>
+
+                  <div id="workflow-card-review">
+                    <DesignReviewPanel projectId={projectId} />
+                  </div>
+
+                  <div className="overflow-hidden rounded-lg border bg-card">
+                    <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
+                      Comparaison board — DESIGN1
+                    </div>
+                    <div className="p-4">
+                      <BoardDesignComparisonPanel projectId={projectId} />
+                    </div>
+                  </div>
+
+                  <div className="overflow-hidden rounded-lg border bg-card">
+                    <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
+                      Conformité Physique
+                    </div>
+                    <div className="p-4">
+                      <CompliancePanel projectId={projectId} initialResult={complianceResult} />
+                    </div>
+                  </div>
+
+                  <div className="overflow-hidden rounded-lg border bg-card">
+                    <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
+                      Visualisation
+                    </div>
+                    <div className="p-4">
+                      <VisualComparisonOverlay projectId={projectId} layers={comparisonLayers} />
                     </div>
                   </div>
                 </div>
