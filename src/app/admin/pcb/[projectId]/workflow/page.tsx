@@ -4,6 +4,11 @@ import { computePriceTotal } from '@/lib/pcb/price-total';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
 import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
 import { prisma } from '@/lib/prisma';
+import { Button } from '@/components/ui/button';
+import { BoardHealthBadges } from '@/components/pcb/BoardHealthBadges';
+import { CapitalizeButton } from '@/components/pcb/CapitalizeButton';
+import { LlmProvidersHealth } from '@/components/pcb/LlmProvidersHealth';
+import { PcbCostBadge } from '@/components/pcb/PcbCostBadge';
 import { PcbEditorProvider } from '@/components/pcb/PcbEditorProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
 import { ActionProgressProvider, ActionProgressBar } from '@/components/pcb/ActionProgressProvider';
@@ -108,6 +113,9 @@ export default async function PcbWorkflowPage({
           </Link>
         </div>
       </div>
+      <div className="border-b border-border px-3 py-2 sm:px-4">
+        <BoardHealthBadges projectId={projectId} />
+      </div>
 
       <PcbEditorProvider>
         <PcbLiveStateProvider
@@ -123,6 +131,10 @@ export default async function PcbWorkflowPage({
               <div className="flex min-h-0 flex-1 flex-col gap-4 xl:flex-row">
                 {/* Volet gauche : fenêtre KiCad + carte vide, séparateur déplaçable */}
                 <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card p-3 sm:p-4">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h2 className="font-semibold text-foreground">Layout PCB</h2>
+                    <PcbCostBadge />
+                  </div>
                   <VerticalSplit
                     top={
                       wizardState.componentsCount > 0 ? (
@@ -142,13 +154,29 @@ export default async function PcbWorkflowPage({
                       </div>
                     }
                   />
+                  <div className="mt-2">
+                    <LlmProvidersHealth />
+                  </div>
                 </div>
                 {/* Volet droit : assistant séquentiel (Bloc E) */}
                 <div
                   data-testid="workflow-right-pane"
-                  className="min-h-0 overflow-y-auto rounded-lg border bg-muted/20 p-3 xl:w-1/4 xl:shrink-0"
+                  className="min-h-0 space-y-3 overflow-y-auto rounded-lg border bg-muted/20 p-3 xl:w-1/4 xl:shrink-0"
                 >
                   <WorkflowSteps projectId={projectId} />
+                  <CapitalizeButton projectId={projectId} />
+                  <div className="overflow-hidden rounded-lg border bg-card">
+                    <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
+                      Approvisionnement
+                    </div>
+                    <div className="p-4">
+                      <Link href={`/admin/pcb/${projectId}/magasin`}>
+                        <Button variant="outline" size="sm" className="w-full">
+                          Ouvrir l&apos;audit complet du magasin
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
