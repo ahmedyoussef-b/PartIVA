@@ -21,6 +21,7 @@ import CompliancePanel from '@/components/pcb/CompliancePanel';
 import DesignReviewPanel from '@/components/pcb/DesignReviewPanel';
 import VisualComparisonOverlay from '@/components/pcb/VisualComparisonOverlay';
 import ExportButtons from '@/components/pcb/ExportButtons';
+import { ProposalsPanel } from '@/components/pcb/ProposalsPanel';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
 import { WorkflowPreview } from './workflow-preview';
@@ -137,6 +138,20 @@ export default async function PcbWorkflowPage({
     footprint: c.footprint ?? undefined,
   }));
 
+  // Données serveur Lot 6a : propositions DB legacy (coexistence contrôlée D2/D6).
+  const pendingProposals = await prisma.pcbProposal.findMany({
+    where: { projectId, status: 'pending' },
+    orderBy: { createdAt: 'asc' },
+  });
+  const serializedProposals = pendingProposals.map((p) => ({
+    id: p.id,
+    action: p.action,
+    target: p.target,
+    payload: p.payload,
+    reason: p.reason,
+    status: p.status,
+  }));
+
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
@@ -205,6 +220,17 @@ export default async function PcbWorkflowPage({
                   className="min-h-0 space-y-3 overflow-y-auto rounded-lg border bg-muted/20 p-3 xl:w-1/4 xl:shrink-0"
                 >
                   <WorkflowSteps projectId={projectId} />
+
+                  <div className="space-y-2 rounded-lg border border-dashed border-border bg-background/60 p-2">
+                    <div className="px-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      Outils avancés (legacy)
+                    </div>
+                    <div className="px-1 text-[11px] text-muted-foreground">
+                      Propositions DB (legacy) — distinctes des propositions MGF du workflow.
+                    </div>
+                    <ProposalsPanel projectId={projectId} proposals={serializedProposals} />
+                  </div>
+
                   <CapitalizeButton projectId={projectId} />
                   <div className="overflow-hidden rounded-lg border bg-card">
                     <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
