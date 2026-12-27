@@ -22,6 +22,7 @@ import DesignReviewPanel from '@/components/pcb/DesignReviewPanel';
 import VisualComparisonOverlay from '@/components/pcb/VisualComparisonOverlay';
 import ExportButtons from '@/components/pcb/ExportButtons';
 import { ProposalsPanel } from '@/components/pcb/ProposalsPanel';
+import { PlacementPanel } from '@/components/pcb/PlacementPanel';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
 import { WorkflowPreview } from './workflow-preview';
@@ -229,6 +230,16 @@ export default async function PcbWorkflowPage({
                       Propositions DB (legacy) — distinctes des propositions MGF du workflow.
                     </div>
                     <ProposalsPanel projectId={projectId} proposals={serializedProposals} />
+                    <div className="pt-1">
+                      <div className="px-1 pb-2 text-[11px] text-muted-foreground">
+                        Placement manuel (avancé) - distinct du flux MGF de placement.
+                      </div>
+                      <PlacementPanel
+                        projectId={projectId}
+                        boardWidthMm={wizardState.boardWidthMm}
+                        boardHeightMm={wizardState.boardHeightMm}
+                      />
+                    </div>
                   </div>
 
                   <CapitalizeButton projectId={projectId} />
