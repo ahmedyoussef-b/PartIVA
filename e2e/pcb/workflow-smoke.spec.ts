@@ -95,4 +95,13 @@ test.describe('PCB Workflow Smoke (Layout PCB 1)', () => {
     await expect(page.getByTestId('workflow-steps')).toBeVisible({ timeout: 20000 });
     await expect(page.getByTestId('workflow-canvas-empty')).not.toBeVisible();
   });
+
+  test('7. CDC incomplet redirige vers cahier-des-charges', async ({ page }) => {
+    const project = await prisma.pcbProject.create({
+      data: { name: 'E2E workflow CDC incomplet', status: 'draft' },
+    });
+    await page.goto(`/admin/pcb/${project.id}/workflow`);
+    await page.waitForURL(`**/admin/pcb/${project.id}/cahier-des-charges?cdc=incomplete`);
+    expect(page.url()).toContain(`/admin/pcb/${project.id}/cahier-des-charges?cdc=incomplete`);
+  });
 });
