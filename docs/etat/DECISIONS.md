@@ -1184,3 +1184,56 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Preuve / référence :** Axe 2 cadrage 2026-12-25 ; smoke E2E workflow livré PR #534 (`55dd710`) ; dette traçante `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION`.
 
 - **Arbitrage 2026-12-25 (reporté) :** (dw) formalisé (PR #535) ; application au main flow et aux migrations critiques reste en attente d'arbitrage coordinateur (liste exacte des fonctions critiques à migrer avant suppression historique non tranchée). Aucun déblocage code dans cette session.
+### `(dx)` - Arbitrage Lot 6 : option globale coexistence contr?l?e (2026-12-27)
+
+- **Date :** 2026-12-27
+- **Statut :** ACT? (instruction coordinateur)
+- **Contexte :** analyse PLAN-ARBITRAGE-LOT6 (2026-12-27) sur le recouvrement entre flux MGF workflow (place-component/proposals/adopt/generate-nets/place-batch/reset) et panneaux historiques (ComponentSourcingPanel, ProposalsPanel DB pending, PlacementPanel manuel). Recouvrement partiel, mod?les divergents (DB `pcbProposal` vs MGF flux proposals/adopt).
+- **D?cision (D1) :** option globale retenue = **Coexistence contr?l?e**. Le remplacement pur est exclu tant que la parit? fonctionnelle des fonctions exclusives historiques n'est pas prouv?e ; la r?utilisation brute en bloc est exclue (risque double flux/confusion).
+- **Justification :** pr?server les fonctions exclusives historiques tout en gardant le flux MGF comme voie principale ; migration progressive avec garde-fous.
+- **Preuve / r?f?rence :** analyse PLAN-ARBITRAGE-LOT6 (session 2026-12-27) ; dette `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION` ; gate `(dw)`.
+
+### `(dy)` - Arbitrage Lot 6 : ProposalsPanel en coexistence legacy explicite (2026-12-27)
+
+- **Date :** 2026-12-27
+- **Statut :** ACT? (instruction coordinateur)
+- **D?cision (D2) :** `ProposalsPanel` (DB pending, accept/reject via `/api/pcb/proposals/{id}`) = **Renommer + coexistence "Propositions DB (legacy)"**. Ne pas confondre avec les propositions MGF (`/api/pcb/flux/proposals` + `/api/pcb/flux/adopt`).
+- **D?cision (D6) :** mod?le proposals = **Conserver DB `pcbProposal` (legacy) + MGF (nouveau)**. Pas de convergence imm?diate ; convergence uniquement apr?s parit?/utilit? prouv?e (dette s?par?e).
+- **Justification :** deux mod?les distincts, noms proches, risque confusion ?lev? ; la suppression DB proposals ferait perdre les proposals pending existantes.
+- **Preuve / r?f?rence :** PLAN-ARBITRAGE-LOT6 ?tapes 2-4 ; `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION`.
+
+### `(dz)` - Arbitrage Lot 6 : PlacementPanel manuel en coexistence avanc?e (2026-12-27)
+
+- **Date :** 2026-12-27
+- **Statut :** ACT? (instruction coordinateur)
+- **D?cision (D3) :** `PlacementPanel` (placement manuel canvas, overrides x/y/rotation, computePlacement/snapToGrid, verify/place/batch) = **Coexistence "Placement manuel (avanc?)"**. Le flux MGF pas-?-pas reste la voie principale.
+- **Justification :** fonction exclusive non couverte par MGF pas-?-pas ; utile pour ajustements manuels/verify.
+- **Preuve / r?f?rence :** PLAN-ARBITRAGE-LOT6 ?tapes 2-4 ; `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION`.
+
+### `(ea)` - Arbitrage Lot 6 : ComponentSourcingPanel en coexistence restreinte + d?coupage (2026-12-27)
+
+- **Date :** 2026-12-27
+- **Statut :** ACT? (instruction coordinateur)
+- **D?cision (D4) :** `ComponentSourcingPanel` = **Coexistence restreinte + d?coupage**. Ne pas ajouter tel quel en bloc dans le flux principal MGF. Exposer d'abord les sous-fonctions critiques manquantes dans une section "Outils avanc?s" ; arbitrer le retrait des recouvrements au cas par cas.
+- **Justification :** panneau tr?s riche (sourcing, netlist, DFM, quote, import, export fabrication, route/freeroute, NetlistEditorModal) ; recouvrements partiels avec MGF mais fonctions exclusives prouv?es.
+- **Preuve / r?f?rence :** PLAN-ARBITRAGE-LOT6 ?tapes 2-5 ; `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION`.
+
+### `(eb)` - Arbitrage Lot 6 : fonctions critiques historiques ? conserver (2026-12-27)
+
+- **Date :** 2026-12-27
+- **Statut :** ACT? (instruction coordinateur)
+- **D?cision (D5) :** fonctions critiques historiques ? **garder** (parit? ? prouver avant tout remplacement/retrait) : `NetlistEditorModal`, DFM, quote JLCPCB, import schematic, export fabrication (panel sourcing), routing/freeroute, proposals DB, placement manuel.
+- **Justification :** fonctions exclusives historiques prouv?es par l'analyse PLAN-ARBITRAGE-LOT6 ; aucune parit? MGF prouv?e sur ces fonctions.
+- **Preuve / r?f?rence :** PLAN-ARBITRAGE-LOT6 ?tapes 3-4 ; gate `(dw)` condition (3).
+
+### `(ec)` - Arbitrage Lot 6 : r?gle de priorit? coexistence (2026-12-27)
+
+- **Date :** 2026-12-27
+- **Statut :** ACT? (instruction coordinateur)
+- **D?cision (D7) :** r?gle de priorit? en coexistence = **? d?finir par contexte** (derni?re action utilisateur prioritaire ; sources disjointes par domaine ; pas de conflit silencieux).
+  - Placement MGF : source = MGF (`PlacementState`, `flux/place-component`, `flux/adopt`).
+  - Placement manuel : source = `PlacementPanel` (overrides canvas) ; priorit? sur MGF quand l'utilisateur utilise le manuel.
+  - Sourcing/composants : source = `ComponentSourcingPanel` ; priorit? sur `design` quand le sourcing est utilis?.
+  - Proposals : DB `pcbProposal` (legacy) vs MGF (`flux/proposals`) = sources distinctes, libell?es explicites.
+  - Nets : `flux/generate-nets` (MGF) vs `requirements/nets-only` (historique) = **? arbitrer au cas par cas** (dette s?par?e).
+- **Preuve / r?f?rence :** PLAN-ARBITRAGE-LOT6 ?tape 4 (divergences/coh?rence donn?es) ; `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION`.
