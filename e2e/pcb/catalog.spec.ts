@@ -18,6 +18,6 @@ test.describe('PCB - Bibliothèque de composants', () => {
     await editButtons.first().click();
     await page.getByRole('spinbutton').fill('1.50');
     await page.getByRole('button', { name: /Enregistrer/i }).click();
-    await expect(page.getByText('1.50')).toBeVisible();
+    await expect(page.getByText('1.5 EUR')).toBeVisible();
   });
 });
