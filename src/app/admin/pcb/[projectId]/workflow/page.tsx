@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
+import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
 import { prisma } from '@/lib/prisma';
 import { PcbEditorProvider } from '@/components/pcb/PcbEditorProvider';
 import { PcbLiveStateProvider } from '@/components/pcb/PcbLiveStateProvider';
@@ -25,15 +27,33 @@ export default async function PcbWorkflowPage({
   params: Promise<{ projectId: string }>;
 }) {
   const { projectId } = await params;
+  const project = await prisma.pcbProject.findUnique({
+    where: { id: projectId },
+    select: {
+      status: true,
+      description: true,
+      initialDescription: true,
+      requirements: true,
+    },
+  });
+  if (!project) {
+    return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
+  }
+
+  // Gating CDC aligné sur le layout historique : pas d'accès workflow sans CDC complet/validé.
+  const cdcGate = evaluateCdcGate({
+    status: project.status,
+    requirements: project.requirements,
+  });
+  if (!cdcGate.ready) {
+    redirect(`/admin/pcb/${projectId}/cahier-des-charges?cdc=incomplete`);
+  }
+
   const wizardState = await computeWizardState(projectId);
   if (!wizardState) {
     return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
   }
-  const project = await prisma.pcbProject.findUnique({
-    where: { id: projectId },
-    select: { description: true, initialDescription: true },
-  });
-  const cdcText = project?.description ?? project?.initialDescription ?? '';
+  const cdcText = project.description ?? project.initialDescription ?? '';
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
@@ -59,7 +79,7 @@ export default async function PcbWorkflowPage({
             <EnsureBoard projectId={projectId} />
             <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
               <ActionProgressBar />
-              <div className="flex min-h-0 flex-1 gap-4 xl:flex-row flex-col">
+              <div className="flex min-h-0 flex-1 flex-col gap-4 xl:flex-row">
                 {/* Volet gauche : fenêtre KiCad + carte vide, séparateur déplaçable */}
                 <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card p-3 sm:p-4">
                   <VerticalSplit
