@@ -20,6 +20,7 @@ import BoardDesignComparisonPanel from '@/components/pcb/BoardDesignComparisonPa
 import CompliancePanel from '@/components/pcb/CompliancePanel';
 import DesignReviewPanel from '@/components/pcb/DesignReviewPanel';
 import VisualComparisonOverlay from '@/components/pcb/VisualComparisonOverlay';
+import ExportButtons from '@/components/pcb/ExportButtons';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
 import { WorkflowPreview } from './workflow-preview';
@@ -126,6 +127,15 @@ export default async function PcbWorkflowPage({
         },
       ]
     : undefined;
+
+  // Données serveur Lot 5 : export/fabrication.
+  const exportComponents = project.components.map((c) => ({
+    id: c.id,
+    refDes: c.reference,
+    mpn: c.catalogId ?? undefined,
+    description: c.name,
+    footprint: c.footprint ?? undefined,
+  }));
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
@@ -237,6 +247,15 @@ export default async function PcbWorkflowPage({
                     </div>
                     <div className="p-4">
                       <VisualComparisonOverlay projectId={projectId} layers={comparisonLayers} />
+                    </div>
+                  </div>
+
+                  <div className="overflow-hidden rounded-lg border bg-card">
+                    <div className="border-b bg-background p-3 text-sm font-semibold text-muted-foreground">
+                      Fabrication
+                    </div>
+                    <div className="p-4">
+                      <ExportButtons projectId={projectId} components={exportComponents} />
                     </div>
                   </div>
                 </div>
