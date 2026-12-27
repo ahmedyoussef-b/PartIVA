@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { computePriceTotal } from '@/lib/pcb/price-total';
 import { computeWizardState } from '@/lib/pcb/wizard-state';
 import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
 import { prisma } from '@/lib/prisma';
@@ -29,10 +30,9 @@ export default async function PcbWorkflowPage({
   const { projectId } = await params;
   const project = await prisma.pcbProject.findUnique({
     where: { id: projectId },
-    select: {
-      status: true,
-      description: true,
-      initialDescription: true,
+    include: {
+      components: true,
+      nets: true,
       requirements: true,
     },
   });
@@ -55,6 +55,42 @@ export default async function PcbWorkflowPage({
   }
   const cdcText = project.description ?? project.initialDescription ?? '';
 
+  // Données serveur fondation (Lot 2) : BOM/coût pour PcbLiveStateProvider.
+  const priceLines = await prisma.pcbComponent.findMany({
+    where: { projectId },
+    select: { reference: true, catalogId: true },
+  });
+
+  const priceCatalogIds = priceLines
+    .map((c) => c.catalogId)
+    .filter((value): value is string => Boolean(value));
+
+  const pricedCatalogs =
+    priceCatalogIds.length > 0
+      ? await prisma.componentCatalog.findMany({
+          where: { id: { in: priceCatalogIds } },
+          select: {
+            id: true,
+            prices: {
+              orderBy: { updatedAt: 'desc' },
+              take: 1,
+              select: { price: true, currency: true },
+            },
+          },
+        })
+      : [];
+
+  const catalogPrices = pricedCatalogs.map((c) => ({
+    catalogId: c.id,
+    unitPrice: c.prices[0]?.price ?? null,
+    currency: c.prices[0]?.currency ?? undefined,
+  }));
+
+  const initialBom = computePriceTotal(
+    priceLines.map((c) => ({ reference: c.reference, catalogId: c.catalogId })),
+    catalogPrices,
+  );
+
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 sm:px-4">
@@ -74,7 +110,12 @@ export default async function PcbWorkflowPage({
       </div>
 
       <PcbEditorProvider>
-        <PcbLiveStateProvider projectId={projectId} initial={wizardState}>
+        <PcbLiveStateProvider
+          projectId={projectId}
+          initial={wizardState}
+          catalogPrices={catalogPrices}
+          initialBom={initialBom}
+        >
           <ActionProgressProvider>
             <EnsureBoard projectId={projectId} />
             <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
