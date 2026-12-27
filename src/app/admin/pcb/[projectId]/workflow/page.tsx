@@ -23,6 +23,7 @@ import VisualComparisonOverlay from '@/components/pcb/VisualComparisonOverlay';
 import ExportButtons from '@/components/pcb/ExportButtons';
 import { ProposalsPanel } from '@/components/pcb/ProposalsPanel';
 import { PlacementPanel } from '@/components/pcb/PlacementPanel';
+import { NetlistEditorButton } from './netlist-editor-button';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
 import { WorkflowPreview } from './workflow-preview';
@@ -239,6 +240,12 @@ export default async function PcbWorkflowPage({
                         boardWidthMm={wizardState.boardWidthMm}
                         boardHeightMm={wizardState.boardHeightMm}
                       />
+                    </div>
+                    <div className="pt-1">
+                      <div className="px-1 pb-2 text-[11px] text-muted-foreground">
+                        Netlist (legacy) - ?dition manuelle des connexions.
+                      </div>
+                      <NetlistEditorButton projectId={projectId} />
                     </div>
                   </div>
 
