@@ -11,25 +11,34 @@ import {
   getFeedback,
   type AdoptedFlux,
 } from '@/lib/pcb/adopted-flux';
-import { buildComponentPlacementPrompt, buildConstrainedPlacementPrompt, buildCrossReviewPrompt, buildGlobalRefinementPrompt, buildTargetedCorrectionPrompt } from '@/lib/pcb/mgf-prompts';
-import { parseComponentPlacement, parseCrossReview, parsePlacementProposal } from '@/lib/pcb/mgf-schemas';
-import { verifyPlacement, computeAllLocalScores, estimateRoutability } from '@/lib/pcb/placement-verify';
+import {
+  buildComponentPlacementPrompt,
+  buildConstrainedPlacementPrompt,
+  buildCrossReviewPrompt,
+  buildGlobalRefinementPrompt,
+  buildTargetedCorrectionPrompt,
+} from '@/lib/pcb/mgf-prompts';
+import {
+  parseComponentPlacement,
+  parseCrossReview,
+  parsePlacementProposal,
+} from '@/lib/pcb/mgf-schemas';
+import {
+  verifyPlacement,
+  computeAllLocalScores,
+  estimateRoutability,
+} from '@/lib/pcb/placement-verify';
 import { optimizePlacement, type PlacementComponent } from '@/lib/pcb/placement';
 import { MGF_PLACEMENT_RULES } from '@/lib/pcb/mgf';
 import { callLlmWithRotation } from '@/lib/ai/groq-client';
 import { ensureBoardFresh } from '@/lib/pcb/board-lock';
 import { searchRag } from '@/lib/rag/store';
+import { resolveMgfConsensusMode } from '@/lib/pcb/mgf-consensus';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const MAX_ATTEMPTS = 2;
-
-export type MgfConsensusMode = 'off' | 'single' | 'full';
-export function resolveMgfConsensusMode(raw: string | undefined): MgfConsensusMode {
-  const v = (raw ?? 'single').toLowerCase();
-  return v === 'off' || v === 'full' ? v : 'single';
-}
 
 /**
  * A.7 - Placement composant par composant :
@@ -100,7 +109,11 @@ export async function POST(req: Request) {
     components: adopted.components,
     board: adopted.board,
     rules: MGF_PLACEMENT_RULES,
-    ragHits: ragHits.map((h) => ({ title: h.document.title, section: h.chunk.section, score: h.score })),
+    ragHits: ragHits.map((h) => ({
+      title: h.document.title,
+      section: h.chunk.section,
+      score: h.score,
+    })),
   });
   const cached = await findPlacementCache(projectId, inputHash);
   if (cached) {
@@ -198,7 +211,9 @@ export async function POST(req: Request) {
     }
 
     if (!placed) {
-      errors.push(`Composant ${component.ref} : échec après ${MAX_ATTEMPTS} tentatives (${lastError})`);
+      errors.push(
+        `Composant ${component.ref} : échec après ${MAX_ATTEMPTS} tentatives (${lastError})`,
+      );
     }
   }
 
@@ -346,7 +361,8 @@ export async function POST(req: Request) {
   const consensusMode = resolveMgfConsensusMode(process.env.PARTIVA_MGF_CONSENSUS_MODE);
   console.info('[PCB:PLACE-OPTIMIZE] consensus mode', { projectId, consensusMode });
   if (consensusMode !== 'off') {
-    const CONSENSUS_PROVIDERS = consensusMode === 'full' ? ['groq', 'gemini', 'cloudflare'] : ['groq'];
+    const CONSENSUS_PROVIDERS =
+      consensusMode === 'full' ? ['groq', 'gemini', 'cloudflare'] : ['groq'];
     const DIVERGENCE_MM = 10;
     const median = (values: number[]) => {
       const sorted = [...values].sort((a, b) => a - b);
@@ -365,7 +381,12 @@ export async function POST(req: Request) {
       yMm: number;
       rotationDeg: number;
     }> = [];
-    const accepted = (candidate: { ref: string; xMm: number; yMm: number; rotationDeg: number }) => {
+    const accepted = (candidate: {
+      ref: string;
+      xMm: number;
+      yMm: number;
+      rotationDeg: number;
+    }) => {
       const all = [...anchorPlacement, ...consensusPlacement, candidate];
       const refs = new Set(all.map((p) => p.ref.toUpperCase()));
       const partial: AdoptedFlux = {
@@ -375,7 +396,9 @@ export async function POST(req: Request) {
       return verifyPlacement(all, partial).ok;
     };
 
-    for (const component of adopted.components.filter((c) => !anchorRefs.has(c.ref.toUpperCase()))) {
+    for (const component of adopted.components.filter(
+      (c) => !anchorRefs.has(c.ref.toUpperCase()),
+    )) {
       const attempts = await Promise.all(
         CONSENSUS_PROVIDERS.map(async (consensusProvider) => {
           try {
@@ -411,11 +434,14 @@ export async function POST(req: Request) {
         }
       }
 
-      const existing = components.find(
-        (c) => c.ref.toUpperCase() === component.ref.toUpperCase(),
-      );
+      const existing = components.find((c) => c.ref.toUpperCase() === component.ref.toUpperCase());
       const fallback = existing
-        ? { ref: existing.ref, xMm: existing.xMm, yMm: existing.yMm, rotationDeg: existing.rotationDeg }
+        ? {
+            ref: existing.ref,
+            xMm: existing.xMm,
+            yMm: existing.yMm,
+            rotationDeg: existing.rotationDeg,
+          }
         : null;
 
       if (xs.length === 0) {
@@ -426,7 +452,11 @@ export async function POST(req: Request) {
       const medianX = median(xs);
       const medianY = median(ys);
       const medianRot = median(rots);
-      const spread = Math.max(...xs.map((x, i) => Math.max(Math.abs(x - medianX), Math.abs((ys[i] ?? medianY) - medianY))));
+      const spread = Math.max(
+        ...xs.map((x, i) =>
+          Math.max(Math.abs(x - medianX), Math.abs((ys[i] ?? medianY) - medianY)),
+        ),
+      );
 
       if (spread > DIVERGENCE_MM) {
         // Relance contrainte autour de la mediane.
@@ -469,7 +499,12 @@ export async function POST(req: Request) {
           });
         }
       } else {
-        const candidate = { ref: component.ref, xMm: medianX, yMm: medianY, rotationDeg: medianRot };
+        const candidate = {
+          ref: component.ref,
+          xMm: medianX,
+          yMm: medianY,
+          rotationDeg: medianRot,
+        };
         if (accepted(candidate)) consensusPlacement.push(candidate);
         else if (fallback) consensusPlacement.push(fallback);
       }
@@ -499,9 +534,7 @@ export async function POST(req: Request) {
       scores
         .filter((ls) => ls.score < 50)
         .map((ls) => {
-          const comp = adopted.components.find(
-            (c) => c.ref.toUpperCase() === ls.ref.toUpperCase(),
-          );
+          const comp = adopted.components.find((c) => c.ref.toUpperCase() === ls.ref.toUpperCase());
           return {
             ref: ls.ref,
             name: comp?.name ?? ls.ref,
@@ -519,8 +552,9 @@ export async function POST(req: Request) {
       rotationDeg: c.rotationDeg,
     }));
     let best = current.map((c) => ({ ...c }));
-    let bestGood = computeAllLocalScores(best, adopted, netsMapped).filter((s) => s.score >= 50)
-      .length;
+    let bestGood = computeAllLocalScores(best, adopted, netsMapped).filter(
+      (s) => s.score >= 50,
+    ).length;
     let remaining = toFaulty(computeAllLocalScores(current, adopted, netsMapped));
     let iteration = 0;
 
