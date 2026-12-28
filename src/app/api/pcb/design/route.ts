@@ -21,6 +21,44 @@ export async function POST(req: Request) {
     if (!projectId) return NextResponse.json({ error: 'projectId requis' }, { status: 400 });
     const design = await generateDesign(projectId);
 
+    // Persister les composants en DB pour que le wizard state (componentsCount) progresse.
+    try {
+      const placementByRef = new Map(
+        (design.placement?.components ?? []).map((c) => [String(c.ref).trim().toUpperCase(), c]),
+      );
+      for (const c of design.netlist?.components ?? []) {
+        const ref = String(c.ref ?? '').trim();
+        const name = String(c.value || c.name || ref).trim();
+        if (!ref || !name) continue;
+        const p = placementByRef.get(ref.toUpperCase());
+        const existing = await prisma.pcbComponent.findFirst({
+          where: { projectId, reference: ref },
+          select: { id: true },
+        });
+        const data = {
+          reference: ref,
+          name,
+          footprint: c.footprint ?? null,
+          positionX: p?.xMm ?? null,
+          positionY: p?.yMm ?? null,
+          rotation: p?.rotationDeg ?? 0,
+        };
+        if (existing) {
+          await prisma.pcbComponent.update({ where: { id: existing.id }, data });
+        } else {
+          await prisma.pcbComponent.create({
+            data: { projectId, ...data, status: 'proposed' },
+          });
+        }
+      }
+      console.info('[PCB:DESIGN] PcbComponent persistés', {
+        projectId,
+        count: (design.netlist?.components ?? []).length,
+      });
+    } catch (e) {
+      console.warn('[PCB:DESIGN] Persistance PcbComponent échouée', e);
+    }
+
     // B: initialiser la proposition de placement (8 pending) pour le workflow MGF.
     try {
       await initPlacementState(projectId);
@@ -56,7 +94,10 @@ export async function POST(req: Request) {
     const message = e instanceof Error ? e.message : 'Erreur génération design';
     if (message.startsWith('DESIGN1_INVALID_NETLIST:')) {
       const reason = message.slice('DESIGN1_INVALID_NETLIST:'.length) || 'invalid';
-      return NextResponse.json({ error: message, code: 'DESIGN1_INVALID_NETLIST', reason }, { status: 422 });
+      return NextResponse.json(
+        { error: message, code: 'DESIGN1_INVALID_NETLIST', reason },
+        { status: 422 },
+      );
     }
     return NextResponse.json({ error: message }, { status: 500 });
   }
