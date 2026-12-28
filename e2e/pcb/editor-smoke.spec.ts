@@ -34,7 +34,7 @@ test.describe('PCB Editor Smoke (C8)', () => {
 
   test('1. board chargé : composants affichés dans le canvas', async ({ page, request }) => {
     const projectId = await createProjectWithBoard(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     // Attendre que le board soit chargé (le compteur de composants apparaît)
     await expect(page.getByText(/composants/).first()).toBeVisible({ timeout: 20000 });
@@ -45,7 +45,7 @@ test.describe('PCB Editor Smoke (C8)', () => {
 
   test("2. bouton Pan réactif : clic change l'état actif", async ({ page, request }) => {
     const projectId = await createProjectWithBoard(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     const panBtn = page.getByTestId('pcb-btn-pan');
     await expect(panBtn).toBeVisible({ timeout: 20000 });
@@ -63,7 +63,7 @@ test.describe('PCB Editor Smoke (C8)', () => {
 
   test("3. bouton Nets réactif : clic toggle l'état", async ({ page, request }) => {
     const projectId = await createProjectWithBoard(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     const netsBtn = page.getByTestId('pcb-btn-nets');
     await expect(netsBtn).toBeVisible({ timeout: 20000 });
@@ -80,7 +80,7 @@ test.describe('PCB Editor Smoke (C8)', () => {
 
   test("4. bouton Vue 3D réactif : clic toggle l'état", async ({ page, request }) => {
     const projectId = await createProjectWithBoard(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     const btn3d = page.getByTestId('pcb-btn-3d');
     await expect(btn3d).toBeVisible({ timeout: 20000 });
@@ -97,7 +97,7 @@ test.describe('PCB Editor Smoke (C8)', () => {
 
   test('5. stepper D10 rendu : 5 étapes visibles', async ({ page, request }) => {
     const projectId = await createProjectWithBoard(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     const stepper = page.getByTestId('pcb-pipeline-stepper');
     await expect(stepper).toBeVisible({ timeout: 20000 });
@@ -112,7 +112,7 @@ test.describe('PCB Editor Smoke (C8)', () => {
 
   test('6. badges C9 rendus (non-régression)', async ({ page, request }) => {
     const projectId = await createProjectWithBoard(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     const badges = page.getByTestId('board-health-badges');
     await expect(badges).toBeVisible({ timeout: 20000 });

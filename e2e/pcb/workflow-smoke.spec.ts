@@ -67,21 +67,13 @@ test.describe('PCB Workflow Smoke (Layout PCB 1)', () => {
     await expect(page.getByTestId('workflow-card-components')).toBeVisible();
   });
 
-  test('3. lien retour layout historique', async ({ page, request }) => {
-    const projectId = await createValidatedProject(request);
-    await page.goto(`/admin/pcb/${projectId}/workflow`);
-    const link = page.getByRole('link', { name: /Ouvrir le layout historique/i });
-    await expect(link).toBeVisible({ timeout: 20000 });
-    await expect(link).toHaveAttribute('href', `/admin/pcb/${projectId}`);
-  });
-
   test('4. état canvas vide sans composants', async ({ page, request }) => {
     const projectId = await createValidatedProject(request);
     await page.goto(`/admin/pcb/${projectId}/workflow`);
     await expect(page.getByTestId('workflow-canvas-empty')).toBeVisible({ timeout: 20000 });
   });
 
-  test('5. projet introuvable affiche message', async ({ page }) => {
+  test('4. projet introuvable affiche message', async ({ page }) => {
     await page.goto('/admin/pcb/projet-inexistant-workflow-e2e/workflow');
     await expect(page.getByText(/Projet introuvable/i)).toBeVisible({ timeout: 20000 });
   });
@@ -96,7 +88,7 @@ test.describe('PCB Workflow Smoke (Layout PCB 1)', () => {
     await expect(page.getByTestId('workflow-canvas-empty')).not.toBeVisible();
   });
 
-  test('7. CDC incomplet redirige vers cahier-des-charges', async ({ page }) => {
+  test('6. CDC incomplet redirige vers cahier-des-charges', async ({ page }) => {
     const project = await prisma.pcbProject.create({
       data: { name: 'E2E workflow CDC incomplet', status: 'draft' },
     });

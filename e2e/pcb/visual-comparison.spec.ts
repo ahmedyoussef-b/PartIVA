@@ -21,7 +21,7 @@ test.describe('Visual Comparison Overlay', () => {
     );
     test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     await expect(page.getByRole('button', { name: /Original/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Après Revue/i })).toBeVisible();
@@ -35,7 +35,7 @@ test.describe('Visual Comparison Overlay', () => {
     );
     test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     await expect(page.getByText(/1 couche\(s\) active\(s\)/i)).toBeVisible();
 
@@ -52,7 +52,7 @@ test.describe('Visual Comparison Overlay', () => {
     );
     test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     const slider = page.locator('input[type="range"]');
     await slider.fill('0.5');
@@ -65,7 +65,7 @@ test.describe('Visual Comparison Overlay', () => {
     );
     test.skip(!isTauri, 'Desktop-only (Tauri + KiCad/Freerouting): web mode limited to steps 1-2');
     const projectId = await createProject(request);
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     const canvas = page.getByTestId('visual-comparison-canvas');
     await expect(canvas).toBeVisible();
