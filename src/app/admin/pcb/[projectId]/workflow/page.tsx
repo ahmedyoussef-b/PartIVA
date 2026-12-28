@@ -6,6 +6,10 @@ import { evaluateCdcGate } from '@/lib/pcb/cdc-gate';
 import { analyzeRealState } from '@/lib/pcb/simulation';
 import { resolveNetsForAnalysis } from '@/lib/pcb/nets-source';
 import { prisma } from '@/lib/prisma';
+import { getDesign } from '@/lib/pcb/design/design-store';
+import { getGerber } from '@/lib/pcb/fab/fab-store';
+import { computePipelineSteps } from '../pipeline-steps';
+import { PcbWorkflowBar } from '@/components/pcb/PcbWorkflowBar';
 import { Button } from '@/components/ui/button';
 import { BoardHealthBadges } from '@/components/pcb/BoardHealthBadges';
 import { CapitalizeButton } from '@/components/pcb/CapitalizeButton';
@@ -69,6 +73,18 @@ export default async function PcbWorkflowPage({
     return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
   }
   const cdcText = project.description ?? project.initialDescription ?? '';
+
+  // D10: etats DESIGN1 / GERBER1 pour la barre pipeline (Lot 7c).
+  const [design, gerber] = await Promise.all([getDesign(projectId), getGerber(projectId)]);
+  const pipelineSteps = computePipelineSteps({
+    cdcReady: cdcGate.ready,
+    cdcMissing: cdcGate.missing,
+    requirementsValidated: project.status === 'requirements_validated',
+    requirementsCount: project.requirements.length,
+    design,
+    gerber,
+    projectId,
+  });
 
   // Données serveur fondation (Lot 2) : BOM/coût pour PcbLiveStateProvider.
   const priceLines = await prisma.pcbComponent.findMany({
@@ -184,6 +200,9 @@ export default async function PcbWorkflowPage({
         >
           <ActionProgressProvider>
             <EnsureBoard projectId={projectId} />
+            <div className="border-b border-border px-1 pt-1 pb-2">
+              <PcbWorkflowBar pipelineSteps={pipelineSteps} />
+            </div>
             <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
               <ActionProgressBar />
               <div className="flex min-h-0 flex-1 flex-col gap-4 xl:flex-row">
