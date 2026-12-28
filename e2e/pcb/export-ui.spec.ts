@@ -47,7 +47,7 @@ test.describe('PCB Export UI', () => {
       }),
     );
 
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     await expect(page.getByText('Exports Fabrication')).toBeVisible({ timeout: 20000 });
 
@@ -77,7 +77,7 @@ test.describe('PCB Export UI', () => {
       });
     });
 
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
 
     const bomBtn = page.getByRole('button', { name: /BOM \(XLSX\)/i });
     const gerberBtn = page.getByRole('button', { name: /Gerber \(ZIP\)/i });

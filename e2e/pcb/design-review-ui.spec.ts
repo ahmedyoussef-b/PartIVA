@@ -94,7 +94,7 @@ test.describe('PCB Design Review UI', () => {
       });
     });
 
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
     await page.getByRole('button', { name: /Lancer la revue/i }).click();
 
     await expect(page.getByText(/1 bloqueur/i)).toBeVisible();
@@ -118,7 +118,7 @@ test.describe('PCB Design Review UI', () => {
       });
     });
 
-    await page.goto(`/admin/pcb/${projectId}`);
+    await page.goto(`/admin/pcb/${projectId}/workflow`);
     await page.getByRole('button', { name: /Lancer la revue/i }).click();
 
     await expect(page.getByText(/Revue validée/i)).toBeVisible();

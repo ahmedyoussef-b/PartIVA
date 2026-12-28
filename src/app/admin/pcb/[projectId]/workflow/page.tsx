@@ -37,9 +37,8 @@ import { FloatingConsoleDock } from './floating-console';
 export const dynamic = 'force-dynamic';
 
 /**
- * Layout PCB 1 (nouvelle page, Bloc E).
- * La page layout historique (`../page.tsx`) est gelée : elle reste fonctionnelle
- * et inchangée. Les évolutions du workflow se développent ici, par petits lots.
+ * Layout PCB 1 (page workflow).
+ * Les evolutions du workflow se developpent ici, par petits lots.
  */
 export default async function PcbWorkflowPage({
   params,
@@ -59,7 +58,7 @@ export default async function PcbWorkflowPage({
     return <div className="p-6 text-red-600">Projet introuvable : {projectId}</div>;
   }
 
-  // Gating CDC aligné sur le layout historique : pas d'accès workflow sans CDC complet/validé.
+  // Gating CDC : pas d'acces workflow sans CDC complet/valide.
   const cdcGate = evaluateCdcGate({
     status: project.status,
     requirements: project.requirements,
@@ -179,12 +178,6 @@ export default async function PcbWorkflowPage({
         <div className="flex flex-wrap items-center gap-3">
           <WorkflowCostCounter projectId={projectId} />
           <FloatingConsoleDock />
-          <Link
-            href={`/admin/pcb/${projectId}`}
-            className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-muted"
-          >
-            Ouvrir le layout historique
-          </Link>
         </div>
       </div>
       <div className="border-b border-border px-3 py-2 sm:px-4">
