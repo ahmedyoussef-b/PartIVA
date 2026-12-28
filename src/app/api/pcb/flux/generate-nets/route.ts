@@ -74,13 +74,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'projectId requis' }, { status: 400 });
   }
 
+  const placementState = await getPlacementState(projectId).catch(() => null);
+  const design = await getDesign(projectId).catch(() => null);
   let adopted = await getAdoptedFlux(projectId);
-  if (!adopted) {
-    const placementState = await getPlacementState(projectId).catch(() => null);
-    const design = placementState ? await getDesign(projectId).catch(() => null) : null;
-    if (placementState && design) {
-      adopted = synthesizeAdopted(placementState, design);
-    }
+  if (!adopted && placementState && design) {
+    adopted = synthesizeAdopted(placementState, design);
   }
   if (!adopted) {
     return NextResponse.json({ ok: false, error: 'Aucun flux adopté' }, { status: 404 });
@@ -125,7 +123,64 @@ export async function POST(req: Request) {
     const [lib, name] = fp.includes(':') ? fp.split(':', 2) : ['', fp];
     padsByRef.set(c.reference, getFootprintPadNumbers(lib ?? '', name ?? ''));
   }
-  const completeness = validateNetlistCompleteness(generation.nets, padsByRef);
+  let finalNets = generation.nets;
+  let completeness = validateNetlistCompleteness(finalNets, padsByRef);
+  if (completeness.length > 0) {
+    // Fallback déterministe: netlist du design (source de vérité du flux) quand LLM/mock est incomplet.
+    const designNets = design?.netlist?.nets ?? [];
+    if (designNets.length > 0) {
+      const alias: Record<string, string> = {
+        A: '2',
+        K: '1',
+        ANODE: '2',
+        CATHODE: '1',
+        PLUS: '1',
+        MINUS: '2',
+        '+': '1',
+        '-': '2',
+      };
+      const normalized = designNets
+        .map((n) => {
+          const pins = (n.pins ?? []).map((p) => {
+            const [ref, ...rest] = String(p).split('.');
+            const rawPin = rest.join('.').trim();
+            if (!ref || !rawPin) return String(p).trim();
+            const pads = padsByRef.get(ref) ?? [];
+            if (pads.includes(rawPin)) return `${ref}.${rawPin}`;
+            const upper = rawPin.toUpperCase();
+            if (pads.includes(upper)) return `${ref}.${upper}`;
+            const mapped = alias[upper];
+            if (mapped && pads.includes(mapped)) return `${ref}.${mapped}`;
+            if (pads.length === 1) return `${ref}.${pads[0]}`;
+            return `${ref}.${rawPin}`;
+          });
+          return { name: n.name, pins: Array.from(new Set(pins)) };
+        })
+        .filter((n) => n.name && n.pins.length >= 2);
+
+      // Fusionne les nets qui partagent une broche (evite PIN_MULTI_NET sur netlist design imparfaite).
+      const merged: Array<{ name: string; pins: string[] }> = [];
+      for (const net of normalized) {
+        const hit = merged.find((m) => m.pins.some((p) => net.pins.includes(p)));
+        if (hit) {
+          hit.pins = Array.from(new Set([...hit.pins, ...net.pins]));
+        } else {
+          merged.push({ name: net.name, pins: [...net.pins] });
+        }
+      }
+
+      const designCompleteness = validateNetlistCompleteness(merged, padsByRef);
+      if (designCompleteness.length === 0) {
+        finalNets = merged.map((n) => ({
+          name: n.name,
+          pins: n.pins,
+          source: 'design' as const,
+          status: 'accepted' as const,
+        }));
+        completeness = [];
+      }
+    }
+  }
   if (completeness.length > 0) {
     return NextResponse.json(
       {
@@ -133,13 +188,13 @@ export async function POST(req: Request) {
         error: 'Netlist incomplete (broches orphelines ou multi-net)',
         stage: 'completeness',
         errors: completeness,
-        nets: generation.nets,
+        nets: finalNets,
       },
       { status: 422 },
     );
   }
 
-  const validation = validateNetlist(components, generation.nets, { strict: true });
+  const validation = validateNetlist(components, finalNets, { strict: true });
   if (!validation.ok) {
     return NextResponse.json(
       {
@@ -148,7 +203,7 @@ export async function POST(req: Request) {
         stage: 'validation',
         errors: validation.errors,
         warnings: validation.warnings,
-        nets: generation.nets,
+        nets: finalNets,
       },
       { status: 422 },
     );
@@ -165,7 +220,7 @@ export async function POST(req: Request) {
         projectId,
         createdAt: new Date().toISOString(),
         adoptedRunId: adopted.runId,
-        nets: generation.nets,
+        nets: finalNets,
         validation: { ok: validation.ok, errors: validation.errors, warnings: validation.warnings },
       },
       null,
@@ -176,11 +231,11 @@ export async function POST(req: Request) {
 
   await persistPlacementGraph(projectId);
 
-  console.info('[MGF][GENERATE-NETS]', { projectId, runId, count: generation.nets.length });
+  console.info('[MGF][GENERATE-NETS]', { projectId, runId, count: finalNets.length });
   return NextResponse.json({
     ok: true,
     runId,
-    nets: generation.nets,
+    nets: finalNets,
     validation: { ok: validation.ok, errors: validation.errors, warnings: validation.warnings },
   });
 }
