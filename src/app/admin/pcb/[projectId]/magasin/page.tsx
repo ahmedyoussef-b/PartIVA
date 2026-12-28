@@ -15,7 +15,7 @@ export default function MagasinAuditPage() {
         <h1 className="text-lg font-semibold text-foreground">
           Audit complet du magasin de composants
         </h1>
-        <Link href={`/admin/pcb/${projectId}`}>
+        <Link href={`/admin/pcb/${projectId}/workflow`}>
           <Button variant="outline" size="sm">
             Retour au projet
           </Button>

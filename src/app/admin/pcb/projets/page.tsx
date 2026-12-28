@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { concevoirDepuisDemande, supprimerProjetBrouillon, purgerProjetsVides, purgerBrouillonsAbandonnes } from './actions';
+import {
+  concevoirDepuisDemande,
+  supprimerProjetBrouillon,
+  purgerProjetsVides,
+  purgerBrouillonsAbandonnes,
+} from './actions';
 import { PageHeader } from '@/components/layout/page-shell';
 import { SyncPcbButtons } from '@/components/pcb/SyncPcbButtons';
 import { PurgeProjectsButton } from './PurgeProjectsButton';
@@ -67,7 +72,8 @@ export default async function PcbProjetsPage() {
           <div>
             <h2 className="text-sm font-semibold text-amber-900">Nettoyage projets de test</h2>
             <p className="mt-1 text-xs text-amber-800">
-              Purge les projets PCB inutiles créés pendant les tests. Les projets avec composants/nets ne sont pas supprimés par la purge brouillons.
+              Purge les projets PCB inutiles créés pendant les tests. Les projets avec
+              composants/nets ne sont pas supprimés par la purge brouillons.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -185,7 +191,10 @@ export default async function PcbProjetsPage() {
                     </td>
                     <td className="px-4 py-2 text-right">
                       <div className="flex items-center justify-end gap-3">
-                        <Link href={`/admin/pcb/${p.id}`} className="text-blue-600 hover:underline">
+                        <Link
+                          href={`/admin/pcb/${p.id}/workflow`}
+                          className="text-blue-600 hover:underline"
+                        >
                           Ouvrir
                         </Link>
                         <form action={supprimerProjetBrouillon}>
