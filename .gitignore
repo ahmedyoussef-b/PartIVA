@@ -162,3 +162,6 @@ tmp-*.mts
 data/
 rag_data/
 vector/
+
+# Playwright CLI traces (may contain credentials)
+.playwright-cli/
