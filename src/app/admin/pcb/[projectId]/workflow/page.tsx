@@ -23,7 +23,7 @@ import VisualComparisonOverlay from '@/components/pcb/VisualComparisonOverlay';
 import ExportButtons from '@/components/pcb/ExportButtons';
 import { ProposalsPanel } from '@/components/pcb/ProposalsPanel';
 import { PlacementPanel } from '@/components/pcb/PlacementPanel';
-import { NetlistEditorButton } from './netlist-editor-button';
+import { LegacySourcingPanel } from './legacy-sourcing-panel';
 import { EnsureBoard } from './ensure-board';
 import { WorkflowSteps } from './workflow-steps';
 import { WorkflowPreview } from './workflow-preview';
@@ -243,9 +243,9 @@ export default async function PcbWorkflowPage({
                     </div>
                     <div className="pt-1">
                       <div className="px-1 pb-2 text-[11px] text-muted-foreground">
-                        Netlist (legacy) - ?dition manuelle des connexions.
+                        Sourcing & Routage (legacy) - panneau historique complet (avanc?).
                       </div>
-                      <NetlistEditorButton projectId={projectId} />
+                      <LegacySourcingPanel projectId={projectId} cdcValidated={cdcGate.ready} />
                     </div>
                   </div>
 
