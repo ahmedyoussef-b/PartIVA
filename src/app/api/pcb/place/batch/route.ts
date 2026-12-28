@@ -65,6 +65,7 @@ export async function POST(req: Request) {
   const dryRunFlag = b.dryRun === true;
   const allowOutside = b.allowOutside === true;
   const optimizeFlag = b.optimize === true;
+  const coordSpace = b.coordSpace === 'design' ? 'design' : 'board';
 
   if (b.force !== undefined && typeof b.force !== 'boolean') {
     return NextResponse.json({ error: 'force doit être un booléen' }, { status: 400 });
@@ -74,6 +75,12 @@ export async function POST(req: Request) {
   }
   if (b.optimize !== undefined && typeof b.optimize !== 'boolean') {
     return NextResponse.json({ error: 'optimize doit être un booléen' }, { status: 400 });
+  }
+  if (b.coordSpace !== undefined && b.coordSpace !== 'design' && b.coordSpace !== 'board') {
+    return NextResponse.json(
+      { error: 'coordSpace doit être "design" ou "board"' },
+      { status: 400 },
+    );
   }
 
   if (!projectId) {
@@ -249,6 +256,12 @@ export async function POST(req: Request) {
     process.env.PARTIVA_KICAD_FOOTPRINTS_ROOT?.trim() ||
     'C:/Program Files/KiCad/10.0/share/kicad/footprints';
   const bounds = allowOutside ? null : await readBoardBounds(abs);
+  if (coordSpace === 'design' && bounds) {
+    for (const c of working) {
+      c.xMm = c.xMm + bounds.left;
+      c.yMm = c.yMm + bounds.top;
+    }
+  }
   const invalid: string[] = [];
   const repaired: string[] = [];
   for (const c of working) {

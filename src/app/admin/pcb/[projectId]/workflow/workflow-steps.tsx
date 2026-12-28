@@ -389,7 +389,13 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       const res = await fetch('/api/pcb/place/batch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId, dryRun: false, force: true, components: payload }),
+        body: JSON.stringify({
+          projectId,
+          dryRun: false,
+          force: true,
+          coordSpace: 'design',
+          components: payload,
+        }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || `Erreur ${res.status}`);
