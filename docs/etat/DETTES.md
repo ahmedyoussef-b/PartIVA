@@ -148,15 +148,21 @@
 
 ---
 
-### `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION` - Workflow Layout PCB 1 : gate de complétion et suppression de l'historique
+### `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION` - Workflow Layout PCB 1 : gate de completion et suppression de l'historique
 
-- **Statut :** Active
-- **Cause :** le workflow `/admin/pcb/[projectId]/workflow` (Layout PCB 1, Bloc E) n'a pas atteint le gate de complétion `(dw)` (cf. `DECISIONS.md`). Coexistence de 2 layouts (historique gelé + workflow nouveau). Plusieurs fonctions critiques présentes uniquement dans l'historique (export, compliance, design review/board comparison, sourcing/validation composants dont NetlistEditorModal, proposals) — liste exacte à trancher par coordinateur.
-- **Périmètre :** `src/app/admin/pcb/[projectId]/page.tsx` (historique, à supprimer à terme), `src/app/admin/pcb/[projectId]/workflow/` (cible), specs E2E associées (`e2e/pcb/*`).
-- **Effort estimé :** Moyen-élevé (migration des fonctions critiques + E2E non-régression + suppression + mise à jour liens/tests).
-- **Bloquant :** Non (l'historique reste accessible comme référence).
-- **Condition de résolution :** gate de complétion `(dw)` atteint (5 items), puis suppression historique + mise à jour tests/liens en dernier PR. Smoke E2E `/workflow` déjà livré (PR #534).
-- **Réf. :** `(dw)` ; Axe 2 cadrage 2026-12-25 (lecture ciblée) ; PR #534 (`55dd710`, smoke workflow).
+- **Statut :** Resolue
+- **Cause :** le workflow `/admin/pcb/[projectId]/workflow` (Layout PCB 1, Bloc E) devait atteindre le gate de completion `(dw)` avant suppression du layout historique.
+- **Perimetre :** `src/app/admin/pcb/[projectId]/workflow/` (cible unique), specs E2E PCB associees.
+- **Effort estime :** Moyen-eleve (migration fonctions critiques + E2E non-regression + suppression + mise a jour liens/tests).
+- **Bloquant :** Non.
+- **Condition de resolution :** gate de completion `(dw)` atteint (5 items), puis suppression historique + mise a jour tests/liens. **Satisfaite.**
+- **Resolution (2026-12-28) :** gate `(dw)` complete (5/5).
+  - (1) Smoke E2E `/workflow` vert (PR #534, puis non-regressions Lots 1-7d).
+  - (2) Flux principal `/workflow` E2E vert (CDC -> composants -> placement MGF -> nets -> board), preuve reproductible 3/3 runs (PR #564). Fixes chaine Lot 7a: #559 (design persist), #560 (gate nets), #561 (generate-nets fallback), #562 (netlist design fallback), #563 (place/batch coordSpace design), #564 (stdin ignore CPython Windows + spec flux).
+  - (3) Fonctions critiques migrees vers workflow (Lots 1-6c-3): #549 (gating CDC), #550 (fondation donnees), #551 (UI simples), #552 (panneaux metier), #553 (export), #555 (proposals legacy), #556 (placement manuel avance), #557 (sourcing legacy), #558 (NetlistEditorModal), puis #566 (PcbWorkflowBar/pipeline).
+  - (4) Navigation/entry points rediriges vers workflow (PR #565).
+  - (5) Layout historique supprime + tests/liens adaptes (PR #567, merge `b2daa27`).
+- **Ref. :** `(dw)` ; PRs #549, #550, #551, #552, #553, #555, #556, #557, #558, #559, #560, #561, #562, #563, #564, #565, #566, #567.
 
 ---
 
