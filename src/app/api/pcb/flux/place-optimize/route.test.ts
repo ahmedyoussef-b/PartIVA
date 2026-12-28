@@ -17,7 +17,9 @@ const mocks = vi.hoisted(() => ({
   prismaMock: { pcbProject: { findUnique: vi.fn() }, pcbNet: { findMany: vi.fn() } },
 }));
 
-vi.mock('@/lib/auth-admin', () => ({ requireAdmin: (...a: unknown[]) => mocks.requireAdminMock(...a) }));
+vi.mock('@/lib/auth-admin', () => ({
+  requireAdmin: (...a: unknown[]) => mocks.requireAdminMock(...a),
+}));
 vi.mock('@/lib/prisma', () => ({ prisma: mocks.prismaMock }));
 vi.mock('@/lib/pcb/adopted-flux', () => ({
   appendPlacementCache: (...a: unknown[]) => mocks.appendPlacementCacheMock(...a),
@@ -28,13 +30,17 @@ vi.mock('@/lib/pcb/adopted-flux', () => ({
   getFeedback: (...a: unknown[]) => mocks.getFeedbackMock(...a),
 }));
 vi.mock('@/lib/rag/store', () => ({ searchRag: (...a: unknown[]) => mocks.searchRagMock(...a) }));
-vi.mock('@/lib/pcb/board-lock', () => ({ ensureBoardFresh: (...a: unknown[]) => mocks.ensureBoardFreshMock(...a) }));
+vi.mock('@/lib/pcb/board-lock', () => ({
+  ensureBoardFresh: (...a: unknown[]) => mocks.ensureBoardFreshMock(...a),
+}));
 vi.mock('@/lib/pcb/placement-verify', () => ({
   verifyPlacement: (...a: unknown[]) => mocks.verifyPlacementMock(...a),
   computeAllLocalScores: (...a: unknown[]) => mocks.computeAllLocalScoresMock(...a),
   estimateRoutability: (...a: unknown[]) => mocks.estimateRoutabilityMock(...a),
 }));
-vi.mock('@/lib/pcb/placement', () => ({ optimizePlacement: (...a: unknown[]) => mocks.optimizePlacementMock(...a) }));
+vi.mock('@/lib/pcb/placement', () => ({
+  optimizePlacement: (...a: unknown[]) => mocks.optimizePlacementMock(...a),
+}));
 vi.mock('@/lib/ai/groq-client', () => ({ callLlmWithRotation: vi.fn() }));
 vi.mock('@/lib/pcb/mgf-prompts', () => ({
   buildComponentPlacementPrompt: vi.fn(() => 'p'),
@@ -50,10 +56,14 @@ vi.mock('@/lib/pcb/mgf-schemas', () => ({
 }));
 vi.mock('@/lib/pcb/mgf', () => ({ MGF_PLACEMENT_RULES: [] }));
 
-import { POST, resolveMgfConsensusMode } from './route';
+import { resolveMgfConsensusMode } from '@/lib/pcb/mgf-consensus';
+import { POST } from './route';
 
 function req(body: unknown) {
-  return new Request('http://localhost/api/pcb/flux/place-optimize', { method: 'POST', body: JSON.stringify(body) });
+  return new Request('http://localhost/api/pcb/flux/place-optimize', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
 }
 
 const adopted = {
@@ -62,7 +72,16 @@ const adopted = {
   board: { widthMm: 100, heightMm: 80 },
   anchors: ['U1'],
   components: [
-    { ref: 'U1', footprint: 'DIP-8', xMm: 10, yMm: 10, rotationDeg: 0, widthMm: 5, heightMm: 5, pads: [] },
+    {
+      ref: 'U1',
+      footprint: 'DIP-8',
+      xMm: 10,
+      yMm: 10,
+      rotationDeg: 0,
+      widthMm: 5,
+      heightMm: 5,
+      pads: [],
+    },
   ],
   nets: [],
 };
@@ -82,15 +101,25 @@ describe('POST /api/pcb/flux/place-optimize', () => {
     mocks.verifyPlacementMock.mockReturnValue({ ok: true, errors: [] });
     mocks.computeAllLocalScoresMock.mockReturnValue([]);
     mocks.estimateRoutabilityMock.mockReturnValue({ congestion: 0.1, warnings: [] });
-    mocks.optimizePlacementMock.mockReturnValue([{ reference: 'U1', xMm: 10, yMm: 10, rotation: 0 }]);
-    mocks.appendProposalMock.mockResolvedValue({ runId: 'new-run', iteration: 1, score: 140, components: adopted.components, proposal: { runId: 'new-run', components: adopted.components } });
+    mocks.optimizePlacementMock.mockReturnValue([
+      { reference: 'U1', xMm: 10, yMm: 10, rotation: 0 },
+    ]);
+    mocks.appendProposalMock.mockResolvedValue({
+      runId: 'new-run',
+      iteration: 1,
+      score: 140,
+      components: adopted.components,
+      proposal: { runId: 'new-run', components: adopted.components },
+    });
     mocks.appendPlacementCacheMock.mockResolvedValue(undefined);
   });
 
   it('400 si projectId manquant / body invalide', async () => {
     const res1 = await POST(req({}));
     expect(res1.status).toBe(400);
-    const res2 = await POST(new Request('http://localhost/api/pcb/flux/place-optimize', { method: 'POST', body: '{bad' }));
+    const res2 = await POST(
+      new Request('http://localhost/api/pcb/flux/place-optimize', { method: 'POST', body: '{bad' }),
+    );
     expect(res2.status).toBe(400);
   });
 
@@ -101,10 +130,12 @@ describe('POST /api/pcb/flux/place-optimize', () => {
   });
 
   it('200 cache hit (pas de persistance proposal)', async () => {
-    mocks.findPlacementCacheMock.mockResolvedValue({ proposal: { runId: 'cached', components: adopted.components } });
+    mocks.findPlacementCacheMock.mockResolvedValue({
+      proposal: { runId: 'cached', components: adopted.components },
+    });
     const res = await POST(req({ projectId: 'p1' }));
     expect(res.status).toBe(200);
-    const body = await res.json() as { cached?: boolean };
+    const body = (await res.json()) as { cached?: boolean };
     expect(body.cached).toBe(true);
     expect(mocks.appendProposalMock).not.toHaveBeenCalled();
   });
@@ -128,7 +159,7 @@ describe('resolveMgfConsensusMode', () => {
     expect(resolveMgfConsensusMode('')).toBe('single');
   });
 
-  it("accepte off/single/full (case-insensitive)", () => {
+  it('accepte off/single/full (case-insensitive)', () => {
     expect(resolveMgfConsensusMode('off')).toBe('off');
     expect(resolveMgfConsensusMode('single')).toBe('single');
     expect(resolveMgfConsensusMode('full')).toBe('full');
