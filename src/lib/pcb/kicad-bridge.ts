@@ -48,7 +48,11 @@ const PYTHON_CANDIDATES: string[] = [
   'C:\\Program Files\\KiCad\\8.0\\bin\\python.exe',
 ].filter((candidate): candidate is string => Boolean(candidate));
 
-const TIMEOUT_MS = 120_000;
+const TIMEOUT_MS = (() => {
+  const raw = process.env.PARTIVA_KICAD_BRIDGE_TIMEOUT_MS;
+  const n = raw ? Number(raw) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : 240_000;
+})();
 
 /** Mode web (Vercel) : le placement exige le desktop hybride (décision C.4). */
 const WEB_HYBRID_MESSAGE =
@@ -100,7 +104,10 @@ interface RunOutput {
 
 function runPython(pyPath: string, scriptPath: string, args: string[]): Promise<RunOutput> {
   return new Promise<RunOutput>((resolvePromise, rejectPromise) => {
-    const child = spawn(pyPath, [scriptPath, ...args], { windowsHide: true });
+    const child = spawn(pyPath, [scriptPath, ...args], {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
 
     let stdout = '';
     let stderr = '';

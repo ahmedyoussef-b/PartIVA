@@ -190,6 +190,19 @@ def main():
     )
     args = parser.parse_args()
 
+    # Pre-init wxApp before pcbnew import to avoid modal assert dialogs on Windows
+    # (pcbnew without wxApp can block headless scripts when wx assertions fire).
+    try:
+        import wx  # type: ignore
+        if wx.GetApp() is None:
+            _wx_app = wx.App(False)
+        try:
+            wx.Log.SetActiveTarget(wx.LogStderr())
+        except Exception:
+            pass
+    except Exception:
+        pass
+
     try:
         import pcbnew
     except Exception as exc:
@@ -419,6 +432,18 @@ def main():
     # 6. Réconciliation post-écriture dans un PROCESSUS PYTHON NEUF.
     # Relire le plateau dans le processus qui vient de le muter échoue sur
     # KiCad 10.0.x (proxies SWIG dégradés) : on délègue donc à --verify.
+    if os.environ.get('PARTIVA_KICAD_SKIP_VERIFY') == '1':
+        result = {
+            'ok': True,
+            'boardPath': board_path,
+            'footprintCount': len(prepared),
+            'backup': backup_path,
+            'message': f'placed {len(prepared)} footprint(s) (verify skipped)',
+        }
+        if args.dry_run:
+            result['dryRun'] = True
+        print(json.dumps(result))
+        return
     expected_path = f"{board_path}.{os.getpid()}.expected.json"
     try:
         with open(expected_path, "w", encoding="utf-8") as fh:
@@ -437,7 +462,7 @@ def main():
             ],
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=int(os.environ.get('PARTIVA_KICAD_VERIFY_TIMEOUT_S', '240')),
         )
         lines = [line for line in proc.stdout.splitlines() if line.strip()]
         payload = json.loads(lines[-1]) if lines else {}
