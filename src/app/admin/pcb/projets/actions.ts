@@ -72,7 +72,7 @@ export async function concevoirDepuisDemande(formData: FormData) {
   const existing = await prisma.pcbProject.findFirst({ where: { requestId } });
   if (existing) {
     revalidatePath('/admin/pcb/projets');
-    redirect(`/admin/pcb/${existing.id}`);
+    redirect(`/admin/pcb/${existing.id}/workflow`);
   }
 
   const req = await prisma.request.findUnique({
@@ -89,5 +89,5 @@ export async function concevoirDepuisDemande(formData: FormData) {
   });
 
   revalidatePath('/admin/pcb/projets');
-  redirect(`/admin/pcb/${project.id}`);
+  redirect(`/admin/pcb/${project.id}/workflow`);
 }
