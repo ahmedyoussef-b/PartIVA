@@ -1184,6 +1184,8 @@ Source : `docs/roadmap/REFONTE_PCB_ONLY.md`. Phases P0 a P6 executees et mergees
 - **Preuve / référence :** Axe 2 cadrage 2026-12-25 ; smoke E2E workflow livré PR #534 (`55dd710`) ; dette traçante `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION`.
 
 - **Arbitrage 2026-12-25 (reporté) :** (dw) formalisé (PR #535) ; application au main flow et aux migrations critiques reste en attente d'arbitrage coordinateur (liste exacte des fonctions critiques à migrer avant suppression historique non tranchée). Aucun déblocage code dans cette session.
+- **Statut gate (2026-12-28) :** COMPLETE (5/5). (1) smoke E2E `/workflow` vert (PR #534 + non-regressions). (2) Flux principal `/workflow` vert E2E, preuve reproductible 3/3 (PR #564 ; fixes chaine #559-#563). (3) Fonctions critiques migrees (PRs #549-#553, #555-#558, #566). (4) Navigation/entry points rediriges vers workflow (PR #565). (5) Layout historique supprime + tests/liens adaptes (PR #567, merge `b2daa27`). Dette `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION` resolue. La page workflow est desormais la reference unique.
+
 ### `(dx)` - Arbitrage Lot 6 : option globale coexistence contr?l?e (2026-12-27)
 
 - **Date :** 2026-12-27
