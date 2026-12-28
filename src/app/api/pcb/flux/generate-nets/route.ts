@@ -4,6 +4,9 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '@/lib/auth-admin';
 import { getAdoptedFlux } from '@/lib/pcb/adopted-flux';
+import { getDesign } from '@/lib/pcb/design/design-store';
+import { getPlacementState } from '@/lib/pcb/placement-state';
+import { synthesizeAdopted } from '@/lib/pcb/place-component';
 import { generateNetsForComponents } from '@/lib/pcb/nets-generation';
 import {
   validateNetlist,
@@ -71,7 +74,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'projectId requis' }, { status: 400 });
   }
 
-  const adopted = await getAdoptedFlux(projectId);
+  let adopted = await getAdoptedFlux(projectId);
+  if (!adopted) {
+    const placementState = await getPlacementState(projectId).catch(() => null);
+    const design = placementState ? await getDesign(projectId).catch(() => null) : null;
+    if (placementState && design) {
+      adopted = synthesizeAdopted(placementState, design);
+    }
+  }
   if (!adopted) {
     return NextResponse.json({ ok: false, error: 'Aucun flux adopté' }, { status: 404 });
   }

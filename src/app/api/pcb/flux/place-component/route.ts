@@ -10,6 +10,7 @@ import {
   synthesizeAdopted,
   targetsForRequest,
 } from '@/lib/pcb/place-component';
+import { setAdoptedFlux } from '@/lib/pcb/adopted-flux';
 import { buildComponentPlacementPrompt } from '@/lib/pcb/mgf-prompts';
 import { parseComponentPlacement } from '@/lib/pcb/mgf-schemas';
 import { verifyPlacement, PLACEMENT_CLEARANCE_MM } from '@/lib/pcb/placement-verify';
@@ -92,6 +93,11 @@ export async function POST(req: Request) {
       },
     };
     await setPlacementState(projectId, state);
+    try {
+      await setAdoptedFlux(synthesizeAdopted(state, design));
+    } catch {
+      // Non bloquant: la persistance adopted.json ne doit pas casser la validation.
+    }
     return NextResponse.json({
       ok: true,
       state,
@@ -283,6 +289,15 @@ export async function POST(req: Request) {
     qualityRules = state ? evaluateQualityRules(state, design, projectId) : null;
   } catch {
     // Non bloquant: règles de qualité MGF-E3-a best-effort.
+  }
+
+  const allFixed = !!state && state.components.length > 0 && state.components.every((c) => c.status === 'fixed');
+  if (allFixed && state) {
+    try {
+      await setAdoptedFlux(synthesizeAdopted(state, design));
+    } catch {
+      // Non bloquant: la persistance adopted.json ne doit pas casser le placement.
+    }
   }
 
   return NextResponse.json({
