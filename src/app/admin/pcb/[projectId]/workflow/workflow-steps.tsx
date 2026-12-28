@@ -702,8 +702,7 @@ export function WorkflowSteps({ projectId }: { projectId: string }) {
       {cdcValidated &&
         (generated || state.nextActionId !== 'components') &&
         !(placeProposal && !appliedRunId) &&
-        !netsPending &&
-        !(state.nextActionId === 'nets' && appliedRunId === null) && (
+        !netsPending && (
         <div className="animate-in fade-in duration-700 motion-reduce:animate-none rounded-lg border bg-card p-3" data-testid="workflow-card-next">
           <div className="mb-1 text-xs font-semibold text-muted-foreground">
             2. Étape suivante
