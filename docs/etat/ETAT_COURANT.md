@@ -1,9 +1,18 @@
 # ETAT COURANT DU PROJET
 
-**Date de mise a jour :** 2026-12-20
-**Derniere sous-etape :** Session 2026-12-20 (suite 15) — HEAD `5328e39`. Alignement champ `Commit HEAD` (PR #404).
+**Date de mise a jour :** 2026-12-29
+**Derniere sous-etape :** Session 2026-12-29 - HEAD `0c65ec8` (master propre). Gate `(dw)` COMPLETE (5/5). PRs #569 (fix TS resolveMgfConsensusMode->lib), #570 (gitignore .playwright-cli), #571 (D3 limitation acceptee). Audit mergeNetsConservative: branche dans `src/lib/pcb/nets-generation.ts` (decision (du), dette deja resolue).
 **Branche courante :** `master`
-**Prochaine etape :** options v8.62 §4 conservées (1 UI Valider emplacement sur projet éligible CDC+composants validés, sans replay destructif — bloqué projet éligible ; 2 E2E check-kct si kct+DB test dispo — bloqué env ; 3 RAG topologique C.1 reporté, corpus absent, Option A ; 4 Neon distant/P1001 hors portée) ; `D-GIT-BRANCH-HYGIENE` reste Partiellement résolu — Active (décision Axe 1=A/Axe 2=B documentée, revue humaine 8 branches + arbitrage remote + décision PR ouvertes).
+**Prochaine etape :** Piste 3 full PCB E2E post-suppression bloquee localement (build webpack hang reproductible, Docker/DB OK). D3 `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED` Active (limitation acceptee). Arbitrages coordinateur: stashes/branches (`D-GIT-STASH-RESIDUELS`, `D-GIT-BRANCH-HYGIENE`), drift migration Prisma (`D-PRISMA-MIGRATION-DRIFT-HISTORIQUE`), priorite Bloc E (E2.2 vs E5/E6/E7), Refonte PCB-only P7 (migration Neon).
+
+## Mise a jour 2026-12-29 - Gate (dw) + suites
+
+- Gate `(dw)` COMPLETE (5/5) (2026-12-28) : workflow `/admin/pcb/[projectId]/workflow` reference unique ; historique supprime (PR #567 / `b2daa27`). Preuves: PRs #534/#549-#568. Dette `D-WORKFLOW-LAYOUT-1-GATE-SUPPRESSION` Resolue.
+- PR #569 (`3211754`) : fix TS, `resolveMgfConsensusMode` deplace vers `src/lib/pcb/mgf-consensus.ts`.
+- PR #570 (`d6b1a92`) : `.playwright-cli/` ignore.
+- PR #571 (`0c65ec8`) : D3 `D-PCB-CATALOG-PRICE-EDIT-UNVERIFIED` documentee Active (limitation acceptee, env local instable; test 2 catalogue non prouve en runtime vert).
+- Piste 3 (full PCB E2E post-suppression) : optionnelle, bloquee localement (build webpack hang reproductible 2026-12-29; Docker/DB healthy). A relancer sur machine stable/harness dedie.
+- Audit lecture seule (2026-12-29) : `mergeNetsConservative` existe (`src/lib/pcb/nets-persist.ts`) et est branche dans `src/lib/pcb/nets-generation.ts` (lignes import+usage), tests `src/lib/pcb/nets-persist.test.ts` ; DETTES indique deja Resolution (2026-12-22, HEAD ecfa25e) => dette stale/clarification historique, pas de mini-lot code.
 
 ## Chantier NET Intelligence Engine — CLOS (LOTS 1-6-c)
 
