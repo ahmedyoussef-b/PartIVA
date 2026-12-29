@@ -601,6 +601,8 @@
 - **Arbitrage 2026-12-25 (D3 reporté) :** arbitrage coordinateur requis (skip justifié / suppression / adaptation de `e2e/pcb/catalog.spec.ts`). Pas de décision produit IA externe. Dette existante conservée (pas de doublon).
 
 - **Preuve 2026-12-26 (L1 option A, PR en cours) :** route `src/app/admin/pcb/bibliotheque/page.tsx` créée (heading "Bibliothèque de composants" + `CatalogTable` + `listCatalog()`). Run E2E ciblé `e2e/pcb/catalog.spec.ts --project=pcb` (build prod, DB test, trace on) : test 1 "affiche la bibliothèque" **PASS** ; test 2 "édite un prix" **FAIL** (exposé, n'était plus skip car catalogue contient des lignes) sur `expect(getByText('1.50')).toBeVisible()` après Enregistrer — flux prix/catalogue préexistant non vérifié (pas causé par la page). D3 partiellement traité (route restaurée) ; édition prix reste non vérifiée.
+
+- **Tentative preuve runtime 2026-12-29 (HEAD d6b1a92, master propre) :** Docker Desktop relance, DB test `partiva-postgres-test` healthy (`localhost:5433` OK), catalogue seede en DB test (`CATALOG_COUNT=4`, dont `e2e-catalog-1` + prix `0.5 EUR`). Run `npx playwright test e2e/pcb/catalog.spec.ts --project=pcb --trace on` (`PW_REUSE_SERVER=1`, dev webpack `:3000`) : global-setup/migrations/seed OK, mais echec environnemental avant assertion du test 2 (`ERR_CONNECTION_REFUSED` sur `localhost:3000` en milieu de run, puis run suivant bloque par setups auth/timeouts avec serveur instable). **Aucune preuve runtime verte** du test 2 (`1.5 EUR`) obtenue. Fix PR #548 merge (assertion), test reste conditionnel (`count === 0` skip). **Statut conserve Active (limitation acceptee, environnement local instable)** ; hors condition gate `(dw)` (5/5 close).
 ---
 
 ### `D-PCB-E2E-DURATION-WATCH` — Durée E2E pcb proche du budget
