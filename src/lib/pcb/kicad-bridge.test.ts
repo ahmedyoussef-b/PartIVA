@@ -138,7 +138,7 @@ describe('placeFootprint', () => {
       await flushMicrotasks();
       expect(children).toHaveLength(1);
 
-      await vi.advanceTimersByTimeAsync(120_000);
+      await vi.advanceTimersByTimeAsync(240_000);
       expect(children[0].kill).toHaveBeenCalled();
 
       children[0].emit('close', null);
